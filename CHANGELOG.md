@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.48 · 2026-12-08
+- El borde superior de los atriles se fija en el segundo cuarto entre el presentador y Girar para dejar sitio a los bocadillos. Se mantienen las tres líneas del presentador alineadas arriba.
+
 ## 1.47 · 2026-12-08
 - En el plató móvil, el texto del presentador empieza siempre en la primera de sus tres líneas reservadas.
 - En las rondas con ruleta principal, los atriles se centran entre el recuadro del presentador y la posición de Girar. Mantienen esa altura al cambiar entre la ruleta y los mandos.

@@ -1598,7 +1598,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.47">
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.48">
  <header class="app-top"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i>Ru<span>letras</span></button><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
@@ -1633,7 +1633,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </section>
- <footer class="app-footer"><span>Ruletras · v1.47</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.48</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -5747,15 +5747,14 @@ function placeMobilePodiums(){
  const bottom=window.innerHeight||document.documentElement.clientHeight;
  const width=window.innerWidth||document.documentElement.clientWidth;
  // Reserve four 42px controls, three 4px gaps and 6px at the bottom.
- // Store the center, not the margin: the atriles must not follow small
- // changes in the surrounding layout when the wheel replaces the dock.
+ // The upper edge, not the center, belongs in the second quarter.
+ // Keep that reference while the wheel, controls and speech bubbles swap.
  if(mobilePodiumAnchor?.game!==S||mobilePodiumAnchor.width!==width||mobilePodiumAnchor.bottom!==bottom){
-   const initialSpinTop=Math.max(bottom-186,hostBottom+coreHeight+2*(hostGap+6));
-   mobilePodiumAnchor={game:S,width,bottom,center:(initialSpinTop+hostBottom)/2};
+   const spinTop=Math.max(bottom-186,hostBottom+coreHeight+2*(hostGap+6));
+   mobilePodiumAnchor={game:S,width,bottom,spinTop,railTop:hostBottom+(spinTop-hostBottom)*.30};
  }
- const center=Math.max(mobilePodiumAnchor.center,hostBottom+hostGap+3+coreHeight/2);
- const spinTop=2*center-hostBottom;
- rail.style.setProperty('--podium-offset',Math.max(0,center-hostBottom-coreHeight/2-hostGap)+'px');
+ const {spinTop}=mobilePodiumAnchor;
+ rail.style.setProperty('--podium-offset',Math.max(0,mobilePodiumAnchor.railTop-hostBottom-hostGap)+'px');
  if(document.body.dataset.wheelView==='letters'&&document.body.dataset.appInput==='spin'){
    const deckTop=deck.getBoundingClientRect().top+window.scrollY;
    deck.style.setProperty('--spin-dock-inset',Math.max(0,spinTop-deckTop-deck.clientTop)+'px');
