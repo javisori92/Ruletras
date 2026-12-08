@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.68 · 2026-12-08
+- El sentido horario pasa a ser el giro por defecto en la ruleta principal y la final. El sentido antihorario sigue disponible en Ajustes y se respeta la preferencia ya guardada.
+
 ## 1.67 · 2026-12-08
 - Vuelve el separador de ancho completo de las cabeceras con navegación hacia atrás, sin recuperar la línea corta bajo «Volver».
 
