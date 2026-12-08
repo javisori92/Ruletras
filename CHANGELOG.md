@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.55 · 2026-12-08
+- El Editor móvil mantiene fija la página exterior y corta el gesto de recarga solo al tirar hacia abajo desde el borde superior. El contenido sigue desplazándose.
+- El Editor adapta su altura al teclado cuando hay un campo de texto enfocado, sin confundir los cambios de las barras del navegador con el teclado.
+
 ## 1.54 · 2026-12-08
 - En pantallas móviles, las cabeceras de Paneles, configuración, Editor, Récords, Ajustes y Copias de seguridad quedan fijas. Solo se desplaza el contenido interior.
 

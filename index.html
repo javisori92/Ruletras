@@ -1554,6 +1554,11 @@ body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
   :is(#setupDlg,#settingsDlg,#editorDlg)[open] .app-section-scroll{
     padding-block-end:max(20px,env(safe-area-inset-bottom))
   }
+  /* The editor has one scrollport. Do not pan or refresh the page behind it. */
+  html[data-app-view="editor"],body[data-app-view="editor"]{
+    overflow:hidden;overscroll-behavior-y:none
+  }
+  body[data-app-view="editor"] #editorDlg .app-section-scroll{overscroll-behavior-y:none}
 }
 </style>
 
@@ -1654,8 +1659,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.54">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.54</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.55">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.55</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1689,7 +1694,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </div></section>
- <footer class="app-footer"><span>Ruletras · v1.54</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.55</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -8442,16 +8447,62 @@ $('solveDlg').addEventListener('close',()=>{
  if(S?.writeWindow&&!S.writeWindow.inline)endWriting(true);
 });
 const visual=window.visualViewport;
+const editorPhone=matchMedia('(max-width:860px), (pointer:coarse) and (max-width:1050px)');
+function editorPullAtTop(dx,dy,stepY,scrollTops){
+ return stepY>0&&dy>Math.max(3,Math.abs(dx))&&scrollTops.every(top=>top<=1);
+}
 function dockKeyboard(){
  if(!visual)return;
- const dy=Math.max(0,window.innerHeight-visual.height-visual.offsetTop);
- document.documentElement.style.setProperty('--keyboard-offset',Math.round(dy)+'px');
- document.documentElement.style.setProperty('--editor-viewport',Math.round(visual.height)+'px');
- document.documentElement.style.setProperty('--app-visible-top',Math.round(visual.offsetTop)+'px');
- document.documentElement.dataset.editorKeyboard=dy>75?'1':'0';
+ const root=document.documentElement;
+ const loss=Math.max(0,window.innerHeight-visual.height);
+ const dy=Math.max(0,loss-visual.offsetTop);
+ const inEditor=appView==='editor';
+ const typing=inEditor&&document.activeElement?.matches?.('#editorDlg :is(textarea,input:not([type]),input[type="text"],input[type="search"])');
+ // A collapsing toolbar or a pinch is not the editor's software keyboard.
+ const keyboard=inEditor
+   ?!!typing&&loss>90&&Math.abs((visual.scale??1)-1)<.05
+   :dy>75;
+ const px=(key,n)=>{
+   const value=Math.round(n)+'px';
+   if(root.style.getPropertyValue(key)!==value)root.style.setProperty(key,value);
+ };
+ px('--keyboard-offset',dy);
+ if(!inEditor||keyboard){
+   px('--editor-viewport',visual.height);
+   px('--app-visible-top',Math.max(0,visual.offsetTop));
+ }else{
+   if(root.style.getPropertyValue('--editor-viewport'))root.style.removeProperty('--editor-viewport');
+   if(root.style.getPropertyValue('--app-visible-top'))root.style.removeProperty('--app-visible-top');
+ }
+ const flag=keyboard?'1':'0';
+ if(root.dataset.editorKeyboard!==flag)root.dataset.editorKeyboard=flag;
 }
 visual?.addEventListener('resize',dockKeyboard);
 visual?.addEventListener('scroll',dockKeyboard);
+const editorSurface=$('editorDlg');
+for(const event of ['focusin','focusout'])editorSurface.addEventListener(event,()=>requestAnimationFrame(dockKeyboard));
+// Some WebKit versions still trigger pull-to-refresh despite CSS. Cancel
+// only a one-finger pull past the top, leaving taps, fields and scrolling alone.
+let editorTouch=null;
+editorSurface.addEventListener('touchstart',event=>{
+ editorTouch=null;
+ if(appView!=='editor'||!editorPhone.matches||event.touches.length!==1)return;
+ const touch=event.touches[0],scrollNodes=[];
+ for(let el=event.target;el&&el!==editorSurface;el=el.parentElement){
+   if(el.matches?.('.app-section-scroll,textarea')||
+      el.clientHeight&&el.scrollHeight>el.clientHeight&&/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY))scrollNodes.push(el);
+ }
+ editorTouch={x:touch.clientX,y:touch.clientY,lastY:touch.clientY,scrollNodes};
+},{passive:true});
+editorSurface.addEventListener('touchmove',event=>{
+ if(event.touches.length!==1){editorTouch=null;return;}
+ const start=editorTouch;
+ if(!start||appView!=='editor')return;
+ const touch=event.touches[0],stepY=touch.clientY-start.lastY;
+ start.lastY=touch.clientY;
+ if(event.cancelable&&editorPullAtTop(touch.clientX-start.x,touch.clientY-start.y,stepY,start.scrollNodes.map(el=>el.scrollTop)))event.preventDefault();
+},{passive:false});
+for(const event of ['touchend','touchcancel'])editorSurface.addEventListener(event,()=>{editorTouch=null;},{passive:true});
 document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>$(x.dataset.close).close());
 function openSetup(programme){
  seatDraft=[];seatDeal=dealRivalNames(conf.filter(p=>!p.ai).map(p=>p.name));$('names').innerHTML='';
