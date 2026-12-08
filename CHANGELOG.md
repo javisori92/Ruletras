@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.64 · 2026-12-08
+- «Origen» se muestra arriba en las configuraciones de Programa Completo y Paneles, con todos los paneles internos como última opción. Los entrenamientos también respetan el origen elegido al jugar o repetir.
+- «Practicar sin rivales» se integra en «Personas en este dispositivo», con separación antes del primer atril. Las pruebas que necesitan adversarios mantienen sus requisitos.
+
 ## 1.63 · 2026-12-08
 - En las configuraciones de Paneles, el botón de jugar y la cabecera quedan fuera de la zona de desplazamiento.
 - La lista móvil de Paneles ocupa el espacio hasta abajo sin reservar una franja fija; el último elemento respeta la zona segura del dispositivo.
