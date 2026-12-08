@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.52 · 2026-12-08
+- En iPhone, el aviso de añadir a la pantalla de inicio se integra al final del menú en vez de taparlo. El fondo llega al borde inferior y el último botón se puede desplazar por encima de la zona reservada por iOS.
+
 ## 1.51 · 2026-12-08
 - La versión se muestra junto a Ruletras, alineada con la base del texto; se retira la barra inferior de Inicio.
 - Se bloquea la recarga accidental al deslizar hacia abajo durante una partida, sin desactivar el desplazamiento ni el gesto de girar.

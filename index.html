@@ -1437,6 +1437,8 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
 
 /* Aviso de instalación: solo en el menú, sin desplazar la partida. */
 #installNotice{position:fixed;z-index:90;inset:auto max(12px,env(safe-area-inset-right)) max(12px,calc(env(safe-area-inset-bottom) + 8px)) max(12px,env(safe-area-inset-left));width:auto;max-width:440px;margin-inline:auto;display:grid;grid-template-columns:42px minmax(0,1fr) 44px;align-items:start;gap:10px;padding:12px;background:linear-gradient(145deg,#172e62,#0b163c);border:1px solid #8cc9ff;border-radius:17px;color:#f5fbff;box-shadow:0 10px 40px #010619cf;text-align:left}
+/* The iPhone install invitation belongs in the list, never over it. */
+#installNotice[data-inline="1"]{position:static;inset:auto;z-index:auto;width:100%;max-width:none;margin:0;box-shadow:none}
 #installNotice img{width:42px;height:42px;border-radius:10px}
 #installNotice strong{display:block;color:#ffeb9e;line-height:1.2}
 #installNotice p{margin:4px 0 8px;color:#d9e8ff;font-size:.88rem;line-height:1.35}
@@ -1498,6 +1500,17 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
  #appHome .app-hero-copy{padding-block:8px}
  #appHome .app-hero-copy h1{font-size:clamp(1.05rem,3.8vw,1.5rem)}
  #appHome .app-hero-copy>p:not(.app-eyebrow,.app-resume-note){margin-block:4px 6px}
+}
+
+/* Let the menu background reach the bottom, but keep the last card
+   reachable above the iPhone system area when the list is scrolled. */
+html[data-ios-menu="1"][data-app-view="home"]{background-color:var(--bg)}
+@media(max-width:860px){
+ html[data-ios-menu="1"] body[data-app-view="home"] .app-hub{padding-block-end:0}
+ html[data-ios-menu="1"] #appHome .app-home-scroll{
+   padding-block-end:calc(10px + env(safe-area-inset-bottom,0px));
+   scroll-padding-block-end:calc(10px + env(safe-area-inset-bottom,0px))
+ }
 }
 
 /* La versión se alinea con el logotipo sin cambiar de tipografía. */
@@ -1608,8 +1621,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.51">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.51</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.52">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.52</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1643,7 +1656,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </section>
- <footer class="app-footer"><span>Ruletras · v1.51</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.52</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -10961,9 +10974,14 @@ if(document.fonts?.load){
  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
  if(!ios&&!android)return;
+ if(ios)document.documentElement.dataset.iosMenu='1';
  const shell=matchMedia('(display-mode: standalone)');
  if(shell.matches||navigator.standalone===true)return;
  const notice=document.getElementById('installNotice');
+ if(ios){
+   notice.dataset.inline='1';
+   document.getElementById('appHomeScroll').append(notice);
+ }
  const open=document.getElementById('installOpen');
  const dismiss=document.getElementById('installDismiss');
  const steps=document.getElementById('installHow');
