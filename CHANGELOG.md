@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.49 · 2026-12-08
+- Se recupera en móvil la colocación de atriles de la v1.46, sin los anclajes introducidos en v1.47 y v1.48.
+- El presentador conserva sus tres líneas de altura fija, con el texto desde la primera.
+
 ## 1.48 · 2026-12-08
 - El borde superior de los atriles se fija en el segundo cuarto entre el presentador y Girar para dejar sitio a los bocadillos. Se mantienen las tres líneas del presentador alineadas arriba.
 
