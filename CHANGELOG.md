@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.56 · 2026-12-08
+- En el Editor de Paneles, las pestañas Nuevo panel, Mis paneles y Catálogo quedan fijas junto a la cabecera. Se quita el separador bajo Volver; solo se desplaza el contenido.
+
 ## 1.55 · 2026-12-08
 - El Editor móvil mantiene fija la página exterior y corta el gesto de recarga solo al tirar hacia abajo desde el borde superior. El contenido sigue desplazándose.
 - El Editor adapta su altura al teclado cuando hay un campo de texto enfocado, sin confundir los cambios de las barras del navegador con el teclado.
