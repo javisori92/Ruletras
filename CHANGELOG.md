@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.57 · 2026-12-08
+- Añade 56 paneles verificados de la edición diurna de Antena 3 en la revisión del 8 de noviembre al 7 de diciembre: 22 normales, 12 Bote, 7 Letra Oculta, 5 Triple Velocidad, 4 Exprés, 4 Velocidad Musical, 1 Panel con pregunta y 1 Gran Final.
+- Las fichas conservan el enlace y la fecha de emisión. Siete paneles ya incluidos se han comprobado sin duplicarlos. Se retiran tres fichas anteriores de la edición nocturna.
+
 ## 1.56 · 2026-12-08
 - En el Editor de Paneles, las pestañas Nuevo panel, Mis paneles y Catálogo quedan fijas junto a la cabecera. Se quita el separador bajo Volver; solo se desplaza el contenido.
 
