@@ -1384,7 +1384,8 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
 
 .app-series-callout{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;margin:12px 0 20px;background:#1a3055;border:1px solid #80b0ef55;border-radius:14px}
 .app-series-callout small{display:block;color:#bbcdec;margin-top:4px}
-.app-series-callout button{min-height:44px;background:#234777;border-color:#80b0ef66}
+.app-series-callout button{min-height:44px}
+.app-series-callout button:where(:not(.app-primary)){background:#234777;border-color:#80b0ef66}
 .app-practice-group{margin-block:23px}
 .practice-head h2{margin:0;color:#fff4cd;font-size:clamp(1.2rem,4vw,1.55rem)}
 .practice-head p{margin:3px 0 9px;color:#c2d0ed;font-size:.9rem}
@@ -1680,8 +1681,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.58">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.58</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.59">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.59</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1715,7 +1716,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </div></section>
- <footer class="app-footer"><span>Ruletras · v1.58</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.59</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>

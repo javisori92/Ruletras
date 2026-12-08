@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.59 · 2026-12-08
+- «Retomar la partida» en Paneles usa el mismo amarillo que «Jugar Programa Completo».
+
 ## 1.58 · 2026-12-08
 - En Paneles, «Pausa» abre un menú centrado con Continuar, Guardar y salir y Salir sin guardar. La pausa detiene el reloj, las tiradas, las animaciones de juego y los turnos de la IA.
 - La partida guardada se puede retomar desde la parte superior de Paneles, en el mismo navegador. El guardado de Programa Completo no cambia.
