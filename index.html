@@ -1138,7 +1138,7 @@ body[data-app-input="spin"] #spin:not(:disabled),body[data-app-input="solve"] #s
   #appPauseDlg .app-actions button{width:100%}
   #settingsDlg #rivalSettings>.actions{display:grid;grid-template-columns:minmax(0,1fr)}
   #settingsDlg #rivalSettings>.actions button{min-height:44px;text-align:left;white-space:normal}
-  #setupForm>.actions,#editorForm>.actions{margin-top:13px}
+  #setupForm>.app-section-scroll>.actions,#editorForm>.app-section-scroll>.actions{margin-top:13px}
   :is(#gajoDlg,#appRoundIntro,#appConfirmDlg,#appImportDlg,#rivalImportDialog,#rivalResetDialog,#enigmaDlg)[open]{
     max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)));
     overscroll-behavior:contain;
@@ -1186,16 +1186,16 @@ body[data-app-input="spin"] #spin:not(:disabled),body[data-app-input="solve"] #s
 #saved .saved-panel button{min-height:44px;min-width:0;width:100%;white-space:normal;line-height:1.15;}
 #saved .confirm-remove{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
 #saved .confirm-remove p{grid-column:1/-1;}
-:is(#setupForm,#editorForm)>.actions{
+:is(#setupForm,#editorForm)>.app-section-scroll>.actions{
  display:flex;align-items:stretch;gap:8px;
 }
-:is(#setupForm,#editorForm)>.actions>button{flex:1 1 124px;min-width:0;min-height:44px;white-space:normal;line-height:1.18}
-:is(#setupForm,#editorForm)>.actions>button[hidden]{display:none}
+:is(#setupForm,#editorForm)>.app-section-scroll>.actions>button{flex:1 1 124px;min-width:0;min-height:44px;white-space:normal;line-height:1.18}
+:is(#setupForm,#editorForm)>.app-section-scroll>.actions>button[hidden]{display:none}
 @media (max-width:860px), (pointer:coarse) and (max-width:1050px){
  #appPauseDlg>.app-actions{grid-template-columns:minmax(0,1fr)}
- #settingsDlg>button[data-close="settingsDlg"]{width:100%;min-height:44px}
+ #settingsDlg>.app-section-scroll>button[data-close="settingsDlg"]{width:100%;min-height:44px}
  /* The header already provides a visible Volver while scrolling on phones. */
- :is(#setupForm,#editorForm)>.actions>button[data-close]{display:none}
+ :is(#setupForm,#editorForm)>.app-section-scroll>.actions>button[data-close]{display:none}
  .app-data-grid>.app-box{margin-block:0}
  .app-more{margin-top:16px}
 }
@@ -1227,7 +1227,7 @@ body[data-app-view="game"] .shell>nav>#appPause{padding-inline:10px}}
  }
  body:is([data-app-view="setup"],[data-app-view="editor"],[data-app-view="settings"]) .app-section-bar :is(h2,.app-form-bar){margin:0}
  body:is([data-app-view="setup"],[data-app-view="editor"],[data-app-view="settings"]) .app-section-bar h2{flex:1}
- body[data-app-view="setup"] #setupForm>.actions{
+ body[data-app-view="setup"] #setupForm>.app-section-scroll>.actions{
    position:sticky;bottom:-1px;z-index:2;background:#18284f;border-top:1px solid #6f8dcc66;
    margin-inline:-10px;padding:8px 12px;
  }
@@ -1271,7 +1271,7 @@ body[data-app-view="game"] .shell>nav>#appPause{padding-inline:10px}}
  #editorDlg .editor-preview :is(.clue,.helper){overflow-wrap:anywhere}
  #editorDlg .editor-fields{min-width:0}
  #editorDlg .editor-fields>label:first-child{margin-top:0}
- #editorForm>.actions{flex-wrap:nowrap}
+ #editorForm>.app-section-scroll>.actions{flex-wrap:nowrap}
 }
 
 /* ── Controles de destape ── */
@@ -1520,6 +1520,41 @@ html[data-ios-menu="1"][data-app-view="home"]{background-color:var(--bg)}
 body:not([data-app-view="home"]) .app-home-version,
 body[data-app-view="home"] .app-hub > .app-footer{display:none}
 body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
+
+/* Mobile section headers are outside the scrollport, not sticky rows
+   inside it. The editor keeps its form, preview and keyboard behaviour. */
+.app-section-scroll{display:contents}
+@media (max-width:860px), (pointer:coarse) and (max-width:1050px){
+  body:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]){overflow:hidden}
+  body:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]) .app-hub{
+    block-size:100vh;block-size:100dvh;min-block-size:0;
+    grid-template-rows:minmax(0,1fr) auto;overflow:hidden
+  }
+  .app-hub>.app-page:not([hidden]){
+    display:grid;grid-template-rows:auto minmax(0,1fr);
+    min-block-size:0;align-self:stretch;padding-block:0
+  }
+  .app-hub>.app-page>.app-page-head{position:relative;margin-block-end:0}
+  .app-section-scroll{
+    display:block;min-block-size:0;min-inline-size:0;overflow-y:auto;
+    overscroll-behavior-y:contain;padding-block:14px 12px;
+    scroll-padding-block:12px;-webkit-overflow-scrolling:touch
+  }
+  body:is([data-app-view]) :is(#setupDlg,#settingsDlg,#editorDlg)[open]{
+    overflow:hidden;padding-block-end:0
+  }
+  body:is([data-app-view]) #settingsDlg[open],
+  body:is([data-app-view]) :is(#setupDlg,#editorDlg)[open] > form{
+    display:grid;grid-template-rows:auto minmax(0,1fr);min-block-size:0
+  }
+  body:is([data-app-view]) :is(#setupDlg,#editorDlg)[open] > form{height:100%}
+  body:is([data-app-view]) :is(#setupDlg,#settingsDlg,#editorDlg)[open] .app-section-bar{
+    position:relative;margin-block-end:0
+  }
+  :is(#setupDlg,#settingsDlg,#editorDlg)[open] .app-section-scroll{
+    padding-block-end:max(20px,env(safe-area-inset-bottom))
+  }
+}
 </style>
 
 </head>
@@ -1619,8 +1654,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.53">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.53</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.54">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.54</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1645,16 +1680,16 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   </div>
  </main>
  <section class="app-page" id="appPlayPage" hidden>
-  <header class="app-page-head"><button class="app-back" data-app-home type="button">‹ Menú principal</button><div class="app-page-heading"><p class="app-eyebrow">MODOS DE JUEGO</p><h1 tabindex="-1">Paneles</h1></div></header><p>Elige qué practicar o prepara una serie a tu gusto.</p>
+  <header class="app-page-head"><button class="app-back" data-app-home type="button">‹ Menú principal</button><div class="app-page-heading"><p class="app-eyebrow">MODOS DE JUEGO</p><h1 tabindex="-1">Paneles</h1></div></header><div class="app-section-scroll"><p>Elige qué practicar o prepara una serie a tu gusto.</p>
   <div class="app-series-callout"><div><strong>Tu propia serie</strong><small>Combina hasta diez paneles y elige su orden.</small></div><button id="appCustomGame" type="button">＋ Crear una serie</button></div>
   <div id="appPracticeCatalogue"></div>
- </section>
- <section class="app-page" id="appRecordsPage" hidden><header class="app-page-head"><button class="app-back" data-app-home type="button">‹ Menú principal</button><div class="app-page-heading"><p class="app-eyebrow">SALÓN DE LA FAMA</p><h1 tabindex="-1">Récords</h1></div></header><p>Resultados de Programa Completo guardados en este navegador. Los paneles de práctica no cuentan para los récords.</p><div id="appHistory"></div></section>
- <section class="app-page" id="appDataPage" hidden><header class="app-page-head"><button class="app-back" id="appDataBack" type="button">‹ Volver</button><div class="app-page-heading"><p class="app-eyebrow">TUS DATOS</p><h1 tabindex="-1">Copias de seguridad</h1></div></header><p>Llévate tus paneles propios, récords o ajustes a otro dispositivo. El archivo no incluye los cambios del catálogo interno ni una partida en curso.</p>
+ </div></section>
+ <section class="app-page" id="appRecordsPage" hidden><header class="app-page-head"><button class="app-back" data-app-home type="button">‹ Menú principal</button><div class="app-page-heading"><p class="app-eyebrow">SALÓN DE LA FAMA</p><h1 tabindex="-1">Récords</h1></div></header><div class="app-section-scroll"><p>Resultados de Programa Completo guardados en este navegador. Los paneles de práctica no cuentan para los récords.</p><div id="appHistory"></div></div></section>
+ <section class="app-page" id="appDataPage" hidden><header class="app-page-head"><button class="app-back" id="appDataBack" type="button">‹ Volver</button><div class="app-page-heading"><p class="app-eyebrow">TUS DATOS</p><h1 tabindex="-1">Copias de seguridad</h1></div></header><div class="app-section-scroll"><p>Llévate tus paneles propios, récords o ajustes a otro dispositivo. El archivo no incluye los cambios del catálogo interno ni una partida en curso.</p>
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
- </section>
- <footer class="app-footer"><span>Ruletras · v1.53</span><span>Juego local · Euros ficticios</span></footer>
+ </div></section>
+ <footer class="app-footer"><span>Ruletras · v1.54</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -1683,16 +1718,16 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><div class="check" id="appImportSettingsRow" hidden><input type="checkbox" id="appImportSettings"><label for="appImportSettings">Reemplazar también mis ajustes y nombres</label></div><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
 <dialog id="enigmaDlg"><form id="enigmaForm"><h2>Resolver el enigma</h2><p id="enigmaPrompt"></p><label for="enigmaAnswer">Solución</label><input id="enigmaAnswer" type="text" maxlength="80" autocomplete="off" required><p id="enigmaFeedback" class="helper"></p><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="enigmaDlg">Atrás</button></div></form></dialog><dialog id="gajoDlg" aria-labelledby="gajoTitle"><h2 id="gajoTitle">Gajos</h2><p id="gajoInfo"></p><div id="gajoOptions" class="gajo-extra-row"></div><div class="actions"><button type="button" class="primary" id="gajoBack">Volver</button></div></dialog>
 <dialog id="solveDlg"><form id="solveForm"><h2>Resolver el panel</h2><p id="solveHelp"></p><div class="fields" id="answers"></div><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" id="dictate">Dictar</button><button type="button" data-close="solveDlg">Volver</button></div><p class="helper" id="writingHint"></p><p class="helper" id="dictation"></p></form></dialog>
-<dialog id="setupDlg"><form id="setupForm"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSetup" data-app-close="setupDlg">‹ Volver</button></div><h2 id="setupHeading" tabindex="-1">Configurar partida</h2></header><p id="setupHelp">Tres atriles; la IA ocupa las plazas libres.</p><div class="setup-columns" id="setupColumns"><section id="setupRounds" aria-label="Rondas y filtros"></section><section id="setupPlayers" aria-label="Jugadores y opciones"><div id="seatSetup"><label for="humans">Personas en este dispositivo</label><select id="humans"><option value="1">1 persona + 2 IA</option><option value="2">2 personas + 1 IA</option><option value="3">3 personas sin IA</option></select></div><p id="setupSeatHint" class="helper" hidden></p><div id="names"></div><p id="rivalSetupHint" class="helper" hidden>Los nombres se sortean en cada partida nueva. Adaptativo usa la memoria individual de los concursantes del juego.</p><fieldset id="appGameOptions"><legend>Opciones para jugar</legend><div class="check"><input id="appSetupVoice" type="checkbox"><label for="appSetupVoice">Locución</label></div><div class="check" id="appSetupManualRow"><input id="appSetupManual" type="checkbox"><label for="appSetupManual">Destape manual</label></div></fieldset></section><details id="panelSeries"><summary>Configurar paneles</summary><div id="seriesBuilder">
+<dialog id="setupDlg"><form id="setupForm"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSetup" data-app-close="setupDlg">‹ Volver</button></div><h2 id="setupHeading" tabindex="-1">Configurar partida</h2></header><div class="app-section-scroll"><p id="setupHelp">Tres atriles; la IA ocupa las plazas libres.</p><div class="setup-columns" id="setupColumns"><section id="setupRounds" aria-label="Rondas y filtros"></section><section id="setupPlayers" aria-label="Jugadores y opciones"><div id="seatSetup"><label for="humans">Personas en este dispositivo</label><select id="humans"><option value="1">1 persona + 2 IA</option><option value="2">2 personas + 1 IA</option><option value="3">3 personas sin IA</option></select></div><p id="setupSeatHint" class="helper" hidden></p><div id="names"></div><p id="rivalSetupHint" class="helper" hidden>Los nombres se sortean en cada partida nueva. Adaptativo usa la memoria individual de los concursantes del juego.</p><fieldset id="appGameOptions"><legend>Opciones para jugar</legend><div class="check"><input id="appSetupVoice" type="checkbox"><label for="appSetupVoice">Locución</label></div><div class="check" id="appSetupManualRow"><input id="appSetupManual" type="checkbox"><label for="appSetupManual">Destape manual</label></div></fieldset></section><details id="panelSeries"><summary>Configurar paneles</summary><div id="seriesBuilder">
  <p class="helper series-help">Elige el tipo de cada panel. Se jugarán de arriba abajo.</p>
  <div id="seriesRows"></div>
  <div class="series-builder-bar"><button type="button" id="seriesAdd">＋ Añadir panel</button><span id="seriesLimitInfo" role="status"></span></div>
-</div><label for="seriesOrigin">Origen</label><select id="seriesOrigin"><option value="any">Todos los paneles internos</option><option value="tv">Solo de emisiones</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option></select><label for="seriesFilter">Categoría, pista o paquete (opcional)</label><input id="seriesFilter" type="text" maxlength="60"><div class="check" id="seriesSoloRow"><input id="seriesSolo" type="checkbox"><label for="seriesSolo">Practicar sin rivales</label></div><p id="seriesError" class="alert" role="status"></p></details></div><div class="actions setup-play"><button class="primary" type="submit" id="startGame">Jugar</button></div></form></dialog>
+</div><label for="seriesOrigin">Origen</label><select id="seriesOrigin"><option value="any">Todos los paneles internos</option><option value="tv">Solo de emisiones</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option></select><label for="seriesFilter">Categoría, pista o paquete (opcional)</label><input id="seriesFilter" type="text" maxlength="60"><div class="check" id="seriesSoloRow"><input id="seriesSolo" type="checkbox"><label for="seriesSolo">Practicar sin rivales</label></div><p id="seriesError" class="alert" role="status"></p></details></div><div class="actions setup-play"><button class="primary" type="submit" id="startGame">Jugar</button></div></div></form></dialog>
 <dialog id="rivalImportDialog" class="app-pop" aria-labelledby="rivalImportTitle"><h2 id="rivalImportTitle">Importar aprendizaje de la IA</h2><p id="rivalImportSummary"></p><p>La copia sustituye solo el aprendizaje de este dispositivo. Los paneles, los récords y los ajustes no cambian.</p><p id="rivalImportError" role="alert"></p><div class="app-actions"><button type="button" class="app-primary" data-close="rivalImportDialog" id="rivalImportNo">Cancelar</button><button type="button" id="rivalImportYes">Importar copia</button></div></dialog>
 <dialog id="rivalResetDialog" class="app-pop" aria-labelledby="rivalResetTitle"><h2 id="rivalResetTitle">¿Borrar lo aprendido por la IA?</h2><p>Se borrará el historial de aprendizaje y los récords individuales de los concursantes de IA. Tus paneles, récords generales y ajustes no cambian.</p><p id="rivalResetError" role="alert"></p><div class="app-actions"><button type="button" class="app-primary" data-close="rivalResetDialog" id="rivalResetNo">Cancelar</button><button type="button" id="rivalResetYes">Borrar aprendizaje</button></div></dialog>
-<dialog id="settingsDlg" aria-labelledby="settingsHeading"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSettings" data-app-close="settingsDlg">‹ Volver</button></div><h2 id="settingsHeading" tabindex="-1">Ajustes</h2></header><fieldset class="audio-mixer settings-group"><legend>Voz y sonido</legend><div class="check"><input type="checkbox" id="tts"><label for="tts">Locución del presentador y rivales</label></div><div class="narration-choice" id="narrationChoice" hidden><label for="narrationVoiceSelect">Voz de la locución<select id="narrationVoiceSelect"><option value="masculina">Masculina</option><option value="femenina">Femenina</option></select></label><p class="helper" role="status" id="narrationVoiceInfo"></p><button type="button" id="narrationVoiceTest">Probar voz</button></div><div class="check"><input type="checkbox" id="sfx" checked><label for="sfx">Efectos de la rueda</label></div><div class="check"><input type="checkbox" id="micEnabled" checked><label for="micEnabled">Permitir el micrófono</label></div><div class="check"><input type="checkbox" id="musicEnabled" checked><label for="musicEnabled">Sonido de las pistas musicales</label></div><div class="audio-channel"><label for="mix-voiceVolume">Voz</label><output id="mix-voiceVolume-value" for="mix-voiceVolume">100 %</output><input type="range" id="mix-voiceVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-effectsVolume">Efectos</label><output id="mix-effectsVolume-value" for="mix-effectsVolume">100 %</output><input type="range" id="mix-effectsVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-musicVolume">Música</label><output id="mix-musicVolume-value" for="mix-musicVolume">100 %</output><input type="range" id="mix-musicVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><p class="helper">Los efectos y la música bajan mientras se oye la locución.</p></fieldset><fieldset class="settings-group"><legend>Ritmo y controles</legend><label for="autoPaceSelect">Ritmo automático</label><select id="autoPaceSelect" aria-describedby="autoPaceHelp"><option value="pausado">Pausado</option><option value="normal">Normal</option><option value="agil">Ágil</option></select><p class="helper" id="autoPaceHelp">Ajusta las pausas de los rivales y del destape automático, no el reloj de las pruebas.</p><label for="handoffPause">Pausa antes del turno de la IA</label><select id="handoffPause" aria-describedby="handoffHelp"><option value="0">Sin pausa extra</option><option value="1500">1,5 segundos</option><option value="3000">3 segundos</option></select><p class="helper" id="handoffHelp">Solo al cambiar de atril en rondas con ruleta. No cambia los cronómetros.</p><label for="spinDirectionSelect">Sentido de giro</label><select id="spinDirectionSelect" aria-describedby="spinDirectionHelp"><option value="invertido">Antihorario · por defecto</option><option value="real">Horario · como en el programa</option></select><p class="helper" id="spinDirectionHelp"></p><div class="check"><input type="checkbox" id="writtenHelp" checked><label for="writtenHelp">Más tiempo al escribir (1 s por letra)</label></div><div class="check"><input type="checkbox" id="manual" checked><label for="manual">Destapar las letras con el dedo o el ratón</label></div></fieldset><details class="settings-group"><summary>Accesibilidad</summary><p class="helper" id="panelFontInfo">Fuente del panel: Jost.</p><label for="boardSize">Tamaño de letra del panel</label><select id="boardSize"><option value="1">Como en la edición actual</option><option value=".9">Un poco menor</option><option value="1.08">Un poco mayor</option></select><div class="check"><input type="checkbox" id="reduced"><label for="reduced">Reducir el movimiento</label></div></details><details class="settings-group" id="rivalSettings"><summary>Opciones avanzadas de IA</summary><div class="check"><input type="checkbox" id="learnAI" aria-describedby="rivalPrivacy"><label for="learnAI">Aprender de las personas que juegan</label></div><p class="helper" id="rivalPrivacy">Solo guarda estadísticas en este navegador. No guarda nombres, soluciones, textos dictados ni grabaciones. Con esta opción activa, en la configuración de partida puedes elegir Personalizado para imitar los hábitos combinados de quienes juegan. Sin suficientes datos, usa Intermedio. Al desactivarlo, conserva lo aprendido, pero no lo aplica.</p><p class="helper" id="rivalStats" role="status"></p><div class="actions"><button id="rivalExport" type="button">Exportar datos de análisis</button><button id="rivalImport" type="button">Importar datos de análisis</button><button id="rivalReset" type="button">Borrar aprendizaje</button></div><input id="rivalImportFile" type="file" accept=".json,application/json" hidden><p class="helper" id="rivalTransferStatus" role="status"></p><p class="helper">Guarda el archivo fuera del navegador. Podrás importarlo tras borrar los datos del sitio o desde otro móvil, tableta u ordenador.</p></details><section id="appDataSettings" class="settings-group"><h3>Datos</h3><p class="helper">Guarda o recupera tus paneles personales, récords y ajustes.</p><button id="appData" type="button">Copias de seguridad</button></section><p class="helper">El botón Micro escucha para una acción. Modo voz reanuda la escucha durante tu turno si lo activas en una partida con una sola persona. Ambas opciones dependen del navegador y puedes jugar sin usarlas.</p></dialog>
+<dialog id="settingsDlg" aria-labelledby="settingsHeading"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSettings" data-app-close="settingsDlg">‹ Volver</button></div><h2 id="settingsHeading" tabindex="-1">Ajustes</h2></header><div class="app-section-scroll"><fieldset class="audio-mixer settings-group"><legend>Voz y sonido</legend><div class="check"><input type="checkbox" id="tts"><label for="tts">Locución del presentador y rivales</label></div><div class="narration-choice" id="narrationChoice" hidden><label for="narrationVoiceSelect">Voz de la locución<select id="narrationVoiceSelect"><option value="masculina">Masculina</option><option value="femenina">Femenina</option></select></label><p class="helper" role="status" id="narrationVoiceInfo"></p><button type="button" id="narrationVoiceTest">Probar voz</button></div><div class="check"><input type="checkbox" id="sfx" checked><label for="sfx">Efectos de la rueda</label></div><div class="check"><input type="checkbox" id="micEnabled" checked><label for="micEnabled">Permitir el micrófono</label></div><div class="check"><input type="checkbox" id="musicEnabled" checked><label for="musicEnabled">Sonido de las pistas musicales</label></div><div class="audio-channel"><label for="mix-voiceVolume">Voz</label><output id="mix-voiceVolume-value" for="mix-voiceVolume">100 %</output><input type="range" id="mix-voiceVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-effectsVolume">Efectos</label><output id="mix-effectsVolume-value" for="mix-effectsVolume">100 %</output><input type="range" id="mix-effectsVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-musicVolume">Música</label><output id="mix-musicVolume-value" for="mix-musicVolume">100 %</output><input type="range" id="mix-musicVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><p class="helper">Los efectos y la música bajan mientras se oye la locución.</p></fieldset><fieldset class="settings-group"><legend>Ritmo y controles</legend><label for="autoPaceSelect">Ritmo automático</label><select id="autoPaceSelect" aria-describedby="autoPaceHelp"><option value="pausado">Pausado</option><option value="normal">Normal</option><option value="agil">Ágil</option></select><p class="helper" id="autoPaceHelp">Ajusta las pausas de los rivales y del destape automático, no el reloj de las pruebas.</p><label for="handoffPause">Pausa antes del turno de la IA</label><select id="handoffPause" aria-describedby="handoffHelp"><option value="0">Sin pausa extra</option><option value="1500">1,5 segundos</option><option value="3000">3 segundos</option></select><p class="helper" id="handoffHelp">Solo al cambiar de atril en rondas con ruleta. No cambia los cronómetros.</p><label for="spinDirectionSelect">Sentido de giro</label><select id="spinDirectionSelect" aria-describedby="spinDirectionHelp"><option value="invertido">Antihorario · por defecto</option><option value="real">Horario · como en el programa</option></select><p class="helper" id="spinDirectionHelp"></p><div class="check"><input type="checkbox" id="writtenHelp" checked><label for="writtenHelp">Más tiempo al escribir (1 s por letra)</label></div><div class="check"><input type="checkbox" id="manual" checked><label for="manual">Destapar las letras con el dedo o el ratón</label></div></fieldset><details class="settings-group"><summary>Accesibilidad</summary><p class="helper" id="panelFontInfo">Fuente del panel: Jost.</p><label for="boardSize">Tamaño de letra del panel</label><select id="boardSize"><option value="1">Como en la edición actual</option><option value=".9">Un poco menor</option><option value="1.08">Un poco mayor</option></select><div class="check"><input type="checkbox" id="reduced"><label for="reduced">Reducir el movimiento</label></div></details><details class="settings-group" id="rivalSettings"><summary>Opciones avanzadas de IA</summary><div class="check"><input type="checkbox" id="learnAI" aria-describedby="rivalPrivacy"><label for="learnAI">Aprender de las personas que juegan</label></div><p class="helper" id="rivalPrivacy">Solo guarda estadísticas en este navegador. No guarda nombres, soluciones, textos dictados ni grabaciones. Con esta opción activa, en la configuración de partida puedes elegir Personalizado para imitar los hábitos combinados de quienes juegan. Sin suficientes datos, usa Intermedio. Al desactivarlo, conserva lo aprendido, pero no lo aplica.</p><p class="helper" id="rivalStats" role="status"></p><div class="actions"><button id="rivalExport" type="button">Exportar datos de análisis</button><button id="rivalImport" type="button">Importar datos de análisis</button><button id="rivalReset" type="button">Borrar aprendizaje</button></div><input id="rivalImportFile" type="file" accept=".json,application/json" hidden><p class="helper" id="rivalTransferStatus" role="status"></p><p class="helper">Guarda el archivo fuera del navegador. Podrás importarlo tras borrar los datos del sitio o desde otro móvil, tableta u ordenador.</p></details><section id="appDataSettings" class="settings-group"><h3>Datos</h3><p class="helper">Guarda o recupera tus paneles personales, récords y ajustes.</p><button id="appData" type="button">Copias de seguridad</button></section><p class="helper">El botón Micro escucha para una acción. Modo voz reanuda la escucha durante tu turno si lo activas en una partida con una sola persona. Ambas opciones dependen del navegador y puedes jugar sin usarlas.</p></div></dialog>
 <dialog id="editorDlg" aria-labelledby="editorHeading"><form id="editorForm">
-<header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackEditor" data-app-close="editorDlg">‹ Volver</button></div><h2 id="editorHeading" tabindex="-1">Editor de Paneles</h2></header>
+<header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackEditor" data-app-close="editorDlg">‹ Volver</button></div><h2 id="editorHeading" tabindex="-1">Editor de Paneles</h2></header><div class="app-section-scroll">
 <nav class="editor-tabs" aria-label="Secciones del editor"><button type="button" data-editor-view="new" aria-pressed="true" aria-controls="editorWorkspace">Nuevo panel</button><button type="button" data-editor-view="mine" aria-pressed="false" aria-controls="saved">Mis paneles</button><button type="button" data-editor-view="catalogue" aria-pressed="false" aria-controls="builtinCatalog">Catálogo</button></nav>
 <div class="editor-workspace" id="editorWorkspace">
 <section class="editor-preview" aria-label="Previsualización del panel">
@@ -1731,7 +1766,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <div id="catFields"></div><p id="catError" class="alert" role="alert"></p>
 <div class="cat-actions"><button type="button" class="primary" id="catSave">Guardar cambios</button><button type="button" id="catCancel">Cancelar</button></div></section>
 <p id="catStatus" class="helper" role="status"></p><div id="catList" class="saved-list"></div>
-<div class="cat-actions"><button type="button" id="catPrev">Anterior</button><button type="button" id="catNext">Siguiente</button></div></section></form></dialog>
+<div class="cat-actions"><button type="button" id="catPrev">Anterior</button><button type="button" id="catNext">Siguiente</button></div></section></div></form></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -8427,7 +8462,7 @@ function openSetup(programme){
  if(saved?.version===1){$('setupHelp').textContent='Puedes continuar tu programa guardado o empezar uno nuevo.';$('startGame').textContent='Empezar un programa nuevo';}
  $('humans').value=String(conf.filter(p=>!p.ai).length);names();
  if(appView==='setup')$('setupDlg').show();else $('setupDlg').showModal();
- $('setupDlg').scrollTop=0;
+ resetSectionScroll($('setupDlg'));
 }
 let seatDraft=[],seatDeal=[];
 function names(){
@@ -8488,7 +8523,7 @@ $('programme').onclick=()=>openSetup(true);$('panels').onclick=()=>openSetup(fal
  for(const id of ['reduced','micEnabled','musicEnabled'])$(id).checked=!!opts[id];
  $('spinDirectionHelp').textContent='Por defecto, antihorario tanto en ordenador como en pantallas táctiles. Tu elección se guarda en este navegador.';
  if(appView==='settings')$('settingsDlg').show();else $('settingsDlg').showModal();
- $('settingsDlg').scrollTop=0;
+ resetSectionScroll($('settingsDlg'));
 };
 $('autoPaceSelect').onchange=()=>{
  const pick=$('autoPaceSelect').value;
@@ -8570,7 +8605,7 @@ let removePanel=null;
 $('editor').onclick=()=>{
  removePanel=null;showSaved();updateEditor();
  closeCatalogueEdit();renderCatalogue();
- editorView('new');if(appView==='editor')$('editorDlg').show();else $('editorDlg').showModal();$('editorDlg').scrollTop=0;dockKeyboard();
+ editorView('new');if(appView==='editor')$('editorDlg').show();else $('editorDlg').showModal();resetSectionScroll($('editorDlg'));dockKeyboard();
 };
 function showSaved(message=''){
  const items=read('ruletras:panels',[]);
@@ -8604,7 +8639,7 @@ $('saved').onclick=e=>{
    const done=$('saved').querySelector('[data-confirm-remove]');done?.focus();return;
  }
  if(b.hasAttribute('data-edit')){
-   removePanel=null;showSaved();editorView('new');loadEditor(item);$('editorDlg').scrollTop=0;$('editPhrase').focus({preventScroll:true});return;
+   removePanel=null;showSaved();editorView('new');loadEditor(item);resetSectionScroll($('editorDlg'));$('editPhrase').focus({preventScroll:true});return;
  }
  playEdited(item);$('editorDlg').close();
 };
@@ -10446,10 +10481,18 @@ function appApplyBackup(data,{withSettings=false}={}){
  return counts;
 }
 
+function resetSectionScroll(root){
+ root.scrollTop=0;
+ const content=root.querySelector('.app-section-scroll');
+ if(content)content.scrollTop=0;
+}
 function appGo(view,focus=true){
  appView=view;document.body.dataset.appView=view;
  document.documentElement.dataset.appView=view;
- for(const [id,route] of [['appHome','home'],['appPlayPage','panels'],['appRecordsPage','records'],['appDataPage','data']])$(id).hidden=route!==view;
+ for(const [id,route] of [['appHome','home'],['appPlayPage','panels'],['appRecordsPage','records'],['appDataPage','data']]){
+   const page=$(id);page.hidden=route!==view;
+   if(route===view&&view!=='home')resetSectionScroll(page);
+ }
  if(view!=='game'&&handsOn)handsStop();
  if(view==='home'){appRenderResume();drawHomeWheel();}
  if(view==='records')$('appHistory').innerHTML=appRecordsHTML();

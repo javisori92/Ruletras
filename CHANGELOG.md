@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.54 · 2026-12-08
+- En pantallas móviles, las cabeceras de Paneles, configuración, Editor, Récords, Ajustes y Copias de seguridad quedan fijas. Solo se desplaza el contenido interior.
+
 ## 1.53 · 2026-12-08
 - El aviso de instalación vuelve a mostrarse flotante sobre el menú en iPhone, por encima de la zona reservada por iOS. Se conservan el fondo y el margen seguro del menú.
 
