@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.47 · 2026-12-08
+- En el plató móvil, el texto del presentador empieza siempre en la primera de sus tres líneas reservadas.
+- En las rondas con ruleta principal, los atriles se centran entre el recuadro del presentador y la posición de Girar. Mantienen esa altura al cambiar entre la ruleta y los mandos.
+
 ## 1.46 · 2026-12-08
 - En el menú principal móvil, la cabecera y el banner «¡Que gire la ruleta!» quedan fijos; Juego rápido y Herramientas se desplazan juntos por debajo. No cambia la vista de PC ni el plató.
 

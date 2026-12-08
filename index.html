@@ -1447,7 +1447,13 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
    block-size:3lh;min-height:0;display:flex;flex-direction:column;
    overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;overflow-wrap:anywhere
  }
- #hostLine:not([hidden]){margin-block:auto;flex:none}
+ #hostLine:not([hidden]){margin-block:0;flex:none}
+ body[data-app-view="game"][data-fixed-podiums="1"] main #podiums{
+   margin-block:var(--podium-offset,2px) 0
+ }
+ body[data-app-view="game"][data-fixed-podiums="1"][data-wheel-view="letters"][data-app-input="spin"] main .left > .deck:has(#spin:enabled){
+   justify-content:flex-start;padding-block-start:var(--spin-dock-inset,6px)
+ }
  body[data-app-view="game"] .app-host-labels{min-block-size:1.04rem}
  body[data-app-view="game"] .ai-pace-row:not([hidden]){
    order:5;display:flex;justify-content:flex-end;align-items:center;margin-block:0
@@ -1592,7 +1598,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.46">
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.47">
  <header class="app-top"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i>Ru<span>letras</span></button><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
@@ -1627,7 +1633,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </section>
- <footer class="app-footer"><span>Ruletras · v1.46</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.47</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -5725,10 +5731,40 @@ function tileRows(rows,{preview=false}={}){
  }).join('')+'</div>').join('')+'</div>';
 }
 const showsKeys=()=>['consonant','double','vowel','express','finalPick','cronoPick'].includes(S.state);
+let mobilePodiumAnchor=null;
+function placeMobilePodiums(){
+ if(!mobile.matches||document.body.dataset.fixedPodiums!=='1'){mobilePodiumAnchor=null;return;}
+ const rail=$('podiums'), front=rail.querySelector('.podium-front');
+ if(!front)return;
+ const host=document.querySelector('.host-band'), main=rail.closest('main');
+ const deck=document.querySelector('.left > .deck');
+ const hostBottom=host.getBoundingClientRect().bottom+window.scrollY;
+ const railTop=rail.getBoundingClientRect().top;
+ const coreHeight=front.getBoundingClientRect().bottom-railTop;
+ if(coreHeight<=0)return;
+ const gap=parseFloat(getComputedStyle(main).rowGap)||0;
+ const hostGap=(parseFloat(getComputedStyle(host).marginBottom)||0)+gap;
+ const bottom=window.innerHeight||document.documentElement.clientHeight;
+ const width=window.innerWidth||document.documentElement.clientWidth;
+ // Reserve four 42px controls, three 4px gaps and 6px at the bottom.
+ // Store the center, not the margin: the atriles must not follow small
+ // changes in the surrounding layout when the wheel replaces the dock.
+ if(mobilePodiumAnchor?.game!==S||mobilePodiumAnchor.width!==width||mobilePodiumAnchor.bottom!==bottom){
+   const initialSpinTop=Math.max(bottom-186,hostBottom+coreHeight+2*(hostGap+6));
+   mobilePodiumAnchor={game:S,width,bottom,center:(initialSpinTop+hostBottom)/2};
+ }
+ const center=Math.max(mobilePodiumAnchor.center,hostBottom+hostGap+3+coreHeight/2);
+ const spinTop=2*center-hostBottom;
+ rail.style.setProperty('--podium-offset',Math.max(0,center-hostBottom-coreHeight/2-hostGap)+'px');
+ if(document.body.dataset.wheelView==='letters'&&document.body.dataset.appInput==='spin'){
+   const deckTop=deck.getBoundingClientRect().top+window.scrollY;
+   deck.style.setProperty('--spin-dock-inset',Math.max(0,spinTop-deckTop-deck.clientTop)+'px');
+ }
+}
 function fitMobileWheel(){
  if(!mobile.matches||document.body.dataset.wheelView!=='wheel')return;
  const deck=document.querySelector('.wheeldeck'), rail=$('podiums').hidden?document.querySelector('.host-band'):$('podiums');
- const railBottom=handsOn&&!$('podiums').hidden
+ const railBottom=handsOn&&document.body.dataset.fixedPodiums!=='1'&&!$('podiums').hidden
    ?document.querySelector('.host-band').getBoundingClientRect().bottom+rail.getBoundingClientRect().height+8
    :rail.getBoundingClientRect().bottom;
  const top=railBottom+window.scrollY
@@ -5743,7 +5779,7 @@ function fitMobileWheel(){
 }
 function queueDecisions(){
  cancelAnimationFrame(decisionFrame);
- decisionFrame=requestAnimationFrame(fitMobileWheel);
+ decisionFrame=requestAnimationFrame(()=>{placeMobilePodiums();fitMobileWheel();});
 }
 const finalGivenLetters=Object.freeze(['R','S','F','Y','O']);
 function finalGlyphs(consonants,chosenVowels){
@@ -5775,6 +5811,7 @@ function render(){
  const aiDriving=aiHasTurn();
  syncAISpeedControl();
  document.body.dataset.aiDriving=aiDriving?'1':'0';
+ document.body.dataset.fixedPodiums=(!S.end&&S.mode!=='final'&&!pruebaIsMode())?'1':'0';
  document.body.dataset.prizeShow=ceremony?(reviewingCar?'wheel':'card'):'';
  $('pickedMarker').toggleAttribute('hidden',!reviewingCar);
  $('carMarker').toggleAttribute('hidden',!reviewingCar||S.state!=='carSpot');
