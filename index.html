@@ -1561,6 +1561,10 @@ body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
   }
   body[data-app-view="editor"] #editorDlg .app-section-scroll{overscroll-behavior-y:none}
 }
+#programmeOriginGroup[hidden]{display:none}
+#programmeOriginGroup{margin:12px 0}
+#programmeOriginGroup label{margin-top:0}
+#programmeOriginHelp{margin-bottom:0}
 /* Remove only the two dividers in the requested navigation headers. */
 body[data-app-view="settings"] #settingsDlg[open] :is(.app-section-bar,.app-form-bar),
 body[data-app-view="setup"] #setupDlg[data-setup-kind="programme"][open] :is(.app-section-bar,.app-form-bar){
@@ -1686,8 +1690,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.60">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.60</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.61">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.61</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1721,7 +1725,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </div></section>
- <footer class="app-footer"><span>Ruletras · v1.60</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.61</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -1750,7 +1754,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><div class="check" id="appImportSettingsRow" hidden><input type="checkbox" id="appImportSettings"><label for="appImportSettings">Reemplazar también mis ajustes y nombres</label></div><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
 <dialog id="enigmaDlg"><form id="enigmaForm"><h2>Resolver el enigma</h2><p id="enigmaPrompt"></p><label for="enigmaAnswer">Solución</label><input id="enigmaAnswer" type="text" maxlength="80" autocomplete="off" required><p id="enigmaFeedback" class="helper"></p><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="enigmaDlg">Atrás</button></div></form></dialog><dialog id="gajoDlg" aria-labelledby="gajoTitle"><h2 id="gajoTitle">Gajos</h2><p id="gajoInfo"></p><div id="gajoOptions" class="gajo-extra-row"></div><div class="actions"><button type="button" class="primary" id="gajoBack">Volver</button></div></dialog>
 <dialog id="solveDlg"><form id="solveForm"><h2>Resolver el panel</h2><p id="solveHelp"></p><div class="fields" id="answers"></div><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" id="dictate">Dictar</button><button type="button" data-close="solveDlg">Volver</button></div><p class="helper" id="writingHint"></p><p class="helper" id="dictation"></p></form></dialog>
-<dialog id="setupDlg"><form id="setupForm"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSetup" data-app-close="setupDlg">‹ Volver</button></div><h2 id="setupHeading" tabindex="-1">Configurar partida</h2></header><div class="app-section-scroll"><p id="setupHelp">Tres atriles; la IA ocupa las plazas libres.</p><div class="setup-columns" id="setupColumns"><section id="setupRounds" aria-label="Rondas y filtros"></section><section id="setupPlayers" aria-label="Jugadores y opciones"><div id="seatSetup"><label for="humans">Personas en este dispositivo</label><select id="humans"><option value="1">1 persona + 2 IA</option><option value="2">2 personas + 1 IA</option><option value="3">3 personas sin IA</option></select></div><p id="setupSeatHint" class="helper" hidden></p><div id="names"></div><p id="rivalSetupHint" class="helper" hidden>Los nombres se sortean en cada partida nueva. Adaptativo usa la memoria individual de los concursantes del juego.</p><fieldset id="appGameOptions"><legend>Opciones para jugar</legend><div class="check"><input id="appSetupVoice" type="checkbox"><label for="appSetupVoice">Locución</label></div><div class="check" id="appSetupManualRow"><input id="appSetupManual" type="checkbox"><label for="appSetupManual">Destape manual</label></div></fieldset></section><details id="panelSeries"><summary>Configurar paneles</summary><div id="seriesBuilder">
+<dialog id="setupDlg"><form id="setupForm"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSetup" data-app-close="setupDlg">‹ Volver</button></div><h2 id="setupHeading" tabindex="-1">Configurar partida</h2></header><div class="app-section-scroll"><p id="setupHelp">Tres atriles; la IA ocupa las plazas libres.</p><div class="setup-columns" id="setupColumns"><section id="setupRounds" aria-label="Rondas y filtros"></section><section id="setupPlayers" aria-label="Jugadores y opciones"><div id="programmeOriginGroup" class="app-box" hidden><label for="programmeOrigin">Origen</label><select id="programmeOrigin" aria-describedby="programmeOriginHelp"><option value="tv" selected>Solo de emisiones</option><option value="any">Todos los paneles internos</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option></select><p class="helper" id="programmeOriginHelp">Usa solo paneles verificados de emisiones diurnas.</p></div><div id="seatSetup"><label for="humans">Personas en este dispositivo</label><select id="humans"><option value="1">1 persona + 2 IA</option><option value="2">2 personas + 1 IA</option><option value="3">3 personas sin IA</option></select></div><p id="setupSeatHint" class="helper" hidden></p><div id="names"></div><p id="rivalSetupHint" class="helper" hidden>Los nombres se sortean en cada partida nueva. Adaptativo usa la memoria individual de los concursantes del juego.</p><fieldset id="appGameOptions"><legend>Opciones para jugar</legend><div class="check"><input id="appSetupVoice" type="checkbox"><label for="appSetupVoice">Locución</label></div><div class="check" id="appSetupManualRow"><input id="appSetupManual" type="checkbox"><label for="appSetupManual">Destape manual</label></div></fieldset></section><details id="panelSeries"><summary>Configurar paneles</summary><div id="seriesBuilder">
  <p class="helper series-help">Elige el tipo de cada panel. Se jugarán de arriba abajo.</p>
  <div id="seriesRows"></div>
  <div class="series-builder-bar"><button type="button" id="seriesAdd">＋ Añadir panel</button><span id="seriesLimitInfo" role="status"></span></div>
@@ -6041,6 +6045,11 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
       panel=[lyric.clue,lyric.phrase];custom=lyric.manualLines?{lines:lyric.manualLines}:null;
     }
   }
+  const planned=playingDaily()&&!tie&&!panel?dailyRun?.panelPlan?.[index]:null;
+  if(planned){
+    ({panel,custom}=programmeGamePanel(planned.entry));
+    consumeProgrammePanel(planned);
+  }
   if(!panel&&!custom&&!catalogueBank(mode).length&&
      !(playingDaily()&&mode==='pulsador'&&['opening','musical'].includes(dailyMounts[index])&&musicGameBank().length)&&!variant?.musicPanel){
     appNotice('No quedan paneles de este tipo. Puedes restaurarlos desde el editor.');return false;
@@ -6056,7 +6065,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
     ?(dailyRun.music[musicSlot]?.notes||!dailyRun.music[musicSlot]
       ?(dailyRun.music[musicSlot]=panelCycleDraw(panelCycleOpen('variant:music',musicGameBank())))
       :dailyRun.music[musicSlot]):null;
-  const musicPanel=!!(dailyLyric||variant?.musicPanel);
+  const musicPanel=!!(dailyLyric||planned?.group==='music'||variant?.musicPanel);
   if(dailyLyric){panel=[dailyLyric.clue,dailyLyric.phrase];custom=dailyLyric.manualLines?{lines:dailyLyric.manualLines}:null;}
   const internal=(panel||custom)?null:pickInternal(mode);
   if(mode==='final'){
@@ -9006,6 +9015,8 @@ function openSetup(programme){
  seatDraft=[];seatDeal=dealRivalNames(conf.filter(p=>!p.ai).map(p=>p.name));$('names').innerHTML='';
  isSetupProgramme=programme;$('setupHelp').textContent=programme?'Once fases: apertura, paneles con rueda, pruebas rápidas, Bote, clasificación y Gran Final. La IA ocupa las plazas libres.':'Tres atriles; la IA ocupa las plazas libres.';$('startGame').textContent=programme?'Jugar programa completo':'Jugar panel normal';
  $('panelSeries').hidden=programme;$('seriesError').textContent='';
+ $('programmeOriginGroup').hidden=!programme;
+ if(programme){$('programmeOrigin').value='tv';updateProgrammeOriginHelp();}
  const saved=programme?read(resumeKey,null):null;
  $('resumeProgramme').hidden=saved?.version!==1;
  if(saved?.version===1){$('setupHelp').textContent='Puedes continuar tu programa guardado o empezar uno nuevo.';$('startGame').textContent='Empezar un programa nuevo';}
@@ -9047,7 +9058,10 @@ $('setupForm').addEventListener('submit',e=>{
    if(taken.includes(answer(p.name))||/^Atril [123]$/.test(p.name))p.name=reserve.shift()??p.name;
    taken.push(answer(p.name));
  }
- const missing=programme?missingProgrammeCategory():special?missingQuickCategory(special):null;
+ const origin=programme?selectedProgrammeOrigin():null;
+ const plan=programme?planProgramme(origin):null;
+ if(plan?.error){$('setupHelp').textContent=plan.error;$('setupHelp').setAttribute('role','status');return;}
+ const missing=special?missingQuickCategory(special):null;
  if(missing){$('setupHelp').textContent='No hay suficientes paneles de '+catalogueGroups[missing]+'. Puedes restaurarlos desde el editor.';return;}
  const series=programme||special?null:makeSeries();
  if(!programme&&!special&&!series){$('panelSeries').open=true;$('seriesError').scrollIntoView?.({block:'nearest'});return;}
@@ -9056,7 +9070,7 @@ $('setupForm').addEventListener('submit',e=>{
    if(!solo){conf=configured;save('ruletras:config',conf);}
    if(fromMenu){appReadSetupOptions();appEnterGame();}
    $('setupDlg').close();
-   if(programme)startProgramme();
+   if(programme)startProgramme(origin,plan);
    else if(special){$('scenario').value=special;$('scenario').onchange();}
    else{seq=null;dailyRun=null;index=0;startSeries(series,null,0);}
  };
@@ -9991,16 +10005,95 @@ function musicGameBank(){
  return [...bank.values()];
 }
 const tieWords=Object.freeze(tvOverlay([['Se suma al final','DESENLACE'],['Nace en el campo y se abre en una casa','PARAGUAS'],['Alumbra sin estar en el cielo','LUMBRERA'],['No es un libro, pero marca una página','MARCAPÁGINAS'],['Vecino del arroyo','LIBÉLULA'],['A mano y sin teclas','CALIGRAFÍA'],['Da vueltas sin avanzar','PEONZA'],['Uno de los sentidos','OLFATO'],['Se congela mucho antes de la primavera','CARÁMBANO'],['Una primera decisión','PROPÓSITO'],...originalCatalogue.word],(tvBatch.word??[]).map(p=>Object.freeze(Object.assign([p.clue,p.phrase],{source:p.source,date:p.date}))),p=>p[1]));
-function startProgramme(){
- const missing=missingProgrammeCategory();
- if(missing){appNotice('No hay paneles de '+catalogueGroups[missing]+'. Puedes restaurarlos desde el editor.');return false;}
- dailyRun={appId:appId(),taken:new Set(),awardsCash:{...referenceAwards},deck:shuffle(prizes),music:[]};
+const programmeOrigins=Object.freeze({
+ tv:{label:'Solo de emisiones',help:'Usa solo paneles verificados de emisiones diurnas.'},
+ any:{label:'Todos los paneles internos',help:'Combina los de emisiones diurnas y los originales de Ruletras.'},
+ original:{label:'Solo originales de Ruletras',help:'No incluye paneles de emisiones ni paneles propios.'},
+ own:{label:'Mis paneles',help:'Usa tus paneles normales en las rondas generales, y tus paneles musicales y de Gran Final en sus respectivas pruebas.'}
+});
+function selectedProgrammeOrigin(){
+ const value=$('programmeOrigin').value;
+ return Object.hasOwn(programmeOrigins,value)?value:'tv';
+}
+function updateProgrammeOriginHelp(){
+ $('programmeOriginHelp').textContent=programmeOrigins[selectedProgrammeOrigin()].help;
+}
+const programmeGroup=i=>['opening','musical'].includes(dailyMounts[i])?'music':demo[i];
+const programmeOwnKind=group=>['music','final'].includes(group)?group:'normal';
+function programmeRotationGroup(group,origin){return origin==='own'?programmeOwnKind(group):group;}
+function programmePanelBank(group,origin){
+ if(origin!=='own')return catalogueBank(group).filter(p=>origin==='any'||(origin==='tv'?!!p.source:!p.source));
+ return panelOwnBank(programmeOwnKind(group)).filter(p=>{
+   const kind=p[2]?.kind??'normal';
+   return kind===programmeOwnKind(group)&&
+     (group!=='word'||/^[\p{L}]+(?: +[\p{L}]+)?$/u.test(p[1].trim()));
+ }).map(([clue,phrase,data])=>({...data,clue,phrase}));
+}
+function programmeGamePanel(entry){
+ const panel=Array.isArray(entry)?[entry[0],entry[1]]:[entry.clue,entry.parts?.join(' ')??entry.phrase];
+ const lines=entry.lines??entry.manualLines;
+ return {panel,custom:entry.parts?{...entry,kind:'final',lines}:{lines,secret:entry.secret}};
+}
+function programmeSection(group,origin){
+ return 'programme:origin:'+origin+':'+programmeRotationGroup(group,origin);
+}
+function planProgramme(origin){
+ const banks=new Map(),needs=new Map();
+ for(let i=0;i<demo.length;i++){
+   const group=programmeRotationGroup(programmeGroup(i),origin);
+   if(!banks.has(group))banks.set(group,programmePanelBank(group,origin));
+   needs.set(group,(needs.get(group)??0)+1);
+ }
+ const draft={...read(panelRotationKey,{})},entries=[],used={};
+ for(const [group,needed] of needs){
+   const count=new Set(banks.get(group).map(panelEntryKey)).size;
+   if(count<needed){
+     const label=catalogueGroups[group]??group;
+     return {error:'Con «'+programmeOrigins[origin].label+'» faltan paneles de '+label+' ('+count+' de '+needed+' necesarios). Elige otro origen'+(origin==='own'?' o añade más en el editor':'')+'.'};
+   }
+ }
+ for(let i=0;i<demo.length;i++){
+   const group=programmeGroup(i),key=programmeRotationGroup(group,origin);
+   const cycle=panelCycleOpen(programmeSection(group,origin),banks.get(key),panelEntryKey,draft);
+   const seen=used[key]??=new Set(),entry=panelCycleDraw(cycle,{excluded:seen});
+   if(!entry)return {error:'No hay suficientes paneles distintos de '+catalogueGroups[key]+' en este origen.'};
+   seen.add(panelEntryKey(entry));entries.push({group,entry});
+ }
+ return {entries};
+}
+function consumeProgrammePanel({group,entry}){
+ const origin=dailyRun.origin,bank=programmePanelBank(group,origin),key=panelEntryKey(entry);
+ const cycle=panelCycleOpen(programmeSection(group,origin),bank);
+ panelCycleDraw(cycle,{allowed:new Set([key]),prefer:key});
+}
+function startProgramme(origin='tv',plan=null){
+ if(!Object.hasOwn(programmeOrigins,origin))origin='tv';
+ plan??=planProgramme(origin);
+ if(plan.error){appNotice(plan.error);return false;}
+ // Keep the 11 chosen panels in the save, but count them in the rotation
+ // only when the corresponding round is reached.
+ dailyRun={appId:appId(),taken:new Set(),awardsCash:{...referenceAwards},deck:shuffle(prizes),music:[],origin,panelPlan:plan.entries};
  seq=demo;index=0;game(demo[0]);hostQuote('greeting',S.message);programmeSnapshot();
+ return true;
 }
 function beginTiebreak(players,eligible){
- const item=eligible.length===2?panelCycleDraw(panelCycleOpen('programme:tiebreak',catalogueBank('word'))):null;
- game('pulsador',{panel:item,players,turn:eligible[0],tie:eligible});
+ if(!dailyRun?.panelPlan){
+   const item=eligible.length===2?panelCycleDraw(panelCycleOpen('programme:tiebreak',catalogueBank('word'))):null;
+   game('pulsador',{panel:item,players,turn:eligible[0],tie:eligible});return;
+ }
+ const origin=dailyRun.origin,word=eligible.length===2;
+ let pool=programmePanelBank(word?'word':'pulsador',origin);
+ if(!pool.length&&origin==='own')pool=programmePanelBank('normal','own');
+ // If the catalogue has changed in another tab, the already saved panel
+ // remains a last resort from the same origin. Never switch origins.
+ if(!pool.length)pool=dailyRun.panelPlan.filter(p=>p.group===(word?'normal':'pulsador')).map(p=>p.entry);
+ const cycle=panelCycleOpen('programme:origin:'+origin+':tie:'+(word?'word':'pulsador'),pool);
+ const excluded=new Set(dailyRun.panelPlan.map(p=>panelEntryKey(p.entry)));
+ const entry=panelCycleDraw(cycle,{excluded})??panelCycleDraw(cycle);
+ const {panel,custom}=programmeGamePanel(entry);
+ game('pulsador',{panel,custom,players,turn:eligible[0],tie:eligible});
 }
+
 function offerStarter(){
  const holder=S.players.findIndex((p,i)=>i!==S.turn&&p.tokens.includes('starter'));
  if(holder<0)return;
@@ -10460,11 +10553,6 @@ function catalogueBanksRows(group,changes=catalogueChanges()){
 }
 function catalogueBank(group){
  return catalogueBanksRows(group).map(r=>r.entry).filter(Boolean);
-}
-function missingProgrammeCategory(){
- const needed=new Set(demo.filter((_,i)=>!['opening','musical'].includes(dailyMounts[i])));
- needed.add('music');
- return [...needed].find(m=>!(m==='music'?musicGameBank():catalogueBank(m)).length);
 }
 function missingQuickCategory(key){
  const mode=key.startsWith('var-')?(key==='var-pick'?'normal':key.slice(4)):
@@ -11639,6 +11727,7 @@ function installApp(){
  for(const id of ['navBackSetup','navBackSettings','navBackEditor'])$(id).onclick=()=>{const el=$(id);$(el.dataset.appClose).close();};
  $('appBeginRound').onclick=appReleaseIntro;$('appIntroExit').onclick=appAskExit;
  $('appRoundIntro').addEventListener('cancel',e=>e.preventDefault());
+ $('programmeOrigin').onchange=()=>{updateProgrammeOriginHelp();$('setupHelp').textContent=appCanResume()?'El origen se aplica a un programa nuevo. Tu partida guardada conserva su origen.':'Once fases: apertura, paneles con rueda, pruebas rápidas, Bote y Gran Final.';};
  $('appPause').onclick=appPause;$('appKeepPlaying').onclick=appUnpause;$('appLeave').onclick=appAskExit;
  $('appSaveExit').onclick=appSavePanelExit;$('appDiscardExit').onclick=appDiscardPanelExit;
  $('appResumePanels').onclick=appResumePanel;

@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.61 · 2026-12-08
+- Selector «Origen» en Programa Completo, con «Solo de emisiones» como opción inicial. Respeta la fuente en todas las rondas, incluida la Gran Final y los desempates.
+- Avisa antes de empezar si no hay paneles suficientes en el origen elegido. Las partidas guardadas mantienen su selección.
+
 ## 1.60 · 2026-12-08
 - Quita el separador bajo «Volver» en Ajustes y en la configuración de Programa Completo, sin mover la cabecera.
 
