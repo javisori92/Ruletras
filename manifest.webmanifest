@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Ruletras",
+  "short_name": "Ruletras",
+  "description": "Concurso de letras y ruletas.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070e31",
+  "theme_color": "#070e31",
+  "icons": [
+    {"src": "icons/ruletras-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/ruletras-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

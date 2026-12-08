@@ -3,6 +3,11 @@
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ruletras, concurso de letras para PC, móvil y tablet.">
 <meta name="theme-color" content="#070e31">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/ruletras-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/ruletras-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ruletras">
 <title>Ruletras · Edición diaria</title>
 <style id="ruletras-css">
 /* ── Base, plató y pantallas de la aplicación ── */
@@ -1427,6 +1432,14 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
 }
 @media(max-width:390px){#seriesRows .series-row{grid-template-columns:minmax(0,1fr)}}
 
+/* Aviso de instalación: solo en el menú, sin desplazar la partida. */
+#installNotice{position:fixed;z-index:90;inset:auto max(12px,env(safe-area-inset-right)) max(12px,calc(env(safe-area-inset-bottom) + 8px)) max(12px,env(safe-area-inset-left));width:auto;max-width:440px;margin-inline:auto;display:grid;grid-template-columns:42px minmax(0,1fr) 44px;align-items:start;gap:10px;padding:12px;background:linear-gradient(145deg,#172e62,#0b163c);border:1px solid #8cc9ff;border-radius:17px;color:#f5fbff;box-shadow:0 10px 40px #010619cf;text-align:left}
+#installNotice img{width:42px;height:42px;border-radius:10px}
+#installNotice strong{display:block;color:#ffeb9e;line-height:1.2}
+#installNotice p{margin:4px 0 8px;color:#d9e8ff;font-size:.88rem;line-height:1.35}
+#installNotice button{min-height:44px}
+#installDismiss{padding:0;background:#0e2048;font-size:1.2rem}
+#installHow{grid-column:2/-1;margin:0;padding-left:1.2em;color:#e3efff;font-size:.89rem;line-height:1.5}
 </style>
 
 </head>
@@ -1526,7 +1539,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.43">
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.44">
  <header class="app-top"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i>Ru<span>letras</span></button><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
@@ -1559,7 +1572,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </section>
- <footer class="app-footer"><span>Ruletras · v1.43</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.44</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -10828,4 +10841,64 @@ if(document.fonts?.load){
   }).catch(()=>{});
 }
 
-</script></body></html>
+</script>
+<aside id="installNotice" aria-labelledby="installTitle" hidden>
+ <img src="./icons/ruletras-180.png" alt="" width="42" height="42" loading="lazy">
+ <div><strong id="installTitle" role="status">¿Añadir Ruletras a la pantalla de inicio?</strong>
+ <p>Ábrelo como una app, sin la barra del navegador.</p>
+ <button type="button" class="app-primary" id="installOpen" aria-controls="installHow" aria-expanded="false">Añadir</button></div>
+ <button type="button" id="installDismiss" aria-label="Cerrar aviso de instalación">×</button>
+ <ol id="installHow" hidden></ol>
+</aside>
+<script>
+(()=>{
+ if(!/^https?:$/.test(location.protocol))return;
+ const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const android=/Android/i.test(navigator.userAgent)||navigator.userAgentData?.platform==='Android';
+ if(!ios&&!android)return;
+ const shell=matchMedia('(display-mode: standalone)');
+ if(shell.matches||navigator.standalone===true)return;
+ const notice=document.getElementById('installNotice');
+ const open=document.getElementById('installOpen');
+ const dismiss=document.getElementById('installDismiss');
+ const steps=document.getElementById('installHow');
+ const key='ruletras:install-notice-until';
+ let deferred=null,closed=false,ready=false,busy=false;
+ const snoozed=()=>{try{return Number(localStorage.getItem(key))>Date.now();}catch{return false;}};
+ const render=()=>{
+   notice.hidden=!ready||closed||busy||shell.matches||navigator.standalone===true||snoozed()||
+     document.body.dataset.appView!=='home'||!!document.querySelector('dialog[open]');
+   if(notice.hidden){steps.hidden=true;open.setAttribute('aria-expanded','false');}
+ };
+ const hide=(days=7)=>{
+   closed=true;
+   try{localStorage.setItem(key,String(Date.now()+days*864e5));}catch{}
+   render();
+ };
+ const howTo=()=>{
+   steps.replaceChildren();
+   const list=ios?[/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent)?'Si no aparece la opción en este navegador, abre el enlace en Safari.':'En Safari, toca Compartir.', 'Elige «Añadir a pantalla de inicio».','Si aparece «Abrir como app web», actívalo y toca «Añadir».']:
+     ['Abre el menú ⋮ del navegador.','Elige «Instalar aplicación» o «Añadir a pantalla de inicio».','Confirma para guardar Ruletras.'];
+   for(const line of list){const li=document.createElement('li');li.textContent=line;steps.append(li);}
+   steps.hidden=false;open.setAttribute('aria-expanded','true');
+ };
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+ window.addEventListener('appinstalled',()=>hide(30));
+ shell.addEventListener?.('change',render);
+ dismiss.addEventListener('click',()=>hide());
+ open.addEventListener('click',async()=>{
+   if(!deferred){if(steps.hidden)howTo();else{steps.hidden=true;open.setAttribute('aria-expanded','false');}return;}
+   const prompt=deferred;deferred=null;busy=true;render();
+   try{
+     await prompt.prompt();
+     const choice=await prompt.userChoice;
+     hide(choice?.outcome==='accepted'?30:7);
+   }catch{busy=false;render();if(!notice.hidden)howTo();}
+   finally{busy=false;render();}
+ });
+ const ob=new MutationObserver(render);
+ ob.observe(document.body,{attributes:true,subtree:true,attributeFilter:['data-app-view','open']});
+ setTimeout(()=>{ready=true;render();},850);
+})();
+</script>
+</body></html>
