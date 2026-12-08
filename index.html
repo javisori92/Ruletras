@@ -1440,6 +1440,26 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
 #installNotice button{min-height:44px}
 #installDismiss{padding:0;background:#0e2048;font-size:1.2rem}
 #installHow{grid-column:2/-1;margin:0;padding-left:1.2em;color:#e3efff;font-size:.89rem;line-height:1.5}
+/* Plató en móvil: atriles estables y un único mando para el ritmo de la IA. */
+.ai-pace-row{display:none}
+@media(max-width:860px){
+ body[data-app-view="game"] .host-band #mobileStatus{
+   block-size:3lh;min-height:0;display:flex;flex-direction:column;
+   overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;overflow-wrap:anywhere
+ }
+ #hostLine:not([hidden]){margin-block:auto;flex:none}
+ body[data-app-view="game"] .app-host-labels{min-block-size:1.04rem}
+ body[data-app-view="game"] .ai-pace-row:not([hidden]){
+   order:5;display:flex;justify-content:flex-end;align-items:center;margin-block:0
+ }
+ #aiSpeedToggle{min-inline-size:48px;min-block-size:36px;padding:3px 11px;border-color:#a9c7ff;color:#e5f1ff;font-size:1rem;font-weight:950}
+ #aiSpeedToggle[aria-pressed="true"]{background:linear-gradient(#fff0aa,#f3bd43);border-color:#ffe7a0;color:#141f39}
+ body[data-ai-wheel="1"] .wheeldeck{order:6;margin-block-start:auto}
+ body[data-ai-wheel="1"] main:has(.ai-pace-row:not([hidden])) .ai-pace-row{margin-block-start:auto}
+ body[data-ai-wheel="1"] main:has(.ai-pace-row:not([hidden])) .wheeldeck{margin-block-start:0}
+ body[data-ai-wheel="1"] #wheel{pointer-events:none;touch-action:auto;cursor:default}
+ body[data-ai-wheel="1"] .mobile-wheel-tools{justify-content:center;padding-block:0}
+}
 </style>
 
 </head>
@@ -1539,7 +1559,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.44">
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.45">
  <header class="app-top"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i>Ru<span>letras</span></button><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
@@ -1572,7 +1592,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </section>
- <footer class="app-footer"><span>Ruletras · v1.44</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.45</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -1585,6 +1605,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <section class="host-band" aria-label="Presentador"><div class="host-copy"><div class="app-host-labels"><span id="hostTag" class="host-tag">Presentador</span><span id="appActionCue" hidden></span></div><div id="mobileStatus" class="status mobile-status" tabindex="0" role="status" aria-live="polite"><span id="hostLine" hidden></span></div></div><div class="ai-bubble ai-final-voice" id="aiFinalVoice" hidden><span></span></div></section>
 <div id="aiCaptions" role="status" aria-live="polite" aria-atomic="true"></div>
 <section class="podiums" id="podiums" aria-label="Atriles"></section>
+<div id="aiPaceRow" class="ai-pace-row" hidden><button id="aiSpeedToggle" type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div>
 <section class="deck"><div id="mobileResult"></div><p class="status" id="status" hidden></p><div class="actions">
 <button class="primary" id="spin">Girar</button><button id="buy">Vocal · 50 €</button><button id="solve">Resolver</button><button id="mic" class="voice" aria-pressed="false">Micro</button><button id="reveal" type="button" hidden>Destapar todas</button><button id="accept">Aceptar Exprés</button><button id="reject">Seguir normal</button><button id="next" type="button" class="primary">Siguiente ronda</button><button id="postRecords" type="button" hidden>Récords</button><button id="postPanels" type="button" hidden>Volver a Paneles</button><button id="postHome" type="button" hidden>Menú principal</button>
 </div><div class="keys" id="keys" aria-label="Teclado de letras"></div><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final · separa las respuestas con comas</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe las respuestas"><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" id="finalMic" class="voice" aria-pressed="false">Micro</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
@@ -5208,6 +5229,22 @@ const spinSense=()=>spinSign()===1?'horario':'antihorario';
 const spinGesture=()=>mobile.matches?
  (spinSign()===1?'de izquierda a derecha':'de derecha a izquierda'):
  (spinSign()===1?'de abajo arriba':'de arriba abajo');
+function aiHasTurn(){
+ return !!S&&who().ai&&!S.end&&!['buzzRun','buzzIntro','cronoIntro','roundStart','finalIntro'].includes(S.state);
+}
+const aiPaceKey='ruletras:ai-double-speed';
+let aiDoubleSpeed=read(aiPaceKey,false)===true;
+function aiRate(){return aiDoubleSpeed&&!opts.tts&&mobile.matches&&aiHasTurn()?2:1;}
+function aiDelayMs(ms){return Math.round(ms/aiRate());}
+function syncAISpeedControl(){
+ const row=$('aiPaceRow'), button=$('aiSpeedToggle');
+ row.hidden=!(mobile.matches&&aiHasTurn()&&!opts.tts);
+ button.setAttribute('aria-pressed',String(aiDoubleSpeed));
+}
+$('aiSpeedToggle').onclick=()=>{
+ if(!mobile.matches||!aiHasTurn()||opts.tts)return;
+ aiDoubleSpeed=!aiDoubleSpeed;save(aiPaceKey,aiDoubleSpeed);syncAISpeedControl();
+};
 function autoPace(){return {pausado:1,normal:.85,agil:.70}[opts.autoSpeed]??1}
 function automaticSpin(speed,isAI=false){return spin(spinSign()*speed,isAI,true)}
 const osReduction=matchMedia('(prefers-reduced-motion: reduce)');
@@ -5325,16 +5362,20 @@ function speakHost(words,options){
  if(beat)lastSpoken=words;
  return beat;
 }
-function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=conversationGap,hold=0}={}){
+function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=conversationGap,hold=0,rival=false}={}){
  const current=S,id=version,start=performance.now(),earliest=start+delay;
+ let previous=start,elapsed=0;
  const hard=current.deadline?Math.max(start,current.deadline-margin):Infinity;
  const poll=()=>{
    if(current!==S||version!==id)return;
    const now=performance.now(),validBeat=opts.tts&&beat?.game===current;
    const speaking=validBeat&&!beat.ended&&now<beat.limit;
    const voiceAt=validBeat?(beat.ended?beat.endAt+gap:beat.limit):0;
-   const left=Math.min(hard-now,Math.max(earliest,voiceAt)+hold-now);
-   if(left>0){setTimer(setTimeout(poll,Math.max(1,speaking?Math.min(90,left):left)));return;}
+   const accelerated=rival&&mobile.matches&&!opts.tts&&aiHasTurn(),rate=accelerated?aiRate():1;
+   elapsed+=Math.max(0,now-previous)*rate;previous=now;
+   const remaining=accelerated?(delay+hold-elapsed)/rate:Math.max(earliest,voiceAt)+hold-now;
+   const left=Math.min(hard-now,remaining);
+   if(left>0){setTimer(setTimeout(poll,Math.max(1,accelerated?Math.min(75,left):speaking?Math.min(90,left):left)));return;}
    action();
  };
  poll();
@@ -5658,7 +5699,9 @@ function fitMobileWheel(){
  const top=railBottom+window.scrollY
    +(parseFloat(getComputedStyle(rail).marginBottom)||0)
    +(parseFloat(getComputedStyle(deck.closest('main')).rowGap)||0);
- const controls=deck.querySelector('.mobile-wheel-tools').getBoundingClientRect().height;
+ const speedRow=$('aiPaceRow');
+ const controls=deck.querySelector('.mobile-wheel-tools').getBoundingClientRect().height+
+   (speedRow.hidden?0:speedRow.getBoundingClientRect().height+(parseFloat(getComputedStyle(deck.closest('main')).rowGap)||0));
  const room=(document.documentElement.clientHeight||window.innerHeight)-top-controls
    -(parseFloat(getComputedStyle(deck).paddingBottom)||0)-deck.clientTop;
  deck.style.setProperty('--wheel-room',Math.max(80,Math.floor(room))+'px');
@@ -5694,7 +5737,8 @@ function render(){
  const ceremony=prizeCeremony(), reviewingCar=showCarWheel(), finalResults=finalResultsView();
  const recap=S.state==='finalIntro';
  const spoken=visibleAI();
- const aiDriving=who().ai&&!S.end&&!['buzzRun','buzzIntro','cronoIntro','roundStart'].includes(S.state);
+ const aiDriving=aiHasTurn();
+ syncAISpeedControl();
  document.body.dataset.aiDriving=aiDriving?'1':'0';
  document.body.dataset.prizeShow=ceremony?(reviewingCar?'wheel':'card'):'';
  $('pickedMarker').toggleAttribute('hidden',!reviewingCar);
@@ -5705,13 +5749,16 @@ function render(){
    $('wheel').setAttribute('aria-label','Rueda de premios completa. Flecha roja: sobre '+(S.envelopeIndex+1)+'. Flecha azul: sobre del coche, '+(S.carEnvelopeIndex+1)+'.');
  }else $('wheel').setAttribute('aria-label',finalResults?'Ruleta principal en reposo':aiDriving?'Ruleta':handsOn?'Ruleta, arrastra desde el borde para girar':'Rueda, arrastra desde el borde o usa Girar');
  const prizeWheel=S.mode==='final'&&['envelope','spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state);
- const showWheel=reviewingCar||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state)||(!aiDriving&&S.wheelOpen&&canSpin());
+ const watchMain=mobile.matches&&aiDriving&&S.mode!=='final'&&!pruebaIsMode();
+ const showWheel=watchMain||reviewingCar||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state)||(!aiDriving&&S.wheelOpen&&canSpin());
+ document.body.dataset.aiWheel=watchMain?'1':'0';
+ $('mobileHint').hidden=watchMain&&!['spinning','landshow','braking'].includes(S.state);
   document.body.dataset.dockState=S.state;
   document.body.dataset.landscapeDock=showsKeys()?'keys':'actions';
   const vowelPicking=S.state==='vowel';
   const finalPicking=S.state==='finalPick',finalVowels=finalPicking&&finalLeft().c===0;
   document.body.dataset.finalPick=finalPicking?(finalVowels?'vowels':'consonants'):'';
-  document.body.dataset.dockMode=aiDriving&&!showWheel?'ai-watch':vowelPicking?'vowels':!showWheel&&!showsKeys()?'decisions':'interaction';
+  document.body.dataset.dockMode=aiDriving&&(!showWheel||watchMain)?'ai-watch':vowelPicking?'vowels':!showWheel&&!showsKeys()?'decisions':'interaction';
   $('leaveWheel').disabled=aiDriving||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state);
   $('autoSpin').disabled=!canSpin()||who().ai;
   $('mobileHint').textContent=S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
@@ -6344,10 +6391,11 @@ function mainDisplayClock(duration,handoff){
 function mainWheelMotion(start,direction,initial,finish){
  const path=mainLandingPlan(start,direction,initial);
  const id=version,t0=performance.now(), quiet=reduce.matches, clock=mainDisplayClock(path.duration,path.handoff);
- let prior=start,priorAt=t0,releasedAt=-Infinity,lastSound=-Infinity;
+ let prior=start,priorAt=t0,releasedAt=-Infinity,lastSound=-Infinity,previousFrame=t0,elapsed=0;
  function frame(now){
    if(id!==version)return;
-   const elapsed=Math.max(0,(now-t0)/1000);
+   elapsed+=Math.max(0,(now-previousFrame)/1000)*aiRate();
+   previousFrame=now;
    const t=quiet?Math.min(path.duration,elapsed*path.duration/.16):clock.at(elapsed);
    let q;
    if(t<path.handoff)q=path.coast(t);
@@ -6373,10 +6421,12 @@ function mainWheelMotion(start,direction,initial,finish){
 function pawlCoast(model,start,direction,distance,duration,drag,finish,quiet){
  const id=version,t0=performance.now();
  if(model===prizePawl)prizePawlDirection=direction;
- let prior=start,priorAt=t0,releasedAt=-Infinity,lastSound=-Infinity;
+ let prior=start,priorAt=t0,releasedAt=-Infinity,lastSound=-Infinity,previousFrame=t0,elapsed=0;
  function frame(now){
    if(id!==version)return;
-   const x=Math.max(0,Math.min(1,(now-t0)/duration));
+   elapsed+=Math.max(0,now-previousFrame)*aiRate();
+   previousFrame=now;
+   const x=Math.max(0,Math.min(1,elapsed/duration));
    rot=start+direction*distance*wheelCoastFraction(x,drag);
    const ratio=model.released(prior,rot,direction);
    if(ratio!==null){
@@ -6422,7 +6472,7 @@ function spin(velocity,isAI=false,automatic=false){
   S.state='landshow';S.landOutcome=outcome;
   lastPicked=outcome.type==='envelope'?'Sobre '+(outcome.i+1):outcome.label;
   say('Ha salido: '+lastPicked+'.');render();
-  settleTimer=setTimeout(()=>{if(id===version&&S.state==='landshow')land(outcome);},Math.max(readingLeft(),Math.round((automatic?1150:950)*autoPace())));
+  settleTimer=setTimeout(()=>{if(id===version&&S.state==='landshow')land(outcome);},aiDelayMs(Math.max(readingLeft(),Math.round((automatic?1150:950)*autoPace()))));
  };
  if(small)wheelMotion(start,direction,plan.distance,reduce.matches?160:plan.duration,plan.drag,finish,{quiet:reduce.matches});
  else mainWheelMotion(start,direction,plan.initial,finish);
@@ -6600,10 +6650,10 @@ function scheduleAIReveal(){
    revealTimer=setTimeout(()=>{
      if(!active())return;
      showTile(id,true);
-     if(active())revealTimer=setTimeout(step,gap);
-   },touch);
+     if(active())revealTimer=setTimeout(step,aiDelayMs(gap));
+   },aiDelayMs(touch));
  }
- revealTimer=setTimeout(step,express?lead:Math.max(lead,Math.min(1250,readingLeft())));
+ revealTimer=setTimeout(step,aiDelayMs(express?lead:Math.max(lead,Math.min(1250,readingLeft()))));
 }
 function cancelReveal(){
  clearTimeout(revealTimer);revealTimer=0;
@@ -7460,7 +7510,7 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
  }
  const pace=Math.round(Math.min(2800,Math.max(800,text.length*31))*Math.max(.80,autoPace()));
  queueConversation(t=>{aiTimer=t;},snapshot.advance,line?Math.min(pace,promptResult?420:700):pace+(promptResult?0:conversationGap),
-   {margin:170,beat:line,gap:promptResult?60:conversationGap,hold:promptResult?0:contestantCaptionHold});
+   {rival:true,margin:170,beat:line,gap:promptResult?60:conversationGap,hold:promptResult?0:contestantCaptionHold});
 }
 mobile.addEventListener?.('change',()=>{if(S)render();});
 function maybeAI(){
@@ -7476,7 +7526,7 @@ function maybeAI(){
      if(v!==version||S.end||S.state!==follow.state||S.turn!==follow.owner)return;
      aiFollowup=null;
      hostQuote(follow.key);render();maybeAI();
-   },Math.max(200,readingLeft()));
+   },Math.max(200,readingLeft()),{rival:true});
    return;
  }
  aiFollowup=null;
@@ -7525,7 +7575,7 @@ function maybeAI(){
    }
    if(canSpin()){contestantSays('Tiro.',()=>automaticSpin(14.6+Math.random()*12,true));return}
    contestantSays('Paso.',()=>{personaLog('P');lose('Pasa el turno.');});
- },contestantReplyDelay(think,handoff),{margin:950,gap:contestantReplyGap});
+ },contestantReplyDelay(think,handoff),{rival:true,margin:950,gap:contestantReplyGap});
 }
 let voicePrompt=null,voiceFinish=null,enforceVoiceArrival=false;
 const voiceGrace=()=>!!((speech||handsRec)&&voiceFinish&&voiceFinish.context.game===S&&voiceFinish.context.turn===S.turn&&voiceFinish.context.state===S.state&&voiceFinish.at<S.deadline&&performance.now()-voiceFinish.at<=1400);
@@ -8233,7 +8283,7 @@ function installHandsVoice(){
  });
  addEventListener('pagehide',()=>{if(handsOn)handsStop();});
 }
-for(const k of Object.keys(opts))if($(k)){$(k).checked=!!opts[k];$(k).addEventListener('change',()=>{opts[k]=$(k).checked;save('ruletras:options',opts);if(k==='tts'&&!opts[k]){releaseAudioDuck();if(voiceBeat){voiceBeat.ended=true;voiceBeat.endAt=0;}window.speechSynthesis?.cancel();}if(k==='tts')updateNarrationVoice();if(k==='sfx'){unlock();refreshAudioMix();}if(k==='musicEnabled')refreshAudioMix();});}
+for(const k of Object.keys(opts))if($(k)){$(k).checked=!!opts[k];$(k).addEventListener('change',()=>{opts[k]=$(k).checked;save('ruletras:options',opts);if(k==='tts'&&!opts[k]){releaseAudioDuck();if(voiceBeat){voiceBeat.ended=true;voiceBeat.endAt=0;}window.speechSynthesis?.cancel();}if(k==='tts'){updateNarrationVoice();syncAISpeedControl();}if(k==='sfx'){unlock();refreshAudioMix();}if(k==='musicEnabled')refreshAudioMix();});}
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(b)showTile(Number(b.dataset.cell));});
 $('keys').addEventListener('click',e=>{
  if(e.target.closest('#cancelVowel')){stopSpeech();cancelVowel();return}
@@ -8789,19 +8839,19 @@ function pruebaRequest(l,isAI=false){
  // Keep individual flips readable. Long batches tighten the spacing rather
  // than spending several seconds of shared clock on the same input.
  const normalStep=normalRevealPace().gap+normalRevealPace().touch;
- S.pending={auto:true,cronoStep:Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1))))};
+ S.pending={auto:true,cronoStep:aiDelayMs(Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1)))))};
  S.hot=new Set(matches.map(c=>c.id));
  const hit=handsOn?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
  // In voice mode the mark, flip and ping already confirm the hit. Save
  // the spoken cue for the next action so it needn't wait on two lines.
  if(handsOn)say(hit);else narrate(hit);
  // nextAt is the actual reveal time, so a saved Crono can resume mid-animation.
- S.prueba.nextAt=performance.now()+140;
+ S.prueba.nextAt=performance.now()+aiDelayMs(140);
  render();scheduleCronoReveal();return true;
 }
 function scheduleCronoReveal(){
  const round=version,owner=S.turn,pending=S.pending;
- const pace=normalRevealPace(),touch=pace.touch,step=pending?.cronoStep??pace.gap+touch;
+ const pace=normalRevealPace(),touch=aiDelayMs(pace.touch),step=pending?.cronoStep??aiDelayMs(pace.gap+pace.touch);
  const active=()=>round===version&&!S.end&&S.state==='cronoReveal'&&owner===S.turn&&pending===S.pending;
  clearTimeout(revealTimer);
  revealTimer=setTimeout(()=>{
@@ -8933,7 +8983,7 @@ function pruebaAI(){
    const l=aiGuess(choices);if(l){contestantSays(aiLetterLine(l),()=>pruebaRequest(l,true),{promptResult:true,advanceOnSpeechEnd:true});return}
    contestantSays('Paso.',()=>pruebaTurn('Pasa el turno.'),{advanceOnSpeechEnd:true});
  },voicedCrono?aiWait(330,640):contestantReplyDelay(state==='buzzSolve'?aiWait(1700,2900):aiWait(1450,2350)),
-   {margin:state==='buzzSolve'?1400:voicedCrono?350:900,gap:voicedCrono?65:contestantReplyGap});
+   {rival:true,margin:state==='buzzSolve'?1400:voicedCrono?350:900,gap:voicedCrono?65:contestantReplyGap});
  return true;
 }
 function pruebaRender(){

@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 1.45 · 2026-12-08
+- En móvil, la ruleta principal sigue visible abajo durante los turnos de la IA en las pruebas con ruleta.
+- Botón ×2 para los turnos de la IA, visible únicamente con la locución desactivada. Guarda su estado en el navegador; no acelera el reloj de las pruebas ni los turnos de las personas.
+- El presentador tiene tres líneas de altura fija en móvil para que no se muevan los atriles.
+
 ## 1.44 · 2026-12-08
 - Icono de pantalla de inicio inspirado en la ruleta del logotipo.
 - Aviso de instalación en el menú móvil, con instrucciones para iPhone y Android y opción de cerrarlo.
