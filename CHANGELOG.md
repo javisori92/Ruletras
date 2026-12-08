@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.50 · 2026-12-08
+- En móvil, el ×2 de la IA se coloca en el mismo hueco de la barra de la ruleta que «Giro automático», sin ocupar una fila entre la ruleta y los bocadillos. En las pruebas sin ruleta el mando sigue disponible.
+
 ## 1.49 · 2026-12-08
 - Se recupera en móvil la colocación de atriles de la v1.46, sin los anclajes introducidos en v1.47 y v1.48.
 - El presentador conserva sus tres líneas de altura fija, con el texto desde la primera.

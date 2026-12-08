@@ -1282,7 +1282,7 @@ body[data-dock-state="reveal"] .left > .deck > .actions:has(> #reveal:not([hidde
 /* ── Estados de la interfaz por voz ── */
 body[data-hands-play="1"] .left > .deck{display:none!important}
 body[data-hands-play="1"] .mobile-wheel-tools{justify-content:center}
-body[data-hands-play="1"] .mobile-wheel-tools > button{display:none!important}
+body[data-hands-play="1"] .mobile-wheel-tools > :is(#leaveWheel,#autoSpin){display:none!important}
 @media(max-width:860px){
  body[data-hands-play="1"] main .podiums{margin-block:auto}
  body[data-hands-play="1"] .wheeldeck{margin-block-start:0}
@@ -1452,11 +1452,14 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
  body[data-app-view="game"] .ai-pace-row:not([hidden]){
    order:5;display:flex;justify-content:flex-end;align-items:center;margin-block:0
  }
- #aiSpeedToggle{min-inline-size:48px;min-block-size:36px;padding:3px 11px;border-color:#a9c7ff;color:#e5f1ff;font-size:1rem;font-weight:950}
- #aiSpeedToggle[aria-pressed="true"]{background:linear-gradient(#fff0aa,#f3bd43);border-color:#ffe7a0;color:#141f39}
+ :is(#aiSpeedToggle,#aiSpeedFallback){min-inline-size:48px;min-block-size:36px;padding:3px 11px;border-color:#a9c7ff;color:#e5f1ff;font-size:1rem;font-weight:950}
+ :is(#aiSpeedToggle,#aiSpeedFallback)[aria-pressed="true"]{background:linear-gradient(#fff0aa,#f3bd43);border-color:#ffe7a0;color:#141f39}
  body[data-ai-wheel="1"] .wheeldeck{order:6;margin-block-start:auto}
- body[data-ai-wheel="1"] main:has(.ai-pace-row:not([hidden])) .ai-pace-row{margin-block-start:auto}
- body[data-ai-wheel="1"] main:has(.ai-pace-row:not([hidden])) .wheeldeck{margin-block-start:0}
+ .mobile-wheel-tools:has(#aiSpeedToggle:not([hidden])){
+   display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)
+ }
+ .mobile-wheel-tools #mobileHint{grid-column:2;grid-row:1}
+ .mobile-wheel-tools #aiSpeedToggle{grid-column:3;grid-row:1;justify-self:end}
  body[data-ai-wheel="1"] #wheel{pointer-events:none;touch-action:auto;cursor:default}
  body[data-ai-wheel="1"] .mobile-wheel-tools{justify-content:center;padding-block:0}
 }
@@ -1592,7 +1595,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.49">
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.50">
  <header class="app-top"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i>Ru<span>letras</span></button><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
@@ -1627,7 +1630,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </section>
- <footer class="app-footer"><span>Ruletras · v1.49</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.50</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -1640,12 +1643,12 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <section class="host-band" aria-label="Presentador"><div class="host-copy"><div class="app-host-labels"><span id="hostTag" class="host-tag">Presentador</span><span id="appActionCue" hidden></span></div><div id="mobileStatus" class="status mobile-status" tabindex="0" role="status" aria-live="polite"><span id="hostLine" hidden></span></div></div><div class="ai-bubble ai-final-voice" id="aiFinalVoice" hidden><span></span></div></section>
 <div id="aiCaptions" role="status" aria-live="polite" aria-atomic="true"></div>
 <section class="podiums" id="podiums" aria-label="Atriles"></section>
-<div id="aiPaceRow" class="ai-pace-row" hidden><button id="aiSpeedToggle" type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div>
+<div id="aiPaceRow" class="ai-pace-row" hidden><button id="aiSpeedFallback" type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div>
 <section class="deck"><div id="mobileResult"></div><p class="status" id="status" hidden></p><div class="actions">
 <button class="primary" id="spin">Girar</button><button id="buy">Vocal · 50 €</button><button id="solve">Resolver</button><button id="mic" class="voice" aria-pressed="false">Micro</button><button id="reveal" type="button" hidden>Destapar todas</button><button id="accept">Aceptar Exprés</button><button id="reject">Seguir normal</button><button id="next" type="button" class="primary">Siguiente ronda</button><button id="postRecords" type="button" hidden>Récords</button><button id="postPanels" type="button" hidden>Volver a Paneles</button><button id="postHome" type="button" hidden>Menú principal</button>
 </div><div class="keys" id="keys" aria-label="Teclado de letras"></div><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final · separa las respuestas con comas</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe las respuestas"><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" id="finalMic" class="voice" aria-pressed="false">Micro</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
 </div><aside class="right"><div class="app-round-progress" id="appRoundProgress" hidden aria-label="Progreso del programa"><small id="appRoundStep"></small><strong id="appRoundName"></strong></div><div class="quicktools"><label for="scenario">Ir a una prueba</label><select id="scenario"><option value="">Elegir panel</option><option value="normal">Panel normal</option><option value="oculta">Letra Oculta</option><option value="expres">Exprés · entrada directa</option><option value="bote">Bote · entrada directa</option><option value="final">Gran Final</option><optgroup label="Probar Ayuda Final"><option value="final-c">Gran Final · Consonante extra</option><option value="final-v">Gran Final · Vocal extra</option><option value="final-cv">Gran Final · Ambas ayudas</option></optgroup></select></div>
-<section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
+<section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button><button id="aiSpeedToggle" hidden type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
 </aside></main>
 <p class="foot">Ruletras · Euros ficticios. La locución utiliza la voz disponible en el dispositivo.</p><p id="appGameNote" role="status" hidden></p><span id="handsAria" class="hands-sr" role="status"></span>
 </div>
@@ -5272,14 +5275,17 @@ let aiDoubleSpeed=read(aiPaceKey,false)===true;
 function aiRate(){return aiDoubleSpeed&&!opts.tts&&mobile.matches&&aiHasTurn()?2:1;}
 function aiDelayMs(ms){return Math.round(ms/aiRate());}
 function syncAISpeedControl(){
- const row=$('aiPaceRow'), button=$('aiSpeedToggle');
- row.hidden=!(mobile.matches&&aiHasTurn()&&!opts.tts);
- button.setAttribute('aria-pressed',String(aiDoubleSpeed));
+ const eligible=mobile.matches&&aiHasTurn()&&!opts.tts;
+ const onWheel=eligible&&document.body.dataset.wheelView==='wheel'&&!pruebaIsMode();
+ $('aiSpeedToggle').hidden=!onWheel;
+ $('aiPaceRow').hidden=!eligible||onWheel;
+ for(const id of ['aiSpeedToggle','aiSpeedFallback'])$(id).setAttribute('aria-pressed',String(aiDoubleSpeed));
 }
-$('aiSpeedToggle').onclick=()=>{
+function toggleAISpeed(){
  if(!mobile.matches||!aiHasTurn()||opts.tts)return;
  aiDoubleSpeed=!aiDoubleSpeed;save(aiPaceKey,aiDoubleSpeed);syncAISpeedControl();
-};
+}
+$('aiSpeedToggle').onclick=$('aiSpeedFallback').onclick=toggleAISpeed;
 function autoPace(){return {pausado:1,normal:.85,agil:.70}[opts.autoSpeed]??1}
 function automaticSpin(speed,isAI=false){return spin(spinSign()*speed,isAI,true)}
 const osReduction=matchMedia('(prefers-reduced-motion: reduce)');
@@ -5773,7 +5779,6 @@ function render(){
  const recap=S.state==='finalIntro';
  const spoken=visibleAI();
  const aiDriving=aiHasTurn();
- syncAISpeedControl();
  document.body.dataset.aiDriving=aiDriving?'1':'0';
  document.body.dataset.prizeShow=ceremony?(reviewingCar?'wheel':'card'):'';
  $('pickedMarker').toggleAttribute('hidden',!reviewingCar);
@@ -5798,6 +5803,7 @@ function render(){
   $('autoSpin').disabled=!canSpin()||who().ai;
   $('mobileHint').textContent=S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
   document.body.dataset.wheelView=showWheel?'wheel':'letters';
+  syncAISpeedControl();
   $('wheelbox').dataset.holding=S.state==='landshow'?'1':'0';
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
   $('phase').textContent=S.tie?'Desempate · '+(S.tie.length===2?'Palabra':'Velocidad'):(playingDaily()?'Panel de letras':phaseNames[S.mode]);
