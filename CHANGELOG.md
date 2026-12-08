@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.60 · 2026-12-08
+- Quita el separador bajo «Volver» en Ajustes y en la configuración de Programa Completo, sin mover la cabecera.
+
 ## 1.59 · 2026-12-08
 - «Retomar la partida» en Paneles usa el mismo amarillo que «Jugar Programa Completo».
 
