@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.66 · 2026-12-08
+- Panel normal ya no muestra «Configurar paneles». Conserva «Origen» y la configuración de jugadores; los filtros avanzados siguen en «Crear una serie».
+
 ## 1.65 · 2026-12-08
 - Se elimina la línea bajo «Volver» al configurar cualquier prueba en Paneles, sin cambiar la posición del botón.
 

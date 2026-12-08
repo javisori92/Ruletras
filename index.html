@@ -1719,8 +1719,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.65">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.65</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.66">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.66</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -9105,7 +9105,18 @@ $('setupForm').addEventListener('submit',e=>{
  const practiceOrigin=selectedPanelOrigin(),missing=special?missingQuickCategory(special,practiceOrigin):null;
  if(missing){$('setupHelp').textContent=quickOriginError(practiceOrigin,missing);$('setupHelp').setAttribute('role','status');return;}
  const series=programme||special?null:makeSeries();
- if(!programme&&!special&&!series){$('panelSeries').open=true;$('seriesError').scrollIntoView?.({block:'nearest'});return;}
+ if(!programme&&!special&&!series){
+   if(seriesSingle==='normal'&&$('panelSeries').hidden){
+     const help=$('panelOriginHelp');
+     help.setAttribute('role','status');
+     help.textContent=$('seriesError').textContent;
+     help.scrollIntoView?.({block:'nearest'});
+   }else{
+     $('panelSeries').open=true;
+     $('seriesError').scrollIntoView?.({block:'nearest'});
+   }
+   return;
+ }
  const launch=()=>{
    appSingleSeat=solo?configured:null;
    if(!solo){conf=configured;save('ruletras:config',conf);}
@@ -11435,8 +11446,11 @@ function appSetup(programme,mode=null,special=null){
    $('setupRounds').append(panelOptions);
  }else $('names').after(panelOptions);
  if(!programme)$('seriesFilter').value='';
- $('panelSeries').open=!programme&&!special;
- openSetup(programme);if(mixed)renderSeriesRows();appSyncSeatSetup();
+ panelOptions.open=!programme&&!special&&mode!=='normal';
+ openSetup(programme);
+ if(mode==='normal')panelOptions.hidden=true;
+ if(mixed)renderSeriesRows();
+ appSyncSeatSetup();
  $('appSetupVoice').checked=!!opts.tts;$('appSetupManual').checked=!!opts.manual;
  if(programme&&!appCanResume()){
    $('resumeProgramme').hidden=true;$('startGame').textContent='Jugar programa completo';
