@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.67 · 2026-12-08
+- Vuelve el separador de ancho completo de las cabeceras con navegación hacia atrás, sin recuperar la línea corta bajo «Volver».
+
 ## 1.66 · 2026-12-08
 - Panel normal ya no muestra «Configurar paneles». Conserva «Origen» y la configuración de jugadores; los filtros avanzados siguen en «Crear una serie».
 

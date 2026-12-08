@@ -1070,7 +1070,9 @@ body[data-app-input="spin"] #spin:not(:disabled),body[data-app-input="solve"] #s
 #seriesLimitInfo{color:#c3d4f7;font-size:.81rem}
 
 /* ── Navegación en pantallas estrechas ── */
-.app-page-head,.app-page-heading,.app-section-bar{display:contents}
+.app-page-heading{display:contents}
+.app-page-head,.app-section-bar{display:block;border-bottom:1px solid #6f8dcc66}
+.app-page-head{padding-block-end:8px}
 @media (max-width:860px), (pointer:coarse) and (max-width:1050px){
   /* Navigation fills the screen. Short decisions still use native dialogs. */
   body:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]) .app-hub{
@@ -1080,7 +1082,8 @@ body[data-app-input="spin"] #spin:not(:disabled),body[data-app-input="solve"] #s
     grid-template-rows:1fr;
   }
   body:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]) .app-hub>.app-top{display:none}
-  .app-hub>.app-page{padding-block-start:0}
+  .app-hub>.app-page{padding-block-start:0;padding-inline:0}
+  .app-hub>.app-page>.app-section-scroll{padding-inline:3px}
   .app-page-head,.app-section-bar{
     --section-top:max(8px,env(safe-area-inset-top));
     --section-pad:clamp(14px,4vw,27px);
@@ -1594,14 +1597,11 @@ body[data-app-view="setup"] #setupDlg[data-setup-kind="panels"][open]>#setupForm
     max-block-size:calc(100dvh - 2 * var(--setup-v-edge,16px) - 2px);
   }
 }
-/* Hide the divider below Volver without changing header spacing. */
-body[data-app-view="settings"] #settingsDlg[open] :is(.app-section-bar,.app-form-bar),
-body[data-app-view="setup"] #setupDlg[open] :is(.app-section-bar,.app-form-bar){
-  border-bottom-color:transparent;
-}
+/* Keep the full-width header divider, but not the short divider under Volver. */
+.app-section-bar>.app-form-bar{border-bottom-color:transparent}
 /* Keep editor navigation together, outside the mobile scrollport. */
 body[data-app-view="editor"] #editorDlg[open] .app-section-bar{
-  display:grid;grid-template-columns:auto minmax(0,1fr);border-bottom:0
+  display:grid;grid-template-columns:auto minmax(0,1fr)
 }
 #editorDlg .app-section-bar .app-form-bar{margin:0;padding:0;border:0}
 #editorDlg .app-section-bar .editor-tabs{grid-column:1/-1;margin:0;padding:0;border:0}
@@ -1719,8 +1719,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.66">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.66</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.67">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.67</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
