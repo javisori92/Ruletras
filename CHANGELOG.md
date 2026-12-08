@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.62 · 2026-12-08
+- Retira la barra inferior de la aplicación y el pie del plató. La versión sigue visible junto al logotipo del inicio.
+
 ## 1.61 · 2026-12-08
 - Selector «Origen» en Programa Completo, con «Solo de emisiones» como opción inicial. Respeta la fuente en todas las rondas, incluida la Gran Final y los desempates.
 - Avisa antes de empezar si no hay paneles suficientes en el origen elegido. Las partidas guardadas mantienen su selección.

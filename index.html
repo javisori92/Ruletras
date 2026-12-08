@@ -86,7 +86,6 @@ to{transform:none}}
 .quicktools label{font-size:.84rem;color:var(--muted);font-weight:750}
 .quicktools select{width:100%}
 select,input[type=text]{min-height:42px;width:100%;padding:7px 9px;background:#09163b;color:white;border:1px solid #6b8ebd;border-radius:8px}
-.foot{margin:12px 0 0;color:#b9c9ed;font-size:.76rem}
 dialog{background:#10214f;color:white;border:1px solid #7ab8ee;box-shadow:0 12px 70px #000b;border-radius:17px;width:min(93vw,550px);padding:17px;max-height:85dvh;overflow:auto}
 dialog::backdrop{background:#050a25bd}
 dialog h2{margin:0 0 7px;line-height:1.1}
@@ -156,7 +155,6 @@ nav button{font-size:clamp(.65rem,2.8vw,.86rem);min-height:32px;padding:.26rem .
 .quicktools{margin-top:0;gap:5px}
 .quicktools select{min-height:32px;font-size:.75rem;padding:3px 4px}
 .quicktools label{font-size:.73rem}
- .foot{display:none}
  body[data-wheel-view="letters"] .wheeldeck{display:none}
  body[data-wheel-view="letters"] #mobileResult:not(:empty){display:inline-block;font-size:.72rem;margin:0 0 4px;font-weight:850;color:#fff0a1}
  body[data-wheel-view="wheel"] #keys{display:none!important}
@@ -459,7 +457,7 @@ body[data-dock-state="carSpot"] .envelope-pick::after{outline-color:#fff;box-sha
 /* El disco sale del borde de la pantalla en escritorio, no de una tarjeta. */
 @media(min-width:861px){
  .shell{--desktop-edge:clamp(12px,3vw,40px);max-width:none;padding-inline-end:0}
- .shell > :is(header,nav,.foot){margin-inline-end:var(--desktop-edge)}
+ .shell > :is(header,nav){margin-inline-end:var(--desktop-edge)}
  /* La columna ocupa toda su pista: alinea con el menú sin mover la rueda. */
  main > .left{width:100%;justify-self:stretch}
  main > .right{container-type:inline-size}
@@ -495,7 +493,6 @@ body[data-dock-state="carSpot"] .envelope-pick::after{outline-color:#fff;box-sha
  }
  .shell > header{padding-block:clamp(5px,1.1dvh,17px)}
  .shell > nav{margin-block-end:clamp(5px,1.15dvh,12px)}
- .shell > .foot{display:none}
  .shell > main{min-height:0;align-items:stretch;column-gap:var(--main-gap)}
  main > .left{
    display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;gap:clamp(3px,.75dvh,9px);
@@ -811,7 +808,7 @@ body:not([data-app-view="game"]){overflow-y:auto;min-height:100dvh;height:auto}
 /* Stop browser pull-to-refresh at the viewport during play, without
    blocking scrolling inside the game or interfering with the wheel. */
 html[data-app-view="game"]{overscroll-behavior-y:none}
-.app-hub{max-width:1220px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));width:100%;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:22px}
+.app-hub{max-width:1220px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));width:100%;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;gap:22px}
 .app-hub > .app-top{display:flex;justify-content:space-between;align-items:center;min-height:50px;border-bottom:1px solid #809eff38;padding:0 0 12px}
 button#appBrand{display:flex;align-items:center;gap:0;min-height:44px;background:transparent;border:0;box-shadow:none;font-size:clamp(1.42rem,3vw,2rem);font-weight:950;letter-spacing:-.08em;padding:0;color:#f5fbff}
 .app-wordmark span{color:#ffe36e}
@@ -886,7 +883,6 @@ button.app-card:hover{border-color:#b5c9ff;background:linear-gradient(142deg,#2c
 .app-box > button{margin-top:12px}
 .app-more > div{display:flex;align-items:center;gap:10px}
 .app-more p,.app-box p{color:#b4c8ee;font-size:.85rem}
-.app-footer{display:flex;justify-content:space-between;gap:7px;align-self:end;color:#a2b9e8;font-size:.73rem;border-top:1px solid #7396ff36;padding-top:12px}
 .app-pop{width:min(calc(100vw - 22px),650px);background:linear-gradient(150deg,#18275a,#101a38);border-color:#8ba8ff;border-radius:20px;padding:clamp(14px,3.8vw,26px)}
 .app-pop::backdrop{background:#050a25d9;backdrop-filter:blur(4px)}
 .app-pop-banner{background:radial-gradient(ellipse at 85% 0,#7168db50,transparent 62%),#122143;border:1px solid #7493ef61;border-radius:15px;padding:clamp(13px,4vw,24px);margin-bottom:13px}
@@ -959,7 +955,6 @@ button.app-card:active{transform:translateY(1px)}
 .app-card small{color:#c6d5f5}
 button.app-primary{box-shadow:0 2px #ad792f,0 6px 20px #ffb82b24}
 button.app-primary:hover{filter:brightness(1.05)}
-.app-footer{color:var(--ui-muted);padding-top:12px}
 .app-page h1{line-height:1.04}
 .app-back{background:#15264e;border-color:var(--ui-line);border-radius:11px}
 .app-page .app-box,.app-page .app-more{background:#111e3c;box-shadow:0 8px 24px #040a2040}
@@ -1082,7 +1077,7 @@ body[data-app-input="spin"] #spin:not(:disabled),body[data-app-input="solve"] #s
     --section-gutter:clamp(14px,4vw,27px);
     padding-block-start:0;
     padding-inline:max(var(--section-gutter),env(safe-area-inset-left)) max(var(--section-gutter),env(safe-area-inset-right));
-    grid-template-rows:1fr auto;
+    grid-template-rows:1fr;
   }
   body:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]) .app-hub>.app-top{display:none}
   .app-hub>.app-page{padding-block-start:0}
@@ -1474,7 +1469,7 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
  body[data-app-view="home"]{overflow:hidden}
  body[data-app-view="home"] .app-hub{
    block-size:100vh;block-size:100dvh;min-block-size:0;
-   grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+   grid-template-rows:auto minmax(0,1fr);overflow:hidden;
    padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));
    gap:10px
  }
@@ -1488,11 +1483,9 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
    margin-inline:-4px;padding:4px 4px 10px;scroll-padding-block:6px;
    -webkit-overflow-scrolling:touch
  }
- body[data-app-view="home"] .app-footer{padding-block-start:7px}
 }
 @media(max-width:860px) and (max-height:500px){
  body[data-app-view="home"] .app-hub{gap:6px}
- body[data-app-view="home"] .app-footer{display:none}
  body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
  body[data-app-view="home"] #appHome .app-hero,
  body[data-app-view="home"] #appHome .app-hero:has(#appResume:not([hidden])){min-height:0}
@@ -1518,8 +1511,7 @@ html[data-ios-menu="1"][data-app-view="home"]{background-color:var(--bg)}
 .app-brand-lockup #appBrand > i{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%)}
 #appBrand .app-brand-title{color:inherit}
 .app-home-version{white-space:nowrap;font-size:.73rem;color:var(--ui-muted)}
-body:not([data-app-view="home"]) .app-home-version,
-body[data-app-view="home"] .app-hub > .app-footer{display:none}
+body:not([data-app-view="home"]) .app-home-version{display:none}
 body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
 
 /* Mobile section headers are outside the scrollport, not sticky rows
@@ -1529,7 +1521,7 @@ body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
   body:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]){overflow:hidden}
   body:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]) .app-hub{
     block-size:100vh;block-size:100dvh;min-block-size:0;
-    grid-template-rows:minmax(0,1fr) auto;overflow:hidden
+    grid-template-rows:minmax(0,1fr);overflow:hidden
   }
   .app-hub>.app-page:not([hidden]){
     display:grid;grid-template-rows:auto minmax(0,1fr);
@@ -1690,8 +1682,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.61">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.61</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.62">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.62</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1725,7 +1717,6 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </div></section>
- <footer class="app-footer"><span>Ruletras · v1.61</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -1745,7 +1736,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 </div><aside class="right"><div class="app-round-progress" id="appRoundProgress" hidden aria-label="Progreso del programa"><small id="appRoundStep"></small><strong id="appRoundName"></strong></div><div class="quicktools"><label for="scenario">Ir a una prueba</label><select id="scenario"><option value="">Elegir panel</option><option value="normal">Panel normal</option><option value="oculta">Letra Oculta</option><option value="expres">Exprés · entrada directa</option><option value="bote">Bote · entrada directa</option><option value="final">Gran Final</option><optgroup label="Probar Ayuda Final"><option value="final-c">Gran Final · Consonante extra</option><option value="final-v">Gran Final · Vocal extra</option><option value="final-cv">Gran Final · Ambas ayudas</option></optgroup></select></div>
 <section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button><button id="aiSpeedToggle" hidden type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
 </aside></main>
-<p class="foot">Ruletras · Euros ficticios. La locución utiliza la voz disponible en el dispositivo.</p><p id="appGameNote" role="status" hidden></p><span id="handsAria" class="hands-sr" role="status"></span>
+<p id="appGameNote" role="status" hidden></p><span id="handsAria" class="hands-sr" role="status"></span>
 </div>
 <dialog id="appRoundIntro" class="app-pop" aria-labelledby="appIntroTitle"><div class="app-pop-banner"><p class="app-eyebrow" id="appIntroKicker">EN EL PLATÓ</p><h2 id="appIntroTitle"></h2><p id="appIntroText"></p></div><div class="app-actions"><button type="button" class="app-primary" id="appBeginRound">Entrar al plató</button><button type="button" id="appIntroExit">Menú principal</button></div></dialog>
 <dialog id="appPauseDlg" class="app-pop" aria-labelledby="appPauseTitle"><div class="app-pop-banner"><p class="app-eyebrow">PAUSA</p><h2 id="appPauseTitle">Menú de pausa</h2><p id="appPauseHint">Vuelve al mismo turno cuando quieras.</p></div><div class="app-actions"><button id="appKeepPlaying" class="app-primary" type="button">Continuar</button><button id="appSaveExit" type="button">Guardar y salir</button><button id="appDiscardExit" type="button">Salir sin guardar</button><button id="appGameSettings" type="button" hidden>Ajustes</button><button id="appLeave" type="button" hidden>Salir al menú</button></div><p id="appPauseError" role="alert" hidden></p></dialog>
