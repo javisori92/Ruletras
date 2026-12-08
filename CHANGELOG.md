@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.58 · 2026-12-08
+- En Paneles, «Pausa» abre un menú centrado con Continuar, Guardar y salir y Salir sin guardar. La pausa detiene el reloj, las tiradas, las animaciones de juego y los turnos de la IA.
+- La partida guardada se puede retomar desde la parte superior de Paneles, en el mismo navegador. El guardado de Programa Completo no cambia.
+
 ## 1.57 · 2026-12-08
 - Añade 56 paneles verificados de la edición diurna de Antena 3 en la revisión del 8 de noviembre al 7 de diciembre: 22 normales, 12 Bote, 7 Letra Oculta, 5 Triple Velocidad, 4 Exprés, 4 Velocidad Musical, 1 Panel con pregunta y 1 Gran Final.
 - Las fichas conservan el enlace y la fecha de emisión. Siete paneles ya incluidos se han comprobado sin duplicarlos. Se retiran tres fichas anteriores de la edición nocturna.
