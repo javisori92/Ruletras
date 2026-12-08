@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.53 · 2026-12-08
+- El aviso de instalación vuelve a mostrarse flotante sobre el menú en iPhone, por encima de la zona reservada por iOS. Se conservan el fondo y el margen seguro del menú.
+
 ## 1.52 · 2026-12-08
 - En iPhone, el aviso de añadir a la pantalla de inicio se integra al final del menú en vez de taparlo. El fondo llega al borde inferior y el último botón se puede desplazar por encima de la zona reservada por iOS.
 
