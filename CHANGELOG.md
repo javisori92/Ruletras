@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.63 · 2026-12-08
+- En las configuraciones de Paneles, el botón de jugar y la cabecera quedan fuera de la zona de desplazamiento.
+- La lista móvil de Paneles ocupa el espacio hasta abajo sin reservar una franja fija; el último elemento respeta la zona segura del dispositivo.
+
 ## 1.62 · 2026-12-08
 - Retira la barra inferior de la aplicación y el pie del plató. La versión sigue visible junto al logotipo del inicio.
 
