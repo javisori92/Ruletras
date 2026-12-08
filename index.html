@@ -808,6 +808,9 @@ body[data-app-view="game"] .shell{visibility:visible}
 body[data-app-view="game"] .shell > nav{justify-content:space-between}
 body:not([data-app-view="game"]) #appResultAgain{display:none}
 body:not([data-app-view="game"]){overflow-y:auto;min-height:100dvh;height:auto}
+/* Stop browser pull-to-refresh at the viewport during play, without
+   blocking scrolling inside the game or interfering with the wheel. */
+html[data-app-view="game"]{overscroll-behavior-y:none}
 .app-hub{max-width:1220px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));width:100%;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;gap:22px}
 .app-hub > .app-top{display:flex;justify-content:space-between;align-items:center;min-height:50px;border-bottom:1px solid #809eff38;padding:0 0 12px}
 button#appBrand{display:flex;align-items:center;gap:0;min-height:44px;background:transparent;border:0;box-shadow:none;font-size:clamp(1.42rem,3vw,2rem);font-weight:950;letter-spacing:-.08em;padding:0;color:#f5fbff}
@@ -1496,6 +1499,16 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
  #appHome .app-hero-copy h1{font-size:clamp(1.05rem,3.8vw,1.5rem)}
  #appHome .app-hero-copy>p:not(.app-eyebrow,.app-resume-note){margin-block:4px 6px}
 }
+
+/* La versión se alinea con el logotipo sin cambiar de tipografía. */
+.app-brand-lockup{display:flex;align-items:baseline;gap:7px;min-inline-size:0}
+.app-brand-lockup #appBrand{position:relative;padding-inline-start:1.41em}
+.app-brand-lockup #appBrand > i{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%)}
+#appBrand .app-brand-title{color:inherit}
+.app-home-version{white-space:nowrap;font-size:.73rem;color:var(--ui-muted)}
+body:not([data-app-view="home"]) .app-home-version,
+body[data-app-view="home"] .app-hub > .app-footer{display:none}
+body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
 </style>
 
 </head>
@@ -1595,8 +1608,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.50">
- <header class="app-top"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i>Ru<span>letras</span></button><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.51">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.51</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1630,7 +1643,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </section>
- <footer class="app-footer"><span>Ruletras · v1.50</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.51</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
@@ -10424,6 +10437,7 @@ function appApplyBackup(data,{withSettings=false}={}){
 
 function appGo(view,focus=true){
  appView=view;document.body.dataset.appView=view;
+ document.documentElement.dataset.appView=view;
  for(const [id,route] of [['appHome','home'],['appPlayPage','panels'],['appRecordsPage','records'],['appDataPage','data']])$(id).hidden=route!==view;
  if(view!=='game'&&handsOn)handsStop();
  if(view==='home'){appRenderResume();drawHomeWheel();}

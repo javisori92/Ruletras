@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.51 · 2026-12-08
+- La versión se muestra junto a Ruletras, alineada con la base del texto; se retira la barra inferior de Inicio.
+- Se bloquea la recarga accidental al deslizar hacia abajo durante una partida, sin desactivar el desplazamiento ni el gesto de girar.
+
 ## 1.50 · 2026-12-08
 - En móvil, el ×2 de la IA se coloca en el mismo hueco de la barra de la ruleta que «Giro automático», sin ocupar una fila entre la ruleta y los bocadillos. En las pruebas sin ruleta el mando sigue disponible.
 
