@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.65 · 2026-12-08
+- Se elimina la línea bajo «Volver» al configurar cualquier prueba en Paneles, sin cambiar la posición del botón.
+
 ## 1.64 · 2026-12-08
 - «Origen» se muestra arriba en las configuraciones de Programa Completo y Paneles, con todos los paneles internos como última opción. Los entrenamientos también respetan el origen elegido al jugar o repetir.
 - «Practicar sin rivales» se integra en «Personas en este dispositivo», con separación antes del primer atril. Las pruebas que necesitan adversarios mantienen sus requisitos.

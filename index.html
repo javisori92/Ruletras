@@ -1594,9 +1594,9 @@ body[data-app-view="setup"] #setupDlg[data-setup-kind="panels"][open]>#setupForm
     max-block-size:calc(100dvh - 2 * var(--setup-v-edge,16px) - 2px);
   }
 }
-/* Remove only the two dividers in the requested navigation headers. */
+/* Hide the divider below Volver without changing header spacing. */
 body[data-app-view="settings"] #settingsDlg[open] :is(.app-section-bar,.app-form-bar),
-body[data-app-view="setup"] #setupDlg[data-setup-kind="programme"][open] :is(.app-section-bar,.app-form-bar){
+body[data-app-view="setup"] #setupDlg[open] :is(.app-section-bar,.app-form-bar){
   border-bottom-color:transparent;
 }
 /* Keep editor navigation together, outside the mobile scrollport. */
@@ -1719,8 +1719,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.64">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.64</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.65">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.65</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
