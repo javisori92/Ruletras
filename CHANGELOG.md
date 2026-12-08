@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.46 · 2026-12-08
+- En el menú principal móvil, la cabecera y el banner «¡Que gire la ruleta!» quedan fijos; Juego rápido y Herramientas se desplazan juntos por debajo. No cambia la vista de PC ni el plató.
+
 ## 1.45 · 2026-12-08
 - En móvil, la ruleta principal sigue visible abajo durante los turnos de la IA en las pruebas con ruleta.
 - Botón ×2 para los turnos de la IA, visible únicamente con la locución desactivada. Guarda su estado en el navegador; no acelera el reloj de las pruebas ni los turnos de las personas.

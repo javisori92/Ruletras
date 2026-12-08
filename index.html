@@ -1460,6 +1460,39 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
  body[data-ai-wheel="1"] #wheel{pointer-events:none;touch-action:auto;cursor:default}
  body[data-ai-wheel="1"] .mobile-wheel-tools{justify-content:center;padding-block:0}
 }
+
+/* En el inicio móvil, solo se desplaza la lista que queda bajo el banner. */
+.app-home-scroll{display:contents}
+@media(max-width:860px){
+ body[data-app-view="home"]{overflow:hidden}
+ body[data-app-view="home"] .app-hub{
+   block-size:100vh;block-size:100dvh;min-block-size:0;
+   grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;
+   padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom));
+   gap:10px
+ }
+ body[data-app-view="home"] #appHome{
+   min-block-size:0;align-self:stretch;
+   grid-template-rows:auto minmax(0,1fr)
+ }
+ #appHome .app-home-scroll{
+   display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:inherit;
+   min-block-size:0;overflow-y:auto;overscroll-behavior-y:contain;
+   margin-inline:-4px;padding:4px 4px 10px;scroll-padding-block:6px;
+   -webkit-overflow-scrolling:touch
+ }
+ body[data-app-view="home"] .app-footer{padding-block-start:7px}
+}
+@media(max-width:860px) and (max-height:500px){
+ body[data-app-view="home"] .app-hub{gap:6px}
+ body[data-app-view="home"] .app-footer{display:none}
+ body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
+ body[data-app-view="home"] #appHome .app-hero,
+ body[data-app-view="home"] #appHome .app-hero:has(#appResume:not([hidden])){min-height:0}
+ #appHome .app-hero-copy{padding-block:8px}
+ #appHome .app-hero-copy h1{font-size:clamp(1.05rem,3.8vw,1.5rem)}
+ #appHome .app-hero-copy>p:not(.app-eyebrow,.app-resume-note){margin-block:4px 6px}
+}
 </style>
 
 </head>
@@ -1559,7 +1592,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.45">
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.46">
  <header class="app-top"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i>Ru<span>letras</span></button><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
@@ -1568,6 +1601,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
    <div class="app-hero-copy"><p class="app-eyebrow"><i></i> CONCURSO DE LETRAS</p><h1 id="appHomeTitle" tabindex="-1">¡Que gire la ruleta!</h1><p class="app-hero-description">Tres jugadores, un panel y una Gran Final. 
 Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><button id="appResume" class="app-primary" type="button" aria-describedby="appResumeDetails" hidden>Continuar partida</button><button class="app-primary" id="appProgramme" type="button">Jugar Programa Completo</button></div><p class="app-resume-note" id="appResumeDetails" hidden></p></div>
   </section>
+  <div class="app-home-scroll" id="appHomeScroll">
   <section class="app-dashboard app-home-quick" aria-labelledby="appModesTitle"><div class="app-section-head"><p class="app-eyebrow">JUEGO RÁPIDO</p><h2 id="appModesTitle">Elige una prueba</h2></div>
    <div class="app-card-grid app-start-grid">
     <button class="app-card" id="appPanels" type="button"><span class="app-icon aqua app-stage-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false" aria-hidden="true"><path d="M7 10h34v5h5v18h-5v5H7v-5H2V15h5z" fill="#141b53" stroke="#edf9ff" stroke-width="1.8" stroke-linejoin="round"/><rect x="10" y="13" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="16" y="13" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="22" y="13" width="4.7" height="4.3" rx=".65" fill="#57bcff"/><rect x="28" y="13" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="34" y="13" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="5" y="19" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="11" y="19" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="17" y="19" width="4.7" height="4.3" rx=".65" fill="#edf9ff"/><rect x="23" y="19" width="4.7" height="4.3" rx=".65" fill="#edf9ff"/><rect x="29" y="19" width="4.7" height="4.3" rx=".65" fill="#edf9ff"/><rect x="35" y="19" width="4.7" height="4.3" rx=".65" fill="#57bcff"/><rect x="41" y="19" width="3" height="4.3" rx=".65" fill="#2975d9"/><rect x="5" y="25" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="11" y="25" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="17" y="25" width="4.7" height="4.3" rx=".65" fill="#57bcff"/><rect x="23" y="25" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="29" y="25" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="35" y="25" width="4.7" height="4.3" rx=".65" fill="#57bcff"/><rect x="41" y="25" width="3" height="4.3" rx=".65" fill="#2975d9"/><rect x="10" y="31" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="16" y="31" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="22" y="31" width="4.7" height="4.3" rx=".65" fill="#57bcff"/><rect x="28" y="31" width="4.7" height="4.3" rx=".65" fill="#2975d9"/><rect x="34" y="31" width="4.7" height="4.3" rx=".65" fill="#2975d9"/></svg></span><span><b>Paneles</b><small>Practica una prueba o configura una serie.</small></span><i aria-hidden="true">›</i></button>
@@ -1581,6 +1615,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
     <button class="app-card" id="appSettings" type="button" aria-labelledby="appSettingsName" aria-describedby="appSettingsDesc"><span class="app-icon aqua app-stage-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false" aria-hidden="true"><rect x="6" y="7" width="36" height="34" rx="5" fill="#132f60" stroke="#bbdfff" stroke-width="1.7"/><path d="M14 13v22m10-22v22m10-22v22" stroke="#7abaf2" stroke-width="2.3" stroke-linecap="round"/><rect x="10" y="19" width="8" height="5" rx="1.4" fill="#ffe17b" stroke="#fff1b1" stroke-width="1.2"/><rect x="20" y="27" width="8" height="5" rx="1.4" fill="#f672aa" stroke="#ffb5d3" stroke-width="1.2"/><rect x="30" y="15" width="8" height="5" rx="1.4" fill="#69ceff" stroke="#c1ecff" stroke-width="1.2"/></svg></span><span><b id="appSettingsName">Ajustes</b><small id="appSettingsDesc">Personaliza el sonido, los controles y la IA.</small></span><i aria-hidden="true">›</i></button>
    </div>
   </section>
+  </div>
  </main>
  <section class="app-page" id="appPlayPage" hidden>
   <header class="app-page-head"><button class="app-back" data-app-home type="button">‹ Menú principal</button><div class="app-page-heading"><p class="app-eyebrow">MODOS DE JUEGO</p><h1 tabindex="-1">Paneles</h1></div></header><p>Elige qué practicar o prepara una serie a tu gusto.</p>
@@ -1592,7 +1627,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
  </section>
- <footer class="app-footer"><span>Ruletras · v1.45</span><span>Juego local · Euros ficticios</span></footer>
+ <footer class="app-footer"><span>Ruletras · v1.46</span><span>Juego local · Euros ficticios</span></footer>
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
