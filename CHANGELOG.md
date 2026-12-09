@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.83 · 2026-12-09
+- Ajustes permite elegir 15, 20, 25 o 30 segundos por decisión y por consonante. El mismo reloj se aplica a las rondas normales con ruleta en Paneles, incluso en las rondas de una serie, sin cambiar Exprés, Gran Final ni las pruebas con su propio crono.
+
 ## 1.82 · 2026-12-09
 - En las rondas normales con ruleta de Programa Completo, los jugadores reales tienen 15 s para decidir y otros 15 s para pedir consonante. Ajustes incluye un ritmo relajado de 30 s. Los últimos cinco segundos aparecen arriba a la derecha del panel. Si acaba el tiempo, se pierde el turno, no el saldo.
 - El tiempo no corre con la ruleta abierta, durante el giro ni mientras el presentador habla o el micrófono se prepara. No se modifican Exprés, Gran Final ni las pruebas cronometradas.
