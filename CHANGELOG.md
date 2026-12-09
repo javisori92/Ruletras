@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.98 · 2026-12-09
+- La IA siempre acepta «Empiezo yo» cuando se le ofrece antes de la primera tirada. Si ya era su turno de abrir o la ronda no admite el gajo, lo conserva.
+- Al cambiar quién empieza, el presentador anuncia: «El turno era de [jugador]. Pero [jugador] utiliza Empiezo yo. Por lo tanto, turno de [jugador].»
+
 ## 1.97 · 2026-12-09
 - En Juego rápido, «Empiezo yo» y «Todas las vocales» tienen una sola copia entre todos los jugadores. Mientras estén en cualquier atril se reemplazan por dinero en la ruleta; gastarlos permite que vuelvan a aparecer. Las transferencias no crean copias y Programa Completo no cambia.
 

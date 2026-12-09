@@ -1767,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.97">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.97</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.98">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.98</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -8398,8 +8398,7 @@ function maybeAI(){
      queueConversation(t=>{aiTimer=t;},()=>{
        if(S!==round||S.starterOffer!==offer||appCurtain)return;
        if(document.querySelector('dialog[open]')){maybeAI();return;}
-       const use=S.mode==='bote'||Math.random()<.30;
-       startWheelRound(use?offer.owner:null,true);
+       startWheelRound(offer.owner,true);
      },Math.max(900,readingLeft()),{gap:180});
    }
    return;
@@ -10630,6 +10629,7 @@ function startWheelRound(i=null,isAI=false){
    const owner=S.starterOffer.owner;
    if(S.players[owner].ai!==isAI||(i!==null&&i!==owner))return false;
  }
+ const previous=who();
  if(i!==null){
    const p=S.players[i],j=p?.tokens.indexOf('starter')??-1;
    if(j<0||p.ai!==isAI)return false;
@@ -10637,16 +10637,18 @@ function startWheelRound(i=null,isAI=false){
  }
  if($('gajoDlg').open)$('gajoDlg').close();
  const directEntry=!!S.starterOffer&&S.direct;
- const before=i!==null?(isSoleHuman(who())?'Usas':seatAddress(who())+' usa')+' Empiezo yo.':'';
+ const nextName=seatAddress(who());
+ const before=i!==null&&previous!==who()?'El turno era de '+seatAddress(previous)+'. Pero '+nextName+' utiliza Empiezo yo. Por lo tanto, turno de '+nextName+'.':'';
  S.starterOffer=null;
  if(directEntry&&S.mode==='expres'){
    S.state='offer';
-   hostQuote('expressOffer',[before,turnCue(),'Exprés: aceptar o seguir con la rueda.'].filter(Boolean).join(' '),null,{before:true});
+   hostQuote('expressOffer',[before||turnCue(),'Exprés: aceptar o seguir con la rueda.'].filter(Boolean).join(' '),null,{before:true});
  }else if(directEntry&&S.mode==='bote'){
    S.state='consonant';S.stake='bote';lastPicked='Bote';
-   narrate([before,turnCue(),hostSpecialWedge('bote','Bote')].filter(Boolean).join(' '));
+   narrate([before||turnCue(),hostSpecialWedge('bote','Bote')].filter(Boolean).join(' '));
  }else{
-   S.state='action';announceTurn({opening:true,before});
+   S.state='action';
+   if(before)narrate(before);else announceTurn({opening:true});
  }
  render();maybeAI();return true;
 }
