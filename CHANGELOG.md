@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.78 · 2026-12-09
+- Primera pasada editorial amplia al catálogo propio: 543 fichas revisadas o ajustadas en once familias. Pistas escritas por separado en Palabra y Pregunta; reformulación de Letra Oculta y Exprés, pistas de Bote más precisas y correcciones en Normal, Crono, Pulsador, Decreciente, Gran Final y Enigmática.
+- Los paneles de emisiones y los paneles del jugador no cambian. Las ediciones locales de fichas de fábrica mantienen su asociación si cambia la solución. El material legado de Letra Traducida no se ha reintroducido ni reescrito.
+
 ## 1.77 · 2026-12-09
 - Modo voz recoge la solución tras «resolver» aunque el navegador omita el inicio de voz o devuelva varios fragmentos juntos. Fuera de las pruebas cronometradas permite confirmar, repetir o cancelar la transcripción sin abrir el teclado.
 - Cuando hay varias jugadas disponibles, el presentador pregunta «¿Qué quieres hacer ahora?» en lugar de sugerir comprar vocal.
