@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.76 · 2026-12-09
+- Al configurar una partida nueva en Paneles, Origen viene en «Solo de emisiones». Las demás opciones siguen disponibles, y las partidas guardadas mantienen su origen.
+
 ## 1.75 · 2026-12-09
 - El icono de Modo voz cambia de tamaño, color y halo según el nivel real de entrada cuando el navegador ofrece la señal al juego. Si no puede medirla, conserva la reacción sencilla al detectar voz. Respeta movimiento reducido.
 
