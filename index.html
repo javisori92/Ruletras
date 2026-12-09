@@ -1668,23 +1668,21 @@ body[data-app-view="editor"] #editorDlg[open] .app-section-bar{
  body[data-app-view="game"][data-crono-stage="true"] main > .right{display:none}
  body[data-app-view="game"][data-crono-stage="true"] main > .left{
    display:grid;grid-template-rows:repeat(4,auto);justify-items:center;justify-self:center;
-   width:min(100%,66vw,940px);gap:clamp(4px,.9dvh,10px)
+   width:min(100%,69vw,980px);gap:clamp(4px,.9dvh,10px)
  }
- body[data-app-view="game"][data-crono-stage="true"] .left > :is(.stage,.host-band){
-   width:min(100%,53vw,810px)
- }
+ body[data-app-view="game"][data-crono-stage="true"] .left > :is(.stage,.host-band,#podiums,.deck){width:100%}
  body[data-app-view="game"][data-crono-stage="true"] .left > .stage .frame{
-   height:clamp(112px,calc(46dvh - 76px),328px);
+   height:clamp(112px,calc(100dvh - 575px),332px);
    display:grid;place-items:center;container-type:size
  }
  body[data-app-view="game"][data-crono-stage="true"] .left > .stage .screen{
    width:min(100%,246.3087cqh)
  }
- body[data-app-view="game"][data-crono-stage="true"] .left > :is(#podiums,.deck){width:100%}
+ body[data-app-view="game"][data-crono-stage="true"] .left > #podiums{margin-block-start:clamp(5px,.9dvh,10px)}
  body[data-app-view="game"][data-crono-stage="true"] .left #podiums .podium-front{
-   max-height:clamp(48px,11dvh,88px)
+   max-height:clamp(48px,11dvh,92px)
  }
- body[data-app-view="game"][data-crono-stage="true"] .left #podiums[data-seats="1"] .podium{width:min(100%,270px)}
+ body[data-app-view="game"][data-crono-stage="true"] .left #podiums[data-seats="1"] .podium{width:min(100%,280px)}
 }
 </style>
 
@@ -1800,8 +1798,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.06">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.06</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.07">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.07</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>

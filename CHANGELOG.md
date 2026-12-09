@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.07 · 2026-12-09
+- En Panel con crono en PC, tablero y atriles quedan alineados al mismo ancho, con algo más de separación y un aumento moderado de tamaño en ventanas con espacio. Se conserva el centrado y no cambia la vista móvil.
+
 ## 2.06 · 2026-12-09
 - En Panel con crono en PC, el plató se centra en la ventana, con el panel algo más pequeño y los atriles más grandes. No cambia la vista táctil ni el resto de rondas.
 
