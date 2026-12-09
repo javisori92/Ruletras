@@ -1743,8 +1743,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.79">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.79</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.80">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.80</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -8346,7 +8346,7 @@ function dispatchHandsAction(act){
  if(act.cmd==='cancel'&&S.state==='vowel'){cancelVowel();return true;}
  if(act.cmd==='spin'&&handsOn&&canSpin()){
    if(!S.wheelOpen){S.wheelOpen=true;say('Gira la ruleta');render();return true;}
-   if(handsOn&&act.automatic){
+   if(act.automatic){
      if(opts.voiceAutoSpin){unlock();return automaticSpin(14+Math.random()*10);}
      voiceMessage('Desliza la ruleta para girarla. El giro automático por voz está desactivado.');
    }
@@ -8374,7 +8374,14 @@ function dispatchHandsAction(act){
 // Hands-free mode is an opt-in for the current match, never a saved preference.
 let handsOn=false,handsRec=null,handsTimer=0,handsStart=0,handsStartedAt=0,handsReadyAt=0,handsShortSessions=0,handsPending=null,handsContext=null;
 let handsConsentAccepted=false,handsPermission=null,handsNeedTap='',handsStream=null,handsMuted=false,handsEpoch=0,handsEpochAt=0,handsRetries=0;
-let handsWasListening=false,handsReturningFromAI=false;
+// An observed grant for the active match, not a stored browser permission.
+let handsWasListening=false;
+const handsPreviouslyAuthorized=()=>handsPermission?.state==='granted'||handsWasListening||!!handsLiveTrack();
+function handsRetryStart(){
+ if(!handsOn||!handsPreviouslyAuthorized()||handsPermission?.state==='denied'||handsRetries>=3)return false;
+ const delay=320*2**handsRetries++;
+ handsSuspend(true);handsReadyAt=gameNow()+delay;handsSetBadge('wait');handsPulse(delay);return true;
+}
 const handsSoftErrors=new Set(['no-speech','aborted']);
 const handsPlayStates=new Set(['roundStart','action','consonant','vowel','double','express','offer','guard','give','stealTarget','reveal','cronoIntro','cronoPick','cronoReveal','cronoDecision','buzzIntro','buzzRun','buzzSolve','envelope','envelopeTake','helpEnvelope','finalPick','finalSolve','question','prizeClosed','prizeDone','ended']);
 const handsSpeech=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -8435,7 +8442,7 @@ function handsSuspend(keepStream=false){
  if(handsOn)handsSetBadge('wait');
 }
 function handsStop(message=''){
- handsOn=false;handsWasListening=handsReturningFromAI=false;handsMeterRelease();
+ handsOn=false;handsWasListening=false;handsMeterRelease();
  const interrupted=cronoCancelOpening();handsPending=null;handsNeedTap='';handsRetries=0;clearGameTimer(handsTimer);handsTimer=0;
  handsSuspend();handsSetBadge();
  if(message)pruebaSyncIntroCue();
@@ -8448,7 +8455,7 @@ function handsStop(message=''){
 }
 function handsWaitForTap(message,reason='retry'){
  // Keep the option selected. Do not repeatedly start the browser's permission flow.
- handsNeedTap=reason;if(reason==='permission'){handsReturningFromAI=false;handsMeterRelease();}handsSuspend(reason!=='permission');handsSetBadge('tap');
+ handsNeedTap=reason;if(reason==='permission'){handsWasListening=false;handsMeterRelease();}handsSuspend(reason!=='permission');handsSetBadge('tap');
  if(message)appNotice(message);
 }
 function handsWatchPermission(){
@@ -8458,7 +8465,10 @@ function handsWatchPermission(){
      status.addEventListener?.('change',()=>{
        if(!handsOn)return;
        if(status.state==='denied')handsWaitForTap('Permite el micrófono para Ruletras en los ajustes del sitio y pulsa Reanudar voz.','permission');
-       else if(status.state==='granted'&&handsNeedTap==='permission'){handsNeedTap='';handsRefresh();}
+       else if(status.state==='granted'){
+          if(handsNeedTap==='permission'){handsNeedTap='';handsRetries=0;handsShortSessions=0;handsRefresh();}
+          if(handsStartedAt&&handsRec&&handsCaptureAllowed())handsMeterRequest();
+        }
      });
    }).catch(()=>{});
  }catch{}
@@ -8517,9 +8527,6 @@ function handsRefresh(userGesture=false){
  if(!handsOn)return;
  if(appView!=='game'||!appSession||!opts.micEnabled||!handsPeople()){handsStop();return;}
  if(!handsCaptureAllowed()){
-   if(mobile.matches&&handsWasListening&&!handsNeedTap&&!document.hidden&&S&&!S.end&&who().ai){
-     handsReturningFromAI=true;
-   }
    // Stop transcription immediately, but do not drop the authorization on every hand-off.
    // A retained track sends no microphone audio and is released in a hidden tab or on exit.
    handsSuspend(true);handsSetBadge(handsNeedTap?'tap':'wait');handsPulse(document.hidden?500:160);return;
@@ -8536,17 +8543,14 @@ function handsRefresh(userGesture=false){
    handsQuiet(handsSoundPlaying());
  }
  if(handsRec&&!handsStartedAt&&now-handsStart>60000){
-   handsWaitForTap('El navegador no ha iniciado el micro. Revisa si queda un permiso pendiente y pulsa Reanudar voz.');
+   if(!handsRetryStart())handsWaitForTap('No ha arrancado la escucha. Pulsa Reanudar voz para intentarlo de nuevo.');
  }
  if(ready&&!handsRec&&now>=handsReadyAt&&!handsNeedTap){
    const permission=handsPermission?.state;
-   // Tras un relevo de la IA, un navegador móvil puede seguir indicando
-   // «prompt» aun si acaba de reconocer con permiso en esta sesión.
-   // Probamos una sola vez; una denegación del navegador siempre se respeta.
-   const resumeFromAI=handsReturningFromAI&&!who().ai;
-   handsReturningFromAI=false;
+   // Some browsers report «prompt» even after successful recognition.
+   // Try again after a turn, speech, pause or tab switch; respect real denial.
    if(permission==='denied')handsWaitForTap('Permite el micrófono para Ruletras en los ajustes del sitio y pulsa Reanudar voz.','permission');
-   else if(permission==='prompt'&&!userGesture&&!handsLiveTrack()&&!resumeFromAI)handsWaitForTap('El navegador pide permiso de nuevo. Pulsa Reanudar voz cuando quieras concederlo.','permission');
+   else if(permission==='prompt'&&!userGesture&&!handsPreviouslyAuthorized())handsWaitForTap('Pulsa Reanudar voz para iniciar la escucha si el navegador te pide permiso.','permission');
    else handsBeginRecognition();
  }
  if(handsOn)handsPulse();
@@ -8621,13 +8625,13 @@ function handsMeterBuildContext(){
  }catch{return null;}
 }
 function handsMeterRequest(){
- if(!handsOn||handsNeedTap==='permission'||handsPermission?.state==='denied'||!handsMeterBuildContext()||handsCanUseTrack()||handsMeterOpening||
+ if(!handsOn||document.hidden||handsNeedTap==='permission'||handsPermission?.state!=='granted'||!handsMeterBuildContext()||handsCanUseTrack()||handsMeterOpening||
     handsMeterStream?.getAudioTracks?.().some(t=>t.readyState==='live'))return;
  const media=window.navigator?.mediaDevices;
  if(!media?.getUserMedia)return;
  const attempt=++handsMeterAttempt;
  handsMeterOpening=true;
- // Only on a user gesture, except when the browser reports an existing grant.
+ // Do not open a second permission prompt just for the level animation.
  // This stream is analysed locally, never connected to the speakers or recorded.
  try{media.getUserMedia({audio:true,video:false}).then(stream=>{
    if(attempt!==handsMeterAttempt||!handsOn||document.hidden){stream.getTracks().forEach(t=>t.stop());return;}
@@ -8689,7 +8693,7 @@ function handsBeginRecognition(){
  rec.onstart=()=>{
    if(rec!==handsRec)return;
    if(!handsCaptureAllowed()){handsSuspend(true);handsRefresh();return;}
-   handsStartedAt=gameNow()||1;handsWasListening=true;handsRefresh();pruebaSyncIntroCue();sessionContext=captureContext();
+   handsStartedAt=gameNow()||1;handsWasListening=true;handsRefresh();pruebaSyncIntroCue();sessionContext=captureContext();handsMeterRequest();
  };
  rec.onsoundstart=()=>{
    if(rec===handsRec){sound=captureContext()??heardWhilePaused;utterance=null;voiceFinish=null;handsMeterSpeak(acceptedContext(sound));}
@@ -8794,14 +8798,15 @@ function handsBeginRecognition(){
  rec.onerror=e=>{
    if(rec!==handsRec)return;
    if(handsSoftErrors.has(e.error))return;
-   if(e.error==='not-allowed')handsWaitForTap('El navegador no ha dado acceso al micro. Revisa el permiso del sitio y pulsa Reanudar voz.','permission');
+   if(e.error==='not-allowed'){
+     if(handsPermission?.state==='granted'){
+       if(!handsRetryStart())handsWaitForTap('El permiso está concedido, pero el navegador no ha reanudado la escucha. Pulsa Reanudar voz.');
+     }else handsWaitForTap('El navegador no ha dado acceso al micro. Revisa el permiso del sitio y pulsa Reanudar voz.','permission');
+   }
    else if(e.error==='service-not-allowed')handsWaitForTap('El navegador no permite el servicio de voz. Prueba en Chrome o usa los botones.');
    else if(e.error==='audio-capture')handsWaitForTap('No se pudo leer el micrófono. Revisa el dispositivo de entrada y pulsa Reanudar voz.');
    else if(e.error==='network'){
-     if(handsRetries<3&&handsMayKeepStream()){
-       const delay=1000*2**handsRetries++;
-       handsSuspend(true);handsReadyAt=gameNow()+delay;handsPulse(delay);return;
-     }
+     if(handsRetryStart())return;
      handsWaitForTap('El servicio de voz no ha respondido. Pulsa Reanudar voz para intentarlo de nuevo.');
    }
    else handsWaitForTap('El reconocimiento no está disponible ahora. Pulsa Reanudar voz o usa los botones.');
@@ -8814,13 +8819,15 @@ function handsBeginRecognition(){
    const fast=gameNow()-(handsStartedAt||handsStart)<850;
    handsShortSessions=fast?handsShortSessions+1:0;
    if(!handsStartedAt||handsShortSessions>=3){
-     handsWaitForTap('Se interrumpió la escucha. Pulsa Reanudar voz, o desactiva el modo voz para usar los botones.');return;
+     if(!handsRetryStart())handsWaitForTap('Se interrumpió la escucha. Pulsa Reanudar voz, o desactiva el modo voz para usar los botones.');
+     return;
    }
+   if(!fast)handsRetries=0;
    handsReadyAt=gameNow()+(fast?500:230);handsPulse();
  };
  const start=track=>{
    try{if(track)rec.start(track);else rec.start();}
-   catch{handsWaitForTap('El navegador no inició el micro. Pulsa Reanudar voz para volver a intentarlo.');}
+   catch{if(!handsRetryStart())handsWaitForTap('El navegador no inició el micro. Pulsa Reanudar voz para volver a intentarlo.');}
  };
  if(!handsCanUseTrack()){start();return;}
  const reusable=handsLiveTrack();
@@ -8845,7 +8852,7 @@ function handsActivate(){
  if(!opts.micEnabled||!handsPeople()||!handsSpeech()||appView!=='game')return false;
  if(who().ai&&!['buzzRun','buzzIntro','cronoIntro','roundStart','ended','prizeClosed','prizeDone'].includes(S.state)){appNotice('Activa Modo voz cuando llegue tu turno.');return false;}
  if($('solveDlg').open)$('solveDlg').close();
- stopSpeech();handsOn=true;handsWasListening=handsReturningFromAI=false;handsPending=null;handsNeedTap='';handsReadyAt=0;handsShortSessions=0;handsRetries=0;
+ stopSpeech();handsOn=true;handsWasListening=false;handsPending=null;handsNeedTap='';handsReadyAt=0;handsShortSessions=0;handsRetries=0;
  // Start within the click that enabled the mode, before rendering or queuing retries.
  if(S.state==='reveal'&&S.pending&&!S.pending.auto){
    S.pending.auto=true;say(S.pending.msg);scheduleAIReveal();
@@ -8900,7 +8907,7 @@ function handsGajoFeedback(text){
 const voiceInventory=t=>/^(?:(?:VER|ABRE|ABRIR|MUESTRA|QUIERO VER) (?:MIS |LOS )?GAJOS|MIS GAJOS)$/.test(t);
 function handsCommand(raw){
  const t=answer(raw),act=interpret(raw),st=S.state;
- if(!t)return false;
+ if(!t||act?.cmd==='spin'&&!handsOn)return false;
  if(/^(?:APAGA EL MICROFONO|MODO VOZ OFF|DESACTIVA EL MICROFONO)$/.test(t)){handsStop('Modo voz desactivado.');return true;}
  if(appCurtain==='intro'){if(voiceEnterOrder(t)){appReleaseIntro();return true;}return false;}
  if(handsPending){
@@ -9057,7 +9064,7 @@ function installHandsVoice(){
  $('handsEnable').onclick=()=>{$('handsConsent').close();handsConsentAccepted=true;handsActivate();};
  document.addEventListener('visibilitychange',()=>{
    if(!handsOn)return;
-   if(document.hidden){handsReturningFromAI=false;if(cronoCancelOpening())render();handsMeterRelease();handsSuspend();handsSetBadge(handsNeedTap?'tap':'wait');clearGameTimer(handsTimer);handsTimer=0;}
+   if(document.hidden){if(cronoCancelOpening())render();handsMeterRelease();handsSuspend();handsSetBadge(handsNeedTap?'tap':'wait');clearGameTimer(handsTimer);handsTimer=0;}
    else {if(handsPermission?.state==='granted')handsMeterRequest();if(S?.end&&cronoReadyForInvite())render();else handsRefresh();}
  });
  addEventListener('pagehide',()=>{if(handsOn)handsStop();});

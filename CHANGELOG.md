@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.80 · 2026-12-09
+- Modo voz recupera la escucha tras turnos, locución, pausas e interrupciones breves sin pedir un toque solo porque el navegador indique «preguntar». Si el navegador deniega el permiso, se respeta la decisión.
+- El medidor no abre un segundo aviso de permiso. «Gira la ruleta» solo se procesa con Modo voz activo; el giro normal no cambia.
+
 ## 1.79 · 2026-12-09
 - Revisados 284 originales heredados y corregidos 52. Los de emisión, los paneles del jugador y el catálogo musical siguen intactos.
 - La ruleta se asienta abajo en móvil en turnos humanos y de IA, también con Modo voz.
