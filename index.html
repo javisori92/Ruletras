@@ -1735,8 +1735,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.71">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.71</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.72">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.72</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1851,7 +1851,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let appView='home',appSession=false,appCurtain=null,appConfirmAction=null,appSetupBack='home',appSetupSpecial=null,appNoticeTimer=0,appPreparedImport=null;
+let appView='home',appSession=false,appCurtain=null,appConfirmAction=null,appSetupBack='home',appSetupSpecial=null,appNoticeTimer=0,appPreparedImport=null,appIntroSetup=null;
 const letters=[...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'], vowels='AEIOU', tau=2*Math.PI;
 const clean=s=>String(s??'').toLocaleUpperCase('es-ES').replace(/Ñ/g,'~').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/~/g,'Ñ');
 const answer=s=>clean(s).replace(/[^A-ZÑ0-9]+/g,' ').trim();
@@ -6378,7 +6378,7 @@ function renderFinalLetters(){
 function render(){
   if(!S||gamePausedAt!==null)return;
  $('appPause').textContent=appSession&&!playingDaily()?'Pausa':'Menú';
- for(const id of ['appRoundIntro','solveDlg','enigmaDlg','handsConsent'])if($('pause-'+id))$('pause-'+id).hidden=!panelPauseAvailable();
+ for(const id of ['appRoundIntro','solveDlg','enigmaDlg','handsConsent'])if($('pause-'+id))$('pause-'+id).hidden=!panelPauseAvailable()||(id==='appRoundIntro'&&!!appIntroSetup);
 
  const ceremony=prizeCeremony(), reviewingCar=showCarWheel(), finalResults=finalResultsView();
  const recap=S.state==='finalIntro';
@@ -9052,6 +9052,7 @@ $('setupForm').addEventListener('submit',e=>{
  if(plan?.error){$('setupHelp').textContent=plan.error;$('setupHelp').setAttribute('role','status');return;}
  const practiceOrigin=selectedPanelOrigin(),missing=special?missingQuickCategory(special,practiceOrigin):null;
  if(missing){$('setupHelp').textContent=quickOriginError(practiceOrigin,missing);$('setupHelp').setAttribute('role','status');return;}
+ const setupDraft=fromMenu&&!programme?{scroll:$('setupDlg').querySelector('.app-section-scroll')?.scrollTop??0,rotationBefore:read(panelRotationKey,null)}:null;
  const series=programme||special?null:makeSeries();
  if(!programme&&!special&&!series){
    if(seriesSingle==='normal'&&$('panelSeries').hidden){
@@ -9068,11 +9069,15 @@ $('setupForm').addEventListener('submit',e=>{
  const launch=()=>{
    appSingleSeat=solo?configured:null;
    if(!solo){conf=configured;save('ruletras:config',conf);}
-   if(fromMenu){appReadSetupOptions();appEnterGame();}
+   if(fromMenu){appReadSetupOptions();appEnterGame();appIntroSetup=setupDraft;}
    $('setupDlg').close();
    if(programme)startProgramme(origin,plan);
    else if(special){seq=null;dailyRun=null;index=0;playQuickPractice(special,solo?setup(configured):null,0,null,practiceOrigin);}
    else{seq=null;dailyRun=null;index=0;startSeries(series,null,0);}
+   if(setupDraft){
+     setupDraft.rotationAfter=read(panelRotationKey,null);
+     if(appCurtain!=='intro'&&!alternativeChoices)appIntroSetup=null;
+   }
  };
  if(fromMenu&&programme&&appCanResume())appConfirm('¿Empezar un programa nuevo?','El programa nuevo sustituirá la partida guardada. Tus paneles, récords y ajustes se conservarán.','Empezar programa',launch);
  else launch();
@@ -10867,6 +10872,7 @@ function chooseAlternative(i){
  if(c.previous)appJoiningRings=true;
  try{game('normal',{...programmeGamePanel(x),players:c.players,turn:c.turn,variant:{title:'Tú eliges',done:true,quickKey:c.quickKey,origin:c.origin??'any',solo:c.solo}});}
  finally{appJoiningRings=false;}
+ if(appIntroSetup)appIntroSetup.rotationAfter=read(panelRotationKey,null);
  return true;
 }
 function canAttemptEnigma(i){
@@ -11417,6 +11423,7 @@ function appReadSetupOptions(){
  $('tts').checked=opts.tts;$('manual').checked=opts.manual;save('ruletras:options',opts);
 }
 function appEnterGame(){
+ appIntroSetup=null;
  if(appView!=='setup'){appSetupSpecial=null;seriesSingle=null;appSingleSeat=null;}
  appSession=true;appCurtain=null;panelSessionId=appId();appGo('game',false);
 }
@@ -11438,13 +11445,30 @@ function appShowIntro(){
  $('appIntroKicker').textContent=daily?'PROGRAMA COMPLETO · '+(index+1)+'/'+demo.length:'EN EL PLATÓ';
  $('appIntroTitle').textContent=daily&&!S.tie?dailyTitles[index]:title;
  $('appIntroText').textContent=pruebaIsMode()?'El panel está listo. Entra y empieza la prueba cuando estés preparado.':'Primera tirada: '+(isSoleHuman(who())?'tú':seatAddress(who()))+'.';
+ $('appIntroExit').textContent=appIntroSetup?'Atrás':'Menú principal';
+ $('pause-appRoundIntro').hidden=!!appIntroSetup||!panelPauseAvailable();
  $('appRoundIntro').showModal();$('appBeginRound').focus();
 }
 function appReleaseIntro(){
  if(appCurtain!=='intro')return;
- appCurtain=null;$('appRoundIntro').close();lastSpoken='';
+ appIntroSetup=null;appCurtain=null;$('appRoundIntro').close();lastSpoken='';
  if(S.hostKey)speakHost($('hostLine').textContent);render();maybeAI();
  $('phase').setAttribute('tabindex','-1');$('phase').focus({preventScroll:true});
+}
+function appBackFromIntro(){
+ const draft=appIntroSetup;
+ if(!draft){appAskExit();return;}
+ // Cancel the unstarted round, but retain the open form's exact DOM and selection.
+ alternativeChoices=null;alternativeContinuation=null;
+ appLeave(true);
+ if(JSON.stringify(read(panelRotationKey,null))===JSON.stringify(draft.rotationAfter)){
+   if(draft.rotationBefore!==null)save(panelRotationKey,draft.rotationBefore);
+   else try{localStorage.removeItem(panelRotationKey);}catch{}
+ }
+ appGo('setup',false);
+ const dialog=$('setupDlg');if(!dialog.open)dialog.show();
+ const scroll=dialog.querySelector('.app-section-scroll');if(scroll)scroll.scrollTop=draft.scroll;
+ $('startGame').focus({preventScroll:true});
 }
 function appRoundOutcome(){
  if(!S.end||prizeCeremony())return null;
@@ -11626,6 +11650,7 @@ function appNotice(text){
  appNoticeTimer=gameTimeout(()=>{el.hidden=true;},3300);
 }
 function appPause(){
+ if(appCurtain==='intro'&&appIntroSetup)return;
  if(panelPauseAvailable()){appPausePanel();return;}
  if(!appCanPause()){
    appNotice('El menú estará disponible al acabar la jugada en curso.');
@@ -11642,6 +11667,7 @@ function appUnpause(){
  appCurtain=null;$('appPauseDlg').close();$('appPause').focus();render();maybeAI();
 }
 function appLeave(preservePanel=false){
+ appIntroSetup=null;
  if(preservePanel!==true&&panelPauseAvailable()&&getPanelSave()?.sessionId===panelSessionId){
    try{localStorage.removeItem(panelSaveKey);}catch{}
  }
@@ -11777,11 +11803,11 @@ function installApp(){
  $('resumeProgramme').onclick=()=>{if(appView==='setup'){if(appCanResume())$('appResume').onclick();}else resume();};
  for(const [id,view] of [['setupDlg','setup'],['settingsDlg','settings'],['editorDlg','editor']]){
    const d=$(id);
-   d.addEventListener('close',()=>{if(appView===view)appGo(view==='setup'?appSetupBack:'home');});
+   d.addEventListener('close',()=>{if(!d.open&&appView===view)appGo(view==='setup'?appSetupBack:'home');});
  }
  for(const id of ['navBackSetup','navBackSettings','navBackEditor'])$(id).onclick=()=>{const el=$(id);$(el.dataset.appClose).close();};
- $('appBeginRound').onclick=appReleaseIntro;$('appIntroExit').onclick=appAskExit;
- $('appRoundIntro').addEventListener('cancel',e=>e.preventDefault());
+ $('appBeginRound').onclick=appReleaseIntro;$('appIntroExit').onclick=appBackFromIntro;
+ $('appRoundIntro').addEventListener('cancel',e=>{e.preventDefault();if(appIntroSetup)appBackFromIntro();});
  $('programmeOrigin').onchange=()=>{updateProgrammeOriginHelp();$('setupHelp').textContent=appCanResume()?'El origen se aplica a un programa nuevo. Tu partida guardada conserva su origen.':'Once fases: apertura, paneles con rueda, pruebas rápidas, Bote y Gran Final.';};
  $('appPause').onclick=appPause;$('appKeepPlaying').onclick=appUnpause;$('appLeave').onclick=appAskExit;
  $('appSaveExit').onclick=appSavePanelExit;$('appDiscardExit').onclick=appDiscardPanelExit;

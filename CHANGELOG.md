@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.72 · 2026-12-09
+- En Paneles, la pantalla «Entrar al plató» ya no tiene Pausa ni «Menú principal». «Atrás» reabre la misma configuración con el tipo, origen, jugadores y opciones conservados.
+
 ## 1.71 · 2026-12-09
 - Se quita Pausa del menú de gajos y sus elecciones. Pausa se conserva en el plató y en el selector independiente de panel «Tú eliges».
 
