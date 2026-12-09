@@ -1297,6 +1297,23 @@ body[data-hands-play="1"][data-wheel-view="letters"] #handsMeter{
  display:grid;place-items:center;place-content:center;gap:8px;align-self:center;justify-self:center;
  min-block-size:106px;min-inline-size:150px;padding:8px;color:#c5e0ff;text-align:center
 }
+/* Keep the wheel in the same position while gripping it: hide the icon,
+   not the toolbar that reserves its space above the disc. */
+body[data-hands-wheel="1"] #handsWheelDock{display:flex;align-items:center;justify-content:center;pointer-events:none}
+body[data-hands-wheel="1"][data-hands-drag="1"] #handsWheelDock{visibility:hidden}
+#handsWheelDock #handsMeter{
+ display:flex;align-items:center;justify-content:center;gap:7px;min-block-size:0;min-inline-size:0;
+ margin:0;padding:2px 6px;color:#c5e0ff;text-align:center;pointer-events:none
+}
+#handsWheelDock .hands-meter-orb{inline-size:30px;block-size:30px;flex:none}
+#handsWheelDock .hands-meter-orb svg{inline-size:18px;block-size:18px}
+#handsWheelDock #handsMeterHint{max-inline-size:min(47vw,240px);line-height:1.13}
+@media(min-width:861px){
+ body[data-hands-wheel="1"] .wheeldeck{position:relative}
+ body[data-hands-wheel="1"] .mobile-wheel-tools{
+  display:flex;position:absolute;inset:0 var(--desktop-edge) auto 0;justify-content:center;z-index:6;pointer-events:none
+ }
+}
 .hands-meter-orb{position:relative;display:grid;place-items:center;inline-size:70px;block-size:70px;
 
  border:1px solid #6b95d5;border-radius:50%;background:radial-gradient(circle at 50% 27%,#9ee3ff40,transparent 71%) #13264f;
@@ -1750,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.91">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.91</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.92">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.92</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1799,11 +1816,11 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <section class="podiums" id="podiums" aria-label="Atriles"></section>
 <div id="aiPaceRow" class="ai-pace-row" hidden><button id="aiSpeedFallback" type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div>
 <div id="handsMeter" aria-hidden="true" data-speaking="0"><span class="hands-meter-orb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="11.5" y="3" width="9" height="16" rx="4.5"/><path d="M7.5 14.5v1a8.5 8.5 0 0 0 17 0v-1M16 24v5m-4.5 0h9"/></svg></span><span id="handsMeterLabel">Modo voz</span><span id="handsMeterHint" hidden></span></div>
-<section class="deck"><div id="mobileResult"></div><p class="status" id="status" hidden></p><div class="actions">
+<section class="deck" id="gameControls"><div id="mobileResult"></div><p class="status" id="status" hidden></p><div class="actions">
 <button class="primary" id="spin">Girar</button><button id="buy">Vocal · 50 €</button><button id="solve">Resolver</button><button id="reveal" type="button" hidden>Destapar todas</button><button id="accept">Aceptar Exprés</button><button id="reject">Seguir normal</button><button id="next" type="button" class="primary">Siguiente ronda</button><button id="postRecords" type="button" hidden>Récords</button><button id="postPanels" type="button" hidden>Volver a Paneles</button><button id="postHome" type="button" hidden>Menú principal</button>
 </div><div class="keys" id="keys" aria-label="Teclado de letras"></div><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final · separa las respuestas con comas</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe las respuestas"><div class="actions"><button type="submit" class="primary">Confirmar solución</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
 </div><aside class="right"><div class="app-round-progress" id="appRoundProgress" hidden aria-label="Progreso del programa"><small id="appRoundStep"></small><strong id="appRoundName"></strong></div><div class="quicktools"><label for="scenario">Ir a una prueba</label><select id="scenario"><option value="">Elegir panel</option><option value="normal">Panel normal</option><option value="oculta">Letra Oculta</option><option value="expres">Exprés · entrada directa</option><option value="bote">Bote · entrada directa</option><option value="final">Gran Final</option><optgroup label="Probar Ayuda Final"><option value="final-c">Gran Final · Consonante extra</option><option value="final-v">Gran Final · Vocal extra</option><option value="final-cv">Gran Final · Ambas ayudas</option></optgroup></select></div>
-<section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button><button id="aiSpeedToggle" hidden type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
+<section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><div id="handsWheelDock" hidden></div><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button><button id="aiSpeedToggle" hidden type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
 </aside></main>
 <p id="appGameNote" role="status" hidden></p><span id="handsAria" class="hands-sr" role="status"></span>
 </div>
@@ -6361,6 +6378,30 @@ function tileRows(rows,{preview=false}={}){
  }).join('')+'</div>').join('')+'</div>';
 }
 const showsKeys=()=>['consonant','double','vowel','express','finalPick','cronoPick'].includes(S.state);
+let handsWheelParked=null;
+function handsWheelReady(){
+ return handsOn&&appView==='game'&&!appCurtain&&!who().ai&&canSpin()&&!handsCurrentAnswer()&&
+   !(handsWheelParked?.game===S&&handsWheelParked.turn===S.turn&&handsWheelParked.state===S.state);
+}
+function syncHandsWheelDrag(){
+ document.body.dataset.handsDrag=handsOn&&drag?'1':'0';
+}
+function syncHandsWheelDock(on){
+ const meter=$('handsMeter'),dock=$('handsWheelDock');
+ document.body.dataset.handsWheel=on?'1':'0';
+ dock.hidden=!on;
+ const location=on?'wheel':'controls';
+ if(meter.dataset.dock!==location){
+   if(on)dock.append(meter);
+   else $('gameControls').before(meter);
+   meter.dataset.dock=location;
+ }
+ syncHandsWheelDrag();
+}
+function handsMeterVisible(){
+ const body=document.body.dataset;
+ return body.handsWheel==='1'?!drag:body.wheelView==='letters';
+}
 function fitMobileWheel(){
  if(!mobile.matches||document.body.dataset.wheelView!=='wheel')return;
  const deck=document.querySelector('.wheeldeck'), rail=$('podiums').hidden?document.querySelector('.host-band'):$('podiums');
@@ -6419,10 +6460,12 @@ function render(){
    $('wheel').setAttribute('aria-label','Rueda de premios completa. Flecha roja: sobre '+(S.envelopeIndex+1)+'. Flecha azul: sobre del coche, '+(S.carEnvelopeIndex+1)+'.');
  }else $('wheel').setAttribute('aria-label',finalResults?'Ruleta principal en reposo':aiDriving?'Ruleta':handsOn?'Ruleta, arrastra desde el borde para girar':'Rueda, arrastra desde el borde o usa Girar');
  const prizeWheel=S.mode==='final'&&['envelope','spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state);
+ if(handsWheelParked&&(handsWheelParked.game!==S||handsWheelParked.turn!==S.turn||handsWheelParked.state!==S.state))handsWheelParked=null;
+ const voiceWheel=handsWheelReady();
  const watchMain=mobile.matches&&aiDriving&&S.mode!=='final'&&!pruebaIsMode();
- const showWheel=watchMain||reviewingCar||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state)||(!aiDriving&&S.wheelOpen&&canSpin());
+ const showWheel=voiceWheel||watchMain||reviewingCar||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state)||(!aiDriving&&S.wheelOpen&&canSpin());
  document.body.dataset.aiWheel=watchMain?'1':'0';
- $('mobileHint').hidden=watchMain&&!['spinning','landshow','braking'].includes(S.state);
+ $('mobileHint').hidden=voiceWheel||(watchMain&&!['spinning','landshow','braking'].includes(S.state));
   document.body.dataset.dockState=S.state;
   document.body.dataset.landscapeDock=showsKeys()?'keys':'actions';
   const vowelPicking=S.state==='vowel';
@@ -6433,6 +6476,7 @@ function render(){
   $('autoSpin').disabled=!canSpin()||who().ai;
   $('mobileHint').textContent=S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
   document.body.dataset.wheelView=showWheel?'wheel':'letters';
+  syncHandsWheelDock(voiceWheel);
   syncAISpeedControl();
   $('wheelbox').dataset.holding=S.state==='landshow'?'1':'0';
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
@@ -8474,7 +8518,7 @@ function spokenAnswer(text){
 function dispatchHandsAction(act){
  if(act.cmd==='cancel'&&S.state==='vowel'){cancelVowel();return true;}
  if(act.cmd==='spin'&&handsOn&&canSpin()){
-   if(!S.wheelOpen){S.wheelOpen=true;say('Gira la ruleta');render();return true;}
+   if(!handsWheelReady()&&!S.wheelOpen){handsWheelParked=null;say('Gira la ruleta');render();if(!act.automatic)return true;}
    if(act.automatic){
      if(opts.voiceAutoSpin){unlock();return automaticSpin(14+Math.random()*10);}
      voiceMessage('Desliza la ruleta para girarla. El giro automático por voz está desactivado.');
@@ -8571,7 +8615,7 @@ function handsSuspend(keepStream=false){
  if(handsOn)handsSetBadge('wait');
 }
 function handsStop(message=''){
- handsOn=false;handsWasListening=false;handsMeterRelease();
+ handsOn=false;handsWasListening=false;handsWheelParked=null;syncHandsWheelDock(false);handsMeterRelease();
  const interrupted=cronoCancelOpening();handsPending=null;handsNeedTap='';handsRetries=0;clearGameTimer(handsTimer);handsTimer=0;
  handsSuspend();handsSetBadge();
  if(message)pruebaSyncIntroCue();
@@ -8627,7 +8671,7 @@ function handsUpdateHint(){
  else if(handsOn&&S?.state==='ended'&&roundResultsFlow.get(S)?.asked)message='«Sí» o «vale» · «No»';
  else if(pending)message='Di la solución completa · «Cancelo»';
  else if(handsOn&&S&&!who().ai&&!S.end&&S.state==='action'){
-   message=[canSpin()?'«Giro»':'',canBuy()?'«Compro vocal»':'',canSolve()?'«Resuelvo»':'',who().tokens.some(tokenAvailable)?'«Mis gajos»':''].filter(Boolean).join(' · ');
+   message=[canSpin()&&!handsWheelReady()?'«Giro»':'',canBuy()?'«Compro vocal»':'',canSolve()?'«Resuelvo»':'',who().tokens.some(tokenAvailable)?'«Mis gajos»':''].filter(Boolean).join(' · ');
  }
  if(hint.textContent!==message)hint.textContent=message;
  hint.hidden=!message;
@@ -8639,6 +8683,10 @@ function handsStartAnswer(){
  say(words);
  if(S.state==='finalSolve')$('finalSpeech').textContent=words;
  handsUpdateHint();
+ if(S.state==='action'){
+   render();
+   gameTimeout(()=>{if(handsPending===pending&&voiceContextMatches(pending)&&gameNow()>=pending.until){handsPending=null;render();}},25001);
+ }
  if(opts.tts&&handsOn){
    const tryCue=()=>{
      if(handsCurrentAnswer()!==pending||pending.received||!handsOn||!opts.tts)return;
@@ -8764,7 +8812,7 @@ function handsMeterResetSignal(){
 function handsMeterResultPulse(){
  // Some mobile recognizers deliver a result without sound/speech events.
  // A brief flash acknowledges the result, without inventing a measured volume.
- if(handsMuted||document.hidden||document.body.dataset.wheelView!=='letters'||$('handsMeter').dataset.voice!=='live')return;
+ if(handsMuted||document.hidden||!handsMeterVisible()||$('handsMeter').dataset.voice!=='live')return;
  clearTimeout(handsMeterPulseTimer);handsMeterSpeak(true);
  handsMeterPulseTimer=setTimeout(()=>{handsMeterPulseTimer=0;handsMeterSpeak(false);},260);
 }
@@ -8826,7 +8874,7 @@ function handsMeterRequest(){
 function handsMeterSync(live){
  const stream=[handsStream,handsMeterStream].find(s=>s?.getAudioTracks?.().some(t=>t.readyState==='live'));
  const context=handsMeterContext;
- const visible=document.body.dataset.wheelView==='letters';
+ const visible=handsMeterVisible();
  if(!stream||!context||context.state!=='running'){if(handsLevelGraph){handsMeterDetach();handsMeterSpeak(handsMeterEvent&&live);}return;}
  if(!live||!visible||handsMuted||document.hidden){handsMeterStill();return;}
  if(handsLevelGraph?.stream!==stream){
@@ -9052,7 +9100,9 @@ function handsActivate(){
  if(!opts.micEnabled||!handsPeople()||!handsSpeech()||appView!=='game')return false;
  if(who().ai&&!['buzzRun','buzzIntro','cronoIntro','roundStart','ended','prizeClosed','prizeDone'].includes(S.state)){appNotice('Activa Modo voz cuando llegue tu turno.');return false;}
  if($('solveDlg').open)$('solveDlg').close();
- stopSpeech();handsOn=true;handsWasListening=false;handsPending=null;handsNeedTap='';handsReadyAt=0;handsShortSessions=0;handsRetries=0;
+ stopSpeech();handsOn=true;handsWasListening=false;handsPending=null;handsWheelParked=null;
+ if(S.state==='action')S.wheelOpen=false;
+ handsNeedTap='';handsReadyAt=0;handsShortSessions=0;handsRetries=0;
  // Start within the click that enabled the mode, before rendering or queuing retries.
  if(S.state==='reveal'&&S.pending&&!S.pending.auto){
    S.pending.auto=true;say(S.pending.msg);scheduleAIReveal();
@@ -9206,8 +9256,8 @@ function handsCommand(raw){
    const usable=unique(who().tokens.filter(tokenAvailable)).map(k=>tokenDesign[k].name);
    return handsGajoFeedback(usable.length?'Puedes usar: '+usable.join(', ')+'. Di el nombre del gajo.':'No tienes gajos que puedas usar ahora.');
  }
- if(['action','envelope'].includes(st)&&S.wheelOpen&&/^(?:ATRAS|VOLVER|CIERRA LA RULETA)$/.test(t)){
-   $('leaveWheel').onclick();return true;
+ if(['action','envelope'].includes(st)&&(S.wheelOpen||handsWheelReady())&&/^(?:ATRAS|VOLVER|CIERRA LA RULETA)$/.test(t)){
+   handsWheelParked=voiceContext();$('leaveWheel').onclick();return true;
  }
  if(st==='reveal'&&!S.pending?.auto&&/^(?:DESTAPA|DESTAPAR|MUESTRA|REVELA)(?: TODAS| LAS LETRAS)?$/.test(t)){$('reveal').onclick();return true;}
  if(st==='offer'){
@@ -9650,10 +9700,10 @@ document.addEventListener('keydown',e=>{
 const wheel=$('wheel');
 function angular(e){const b=wheel.getBoundingClientRect();const dx=e.clientX-b.left-geometry.x,dy=e.clientY-b.top-geometry.y;return {angle:Math.atan2(dy,dx),r:Math.hypot(dx,dy)}}
 wheel.addEventListener('pointerdown',e=>{
- if(!canSpin()||who().ai||e.button!==0||drag||(handsOn&&!S.wheelOpen))return;
+ if(!canSpin()||who().ai||e.button!==0||drag||(handsOn&&!handsWheelReady()))return;
  const a=angular(e);if(a.r<geometry.r*.28||a.r>geometry.r*1.12)return;
  unlock();handsQuiet();wheel.setPointerCapture(e.pointerId);e.preventDefault();
- drag={id:e.pointerId,a:a.angle,offset:0,travel:0,dir:0,validDir:spinSign(),segment:0,segmentStart:e.timeStamp,samples:[[e.timeStamp,0]],start:rot};turnClockSync();
+ drag={id:e.pointerId,a:a.angle,offset:0,travel:0,dir:0,validDir:spinSign(),segment:0,segmentStart:e.timeStamp,samples:[[e.timeStamp,0]],start:rot};syncHandsWheelDrag();turnClockSync();
 });
 wheel.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;
@@ -9688,19 +9738,21 @@ wheel.addEventListener('pointermove',e=>{
 });
 wheel.addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;
- const c=drag;drag=null;pointerFlex=0;
+ const c=drag;drag=null;pointerFlex=0;syncHandsWheelDrag();
  const first=c.samples[0],last=c.samples.at(-1),dt=e.timeStamp-first[0];
  const fresh=last[0]>=e.timeStamp-120;
- if(!c.dir||Math.abs(c.travel)<.045&&Math.abs(c.segment)<.045){rot=c.start;draw();return;}
+ if(!c.dir||Math.abs(c.travel)<.045&&Math.abs(c.segment)<.045){rot=c.start;handsRefresh();turnClockSync();draw();return;}
  // Se usa el último empuje, no la distancia total entre preparar y soltar.
  const recent=fresh&&dt>=10?1000*(last[1]-first[1])/dt:0;
  const dir=Math.abs(c.segment)>=.038?c.dir:(Math.sign(recent)||c.dir);
  const segment=fresh&&c.dir===dir?Math.abs(c.segment)*1000/Math.max(32,e.timeStamp-c.segmentStart):0;
  const gain=mobile.matches?3.2:2.5;
  const speed=Math.min(24,gain*Math.max(Math.sign(recent)===dir?Math.abs(recent):0,segment*.90));
- spin(dir*Math.max(.1,speed));
+ if(!spin(dir*Math.max(.1,speed))){handsRefresh();turnClockSync();}
 });
-wheel.addEventListener('pointercancel',()=>{if(drag){rot=drag.start;drag=null;pointerFlex=0;turnClockSync();draw()}});
+function cancelWheelDrag(){if(drag){rot=drag.start;drag=null;pointerFlex=0;syncHandsWheelDrag();handsRefresh();turnClockSync();draw();}}
+wheel.addEventListener('pointercancel',cancelWheelDrag);
+wheel.addEventListener('lostpointercapture',cancelWheelDrag);
 if(window.ResizeObserver)new ResizeObserver(()=>draw()).observe(wheel);
 else addEventListener('resize',()=>draw());
 addEventListener('resize',queueDecisions);mobile.addEventListener?.('change',queueDecisions);

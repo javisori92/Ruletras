@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.92 · 2026-12-09
+- En Modo voz, la ruleta se muestra automáticamente cuando puedes tirar y el micrófono animado aparece encima. Puedes comprar vocal, resolver o usar un gajo por voz sin cerrar la ruleta antes. Al tocar el borde para tirar se oculta el icono sin mover la ruleta. El giro automático por voz sigue siendo opcional y el reloj de decisión no se pausa por mostrar la ruleta.
+
 ## 1.91 · 2026-12-09
 - Los gajos especiales se identifican junto al puntero y el presentador los anuncia una sola vez, con frases que alternan y solo la explicación necesaria. Al caer en Comodín dice «Has caído en el comodín» o «¡Comodín!» antes de pedir la consonante. Al rechazar usarlo, no se vuelve a anunciar el gajo que provocó la pérdida de turno.
 
