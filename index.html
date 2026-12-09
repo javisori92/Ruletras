@@ -1653,6 +1653,20 @@ body[data-app-view="editor"] #editorDlg[open] .app-section-bar{
 }
 #editorDlg .app-section-bar .app-form-bar{margin:0;padding:0;border:0}
 #editorDlg .app-section-bar .editor-tabs{grid-column:1/-1;margin:0;padding:0;border:0}
+/* Interruptor de locución del plató. Su borde sigue el borde del panel. */
+body[data-app-view="game"] .shell>nav{position:relative}
+#matchNarration{
+ min-block-size:36px;padding:4px 10px;white-space:nowrap;font-size:.81rem;
+ font-variant-numeric:tabular-nums;color:#c5d6f5
+}
+#matchNarration[aria-pressed="true"]{color:#ffdf88;border-color:#e4ba65;background:#283048}
+@media(min-width:861px){
+ #matchNarration{position:absolute;inset-inline-end:var(--narration-end,0px);inset-block-start:50%;transform:translateY(-50%)}
+}
+@media(max-width:860px){
+ body[data-app-view="game"] .shell>nav>#handsVoice{flex-basis:auto;padding-inline:8px}
+ #matchNarration{margin-inline-start:auto;padding-inline:7px;min-block-size:36px}
+}
 /* Al escribir, solo se desplaza el formulario y el panel queda a la vista. */
 @media(max-width:860px),(pointer:coarse) and (max-width:1050px){
  html[data-editor-keyboard="1"] body[data-app-view="editor"] #editorDlg .app-section-scroll{
@@ -1895,8 +1909,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.11">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.11</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.12">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.12</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1933,7 +1947,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 </div>
 <div class="shell">
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div><span class="tag">En el plató</span></header>
-<nav aria-label="Partida"><button id="appPause" type="button">Pausa</button><button id="handsVoice" type="button" aria-pressed="false" aria-labelledby="handsLabel"><span id="handsLabel">Modo voz</span></button><button id="handsOff" type="button" hidden>Apagar voz</button><button id="programme" hidden>Programa Completo</button><button id="panels" hidden>Paneles</button><button id="editor" hidden>Editor de Paneles</button><button id="settings" hidden>Ajustes</button></nav>
+<nav aria-label="Partida"><button id="appPause" type="button">Pausa</button><button id="handsVoice" type="button" aria-pressed="false" aria-labelledby="handsLabel"><span id="handsLabel">Modo voz</span></button><button id="matchNarration" type="button" aria-label="Locución" aria-pressed="false">Locución: OFF</button><button id="handsOff" type="button" hidden>Apagar voz</button><button id="programme" hidden>Programa Completo</button><button id="panels" hidden>Paneles</button><button id="editor" hidden>Editor de Paneles</button><button id="settings" hidden>Ajustes</button></nav>
 <main><div class="left">
 <section class="stage" aria-label="Panel de letras"><div class="stage-title"><span id="phase">Panel normal</span><div class="stage-counts"><strong id="counter"></strong><strong id="turnClock" class="clock urgent" role="timer" aria-label="Tiempo de turno" hidden></strong></div></div><div class="frame answer-frame"><div class="screen" id="board"></div><div class="board-answer" id="boardAnswer" role="status" hidden><span id="boardAnswerText"></span></div></div><div class="clue" id="clueStrip"><span id="clue"></span><div class="final-letters" id="finalLettersStrip" hidden>
  <div class="final-set" data-set="chosen" id="finalChosen" role="group" aria-label="Letras elegidas" hidden></div>
@@ -6207,7 +6221,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
  if(!document.hidden&&engine.paused)try{engine.resume?.();}catch{}
  if(voiceBeat&&!voiceBeat.ended){voiceBeat.ended=true;releaseAudioDuck(voiceBeat);engine.cancel();}
  const now=gameNow();
- const beat={game:S,keepListening,answerCue,ended:false,endAt:0,limit:now+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
+ const beat={game:S,keepListening,answerCue,ended:false,endAt:0,onMute:onNaturalEnd??onFailure,limit:now+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
  let currentUtterance;
  const play=i=>{
    const choice=voices[i],voice=new SpeechSynthesisUtterance(spoken);
@@ -6317,10 +6331,24 @@ function pickInternal(mode,exclude=null){
 function panelOwnBank(mode){
  return read('ruletras:panels',[]).filter(p=>mode==='question'?p[2]?.kind==='question':mode==='final'?p[2]?.kind==='final':mode==='music'?p[2]?.kind==='music':!['final','music'].includes(p[2]?.kind));
 }
+function practiceBank(mode,custom,origin='any'){
+ return custom?(['normal','music','final'].includes(mode)?panelOwnBank(mode):[]):quickOriginBank(mode,origin);
+}
+function openPracticeCycle(mode,custom,origin='any',draft=null){
+ const key=p=>practiceSolution(p,custom),pool=practiceBank(mode,custom,origin);
+ const legacy=panelSection(mode,custom);
+ if(custom||!['tv','original'].includes(origin))return panelCycleOpen(legacy,pool,key,draft);
+ const section='practice:origin:'+origin+':'+mode;
+ const state=draft??read(panelRotationKey,{});
+ if(!state||Object.hasOwn(state,section)||!state[legacy])return panelCycleOpen(section,pool,key,draft);
+ // Start from the old progress for this origin. Played TV panels stay played
+ // unless their own bag is already empty, regardless of the other origins.
+ const c=panelCycleOpen(section,pool,key,{...state,[section]:state[legacy]});
+ c.state=state;c.draft=draft;c.dirty=true;
+ return c;
+}
 function panelPracticeCycle(variant,draft=null){
- return panelCycleOpen(panelSection(variant.rotationMode??variant.mode,variant.custom),
-   variant.custom?panelOwnBank(variant.rotationMode??variant.mode):catalogueBank(variant.mode),
-   p=>practiceSolution(p,variant.custom),draft);
+ return openPracticeCycle(variant.rotationMode??variant.mode,variant.custom,variant.origin,draft);
 }
 function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTrial=null,tokenTrial=null,tie=null,custom=null,variant=null,recap=false}={}){
   if(mode==='music'){
@@ -6461,7 +6489,14 @@ function hostWords(){
  return words;
 }
 function say(s){S.hostKey=null;S.hostSeatName=null;S.hostGuideFirst=false;return setStatus(s);}
-function narrate(s){speakHost(say(s));}
+function narrate(s,options){return speakHost(say(s),options);}
+function afterPreviousHost(words,options){
+ const round=S,seat=S.turn,state=S.state,shown=$('hostLine').textContent;
+ if(!words||!narrationOn())return;
+ queueConversation(()=>{},()=>{
+   if(round===S&&seat===S.turn&&state===S.state&&shown===$('hostLine').textContent)speakHost(words,options);
+ },0,{gap:150});
+}
 function hostQuote(key,guide='',address=null,{before=false,audio=true,onlyQuote=false}={}){
  if(!Object.hasOwn(hostLines,key)){if(audio)narrate(guide);else say(guide);return;}
  S.hostKey=key;S.hostSeatName=address;S.hostGuideFirst=before;
@@ -6792,7 +6827,7 @@ function render(){
   $('wtitle').textContent=showPrizeDisc?'Rueda de premios':'Rueda principal';
   $('wmode').textContent=showPrizeDisc?'24 sobres':'24 gajos';
   $('result').textContent=finalResults?'':lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
-  appRenderStageLabels();renderPrizeCeremony();pruebaRender();if(!appRenderEnd())setStatus(S.message);draw();queueDecisions();handsRefresh();turnClockSync();programmeSnapshot();
+  appRenderStageLabels();if(typeof ResizeObserver!=='function')alignMatchNarration();renderPrizeCeremony();pruebaRender();if(!appRenderEnd())setStatus(S.message);draw();queueDecisions();handsRefresh();turnClockSync();programmeSnapshot();
 }
 function curve(a){return (a%tau+tau)%tau}
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -6838,7 +6873,7 @@ function renderPrizeCeremony(){
 function prizeLater(nextState,delay){
  const id=version,state=S.state;
  clearGameTimer(envelopeTimer);
- envelopeTimer=gameTimeout(()=>{if(id===version&&S.state===state)setPrizeState(nextState);},delay);
+ queueConversation(t=>{envelopeTimer=t;},()=>{if(id===version&&S.state===state)setPrizeState(nextState);},delay,{gap:0});
 }
 function continuePrizeMotion(){
  if(S.state==='prizeOpening')prizeLater(S.carEnvelopeIndex===null?'prizeDone':'prizeOpen',prizeCardMs());
@@ -6855,15 +6890,15 @@ function setPrizeState(state){
  }
  if(state==='prizeOpen'||(state==='prizeDone'&&S.carEnvelopeIndex===null)){
    const won=S.winner!==null, guide=(won?'Premio: ':'En tu sobre había: ')+prizeText(S.envelope)+(won?'.':'. No se suma al marcador.');
-   if(won&&S.envelope===5000)hostQuote('finalCash',guide);else say(guide);
+   if(won&&S.envelope===5000)hostQuote('finalCash',guide);else narrate(guide);
    ping(won?660:450,.21);
  }
  if(state==='carSpot'){
    rot=Math.PI-(S.carEnvelopeIndex+.5)*(tau/24);
    lastPicked='Sobre '+(S.carEnvelopeIndex+1);
-   say('Aquí estaba el coche.');ping(520,.16);
+   narrate('Aquí estaba el coche.');ping(520,.16);
  }
- if(state==='prizeDone'&&S.carEnvelopeIndex!==null){say('Este era el sobre del coche. Pulsa para ver los marcadores.');ping(660,.21);}
+ if(state==='prizeDone'&&S.carEnvelopeIndex!==null){narrate('Este era el sobre del coche. Pulsa para ver los marcadores.');ping(660,.21);}
  render();continuePrizeMotion();
  if(state==='prizeClosed')$('openPrize').focus({preventScroll:true});
  if(state==='prizeDone')$('prizeContinue').focus({preventScroll:true});
@@ -6872,7 +6907,7 @@ function finishPrizeCeremony(){
  if(S.state!=='prizeDone')return false;
  S.state='ended';lastPicked='Sobre '+(S.envelopeIndex+1);
  const result='Resultados finales. '+(S.winner===null?'No se suma el premio del sobre.':(who().name==='Tú'?'Te llevas':who().name+' gana')+': '+prizeText(S.envelope)+'.');
- if(playingDaily())hostQuote('closing',result,null,{audio:!appSession});else say(result);
+ if(playingDaily())hostQuote('closing',result,null,{audio:!appSession});else if(appSession)say(result);else narrate(result);
  render();$('next').focus({preventScroll:true});return true;
 }
 function prizeCardAngle(i,p){return rot+(p-Math.PI)+(i+.5)*(tau/24)}
@@ -7432,7 +7467,7 @@ function brakeWrongWay(velocity){
  const travel=Math.min(.62,Math.max(.09,Math.abs(velocity)*.022));
  const duration=reduce.matches?130:Math.min(600,280+Math.abs(velocity)*11);
  pointerFlex=0;S.state='braking';S.motionSave={kind:'wrong',prior,start,direction,distance:travel,duration,drag:2.1,quiet:reduce.matches,elapsed:0};
- say('Giro no válido. Solo cuenta en sentido '+spinSense()+'.');render();runSavedSpin();
+ narrate('Giro no válido. Solo cuenta en sentido '+spinSense()+'.');render();runSavedSpin();
 }
 function spin(velocity,isAI=false,automatic=false){
  if(!Number.isFinite(velocity)||!canSpin()||(!isAI&&who().ai))return false;
@@ -7440,14 +7475,14 @@ function spin(velocity,isAI=false,automatic=false){
  if(velocity*direction<0){brakeWrongWay(velocity);return false;}
  const small=S.state==='envelope';
  const plan=wheelCoastPlan(automatic||isAI?Math.max(Math.sqrt(32*tau)+.35,Math.abs(velocity)):velocity,small);
- if(!plan){say('Giro no válido: no ha dado una vuelta completa. Dale algo más de impulso.');draw();return false;}
+ if(!plan){narrate('Giro no válido: no ha dado una vuelta completa. Dale algo más de impulso.');draw();return false;}
  if(canSolve())rivalDecision(false);
  personaLog('G');
  if(S.claim)S.claim=false;
  S.letterValue=0;
  const start=rot;
  S.state='spinning';S.motionSave={kind:small?'small':'main',start,direction,...plan,duration:small&&reduce.matches?160:plan.duration,quiet:reduce.matches,elapsed:0,automatic};
- say('Gira la ruleta');render();runSavedSpin();return true;
+ narrate('Gira la ruleta');render();runSavedSpin();return true;
 }
 // Special wedges are already identified beside the pointer. The presenter
 // announces them once when the game is ready for the next action.
@@ -7477,7 +7512,7 @@ function land({label,type,i}){
  S.landOutcome=null;lastPicked=label;S.wheelOpen=false;
  if(type==='envelope'){
    lastPicked='Sobre '+(i+1);S.envelope=S.small[i];S.envelopeIndex=i;
-   S.wheelOpen=true;S.state='envelopeTake';say('La ruleta señala el sobre '+(i+1)+'. Cógelo antes del panel final.');
+   S.wheelOpen=true;S.state='envelopeTake';narrate('La ruleta señala el sobre '+(i+1)+'. Cógelo antes del panel final.');
    if(who().ai){const id=version;envelopeTimer=gameTimeout(()=>{if(id===version)takeEnvelope(true)},760);}
  }else if(type==='quiebra'){
    const p=who(),lost=p.round;p.round=0;
@@ -7507,7 +7542,7 @@ function land({label,type,i}){
 function takeEnvelope(automatic=false){
  if(S.state!=='envelopeTake'||who().ai!==automatic)return;
  S.state='envelopeLift';unlock();ping(675,.17);
- say('Sobre recogido. El premio se descubrirá al terminar.');render();
+ narrate('Sobre recogido. El premio se descubrirá al terminar.');render();
  const id=version;
  envelopeTimer=gameTimeout(()=>{
    if(id!==version||S.state!=='envelopeLift')return;
@@ -7531,7 +7566,7 @@ function finalLetterBatch(list,free=false,prefix=''){
    }else startClock(10+S.helpTime,true);
  };
  let cue=null;
- if(free)say((prefix?prefix+' ':'')+'Letras de oficio: R, S, F, Y y O.');
+ if(free)cue=narrate((prefix?prefix+' ':'')+'Letras de oficio: R, S, F, Y y O.');
  else{
    hostQuote('finalLetters','',null,{audio:false});
    cue=speakHost(hostWords())??null;
@@ -7550,8 +7585,7 @@ function finalLetterBatch(list,free=false,prefix=''){
    },reduce.matches?65:110);
  }
  const lead=Math.round((matches.length?620:540)*autoPace());
- if(free)revealTimer=gameTimeout(next,lead);
- else queueConversation(t=>{revealTimer=t;},next,lead,{beat:cue,gap:0});
+ queueConversation(t=>{revealTimer=t;},next,lead,{beat:cue,gap:0});
 }
 function requestLetter(l,isAI=false){
  l=clean(l);
@@ -7563,7 +7597,7 @@ function requestLetter(l,isAI=false){
    S.finalLetters.push(l);S.used.add(l);
    if(S.finalLetters.length===S.finalQuota.c+S.finalQuota.v){finalLetterBatch(S.finalLetters);return true;}
    const info='Letra elegida: '+l+'. '+finalPrompt();
-   if(!vowels.includes(l)&&finalLeft().c===0&&finalLeft().v===1)hostQuote('finalVowel',info);else say(info);
+   if(!vowels.includes(l)&&finalLeft().c===0&&finalLeft().v===1)hostQuote('finalVowel',info);else narrate(info);
    render();maybeAI();return true;
  }
  if(canSolve())rivalDecision(false);
@@ -7601,11 +7635,10 @@ function requestLetter(l,isAI=false){
  S.pending={resume,msg:msg+extra,award,contestantCaption:isAI?aiLetterLine(l,wasVowel):null,lastConsonant:!wasVowel&&!consonantsLeft(),auto:isAI||handsOn,hitAnnounced:isAI||handsOn||S.inside||opts.manual};
  if(isAI||handsOn||S.inside){
    S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;
-   if(S.inside&&award){say(msg);speakHost(award);}
-   else narrate(msg);
+   narrate(msg+extra);
    render();scheduleAIReveal();
  }else if(opts.manual&&!S.inside){
-   S.state='reveal';S.hot=new Set(spots.map(c=>c.id));narrate(msg+' Toca las casillas naranjas.');render();
+   S.state='reveal';S.hot=new Set(spots.map(c=>c.id));narrate(msg+extra+' Toca las casillas naranjas.');render();
  }else{
    spots.forEach(c=>S.seen.add(c.id));settleReveal();
  }
@@ -7663,7 +7696,7 @@ function settleReveal(){
     statusReading={game:S,until:gameNow()+readingMs(msg)};
    }else if(award&&hitAnnounced){
      // La siguiente pregunta puede aparecer escrita, sin pisar la locución del importe.
-     if(key)hostQuote(key,msg,null,{before:true,audio:false});else say(msg);
+     if(key){hostQuote(key,msg,null,{before:true,audio:false});afterPreviousHost(hostWords());}else say(msg);
    }
    else if(key)hostQuote(key,msg,null,{before:true,onlyQuote:hitAnnounced});else if(hitAnnounced)say(msg);else narrate(msg);
  }else if(resume==='offer')hostQuote('expressOffer',msg,null,{before:true,onlyQuote:hitAnnounced});else if(hitAnnounced)say(msg);else narrate(msg);
@@ -7713,7 +7746,7 @@ function buyVowel(announce=true){
 function cancelVowel(){
  if(S.state!=='vowel'||who().ai||!S.vowelFrom)return;
  S.state=S.vowelFrom;S.vowelFrom=null;
- say(S.inside?'Sigues en el Exprés.':S.claim?'Puedes resolver por el Bote o volver a girar.':'Compra cancelada. Elige qué hacer.');
+ narrate(S.inside?'Sigues en el Exprés.':S.claim?'Puedes resolver por el Bote o volver a girar.':'Compra cancelada. Elige qué hacer.');
  render();
 }
 function lose(msg,allowProtection=true,bankrupt=false,quote=null){
@@ -7843,7 +7876,7 @@ function timeDisplay(){
 function startClock(seconds,final=false){
  clearGameTimer(tickTimer);endWriting();S.writeScope++;S.deadline=gameNow()+seconds*1000;S.state=final?'finalSolve':'express';S.inside=!final;
  if(final)hostQuote('finalResolve');
- else say('¡Exprés! Tienes 45 segundos, sin volver a girar.');
+ else narrate('¡Exprés! Tienes 45 segundos, sin volver a girar.');
  tickTimer=gameInterval(tickResolution,90);
  render();
  if(final&&!who().ai)$('finalAnswer').value='';
@@ -7867,7 +7900,7 @@ function evaluateSolve(entries,isAI=false){
  rivalDecisionResult(valid);
  if($('solveDlg').open)$('solveDlg').close();
  if(valid){finish(true,'¡Panel resuelto!');return true}
- if(S.mode==='final'){say('Aún no están todos correctos. Puedes corregir mientras quede tiempo.');maybeAI();return false}
+ if(S.mode==='final'){narrate('Aún no están todos correctos. Puedes corregir mientras quede tiempo.');maybeAI();return false}
  if(S.inside){expressFail('La solución no es correcta.');return false}
  lose('La solución no es correcta.');return false;
 }
@@ -7887,7 +7920,7 @@ function finish(win,msg){
      const car=S.small.indexOf('Coche');
      S.carEnvelopeIndex=car>=0&&car!==S.envelopeIndex?car:null;
      if(win)hostQuote('finalSolved','Panel resuelto. Abre tu sobre.');
-     else say(msg+' Abre el sobre para ver qué había, sin añadirlo al marcador.');
+     else narrate(msg+' Abre el sobre para ver qué había, sin añadirlo al marcador.');
      setPrizeState('prizeClosed');return;
    }
    say(msg+(win?' '+(who().name==='Tú'?'Te llevas':who().name+' gana')+': '+prizeText(S.envelope)+'.':' El sobre no se adjudica.'));
@@ -7917,7 +7950,7 @@ function finish(win,msg){
  else if(!S.tie&&win&&S.mode!=='final'&&!pruebaIsMode()&&!S.custom?.question)hostQuote(wonExpress?'expressSolved':'wheelSolved',S.message,null,{audio:!appSession});
  if(win&&S.custom?.question&&!S.questionDone){
    S.end=false;S.state='question';cells().forEach(c=>{if(isLetter(c.ch))S.seen.add(c.id);});
-   say('Panel resuelto. Por 200 € más: '+S.custom.question);render();
+   narrate('Panel resuelto. Por 200 € más: '+S.custom.question);render();
    if(who().ai){const id=version;aiTimer=gameTimeout(()=>{if(id===version&&S.state==='question')resolveQuestion(null);},1600);}
    return;
  }
@@ -7962,7 +7995,7 @@ function openFinalStage(){
  if(!S.finalTrial&&who().tokens.some(k=>k==='help'||k==='super')){
    S.helpBeforeWheel=true;S.helpDeck=shuffle(['consonant','vowel','time']);S.helpUsed=new Set();
    S.state='helpEnvelope';S.wheelOpen=false;
-   say('Tienes Ayuda final. Elige un sobre antes de girar la ruleta de premios.');
+   narrate('Tienes Ayuda final. Elige un sobre antes de girar la ruleta de premios.');
    helpDialog();
  }else{
    S.state='envelope';S.wheelOpen=true;hostQuote('finalEntry','Gira y coge el sobre que señale el puntero.');
@@ -8673,7 +8706,7 @@ function maybeAI(){
    if(state==='offer'){
      const {ratio}=aiProgress();
      if(Math.random()<.30+ratio*.47+(who().round<100?.11:0))contestantSays('Acepto el Exprés.',()=>startClock(45));
-     else contestantSays('Prefiero seguir tirando.',()=>{S.state='action';say('El Exprés no se juega.');render();maybeAI()});
+     else contestantSays('Prefiero seguir tirando.',()=>{S.state='action';narrate('El Exprés no se juega.');render();maybeAI()});
      return;
    }
    if(state==='finalSolve'){const f=aiFinalAnswer();if(f)contestantSays(f.join(', ')+'.',()=>evaluateSolve(f,true));return}
@@ -8706,11 +8739,14 @@ function maybeAI(){
 let voiceFinish=null,enforceVoiceArrival=false;
 const voiceGrace=()=>!!(voiceFinish&&voiceFinish.context.game===S&&voiceFinish.context.turn===S.turn&&voiceFinish.context.state===S.state&&voiceFinish.at<S.deadline&&gameNow()-voiceFinish.at<=1400);
 const beforeDeadline=()=>!S.deadline||gameNow()<S.deadline||enforceVoiceArrival;
-function stopSpeech(){
+function stopSpeech({continueGame=false}={}){
  voiceFinish=null;
  releaseAudioDuck();
- if(voiceBeat){voiceBeat.ended=true;voiceBeat.endAt=0;voiceBeat=null;}
+ const beat=voiceBeat;
+ const advance=continueGame&&beat?.game===S&&!beat.ended?beat.onMute:null;
+ if(beat){beat.ended=true;beat.endAt=0;voiceBeat=null;}
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ advance?.();
 }
 const aliases={A:'A',BE:'B',B:'B',CE:'C',C:'C',DE:'D',D:'D',E:'E',EFE:'F',F:'F',GE:'G',G:'G',HACHE:'H',H:'H',I:'I',JOTA:'J',J:'J',KA:'K',K:'K',ELE:'L',L:'L',EME:'M',M:'M',ENE:'N',N:'N',EÑE:'Ñ',Ñ:'Ñ',O:'O',PE:'P',P:'P',CU:'Q',Q:'Q',ERRE:'R',ERE:'R',R:'R',ESE:'S',S:'S',TE:'T',T:'T',U:'U',UVE:'V',VE:'V',V:'V',W:'W',EQUIS:'X',X:'X',YE:'Y',Y:'Y',ZETA:'Z',Z:'Z'};
 const voiceLetters={...aliases,'UVE DOBLE':'W','DOBLE UVE':'W','DOBLE VE':'W','I GRIEGA':'Y','BE LARGA':'B','VE CORTA':'V'};
@@ -8799,7 +8835,7 @@ function spokenAnswer(text){
 function dispatchHandsAction(act){
  if(act.cmd==='cancel'&&S.state==='vowel'){cancelVowel();return true;}
  if(act.cmd==='spin'&&handsOn&&canSpin()){
-   if(!handsWheelReady()&&!S.wheelOpen){handsWheelParked=null;say('Gira la ruleta');render();if(!act.automatic)return true;}
+   if(!handsWheelReady()&&!S.wheelOpen){handsWheelParked=null;if(act.automatic)say('Gira la ruleta');else narrate('Gira la ruleta');render();if(!act.automatic)return true;}
    if(act.automatic){
      if(opts.voiceAutoSpin){unlock();return automaticSpin(14+Math.random()*10);}
      voiceMessage('Desliza la ruleta para girarla. El giro automático por voz está desactivado.');
@@ -8811,7 +8847,7 @@ function dispatchHandsAction(act){
  if(act.cmd==='buy'){
    if(!canBuy()){voiceMessage('Ahora no puedes comprar una vocal.');return true;}
    if(S.state!=='vowel')buyVowel(false);
-   voiceMessage(S.claim?'¿Qué vocal compras? Si confirmas, renuncias a esta opción de Bote.':'¿Qué vocal compras?');
+   narrate(S.claim?'¿Qué vocal compras? Si confirmas, renuncias a esta opción de Bote.':'¿Qué vocal compras?');render();
    return true;
  }
  if(act.cmd==='letter'||act.cmd==='buyLetter'){
@@ -9476,7 +9512,7 @@ function handsCommand(raw){
  if(handsPending){
    const pending=handsPending;
    if(!voiceContextMatches(pending)||gameNow()>pending.until)handsPending=null;
-   else if(voiceCancelAnswer(t)){handsPending=null;say('Respuesta cancelada.');render();return true;}
+   else if(voiceCancelAnswer(t)){handsPending=null;narrate('Respuesta cancelada.',{keepListening:handsCronoDecision()});render();return true;}
    else if(handsCronoCanDictate()&&act?.cmd==='pass')handsPending=null;
    else{
      if(act?.cmd==='solve'&&!act.phrase)return pending.automatic||handsStartAnswer();
@@ -9681,7 +9717,7 @@ $('spin').onclick=()=>{
  if(!canSpin()||who().ai)return;
  unlock();
  if(mobile.matches){
-   S.wheelOpen=true;say('Gira la ruleta');render();
+   S.wheelOpen=true;narrate('Gira la ruleta');render();
  }else automaticSpin(14+Math.random()*11);
 };
 $('takeEnvelope').onclick=()=>takeEnvelope();
@@ -9711,12 +9747,12 @@ $('finalForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('fin
 $('autoSpin').onclick=()=>{unlock();automaticSpin(14+Math.random()*11)};
 $('leaveWheel').onclick=()=>{
  if(['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state))return;
- S.wheelOpen=false;say(S.state==='envelope'?'Gira la ruleta pequeña para reservar el premio.':(S.claim?'Puedes resolver por el Bote o volver a girar.':'Elige qué hacer en este turno.'));render();
+ S.wheelOpen=false;narrate(S.state==='envelope'?'Gira la ruleta pequeña para reservar el premio.':(S.claim?'Puedes resolver por el Bote o volver a girar.':'Elige qué hacer en este turno.'));render();
 };
 $('buy').onclick=()=>buyVowel();$('solve').onclick=()=>{stopSpeech();openSolve()};
 $('reveal').onclick=()=>{S.hot.forEach(i=>S.seen.add(i));settleReveal()};
 $('accept').onclick=()=>{if(S.state==='offer'&&!who().ai)startClock(45)};
-$('reject').onclick=()=>{if(S.state==='offer'&&!who().ai){S.state='action';if(!consonantsLeft())announceRevealCompletion();else say('Sigues con el turno normal.');render()}};
+$('reject').onclick=()=>{if(S.state==='offer'&&!who().ai){S.state='action';if(!consonantsLeft())announceRevealCompletion();else narrate('Sigues con el turno normal.');render()}};
 $('next').onclick=()=>{if(S.end&&S.mode==='final'&&playingDaily()&&!prizeCeremony())openSetup(true);else next();};
 $('postPanels').onclick=()=>openSetup(false);
 $('solveForm').addEventListener('submit',e=>{e.preventDefault();const inputs=[...$('answers').querySelectorAll('input')];const entry=inputs.map(x=>x.value.trim());if(entry.some(x=>!x)){$('solveError').textContent='Completa todos los campos antes de confirmar.';return}evaluateSolve(entry);});
@@ -10245,7 +10281,12 @@ function cronoAutoOpening(){
    const beat=speakHost(say(words));render();
    queueConversation(()=>{},()=>{
      if(!cronoOpening.has(round)||cronoHandoffs.has(round))return;
-     if(!cronoCanTalk()){cronoCancelOpening();render();return;}
+     if(!cronoCanTalk()){
+       cronoCancelOpening();
+       if(!narrationOn()&&appSession&&appView==='game'&&!appCurtain&&!document.hidden)pruebaBegin(true);
+       else render();
+       return;
+     }
      callback();
    },beat?0:Math.min(1900,readingMs(words)),{beat,gap,hold});
  };
@@ -10377,9 +10418,8 @@ function pruebaRequest(l,isAI=false){
  S.pending={auto:true,contestantCaption:isAI?aiLetterLine(l):null,cronoStep:aiDelayMs(Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1)))))};
  S.hot=new Set(matches.map(c=>c.id));
  const hit=handsOn?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
- // In voice mode the mark, flip and ping already confirm the hit. Save
- // the spoken cue for the next action so it needn't wait on two lines.
- if(handsOn)say(hit);else narrate(hit);
+ // Read the hit during the flips, not before them. The decision stays immediate.
+ narrate(hit,{keepListening:handsOn,answerCue:handsOn});
  // nextAt is the actual reveal time, so a saved Crono can resume mid-animation.
  S.prueba.nextAt=gameNow()+aiDelayMs(handsOn&&!isAI?85:140);
  render();scheduleCronoReveal();return true;
@@ -10405,7 +10445,7 @@ function scheduleCronoReveal(){
        say(prompt);
        if(S.deadline-gameNow()>900)speakHost(prompt,{keepListening:!who().ai});
      }else if(!who().ai&&S.seen.size>=5&&S.deadline-gameNow()>900)hostQuote('cronoDecision','Puedes resolver o pasar.');
-     else say('Puedes resolver o pasar.');
+     else if(S.deadline-gameNow()>900)narrate('Puedes resolver o pasar.');else say('Puedes resolver o pasar.');
      render();maybeAI();
    },Math.max(1,S.prueba.nextAt-gameNow()));
  },Math.max(1,S.prueba.nextAt-gameNow()-touch));
@@ -10417,7 +10457,7 @@ function pruebaBuzz(i,isAI=false){
  if(pruebaIsWord()){S.prueba.flashId=null;S.prueba.flashUntil=0;}
  clearGameTimer(aiTimer);aiTimer=0;S.turn=i;S.state='buzzSolve';
  endWriting();S.writeScope++;S.deadline=gameNow()+5000;
- say(S.players[i].name+' ha pulsado. Cinco segundos por voz; si escribes, el tiempo se ajusta.');
+ narrate(S.players[i].name+' ha pulsado. Intenta resolver.',{keepListening:true,answerCue:true});
  render();ping(400,.13);
  if(!isAI){if(!handsOn)openSolve();}else maybeAI();
  return true;
@@ -10431,7 +10471,7 @@ function pruebaResume(msg){
  if(!S.prueba.reveal.length&&S.prueba.blocked.size>=eligibleBuzz().length){finish(false,'Nadie ha resuelto el panel.');return}
  S.prueba.nextAt=gameNow()+1000;
  if(!S.prueba.reveal.length)S.prueba.finishAt=gameNow()+5000;
- say(msg+' El pulsador vuelve a estar activo.');render();maybeAI();
+ narrate(msg+' El pulsador vuelve a estar activo.');render();maybeAI();
 }
 function pruebaTick(){
  if(!pruebaIsMode()||S.end)return;
@@ -10692,8 +10732,8 @@ function transferGajos(kind,i,j,isAI=false){
    actor.name+' se queda con el saldo y los gajos de '+peer.name+'.';
  const note=surplus?' '+(surplus===1?'Un gajo no cambia de atril':'Hay '+surplus+' gajos que no cambian de atril')+': el jugador ya tiene el máximo permitido.':'';
  if($('gajoDlg').open)$('gajoDlg').close();
- if(give){S.state='action';say(msg+note+' Conserva el turno.');render();maybeAI();return true;}
- S.state='action';S.stealToken=null;S.wheelOpen=false;say(msg+note);render();maybeAI();return true;
+ if(give){S.state='action';narrate(msg+note+' Conserva el turno.');render();maybeAI();return true;}
+ S.state='action';S.stealToken=null;S.wheelOpen=false;narrate(msg+note);render();maybeAI();return true;
 }
 function activateToken(i,j,isAI=false){
  if(S.state==='roundStart'&&i!==S.turn&&S.players[i]?.tokens[j]==='starter')return startWheelRound(i,isAI);
@@ -10718,7 +10758,7 @@ function activateToken(i,j,isAI=false){
  if(k==='double'){
    S.stake=S.letterValue;S.letterValue=0;S.state='double';S.wheelOpen=false;p.tokens.splice(j,1);
    if($('gajoDlg').open)$('gajoDlg').close();
-   say(S.stake==='x2'?'Doble letra. Si aciertas otra consonante, vuelves a doblar el saldo.':'Doble letra. Pide otra consonante por '+fmt(S.stake)+' € cada vez que aparezca.');render();maybeAI();return true;
+   narrate(S.stake==='x2'?'Doble letra. Si aciertas otra consonante, vuelves a doblar el saldo.':'Doble letra. Pide otra consonante por '+fmt(S.stake)+' € cada vez que aparezca.');render();maybeAI();return true;
  }
  if(k==='super'){
    gajoDialog('Supercomodín','Puedes guardarlo o cambiarlo por una de estas ventajas.', (hasFinalAhead()?['guard','double','help']:['guard','double']).map(x=>'<button type="button" data-exchange="'+x+'" data-use="'+j+'">'+tokenDesign[x].name+'</button>').join(''));return true;
@@ -10782,12 +10822,12 @@ function helpRevealMotion(){
      if(!active())return;
      S.helpReveal=null;
      if(helpsLeft()>0){
-       S.state='helpEnvelope';say(who().ai?'Queda otro sobre por elegir.':'Elige otro de los sobres que quedan.');
+       S.state='helpEnvelope';narrate(who().ai?'Queda otro sobre por elegir.':'Elige otro de los sobres que quedan.');
        helpDialog();render();maybeAI();return;
      }
      if($('gajoDlg').open)$('gajoDlg').close();
      if(S.helpBeforeWheel){
-       S.state='envelope';S.wheelOpen=true;say('Gira la ruleta de premios.');render();maybeAI();
+       S.state='envelope';S.wheelOpen=true;narrate('Gira la ruleta de premios.');render();maybeAI();
      }else finalLetterBatch(finalGivenLetters,true);
    },reduce.matches?950:1600,{beat});
  }
@@ -10832,7 +10872,7 @@ function installTokens(){
        if(!quickCanReceive(who(),b.dataset.exchange)){
          $('gajoInfo').textContent='Ya tienes dos gajos de '+tokenDesign[b.dataset.exchange].name+'. El Supercomodín se conserva.';return;
        }
-       who().tokens[i]=b.dataset.exchange;markQuickFull(who());$('gajoDlg').close();say('Supercomodín cambiado por '+tokenDesign[b.dataset.exchange].name+'.');render();
+       who().tokens[i]=b.dataset.exchange;markQuickFull(who());$('gajoDlg').close();narrate('Supercomodín cambiado por '+tokenDesign[b.dataset.exchange].name+'.');render();
      }
    }
  };
@@ -11033,10 +11073,10 @@ function useAllVowels(j,isAI=false){
  if($('gajoDlg').open)$('gajoDlg').close();
  for(const l of vowels)S.used.add(l);
  const matches=cells().filter(c=>vowels.includes(c.key)&&!S.seen.has(c.id));
- if(!matches.length){say('No quedaban vocales en el panel.');render();maybeAI();return true;}
+ if(!matches.length){narrate('No quedaban vocales en el panel.');render();maybeAI();return true;}
  S.state='reveal';S.hot=new Set(matches.map(c=>c.id));
  S.pending={resume:'action',msg:'Todas las vocales, sin coste. Sigue el turno.',auto:true,together:!handsOn||isAI};
- say(S.pending.together?'Todas las vocales. Se destapan juntas.':'Todas las vocales.');render();
+ narrate(S.pending.together?'Todas las vocales. Se destapan juntas.':'Todas las vocales.');render();
  if(S.pending.together)scheduleTogether();else scheduleAIReveal();
  return true;
 }
@@ -11360,19 +11400,17 @@ function makeSeries(modes=seriesSingle?[seriesSingle]:seriesDraft){
  const single=seriesSingle===modes[0]&&modes.length===1;
  for(const [i,mode] of modes.entries()){
    if(!banks[mode]){
-     const pool=custom?(['normal','music','final'].includes(mode)?panelOwnBank(mode):[]):catalogueBank(mode);
-     const hits=pool.filter(p=>(custom||origin==='any'||(origin==='tv'?p.source:!p.source))&&
-       (!q||answer(custom?[p[0],p[2]?.title,p[2]?.category,p[2]?.pack].filter(Boolean).join(' '):p.clue).includes(q)));
+     const pool=practiceBank(mode,custom,origin);
+     const hits=pool.filter(p=>!q||answer(custom?[p[0],p[2]?.title,p[2]?.category,p[2]?.pack].filter(Boolean).join(' '):p.clue).includes(q));
      const key=p=>practiceSolution(p,custom);
      banks[mode]={pool,allowed:unique(hits.map(key)),seen:new Set()};
    }
-   const {pool,allowed,seen}=banks[mode], key=p=>practiceSolution(p,custom);
-   const section=panelSection(mode,custom);
+   const {allowed,seen}=banks[mode], key=p=>practiceSolution(p,custom);
    if(!seen.size){
-     const initial=panelCycleOpen(section,pool,key,staged);
+     const initial=openPracticeCycle(mode,custom,origin,staged),section=initial.section;
      if(initial.dirty){panelCycleStore(initial);draft[section]={...staged[section],queue:[...staged[section].queue]};}
    }
-   const preview=panelCycleOpen(section,pool,key,draft);
+   const preview=openPracticeCycle(mode,custom,origin,draft);
    const entry=panelCycleDraw(preview,{allowed:new Set(allowed),excluded:seen});
    if(!entry){
      error.textContent='Panel '+(i+1)+' · '+seriesTypes[mode]+': '+(!allowed.length?'no hay ninguno con estos filtros.':
@@ -11389,16 +11427,14 @@ function makeSeries(modes=seriesSingle?[seriesSingle]:seriesDraft){
 function startSeries(series,players,turn){
  const {modes,entries,step,custom}=series,mode=modes[step],planned=entries[step];
  if(seriesFinalIssue(modes,series.solo))return false;
- const pool=custom?(['normal','music','final'].includes(mode)?panelOwnBank(mode):[]):catalogueBank(mode);
  const key=p=>practiceSolution(p,custom);
- const section=panelSection(mode,custom);
  const set=read(panelRotationKey,{});
  if(step===0&&series.rotationPrepared){
    let changed=false;
    for(const [k,v] of Object.entries(series.rotationPrepared))if(!Object.hasOwn(set,k)){set[k]=v;changed=true;}
    if(changed)save(panelRotationKey,set);
  }
- const cycle=panelCycleOpen(section,pool,key);
+ const cycle=openPracticeCycle(mode,custom,series.origin);
  const used=new Set((series.playedIds??[]).filter(([m])=>m===mode).map(([,id])=>id));
  const allowed=series.rotationBanks?.[mode]?new Set(series.rotationBanks[mode]):null;
  const p=panelCycleDraw(cycle,{allowed,excluded:used,prefer:key(planned)});
@@ -11465,7 +11501,7 @@ function resolveQuestion(value){
  const success=!!guess&&S.custom.accepted.some(x=>answer(x)===guess);
  S.questionDone=true;S.end=true;S.state='ended';
  if(success){who().score+=200;S.bonusAnswer=S.custom.accepted[0];}
- say(success?'Pregunta acertada: 200 € más.':value===null?'Pregunta sin responder. Conservas lo ganado en el panel.':'No es la respuesta. Conservas lo ganado en el panel.');
+ narrate(success?'Pregunta acertada: 200 € más.':value===null?'Pregunta sin responder. Conservas lo ganado en el panel.':'No es la respuesta. Conservas lo ganado en el panel.');
  render();return success;
 }
 const internalQuestions=Object.freeze(tvOverlay([
@@ -11835,10 +11871,10 @@ function resolveEnigma(i,text){
  $('enigmaDlg').close();v.enigmaAttempted=true;
  if(ok){
    v.done=true;S.players[i].score+=300;S.bonusAnswer=v.enigma.solution;
-   say('¡Enigma resuelto! '+S.players[i].name+' gana 300 € más.');
+   narrate('¡Enigma resuelto! '+S.players[i].name+' gana 300 € más.');
    render();ping(645,.22);return true;
  }
- say('No es el enigma. '+(v.step<2?'La prueba continúa con otra pista.':'Era la última pista. Conservas el premio del panel.'));
+ narrate('No es el enigma. '+(v.step<2?'La prueba continúa con otra pista.':'Era la última pista. Conservas el premio del panel.'));
  render();return false;
 }
 function installAlternatives(){
@@ -12298,7 +12334,50 @@ function appRenderResume(){
  resume.textContent='Continuar';
  note.textContent=Number.isInteger(i)?(tie?'Desempate':'Ronda '+(i+1)+' · '+appPhaseLabel(i,snapshot.data.mode)):'Partida guardada';
 }
+function syncMatchNarration(){
+ const button=$('matchNarration'),on=narrationOn();
+ const label='Locución: '+(on?'ON':'OFF');
+ if(button.textContent!==label)button.textContent=label;
+ button.setAttribute('aria-pressed',String(on));
+}
+function alignMatchNarration(){
+ if(appView!=='game'||mobile.matches)return;
+ const button=$('matchNarration'),nav=button.parentElement;
+ const stage=$('board').closest('.stage');
+ if(!nav||!stage)return;
+ const raw=nav.getBoundingClientRect().right-stage.getBoundingClientRect().right;
+ if(!Number.isFinite(raw))return;
+ const right=Math.max(0,Math.round(raw));
+ const offset=right+'px';
+ if(nav.style.getPropertyValue('--narration-end')!==offset)nav.style.setProperty('--narration-end',offset);
+}
+function toggleMatchNarration(){
+ if(!appSession||appView!=='game'||appCurtain)return;
+ const on=appMatchNarration=!narrationOn();
+ lastSpoken='';
+ if(on){
+   primeMatchNarration();updateNarrationVoice();
+   const flow=roundResultsFlow.get(S);
+   const words=flow?(flow.asked?roundReplayQuestion:flow.pages[flow.i]):$('hostLine').textContent;
+   if(!S.deadline||S.deadline-gameNow()>1200){
+     if(words)speakHost(resultSpoken(words),{keepListening:handsCronoDecision()});
+   }
+   if(!availableNarrationVoices().length)appNotice('Este navegador no tiene una voz disponible en español de España.');
+ }else{
+   stopSpeech({continueGame:true});handsRefresh();
+ }
+ syncMatchNarration();syncAISpeedControl();programmeSnapshot();
+}
+function mountMatchNarration(){
+ const button=$('matchNarration');button.onclick=toggleMatchNarration;
+ window.addEventListener('resize',alignMatchNarration);
+ if(typeof ResizeObserver==='function'){
+   const observer=new ResizeObserver(alignMatchNarration);
+   observer.observe(button.parentElement);observer.observe($('board').closest('.stage'));
+ }
+}
 function appRenderStageLabels(){
+ syncMatchNarration();
  const progress=$('appRoundProgress');
  const daily=playingDaily();
  progress.hidden=!daily;
@@ -12393,7 +12472,7 @@ function appShowIntro(){
 function appReleaseIntro(){
  if(appCurtain!=='intro')return;
  appIntroSetup=null;appCurtain=null;$('appRoundIntro').close();lastSpoken='';primeMatchNarration();
- if(S.starterOffer)narrate(starterOfferCue());else if(S.hostKey)speakHost($('hostLine').textContent);render();maybeAI();
+ if(S.starterOffer)narrate(starterOfferCue());else speakHost($('hostLine').textContent);render();maybeAI();
  $('phase').setAttribute('tabindex','-1');$('phase').focus({preventScroll:true});
 }
 function appBackFromIntro(){
@@ -12908,6 +12987,7 @@ function installScreenAwake(){
 installProgramme();
 game();
 installApp();
+mountMatchNarration();
 resumeCronoReload();
 installScreenAwake();
 // Conserva el aspecto anterior si el navegador no deja usar Futura local.

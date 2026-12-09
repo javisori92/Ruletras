@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.12 · 2026-12-09
+- Interruptor «Locución: ON/OFF» en el plató, junto a Modo voz. Cambia solo esta partida y guarda el ajuste si se guarda la partida.
+- Se leen los avisos del presentador que antes quedaban en pantalla: aciertos en Crono, gajos, Exprés, preguntas y ceremonias de sobres, sin detener los relojes.
+- Cada tipo de panel lleva ciclos separados para emisiones y originales. Al agotar el banco de su origen se vuelve a mezclar, sin tener que cambiar de origen.
+
 ## 2.11 · 2026-12-09
 - El presentador dice «La C aparece dos veces» (y lo mismo con otras letras) en vez de «sale», tanto en pantalla como en locución. La prueba de voz también usa la frase corregida.
 
