@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.96 · 2026-12-09
+- El presentador distingue entre quedarse sin consonantes y tener el panel de ruleta totalmente descubierto. Cuando está completo, anuncia «Resolvemos el panel» y activa la respuesta en Modo voz sin orden previa.
+- Al juzgar una respuesta por voz desaparece la transcripción secundaria: solo el presentador comunica el veredicto. Los avisos de silencio o reconocimiento incompleto se mantienen.
+
 ## 1.95 · 2026-12-09
 - La locución y los textos usan «jugador» al hablar de una persona, incluido «Pasamos al siguiente jugador». «Atril» se conserva para el marcador físico y las órdenes por color.
 
