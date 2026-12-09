@@ -1910,8 +1910,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.17">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.17</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.18">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.18</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1961,7 +1961,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <div id="handsMeter" aria-hidden="true" data-speaking="0"><span class="hands-meter-orb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="11.5" y="3" width="9" height="16" rx="4.5"/><path d="M7.5 14.5v1a8.5 8.5 0 0 0 17 0v-1M16 24v5m-4.5 0h9"/></svg></span><span id="handsMeterLabel">Modo voz</span><span id="handsMeterHint" hidden></span></div>
 <section class="deck" id="gameControls"><div id="mobileResult"></div><p class="status" id="status" hidden></p><div class="actions">
 <button class="primary" id="spin">Girar</button><button id="buy">Vocal · 50 €</button><button id="solve">Resolver</button><button id="reveal" type="button" hidden>Destapar todas</button><button id="accept">Aceptar Exprés</button><button id="reject">Seguir normal</button><button id="next" type="button" class="primary">Siguiente ronda</button><button id="postRecords" type="button" hidden>Récords</button><button id="postPanels" type="button" hidden>Volver a Paneles</button><button id="postHome" type="button" hidden>Menú principal</button>
-</div><div class="keys" id="keys" aria-label="Teclado de letras"></div><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final · separa las respuestas con comas</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe las respuestas"><div class="actions"><button type="submit" class="primary">Confirmar solución</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
+</div><div class="keys" id="keys" aria-label="Teclado de letras"></div><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe el panel tal como aparece"><div class="actions"><button type="submit" class="primary">Confirmar solución</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
 </div><aside class="right"><div class="app-round-progress" id="appRoundProgress" hidden aria-label="Progreso del programa"><small id="appRoundStep"></small><strong id="appRoundName"></strong></div><div class="quicktools"><label for="scenario">Ir a una prueba</label><select id="scenario"><option value="">Elegir panel</option><option value="normal">Panel normal</option><option value="oculta">Letra Oculta</option><option value="expres">Exprés · entrada directa</option><option value="bote">Bote · entrada directa</option><option value="final">Gran Final</option><optgroup label="Probar Ayuda Final"><option value="final-c">Gran Final · Consonante extra</option><option value="final-v">Gran Final · Vocal extra</option><option value="final-cv">Gran Final · Ambas ayudas</option></optgroup></select></div>
 <section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><div id="handsWheelDock" hidden></div><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button><button id="aiSpeedToggle" hidden type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
 </aside></main>
@@ -5104,6 +5104,38 @@ const tvBatch={
         "ESTRUJAR Y",
         "ESTRECHAR"
       ]
+    },
+    {
+      "clue": "Tres en una obra",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/miguel-resuelve-panel-gran-final-ultimo-momento-estabas-diciendo_202611046aeb3a6d4196933d7ed066fe.html",
+      "date": "2026-11-04",
+      "origin": "tv",
+      "parts": [
+        "EXCAVADORA",
+        "HORMIGONERA",
+        "GRÚA"
+      ],
+      "lines": [
+        "EXCAVADORA,",
+        "HORMIGONERA",
+        "Y GRÚA"
+      ]
+    },
+    {
+      "clue": "Tres de baloncesto",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/angela-punto-ganar-gran-final-pivot-juega-mala-pasada_202610276ae0ad427bb08b385f0e18db.html",
+      "date": "2026-10-27",
+      "origin": "tv",
+      "parts": [
+        "PÍVOT",
+        "ALERO",
+        "ESCOLTA"
+      ],
+      "lines": [
+        "PÍVOT,",
+        "ALERO",
+        "Y ESCOLTA"
+      ]
     }
   ],
   "word": [
@@ -5185,6 +5217,48 @@ const tvBatch={
       "date": "2026-11-26",
       "origin": "tv",
       "phrase": "¿QUÉ INSECTO TIENE LOS PIES EN LA CABEZA? EL PIOJO"
+    },
+    {
+      "clue": "Da pena tirarlo",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/virginia-arrasa-pruebas-velocidad-duplica-premio-ganar-600-euros_202610146acf766cfb06971aad02a653.html",
+      "date": "2026-10-14",
+      "origin": "tv",
+      "phrase": "EL SILLÓN CÓMODO Y VIEJO DE TODA LA VIDA"
+    },
+    {
+      "clue": "Da pena tirarlo",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/virginia-arrasa-pruebas-velocidad-duplica-premio-ganar-600-euros_202610146acf766cfb06971aad02a653.html",
+      "date": "2026-10-14",
+      "origin": "tv",
+      "phrase": "UN VAQUERO ROTO PERO QUE TE QUEDA GENIAL"
+    },
+    {
+      "clue": "Da pena tirarlo",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/virginia-arrasa-pruebas-velocidad-duplica-premio-ganar-600-euros_202610146acf766cfb06971aad02a653.html",
+      "date": "2026-10-14",
+      "origin": "tv",
+      "phrase": "UN RELOJ ANTIGUO QUE YA NO SE PUEDE ARREGLAR"
+    },
+    {
+      "clue": "¡Qué torpe soy!",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/triple-panel-que-destapa-faceta-torpe-jorge-fernandez-nos-pasado-todos-cole_202610256adde14d1e53586bfbbd05ba.html",
+      "date": "2026-10-22",
+      "origin": "tv",
+      "phrase": "ME HE CLAVADO UNA GRAPA EN EL DEDO"
+    },
+    {
+      "clue": "¡Qué torpe soy!",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/triple-panel-que-destapa-faceta-torpe-jorge-fernandez-nos-pasado-todos-cole_202610256adde14d1e53586bfbbd05ba.html",
+      "date": "2026-10-22",
+      "origin": "tv",
+      "phrase": "ME CORTÉ CON UNA HOJA DE PAPEL"
+    },
+    {
+      "clue": "¡Qué torpe soy!",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/triple-panel-que-destapa-faceta-torpe-jorge-fernandez-nos-pasado-todos-cole_202610256adde14d1e53586bfbbd05ba.html",
+      "date": "2026-10-22",
+      "origin": "tv",
+      "phrase": "HE RASGADO LA CAMISA, AL QUITAR UNA ETIQUETA"
     }
   ],
   "enigma": [
@@ -5319,6 +5393,62 @@ const tvBatch={
       "date": "2026-12-09",
       "origin": "tv",
       "phrase": "PANETONE CON PEPITAS DE CHOCOLATE NEGRO"
+    },
+    {
+      "clue": "Gratinados al horno",
+      "source": "https://amp.antena3.com/programas/la-ruleta-de-la-suerte/renunciar-bote-comodin-javichu-apuesta-seguro-antes-gran-final_202610226ada07b21e66613d9f19293b.html",
+      "date": "2026-10-22",
+      "origin": "tv",
+      "phrase": "CANELONES CON BRANDADA DE BACALAO Y GAMBAS"
+    },
+    {
+      "clue": "Con un toque asiático",
+      "source": "https://amp.antena3.com/programas/la-ruleta-de-la-suerte/eva-remonta-panel-bote-consigue-colarse-gran-final-gracias-consola_202610236adb5c511e53586bfbb9d406.html",
+      "date": "2026-10-23",
+      "origin": "tv",
+      "phrase": "ALBÓNDIGAS DE POLLO AL CURRY"
+    },
+    {
+      "clue": "Plato del día",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/habria-conseguido-bote-david-planta-1050-euros-hace-tirada-prueba_202611036ae9e7c46973466c29e7a709.html",
+      "date": "2026-11-03",
+      "origin": "tv",
+      "phrase": "FILETE DE TERNERA CON PURÉ DE PATATAS"
+    },
+    {
+      "clue": "Está de escándalo",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/rafa-absolutamente-todo-conseguir-bote-colarse-gran-final_202610266adf5bc1a9eeee544aad38ec.html",
+      "date": "2026-10-26",
+      "origin": "tv",
+      "phrase": "SOLOMILLO DE CERDO EN SALSA DE MOSTAZA Y MIEL"
+    },
+    {
+      "clue": "Para chuparse los dedos",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/cris-arriesga-panel-bote-madre-matar_202611026ae896420250123215712a24.html",
+      "date": "2026-11-02",
+      "origin": "tv",
+      "phrase": "POLLO REBOZADO CON SALSA DE CHAMPIÑONES"
+    },
+    {
+      "clue": "Un dulce internacional",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/remontada-miedo-antonio-lleva-bote-1450-euros-halloween-pasa-gran-final_202610306ae4a1c202501232156e17ef.html",
+      "date": "2026-10-30",
+      "origin": "tv",
+      "phrase": "MANZANAS EN SALSA DE CARAMELO"
+    },
+    {
+      "clue": "Muy apetecible",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/muy-buena-tirada-virginia-lleva-1625-euros-bote-cuela-gran-final_202610146acf7bb2cfd4076f0c7ae0f1.html",
+      "date": "2026-10-14",
+      "origin": "tv",
+      "phrase": "CREMA DE GUISANTES CON PIPAS DE CALABAZA"
+    },
+    {
+      "clue": "Un auténtico manjar",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/javito-triunfa-panel-bote-cumple-sueno-padre-toda-vida-intentando-venir_202610136ace2906bafd3d73635ed3af.html",
+      "date": "2026-10-13",
+      "origin": "tv",
+      "phrase": "VIEIRAS RELLENAS DE CHAMPIÑONES Y LANGOSTINOS"
     }
   ],
   "crono": [
@@ -5526,6 +5656,153 @@ const tvBatch={
       "date": "2026-12-09",
       "origin": "tv",
       "phrase": "DIJE MIENTRAS COMÍA MAZAPÁN EN OCTUBRE"
+    },
+    {
+      "clue": "Querido desconsiderado",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/emocion-apodera-estrella-resolver-panel-mas-2000-euros_202610196ad61205fb06971aad0858a2.html",
+      "date": "2026-10-19",
+      "origin": "tv",
+      "phrase": "NO HABLES A GRITOS POR LA CALLE A LA UNA DE LA MAÑANA"
+    },
+    {
+      "clue": "Me siento muy zen",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/que-dices-tito-alucina-dinero-acumulado-despues-arriesgarse-seguir-tirando_202610206ad7625a2beea101da2e5e5f.html",
+      "date": "2026-10-20",
+      "origin": "tv",
+      "phrase": "CUANDO EMPIEZO EL DÍA HACIENDO YOGA EN UN PARQUE"
+    },
+    {
+      "clue": "Quédate ahí",
+      "source": "https://amp.antena3.com/programas/la-ruleta-de-la-suerte/ivan-estrena-marcador-grande-800-euros-ovacion-publico_202610236adb54821e66613d9f1a862c.html",
+      "date": "2026-10-23",
+      "origin": "tv",
+      "phrase": "DONDE NO PIDES NADA Y TE DAN TODO"
+    },
+    {
+      "clue": "La fiesta terminó…",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/alucinante-panel-8125-euros-javi-muchisimos-que-pasaba_202610296ae35042a5f83c2fb8e81f71.html",
+      "date": "2026-10-29",
+      "origin": "tv",
+      "phrase": "Y YO LLEGO CUANDO ESTÁN RECOGIENDO LOS VASOS"
+    },
+    {
+      "clue": "Situación estresante",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/alba-resuelve-panel-1600-euros-tirar-aplica-mejor-estrategia-error-elena_202610216ad8b63283ad1f356c0f2368.html",
+      "date": "2026-10-21",
+      "origin": "tv",
+      "phrase": "PINCHAR UNA RUEDA NADA MÁS COMENZAR TU VIAJE"
+    },
+    {
+      "clue": "En mis paseos por el parque",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/fran-resuelve-panel-900-euros-dos-tiradas-que-bien-hecha-que-rapida-cuanta-pasta_202611066aeddb16ea8d8979977bc945.html",
+      "date": "2026-11-06",
+      "origin": "tv",
+      "phrase": "ENCUENTRO A MÁS PERROS QUE PERSONAS"
+    },
+    {
+      "clue": "Tengo memoria selectiva",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/marta-completamente-bloqueada-frente-panel-800-euros-veo-nada_202611066aedd9ebea8d8979977bc7a8.html",
+      "date": "2026-11-06",
+      "origin": "tv",
+      "phrase": "OLVIDO LOS NOMBRES, PERO RECUERDO LAS TONTERÍAS"
+    },
+    {
+      "clue": "¿Con flequillo o sin flequillo?",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/blanca-roba-consola-950-euros-pablo-siento-verdad_202611056aec8ac24196933d7ed1be44.html",
+      "date": "2026-11-05",
+      "origin": "tv",
+      "phrase": "DECISIÓN QUE PUEDE ARRUINAR TU IMAGEN"
+    },
+    {
+      "clue": "Katharine Hepburn",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/crees-suerte-acompana-pablo-emocionante-panel-875-euros_202611056aec821903bbf30bb040a772.html",
+      "date": "2026-11-05",
+      "origin": "tv",
+      "phrase": "SE NEGÓ A SEGUIR LAS CONVENCIONES DE SU ÉPOCA"
+    },
+    {
+      "clue": "«¿Echamos la revancha?»",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/apuntabas-caias-ahi-jorge-fernandez-alucina-ramon-panel-1100-euros_202611066aeddc419a31a65adcd26f08.html",
+      "date": "2026-11-06",
+      "origin": "tv",
+      "phrase": "PREGUNTA CLÁSICA PARA SEGUIR JUGANDO"
+    },
+    {
+      "clue": "«A mí no me mires»",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/carol-vence-nervios-ganar-espectacular-panel-6300-euros_202611036ae9e698b55c427e2ebd7236.html",
+      "date": "2026-11-03",
+      "origin": "tv",
+      "phrase": "FRASE MUY UTILIZADA ENTRE TODOS LOS NIÑOS"
+    },
+    {
+      "clue": "Los buenos compañeros",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/premio-que-desconcertado-jorge-fernandez-escribenos-decirnos-que-tal_202610266adf4f9b7bb08b385f0cb6b4.html",
+      "date": "2026-10-26",
+      "origin": "tv",
+      "phrase": "TE DEJAN SUS APUNTES CUANDO LOS NECESITAS"
+    },
+    {
+      "clue": "Encuentras sitio en una terraza…",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/javichu-utiliza-quedo-mejor-momento-lleva-3025-euros-ester-resuelve-panel_202610226ada055b3eef771e1ac338da.html",
+      "date": "2026-10-22",
+      "origin": "tv",
+      "phrase": "Y EMPIEZAN A TALADRAR EL ASFALTO"
+    },
+    {
+      "clue": "Comentas que te has apuntado a inglés…",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/espectacular-panel-1850-euros-tito-gajos-tele-merecidisima-ola_202610206ad7638783ad1f356c0d8776.html",
+      "date": "2026-10-20",
+      "origin": "tv",
+      "phrase": "Y TE DICEN QUE, EN TU CASO, ES TIRAR EL DINERO"
+    },
+    {
+      "clue": "La felicidad es…",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/jorge-fernandez-felicita-elena-conseguir-625-euros-primer-panel-has-tirado-fenomenal_202610196ad610dacfd4076f0c808d0d.html",
+      "date": "2026-10-19",
+      "origin": "tv",
+      "phrase": "VER APARECER TU COMIDA CUANDO TIENES HAMBRE"
+    },
+    {
+      "clue": "Emoción durante el embarazo",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/laura-consigue-primera-ola-525-euros-este-premio-valorado-200-euros_202610136ace26affb06971aad01cfca.html",
+      "date": "2026-10-13",
+      "origin": "tv",
+      "phrase": "SENTIR LAS PRIMERAS PATADITAS DEL BEBÉ"
+    },
+    {
+      "clue": "Nuestras mañanas son incompatibles",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/pedro-lia-tirada-termina-resolviendo-panel-0-euros-gran-premio_202610096ac8e306b79b18452fc0ba62.html",
+      "date": "2026-10-09",
+      "origin": "tv",
+      "phrase": "YO SOY DE CAFÉ Y PORRAS Y TÚ DE AYUNO INTERMITENTE"
+    },
+    {
+      "clue": "Terroríficamente divertido",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/marcador-esta-terrorificamente-bien-rosa-estrena-especial-halloween-950-euros_202610306ae49f6b004b78127aba2c89.html",
+      "date": "2026-10-30",
+      "origin": "tv",
+      "phrase": "DECORAR LA CASA CON ESQUELETOS Y TELARAÑAS"
+    },
+    {
+      "clue": "Querido entusiasta",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/jorge-obligado-dar-casi-6000-euros-ultimo-momento-faltado-tirarselo-cara_202610166ad21c5ab79b18452fc64fef.html",
+      "date": "2026-10-16",
+      "origin": "tv",
+      "phrase": "NO AÑADAS GENTE A MIS PLANES SIN PREGUNTARME"
+    },
+    {
+      "clue": "Me encanta el plan",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/estas-atacada-siguiente-sandra-inaugura-todo-alto_202610166ad2167dcfd4076f0c7cee4a.html",
+      "date": "2026-10-16",
+      "origin": "tv",
+      "phrase": "UN LARGO PASEO AL ATARDECER SIN PRISAS"
+    },
+    {
+      "clue": "Mi momento relajante",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/has-conseguido-nada-pasta-tienes-425-euros-estrategica-jugada-yago_202610146acf71186e8df44596b0c45d.html",
+      "date": "2026-10-14",
+      "origin": "tv",
+      "phrase": "TUMBARME EN LA HIERBA Y MIRAR LAS NUBES"
     }
   ],
   "decreciente": [
@@ -5579,6 +5856,13 @@ const tvBatch={
       "date": "2026-12-09",
       "origin": "tv",
       "phrase": "ESCONDER LAS PANDERETAS AL VER APARECER A UN NIÑO"
+    },
+    {
+      "clue": "Verde",
+      "source": "https://amp.antena3.com/programas/la-ruleta-de-la-suerte/contrarreloj-aitana-descubre-panel-ultimo-momento-lleva-1050-euros_202610236adb5806658beb674b24caf7.html",
+      "date": "2026-10-23",
+      "origin": "tv",
+      "phrase": "COLOR FAVORITO DEL CONDUCTOR QUE VA CON PRISA"
     }
   ],
   "oculta": [
@@ -5645,6 +5929,70 @@ const tvBatch={
       "origin": "tv",
       "phrase": "COMPRÉ UN ÁRBOL ENORME Y AHORA NO CABE EN EL SALÓN",
       "secret": "B"
+    },
+    {
+      "clue": "En un karaoke",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/herve-atreve-tirar-otra-vez-1000-euros-marcador-resuelve-panel_202610216ad8b5062beea101da2ffaa2.html",
+      "date": "2026-10-21",
+      "origin": "tv",
+      "phrase": "NO IMPORTA CÓMO CANTES, SOLO QUE TE DIVIERTAS",
+      "secret": "D"
+    },
+    {
+      "clue": "Solo para fanáticos",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/casa-veria-ester-sabe-respuesta-juega-850-euros-supercomodin-premio_202610226ada0305658beb674b235f59.html",
+      "date": "2026-10-22",
+      "origin": "tv",
+      "phrase": "PASAR OCHO HORAS DE PIE EN UN FESTIVAL",
+      "secret": "C"
+    },
+    {
+      "clue": "Halago doloroso",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/carlos-aprovecha-error-marina-lleva-panel-665-euros-tirar_202610276ae0aae9c0483453480b56db.html",
+      "date": "2026-10-27",
+      "origin": "tv",
+      "phrase": "¡QUÉ MAJO ES TU MARIDO! ME LO ESPERABA DISTINTO",
+      "secret": "J"
+    },
+    {
+      "clue": "Decisión analógica",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/miriam-renuncia-supercomodin-pese-animos-publico-merecia-pena-riesgo_202610266adf5116a2570c1961b1b6c5.html",
+      "date": "2026-10-26",
+      "origin": "tv",
+      "phrase": "APAGAR EL MÓVIL Y VOLVER AL DESPERTADOR TRADICIONAL",
+      "secret": "P"
+    },
+    {
+      "clue": "Caos doméstico",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/caos-domestico-hace-ganar-jorge-mas-500-euros-llevarse-supercomodin_202610166ad218d6b79b18452fc64cf9.html",
+      "date": "2026-10-16",
+      "origin": "tv",
+      "phrase": "SE ROMPE UNA TUBERÍA Y SE INUNDA LA COCINA",
+      "secret": "P"
+    },
+    {
+      "clue": "A todos nos gusta",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/puedo-jugar-laura-renuncia-supercomodin-lleva-800-euros_202610156ad0cc84bafd3d736360a6f7.html",
+      "date": "2026-10-15",
+      "origin": "tv",
+      "phrase": "SER DE LOS PRIMEROS EN EMBARCAR EN EL AVIÓN",
+      "secret": "B"
+    },
+    {
+      "clue": "Habló el «experto»",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/has-mirado-paula-arriesga-ultimo-momento-javi-aprovecha-error_202610296ae34dea004b78127ab8a6fd.html",
+      "date": "2026-10-29",
+      "origin": "tv",
+      "phrase": "ESTE VINO NO ES PARA TODOS LOS PALADARES",
+      "secret": "V"
+    },
+    {
+      "clue": "Hago más de 10.000 pasos",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/estan-nervios-jorge-fernandez-alerta-actitud-publico-arriesgada-estrategia-pedro_202610096ac8e1da6e8df44596ad5a67.html",
+      "date": "2026-10-09",
+      "origin": "tv",
+      "phrase": "CADA VEZ QUE CAMBIAN LAS COSAS DE SITIO EN EL SÚPER",
+      "secret": "Z"
     }
   ],
   "question": [
@@ -5661,6 +6009,34 @@ const tvBatch={
       "accepted": [
         "PELOTA",
         "UNA PELOTA"
+      ]
+    },
+    {
+      "clue": "¿Qué es?",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/este-gran-premio-valorado-1000-euros-hace-celebrar-miguel-increible-panel_202611046aeb35bdd3bddc0868a4d213.html",
+      "date": "2026-11-04",
+      "origin": "tv",
+      "panel": [
+        "¿Qué es?",
+        "RELOJ DE PARED QUE TIENE NOMBRE DE PÁJARO"
+      ],
+      "question": "¿Qué es?",
+      "accepted": [
+        "RELOJ DE CUCO"
+      ]
+    },
+    {
+      "clue": "¿Qué es?",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/trompa-trompeta-carla-reconoce-que-columpiado-pierde-200-euros_202610096ac8e432b79b18452fc0bb4c.html",
+      "date": "2026-10-09",
+      "origin": "tv",
+      "panel": [
+        "¿Qué es?",
+        "INSTRUMENTO DE VIENTO O NARIZ DE LOS ELEFANTES"
+      ],
+      "question": "¿Qué es?",
+      "accepted": [
+        "TROMPA"
       ]
     }
   ],
@@ -5699,6 +6075,20 @@ const tvBatch={
       "date": "2026-12-09",
       "origin": "tv",
       "phrase": "MIL REGALOS Y UN MILLÓN DE BESOS, VAMOS JUNTOS"
+    },
+    {
+      "clue": "Paul Alone",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/paul-alone-desata-euforia-ruleta-suerte-acierto-tiempo-record-cris_202611026ae893ea6973466c29e6630e.html",
+      "date": "2026-11-02",
+      "origin": "tv",
+      "phrase": "TE HE QUERIDO TANTO, TANTO, TANTO"
+    },
+    {
+      "clue": "Rosalía y Rauw Alejandro",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/entiendo-que-este-programa-miedo-jorge-fernandez-espantado-rosalia-rauw-alejandro_202610306ae4a096b55c427e2eb924fb.html",
+      "date": "2026-10-30",
+      "origin": "tv",
+      "phrase": "SALIMOS DE NOCHE, LLEGAMOS DE DÍA"
     }
   ]
 };
@@ -7810,16 +8200,20 @@ function allowWriting(input){
  if(!opts.writtenHelp||!S?.deadline||who().ai||!canSolve()||!input.value.trim()||S.writeUsed===S.writeScope)return;
  const now=gameNow();
  if(now>=S.deadline)return;
- const n=[...S.phrase].filter(isLetter).length;
+ const inline=input.id==='finalAnswer';
+ if(inline&&S.state!=='finalSolve')return;
+ // Count the letters that are really on the final board, including a standalone Y.
+ const n=inline?cells().filter(c=>isLetter(c.ch)).length:[...S.phrase].filter(isLetter).length;
  if(!n)return;
- const offered=n+2;
+ const offered=inline?n:n+2;
  const original=S.deadline;
  S.writeUsed=S.writeScope;
- S.writeWindow={original,scope:S.writeScope,turn:S.turn,inline:input.id==='finalAnswer'};
+ S.writeWindow={original,scope:S.writeScope,turn:S.turn,inline};
  S.deadline=Math.max(original,now+offered*1000);
  const info='Tiempo de escritura: '+Math.ceil((S.deadline-now)/1000)+' s. No se reinicia al corregir.';
- if(input.id==='finalAnswer')$('finalSpeech').textContent=info;else $('writingHint').textContent=info;
+ if(inline)$('finalSpeech').textContent=info;else $('writingHint').textContent=info;
  timeDisplay();
+ if(inline)programmeSnapshot();
 }
 // This budget is separate from the clocks of the timed tests and final.
 function turnClockPhase(){
@@ -9767,7 +10161,15 @@ function finalEntries(raw){
  }
  return match(S.parts,0,[])??visible;
 }
-$('finalForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('finalAnswer').value;if(raw.trim())evaluateSolve(finalEntries(raw));});
+// Typed answers are the board in reading order. Normalization allows commas
+// and accents to be omitted but keeps every visible word, including “y”.
+// Keep finalEntries() unchanged for voice recognition.
+function finalKeyboardEntries(raw){
+ const board=S.rows.map(row=>row.map(tile=>tile.ch||' ').join('')).join(' ');
+ if(answer(raw)!==answer(board))return [];
+ return S.parts??[S.phrase];
+}
+$('finalForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('finalAnswer').value;if(S.state==='finalSolve'&&raw.trim())evaluateSolve(finalKeyboardEntries(raw));});
 $('autoSpin').onclick=()=>{unlock();automaticSpin(14+Math.random()*11)};
 $('leaveWheel').onclick=()=>{
  if(['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state))return;

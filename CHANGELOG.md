@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.18 · 2026-12-09
+- Añadidos 50 paneles diurnos verificados de 19 fechas del 9 de octubre al 8 de noviembre, separados por tipo y con registro de fuentes. La cobertura de las emisiones completas sigue siendo parcial.
+- En la Gran Final se escribe el panel en un solo campo sin exigir comas; si el tablero lleva «y», se exige escribirla. Con la ayuda de escritura activa, el primer texto no vacío da, una sola vez, al menos 1 segundo por letra, sin reducir tiempo y sin cambiar el límite de voz.
+
 ## 2.17 · 2026-12-09
 - Quitado el botón de pausa de la pantalla Resolver en todos los tipos de panel, incluido el Enigma. La pausa del plató vuelve a estar visible al cerrar el formulario.
 
