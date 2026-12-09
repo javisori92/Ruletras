@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.11 · 2026-12-09
+- El presentador dice «La C aparece dos veces» (y lo mismo con otras letras) en vez de «sale», tanto en pantalla como en locución. La prueba de voz también usa la frase corregida.
+
 ## 2.10 · 2026-12-09
 - En los modos con ruleta principal en PC, los atriles crecen hacia arriba sin desplazar su base. Los mensajes de la IA usan texto más grande y conservan su hueco debajo. El tablero cede altura cuando hace falta; la posición de la ruleta y la vista móvil no cambian.
 

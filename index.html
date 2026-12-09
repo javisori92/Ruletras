@@ -1895,8 +1895,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.10">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.10</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.11">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.11</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6185,14 +6185,14 @@ function updateNarrationVoice(){
  if(status.textContent!==next)status.textContent=next;
 }
 // Spell out isolated letters in the game's prompts before speaking. This
-// avoids Roman numerals and language switching on e.g. "R sale".
+// avoids Roman numerals and language switching on e.g. "C aparece".
 const narrationLetters=Object.freeze({
  A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efe',G:'ge',H:'hache',I:'i',J:'jota',
  K:'ka',L:'ele',M:'eme',N:'ene',Ñ:'eñe',O:'o',P:'pe',Q:'cu',R:'erre',S:'ese',
  T:'te',U:'u',V:'uve',W:'uve doble',X:'equis',Y:'ye',Z:'zeta'
 });
 function narrationText(words){
- return words.replace(/(\b(?:[Ll]a|[Uu]na|[Ll]etras|buena)\s+|\bLetra elegida:\s+)([A-ZÑ])(?=\s+(?:de|no|en|sale|está)(?![\p{L}\p{M}])|[.!?,…:]|$)/gu,
+ return words.replace(/(\b(?:[Ll]a|[Uu]na|[Ll]etras|buena)\s+|\bLetra elegida:\s+)([A-ZÑ])(?=\s+(?:de|no|en|aparece|sale|está)(?![\p{L}\p{M}])|[.!?,…:]|$)/gu,
    (_,intro,letter)=>intro+narrationLetters[letter])
    .replace(/(Letras de oficio:\s*)((?:[A-ZÑ],\s*)*[A-ZÑ]\s+y\s+[A-ZÑ])(?=[.!?]|$)/gu,
    (_,intro,list)=>intro+list.replace(/[A-ZÑ]/g,l=>narrationLetters[l]));
@@ -6478,7 +6478,7 @@ function hostLetterHit(l,n){
  const letter='la '+l,qty=countEs(n);
  if(n===1)return hostVariant('letterOne',['Hay una '+l+'.','Muy bien, tenemos una '+l+'.','Sí, '+letter+' está una vez.']);
  if(n>=5)return hostVariant('letterMany',['Muy bien, '+letter+' está '+qty+' veces.','¡Qué buena '+l+'! Aparece '+qty+' veces.','Tenemos '+qty+' letras '+l+'. ¡Muy bien!']);
- return hostVariant('letterSome',['Hay '+qty+' letras '+l+'.','Tenemos '+qty+' letras '+l+'.','Bien, '+letter+' sale '+qty+' veces.']);
+ return hostVariant('letterSome',['Hay '+qty+' letras '+l+'.','Tenemos '+qty+' letras '+l+'.','La '+l+' aparece '+qty+' veces.']);
 }
 function hostLetterMiss(l){
  return hostVariant('letterMiss',['No está la '+l+'.','Lo siento, la '+l+' no está en el panel.','No tenemos la '+l+' en este panel.']);
@@ -12781,7 +12781,7 @@ function installApp(){
    save('ruletras:options',opts);updateNarrationVoice();
  };
  $('narrationVoiceTest').onclick=()=>{
-   updateNarrationVoice();speakLine('La R sale tres veces. La I de Italia, la V de Valencia y la X de xilófono.','host',null,{preview:true});
+   updateNarrationVoice();speakLine('La C aparece dos veces. La I de Italia, la V de Valencia y la X de xilófono.','host',null,{preview:true});
  };
  updateNarrationVoice();
  installSeriesBuilder();
