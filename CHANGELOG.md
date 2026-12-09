@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.14 · 2026-12-09
+- En Panel con Crono, la IA omite las instrucciones de pedir letra, resolver o pasar cuando la locución está activada. Los turnos conservan un aviso breve y la IA no avanza antes de que termine la frase anterior. Sin locución y en turnos humanos se mantienen las indicaciones.
+
 ## 2.13 · 2026-12-09
 - Revisado el orden del presentador: resultado antes de la siguiente acción, fallo antes del cambio de turno, una sola pregunta en Crono y confirmación de letra antes de pedir la vocal en la Final. El resultado de la pregunta extra y del enigma no se sustituye por una felicitación genérica.
 - «Bien, la D aparece dos veces» y normalización de recuentos procedentes de partidas antiguas. Un banco de un único panel puede reiniciar su ciclo.

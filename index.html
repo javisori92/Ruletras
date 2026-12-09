@@ -1909,8 +1909,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.13">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.13</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.14">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.14</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6266,7 +6266,7 @@ function speakHost(words,options){
  if(beat)lastSpoken=words;
  return beat;
 }
-function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=conversationGap,hold=0,rival=false}={}){
+function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=conversationGap,hold=0,rival=false,strictSpeech=false}={}){
  const current=S,id=version,start=gameNow(),earliest=start+delay;
  let previous=start,elapsed=0;
  const hard=current.deadline?Math.max(start,current.deadline-margin):Infinity;
@@ -6274,6 +6274,11 @@ function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=
    if(current!==S||version!==id)return;
    const now=gameNow(),validBeat=narrationOn()&&beat?.game===current;
    const speaking=validBeat&&!beat.ended&&now<beat.limit;
+   // An AI turn in Crono waits for speech to finish, but not past the clock.
+   if(strictSpeech&&validBeat&&!beat.ended&&(speaking||window.speechSynthesis?.speaking||window.speechSynthesis?.pending)){
+     if(now<hard)setTimer(gameTimeout(poll,Math.max(1,Math.min(65,hard-now))));
+     return;
+   }
    const voiceAt=validBeat?(beat.ended?beat.endAt+gap:beat.limit):0;
    const accelerated=rival&&mobile.matches&&!narrationOn()&&aiHasTurn(),rate=accelerated?aiRate():1;
    elapsed+=Math.max(0,now-previous)*rate;previous=now;
@@ -8659,12 +8664,15 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
  if(pass){
    // Exactly two seconds from the first render, independent of narration
    // and IA speed; a shorter live deadline still gets the final say.
+   if(line&&cronoNarratedAI()){
+     queueConversation(t=>{aiTimer=t;},snapshot.advance,2000,{beat:line,gap:0,strictSpeech:true});return;
+   }
    aiTimer=gameTimeout(snapshot.advance,Math.max(1,Math.min(2000,S.deadline?S.deadline-gameNow():Infinity)));return;
  }
  if(advanceOnSpeechEnd&&line){
    // A real onend transfers the turn directly. The timer only covers a
    // synthesis error, missing end event, or expiry of the shared clock.
-   queueConversation(t=>{aiTimer=t;},snapshot.advance,0,{beat:line,gap:0});return;
+   queueConversation(t=>{aiTimer=t;},snapshot.advance,0,{beat:line,gap:0,strictSpeech:cronoNarratedAI()});return;
  }
  const pace=Math.round(Math.min(2800,Math.max(800,text.length*31))*Math.max(.80,autoPace()));
  queueConversation(t=>{aiTimer=t;},snapshot.advance,line?Math.min(pace,promptResult?420:700):pace+(promptResult?0:conversationGap),
@@ -10352,6 +10360,7 @@ function cronoVoiceTurnLine(prefix=''){
  const cue=hostVariant('cronoVoiceTurn',[name+', te toca.',name+', es tu turno.','Siguiente jugador: '+name+'.']);
  return [prefix,cue].filter(Boolean).join(' ');
 }
+const cronoNarratedAI=()=>S?.mode==='crono'&&who().ai&&narrationOn();
 function cronoVoiceTurn(prefix=''){narrate(cronoVoiceTurnLine(prefix));}
 function cronoStartAfterHandoff(linked){
  const round=S,id=version,ticket={};
@@ -10364,7 +10373,8 @@ function cronoStartAfterHandoff(linked){
    S.deadline=gameNow()+120000;S.state='cronoPick';
    tickTimer=gameInterval(pruebaTick,70);render();maybeAI();
  };
- if(linked) say(seatAddress(who())+', dime una letra.');
+ if(cronoNarratedAI()) say(cronoVoiceTurnLine());
+ else if(linked) say(seatAddress(who())+', dime una letra.');
  else if(handsOn) say(cronoVoiceTurnLine());
  else hostQuote('cronoTime',turnCue()+' Pide una letra o resuelve.',null,{audio:false});
  lastSpoken='';
@@ -10410,7 +10420,9 @@ function pruebaTurn(msg,voicePrefix=''){
  }
  S.writeScope++;
  S.turn=S.variant?.solo?0:(S.turn+1)%S.players.length;S.state='cronoPick';
- if(handsOn)cronoVoiceTurn(voicePrefix);else announceTurn({before:msg,after:'Pide una letra o resuelve.'});
+ if(handsOn)cronoVoiceTurn(voicePrefix);
+ else if(cronoNarratedAI())cronoVoiceTurn(msg==='Pasa el turno.'?'':msg);
+ else announceTurn({before:msg,after:'Pide una letra o resuelve.'});
  render();maybeAI();
 }
 function pruebaRequest(l,isAI=false){
@@ -10428,11 +10440,21 @@ function pruebaRequest(l,isAI=false){
  S.pending={auto:true,contestantCaption:isAI?aiLetterLine(l):null,cronoStep:aiDelayMs(Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1)))))};
  S.hot=new Set(matches.map(c=>c.id));
  const hit=handsOn?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
- // Read the hit during the flips, not before them. The decision stays immediate.
- narrate(hit,{keepListening:handsOn,answerCue:handsOn});
- // nextAt is the actual reveal time, so a saved Crono can resume mid-animation.
- S.prueba.nextAt=gameNow()+aiDelayMs(handsOn&&!isAI?85:140);
- render();scheduleCronoReveal();return true;
+ const beat=narrate(hit,{keepListening:handsOn,answerCue:handsOn});
+ const round=S,owner=S.turn,pending=S.pending;
+ const reveal=()=>{
+   if(S!==round||S.end||S.state!=='cronoReveal'||S.turn!==owner||S.pending!==pending)return;
+   if(gameNow()>=S.deadline){pruebaTick();return;}
+   S.prueba.nextAt=gameNow()+aiDelayMs(handsOn&&!isAI?85:140);
+   render();scheduleCronoReveal();
+ };
+ if(cronoNarratedAI()&&beat){
+   // A saved Crono can resume the reveal without replaying the old line.
+   S.prueba.nextAt=gameNow()+140;
+   render();
+   queueConversation(t=>{revealTimer=t;},reveal,0,{beat,gap:0,strictSpeech:true});
+ }else reveal();
+ return true;
 }
 function scheduleCronoReveal(){
  const round=version,owner=S.turn,pending=S.pending;
@@ -10451,8 +10473,10 @@ function scheduleCronoReveal(){
      if(S.hot.size){S.prueba.nextAt=gameNow()+step;render();scheduleCronoReveal();return;}
      S.prueba.nextAt=0;S.pending=null;S.state='cronoDecision';
      const prompt='¿Resuelves o pasas?';
-     if(S.deadline-gameNow()>900)narrate(prompt,{keepListening:handsOn&&!who().ai});
-     else say(prompt);
+     if(!cronoNarratedAI()){
+       if(S.deadline-gameNow()>900)narrate(prompt,{keepListening:handsOn&&!who().ai});
+       else say(prompt);
+     }
      render();maybeAI();
    },Math.max(1,S.prueba.nextAt-gameNow()));
  },Math.max(1,S.prueba.nextAt-gameNow()-touch));
@@ -10565,7 +10589,7 @@ function pruebaAI(){
    const l=aiGuess(choices);if(l){contestantSays(aiLetterLine(l),()=>pruebaRequest(l,true),{promptResult:true,advanceOnSpeechEnd:true});return}
    contestantSays('Paso.',()=>pruebaTurn('Pasa el turno.'),{advanceOnSpeechEnd:true});
  },voicedCrono?aiWait(330,640):contestantReplyDelay(state==='buzzSolve'?aiWait(1700,2900):aiWait(1450,2350)),
-   {rival:true,margin:state==='buzzSolve'?1400:voicedCrono?350:900,gap:voicedCrono?65:contestantReplyGap});
+   {rival:true,margin:state==='buzzSolve'?1400:voicedCrono?0:900,gap:voicedCrono?65:contestantReplyGap,strictSpeech:voicedCrono});
  return true;
 }
 function pruebaRender(){
