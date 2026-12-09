@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.77 · 2026-12-09
+- Modo voz recoge la solución tras «resolver» aunque el navegador omita el inicio de voz o devuelva varios fragmentos juntos. Fuera de las pruebas cronometradas permite confirmar, repetir o cancelar la transcripción sin abrir el teclado.
+- Cuando hay varias jugadas disponibles, el presentador pregunta «¿Qué quieres hacer ahora?» en lugar de sugerir comprar vocal.
+
 ## 1.76 · 2026-12-09
 - Al configurar una partida nueva en Paneles, Origen viene en «Solo de emisiones». Las demás opciones siguen disponibles, y las partidas guardadas mantienen su origen.
 
