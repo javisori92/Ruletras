@@ -1809,6 +1809,8 @@ body[data-panel-pause="1"] #appPauseDlg[open]::backdrop{background:#060d20ab;bac
 body[data-panel-pause="1"] #appPauseDlg>.app-actions{grid-template-columns:1fr}
 #appPauseDlg button[hidden],#appPanelSaveCard[hidden],#appPanelSaveError[hidden],.app-modal-pause[hidden]{display:none}
 #appPauseError,#appPanelSaveError{color:#ffd39e}
+/* Answer screens keep only their own controls, including when inline. */
+body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{visibility:hidden}
 .app-modal-pause{display:block;width:max-content;margin:0 0 8px auto;padding:.35em .8em;min-height:36px;font-size:.86rem}
 </style>
 </head>
@@ -1908,8 +1910,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.16">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.16</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.17">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.17</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6700,7 +6702,7 @@ function renderFinalLetters(){
 function render(){
   if(!S||gamePausedAt!==null)return;
  $('appPause').textContent=appSession&&!playingDaily()?'Pausa':'Menú';
- for(const id of ['appRoundIntro','solveDlg','enigmaDlg','handsConsent'])if($('pause-'+id))$('pause-'+id).hidden=!panelPauseAvailable()||(id==='appRoundIntro'&&!!appIntroSetup);
+ for(const id of ['appRoundIntro','handsConsent'])if($('pause-'+id))$('pause-'+id).hidden=!panelPauseAvailable()||(id==='appRoundIntro'&&!!appIntroSetup);
 
  const ceremony=prizeCeremony(), reviewingCar=showCarWheel(), finalResults=finalResultsView();
  const recap=S.state==='finalIntro';
@@ -12937,7 +12939,7 @@ function installApp(){
  $('appPause').onclick=appPause;$('appKeepPlaying').onclick=appUnpause;$('appLeave').onclick=appAskExit;
  $('appSaveExit').onclick=appSavePanelExit;$('appDiscardExit').onclick=appDiscardPanelExit;
  $('appResumePanels').onclick=appResumePanel;
- for(const id of ['appRoundIntro','solveDlg','gajoDlg','enigmaDlg','handsConsent']){
+ for(const id of ['appRoundIntro','gajoDlg','handsConsent']){
    $(id).insertAdjacentHTML('afterbegin','<button class="app-modal-pause" type="button" id="pause-'+id+'" hidden>Ⅱ Pausa</button>');
    $('pause-'+id).onclick=appPause;
  }

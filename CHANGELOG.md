@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.17 · 2026-12-09
+- Quitado el botón de pausa de la pantalla Resolver en todos los tipos de panel, incluido el Enigma. La pausa del plató vuelve a estar visible al cerrar el formulario.
+
 ## 2.16 · 2026-12-09
 - Panel con Crono no muestra ni aplica ×2, aunque esté activado para otros modos. Sin locución, los bocadillos de IA duran al menos dos segundos, salvo al agotarse el reloj, y los aciertos siguen visibles hasta la última letra.
 
