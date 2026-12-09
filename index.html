@@ -1283,9 +1283,6 @@ body[data-dock-state="reveal"] .left > .deck > .actions:has(> #reveal:not([hidde
 body[data-hands-play="1"] .left > .deck{display:none!important}
 body[data-hands-play="1"] .mobile-wheel-tools{justify-content:center}
 body[data-hands-play="1"] .mobile-wheel-tools > :is(#leaveWheel,#autoSpin){display:none!important}
-@media(max-width:860px){
- body[data-hands-play="1"] .wheeldeck{margin-block-start:0}
-}
 
 /* Indicador de voz no interactivo: su espacio nunca empuja los atriles. */
 #handsMeter{display:none}
@@ -1482,7 +1479,8 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
  }
  :is(#aiSpeedToggle,#aiSpeedFallback){min-inline-size:48px;min-block-size:36px;padding:3px 11px;border-color:#a9c7ff;color:#e5f1ff;font-size:1rem;font-weight:950}
  :is(#aiSpeedToggle,#aiSpeedFallback)[aria-pressed="true"]{background:linear-gradient(#fff0aa,#f3bd43);border-color:#ffe7a0;color:#141f39}
- body[data-ai-wheel="1"] .wheeldeck{order:6;margin-block-start:auto}
+ body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck{order:6;margin-block-start:auto}
+ body[data-app-view="game"][data-wheel-view="wheel"] .mobile-wheel-tools{min-block-size:38px;padding-block:0}
  .mobile-wheel-tools:has(#aiSpeedToggle:not([hidden])){
    display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)
  }
@@ -1745,8 +1743,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.78">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.78</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.79">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.79</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1804,7 +1802,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 </div>
 <dialog id="appRoundIntro" class="app-pop" aria-labelledby="appIntroTitle"><div class="app-pop-banner"><p class="app-eyebrow" id="appIntroKicker">EN EL PLATÓ</p><h2 id="appIntroTitle"></h2><p id="appIntroText"></p></div><div class="app-actions"><button type="button" class="app-primary" id="appBeginRound">Entrar al plató</button><button type="button" id="appIntroExit">Menú principal</button></div></dialog>
 <dialog id="appPauseDlg" class="app-pop" aria-labelledby="appPauseTitle"><div class="app-pop-banner"><p class="app-eyebrow">PAUSA</p><h2 id="appPauseTitle">Menú de pausa</h2><p id="appPauseHint">Vuelve al mismo turno cuando quieras.</p></div><div class="app-actions"><button id="appKeepPlaying" class="app-primary" type="button">Continuar</button><button id="appSaveExit" type="button">Guardar y salir</button><button id="appDiscardExit" type="button">Salir sin guardar</button><button id="appGameSettings" type="button" hidden>Ajustes</button><button id="appLeave" type="button" hidden>Salir al menú</button></div><p id="appPauseError" role="alert" hidden></p></dialog>
-<dialog id="handsConsent" class="app-pop" aria-labelledby="handsTitle"><h2 id="handsTitle">Modo voz</h2><p>Di «giro» o «tiro» para mostrar la ruleta y después gírala con el dedo o el ratón. También puedes decir «la ce de casa», «compro la e» o «mi solución es…». En las pruebas rápidas puedes decir «pulso». Para tus gajos, prueba «utilizo el comodín» o «uso doble letra». Si sale Se lo doy, puedes decir «se lo doy a Laura» o «al atril rojo».</p><p>Modo voz se mantiene activado durante la partida. En versiones compatibles de Chrome conservamos abierta la entrada del micrófono, pero la silenciamos mientras habla el presentador o juega un rival. El indicador de Chrome puede seguir encendido. Al cambiar de pestaña dejamos de usar el micrófono. Ruletras no graba ni guarda audio; el navegador puede enviarlo a su servicio de reconocimiento. Pulsa «Apagar voz» o di «apaga el micrófono» para cerrar el micro y recuperar los controles manuales.</p><div class="app-actions"><button type="button" class="app-primary" id="handsEnable">Activar micrófono</button><button type="button" data-close="handsConsent">Cancelar</button></div></dialog>
+<dialog id="handsConsent" class="app-pop" aria-labelledby="handsTitle"><h2 id="handsTitle">Modo voz</h2><p>Di «giro» o «tiro» para mostrar la ruleta. Después gírala con el dedo o el ratón, o di «gira la ruleta» si tienes esa opción activada. También puedes decir «la ce de casa», «compro la e» o «mi solución es…». En las pruebas rápidas puedes decir «pulso». Para tus gajos, prueba «utilizo el comodín» o «uso doble letra». Si sale Se lo doy, puedes decir «se lo doy a Laura» o «al atril rojo».</p><p>Modo voz se mantiene activado durante la partida. En versiones compatibles de Chrome conservamos abierta la entrada del micrófono, pero la silenciamos mientras habla el presentador o juega un rival. El indicador de Chrome puede seguir encendido. Al cambiar de pestaña dejamos de usar el micrófono. Ruletras no graba ni guarda audio; el navegador puede enviarlo a su servicio de reconocimiento. Pulsa «Apagar voz» o di «apaga el micrófono» para cerrar el micro y recuperar los controles manuales.</p><div class="app-actions"><button type="button" class="app-primary" id="handsEnable">Activar micrófono</button><button type="button" data-close="handsConsent">Cancelar</button></div></dialog>
 <dialog id="appConfirmDlg" class="app-pop" aria-labelledby="appConfirmTitle"><h2 id="appConfirmTitle"></h2><p id="appConfirmText"></p><div class="app-actions"><button id="appConfirmYes" class="app-primary" type="button">Confirmar</button><button id="appConfirmNo" type="button">Cancelar</button></div></dialog>
 <dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><div class="check" id="appImportSettingsRow" hidden><input type="checkbox" id="appImportSettings"><label for="appImportSettings">Reemplazar también mis ajustes y nombres</label></div><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
 <dialog id="enigmaDlg"><form id="enigmaForm"><h2>Resolver el enigma</h2><p id="enigmaPrompt"></p><label for="enigmaAnswer">Solución</label><input id="enigmaAnswer" type="text" maxlength="80" autocomplete="off" required><p id="enigmaFeedback" class="helper"></p><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="enigmaDlg">Atrás</button></div></form></dialog><dialog id="gajoDlg" aria-labelledby="gajoTitle"><h2 id="gajoTitle">Gajos</h2><p id="gajoInfo"></p><div id="gajoOptions" class="gajo-extra-row"></div><div class="actions"><button type="button" class="primary" id="gajoBack">Volver</button></div></dialog>
@@ -1816,7 +1814,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 </div><label for="seriesFilter">Categoría, pista o paquete (opcional)</label><input id="seriesFilter" type="text" maxlength="60"><p id="seriesError" class="alert" role="status"></p></details></div><div class="actions setup-play" id="setupPlayActions"><button class="primary" type="submit" id="startGame">Jugar</button></div></div></form></dialog>
 <dialog id="rivalImportDialog" class="app-pop" aria-labelledby="rivalImportTitle"><h2 id="rivalImportTitle">Importar aprendizaje de la IA</h2><p id="rivalImportSummary"></p><p>La copia sustituye solo el aprendizaje de este dispositivo. Los paneles, los récords y los ajustes no cambian.</p><p id="rivalImportError" role="alert"></p><div class="app-actions"><button type="button" class="app-primary" data-close="rivalImportDialog" id="rivalImportNo">Cancelar</button><button type="button" id="rivalImportYes">Importar copia</button></div></dialog>
 <dialog id="rivalResetDialog" class="app-pop" aria-labelledby="rivalResetTitle"><h2 id="rivalResetTitle">¿Borrar lo aprendido por la IA?</h2><p>Se borrará el historial de aprendizaje y los récords individuales de los concursantes de IA. Tus paneles, récords generales y ajustes no cambian.</p><p id="rivalResetError" role="alert"></p><div class="app-actions"><button type="button" class="app-primary" data-close="rivalResetDialog" id="rivalResetNo">Cancelar</button><button type="button" id="rivalResetYes">Borrar aprendizaje</button></div></dialog>
-<dialog id="settingsDlg" aria-labelledby="settingsHeading"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSettings" data-app-close="settingsDlg">‹ Volver</button></div><h2 id="settingsHeading" tabindex="-1">Ajustes</h2></header><div class="app-section-scroll"><fieldset class="audio-mixer settings-group"><legend>Voz y sonido</legend><div class="check"><input type="checkbox" id="tts"><label for="tts">Locución del presentador y rivales</label></div><div class="narration-choice" id="narrationChoice" hidden><label for="narrationVoiceSelect">Voz de la locución<select id="narrationVoiceSelect"><option value="masculina">Masculina</option><option value="femenina">Femenina</option></select></label><p class="helper" role="status" id="narrationVoiceInfo"></p><button type="button" id="narrationVoiceTest">Probar voz</button></div><div class="check"><input type="checkbox" id="sfx" checked><label for="sfx">Efectos de la rueda</label></div><div class="check"><input type="checkbox" id="micEnabled" checked><label for="micEnabled">Permitir el modo voz</label></div><div class="check"><input type="checkbox" id="musicEnabled" checked><label for="musicEnabled">Sonido de las pistas musicales</label></div><div class="audio-channel"><label for="mix-voiceVolume">Voz</label><output id="mix-voiceVolume-value" for="mix-voiceVolume">100 %</output><input type="range" id="mix-voiceVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-effectsVolume">Efectos</label><output id="mix-effectsVolume-value" for="mix-effectsVolume">100 %</output><input type="range" id="mix-effectsVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-musicVolume">Música</label><output id="mix-musicVolume-value" for="mix-musicVolume">100 %</output><input type="range" id="mix-musicVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><p class="helper">Los efectos y la música bajan mientras se oye la locución.</p></fieldset><fieldset class="settings-group"><legend>Ritmo y controles</legend><label for="autoPaceSelect">Ritmo automático</label><select id="autoPaceSelect" aria-describedby="autoPaceHelp"><option value="pausado">Pausado</option><option value="normal" selected>Normal</option><option value="agil">Ágil</option></select><p class="helper" id="autoPaceHelp">Ajusta las pausas de los rivales y del destape automático, no el reloj de las pruebas.</p><label for="handoffPause">Pausa antes del turno de la IA</label><select id="handoffPause" aria-describedby="handoffHelp"><option value="0">Sin pausa extra</option><option value="1500">1,5 segundos</option><option value="3000">3 segundos</option></select><p class="helper" id="handoffHelp">Solo al cambiar de atril en rondas con ruleta. No cambia los cronómetros.</p><label for="spinDirectionSelect">Sentido de giro</label><select id="spinDirectionSelect" aria-describedby="spinDirectionHelp"><option value="real" selected>Horario · como en el programa (por defecto)</option><option value="invertido">Antihorario</option></select><p class="helper" id="spinDirectionHelp"></p><div class="check"><input type="checkbox" id="writtenHelp" checked><label for="writtenHelp">Más tiempo al escribir (1 s por letra)</label></div><div class="check"><input type="checkbox" id="manual" checked><label for="manual">Destapar las letras con el dedo o el ratón</label></div></fieldset><details class="settings-group"><summary>Accesibilidad</summary><p class="helper" id="panelFontInfo">Fuente del panel: Jost.</p><label for="boardSize">Tamaño de letra del panel</label><select id="boardSize"><option value="1">Como en la edición actual</option><option value=".9">Un poco menor</option><option value="1.08">Un poco mayor</option></select><div class="check"><input type="checkbox" id="reduced"><label for="reduced">Reducir el movimiento</label></div></details><details class="settings-group" id="rivalSettings"><summary>Opciones avanzadas de IA</summary><div class="check"><input type="checkbox" id="learnAI" aria-describedby="rivalPrivacy"><label for="learnAI">Aprender de las personas que juegan</label></div><p class="helper" id="rivalPrivacy">Solo guarda estadísticas en este navegador. No guarda nombres, soluciones, textos dictados ni grabaciones. Con esta opción activa, en la configuración de partida puedes elegir Personalizado para imitar los hábitos combinados de quienes juegan. Sin suficientes datos, usa Intermedio. Al desactivarlo, conserva lo aprendido, pero no lo aplica.</p><p class="helper" id="rivalStats" role="status"></p><div class="actions"><button id="rivalExport" type="button">Exportar datos de análisis</button><button id="rivalImport" type="button">Importar datos de análisis</button><button id="rivalReset" type="button">Borrar aprendizaje</button></div><input id="rivalImportFile" type="file" accept=".json,application/json" hidden><p class="helper" id="rivalTransferStatus" role="status"></p><p class="helper">Guarda el archivo fuera del navegador. Podrás importarlo tras borrar los datos del sitio o desde otro móvil, tableta u ordenador.</p></details><section id="appDataSettings" class="settings-group"><h3>Datos</h3><p class="helper">Guarda o recupera tus paneles personales, récords y ajustes.</p><button id="appData" type="button">Copias de seguridad</button></section><p class="helper">El botón Micro escucha para una acción. Modo voz reanuda la escucha durante tu turno si lo activas en una partida con una sola persona. Ambas opciones dependen del navegador y puedes jugar sin usarlas.</p></div></dialog>
+<dialog id="settingsDlg" aria-labelledby="settingsHeading"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSettings" data-app-close="settingsDlg">‹ Volver</button></div><h2 id="settingsHeading" tabindex="-1">Ajustes</h2></header><div class="app-section-scroll"><fieldset class="audio-mixer settings-group"><legend>Voz y sonido</legend><div class="check"><input type="checkbox" id="tts"><label for="tts">Locución del presentador y rivales</label></div><div class="narration-choice" id="narrationChoice" hidden><label for="narrationVoiceSelect">Voz de la locución<select id="narrationVoiceSelect"><option value="masculina">Masculina</option><option value="femenina">Femenina</option></select></label><p class="helper" role="status" id="narrationVoiceInfo"></p><button type="button" id="narrationVoiceTest">Probar voz</button></div><div class="check"><input type="checkbox" id="sfx" checked><label for="sfx">Efectos de la rueda</label></div><div class="check"><input type="checkbox" id="micEnabled" checked><label for="micEnabled">Permitir el modo voz</label></div><div class="check"><input type="checkbox" id="voiceAutoSpin" checked aria-describedby="voiceAutoSpinHelp"><label for="voiceAutoSpin">Giro automático por voz</label></div><p class="helper" id="voiceAutoSpinHelp">Solo en Modo voz: después de decir «tiro», di «gira la ruleta» para tirar sin tocarla.</p><div class="check"><input type="checkbox" id="musicEnabled" checked><label for="musicEnabled">Sonido de las pistas musicales</label></div><div class="audio-channel"><label for="mix-voiceVolume">Voz</label><output id="mix-voiceVolume-value" for="mix-voiceVolume">100 %</output><input type="range" id="mix-voiceVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-effectsVolume">Efectos</label><output id="mix-effectsVolume-value" for="mix-effectsVolume">100 %</output><input type="range" id="mix-effectsVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-musicVolume">Música</label><output id="mix-musicVolume-value" for="mix-musicVolume">100 %</output><input type="range" id="mix-musicVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><p class="helper">Los efectos y la música bajan mientras se oye la locución.</p></fieldset><fieldset class="settings-group"><legend>Ritmo y controles</legend><label for="autoPaceSelect">Ritmo automático</label><select id="autoPaceSelect" aria-describedby="autoPaceHelp"><option value="pausado">Pausado</option><option value="normal" selected>Normal</option><option value="agil">Ágil</option></select><p class="helper" id="autoPaceHelp">Ajusta las pausas de los rivales y del destape automático, no el reloj de las pruebas.</p><label for="handoffPause">Pausa antes del turno de la IA</label><select id="handoffPause" aria-describedby="handoffHelp"><option value="0">Sin pausa extra</option><option value="1500">1,5 segundos</option><option value="3000">3 segundos</option></select><p class="helper" id="handoffHelp">Solo al cambiar de atril en rondas con ruleta. No cambia los cronómetros.</p><label for="spinDirectionSelect">Sentido de giro</label><select id="spinDirectionSelect" aria-describedby="spinDirectionHelp"><option value="real" selected>Horario · como en el programa (por defecto)</option><option value="invertido">Antihorario</option></select><p class="helper" id="spinDirectionHelp"></p><div class="check"><input type="checkbox" id="writtenHelp" checked><label for="writtenHelp">Más tiempo al escribir (1 s por letra)</label></div><div class="check"><input type="checkbox" id="manual" checked><label for="manual">Destapar las letras con el dedo o el ratón</label></div></fieldset><details class="settings-group"><summary>Accesibilidad</summary><p class="helper" id="panelFontInfo">Fuente del panel: Jost.</p><label for="boardSize">Tamaño de letra del panel</label><select id="boardSize"><option value="1">Como en la edición actual</option><option value=".9">Un poco menor</option><option value="1.08">Un poco mayor</option></select><div class="check"><input type="checkbox" id="reduced"><label for="reduced">Reducir el movimiento</label></div></details><details class="settings-group" id="rivalSettings"><summary>Opciones avanzadas de IA</summary><div class="check"><input type="checkbox" id="learnAI" aria-describedby="rivalPrivacy"><label for="learnAI">Aprender de las personas que juegan</label></div><p class="helper" id="rivalPrivacy">Solo guarda estadísticas en este navegador. No guarda nombres, soluciones, textos dictados ni grabaciones. Con esta opción activa, en la configuración de partida puedes elegir Personalizado para imitar los hábitos combinados de quienes juegan. Sin suficientes datos, usa Intermedio. Al desactivarlo, conserva lo aprendido, pero no lo aplica.</p><p class="helper" id="rivalStats" role="status"></p><div class="actions"><button id="rivalExport" type="button">Exportar datos de análisis</button><button id="rivalImport" type="button">Importar datos de análisis</button><button id="rivalReset" type="button">Borrar aprendizaje</button></div><input id="rivalImportFile" type="file" accept=".json,application/json" hidden><p class="helper" id="rivalTransferStatus" role="status"></p><p class="helper">Guarda el archivo fuera del navegador. Podrás importarlo tras borrar los datos del sitio o desde otro móvil, tableta u ordenador.</p></details><section id="appDataSettings" class="settings-group"><h3>Datos</h3><p class="helper">Guarda o recupera tus paneles personales, récords y ajustes.</p><button id="appData" type="button">Copias de seguridad</button></section><p class="helper">El botón Micro escucha para una acción. Modo voz reanuda la escucha durante tu turno si lo activas en una partida con una sola persona. Ambas opciones dependen del navegador y puedes jugar sin usarlas.</p></div></dialog>
 <dialog id="editorDlg" aria-labelledby="editorHeading"><form id="editorForm">
 <header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackEditor" data-app-close="editorDlg">‹ Volver</button></div><h2 id="editorHeading" tabindex="-1">Editor de Paneles</h2>
 <nav class="editor-tabs" aria-label="Secciones del editor"><button type="button" data-editor-view="new" aria-pressed="true" aria-controls="editorWorkspace">Nuevo panel</button><button type="button" data-editor-view="mine" aria-pressed="false" aria-controls="saved">Mis paneles</button><button type="button" data-editor-view="catalogue" aria-pressed="false" aria-controls="builtinCatalog">Catálogo</button></nav></header><div class="app-section-scroll">
@@ -1959,7 +1957,7 @@ const v041Panels={
     {
       "clue": "En el patio del colegio",
       "origin": "original",
-      "phrase": "LA TIZA DIVIDE EL SUELO EN CASILLAS"
+      "phrase": "DIBUJAMOS UNA RAYUELA CON TIZA"
     },
     {
       "clue": "Lo único que faltaba",
@@ -1994,7 +1992,7 @@ const v041Panels={
     {
       "clue": "Sorpresa en el buzón",
       "origin": "original",
-      "phrase": "UNA POSTAL SIN FIRMA NI SELLO"
+      "phrase": "UNA POSTAL CON MATASELLOS DE OTRO PAÍS"
     },
     {
       "clue": "En la feria",
@@ -2037,7 +2035,7 @@ const v041Panels={
       "phrase": "EL TRUENO SONÓ PEOR QUE LA LLUVIA"
     },
     {
-      "clue": "Fuera de cobertura",
+      "clue": "Por fin, una raya de cobertura",
       "origin": "original",
       "phrase": "MANDÉ EL MENSAJE DESDE LA CIMA"
     },
@@ -2059,7 +2057,7 @@ const v041Panels={
     {
       "clue": "Un puesto ambulante",
       "origin": "original",
-      "phrase": "VENDE HOJALDRES JUNTO A LA PLAZA"
+      "phrase": "VENDE HOJALDRES EN LA PLAZA"
     },
     {
       "clue": "¿Estamos todos?",
@@ -2150,7 +2148,7 @@ const v041Panels={
     {
       "clue": "Un animal escurridizo",
       "origin": "original",
-      "phrase": "LA LAGARTIJA SE ESCONDIÓ AL SOL",
+      "phrase": "LA LAGARTIJA SE ESCONDIÓ BAJO UNA TEJA",
       "secret": "J"
     },
     {
@@ -2184,7 +2182,7 @@ const v041Panels={
       "secret": "Z"
     },
     {
-      "clue": "En mitad de la película",
+      "clue": "Justo cuando acaba la película",
       "origin": "original",
       "phrase": "ALGUIEN ESTORNUDÓ JUSTO AL FINAL",
       "secret": "J"
@@ -2204,7 +2202,7 @@ const v041Panels={
     {
       "clue": "En el pueblo",
       "origin": "original",
-      "phrase": "EL HERRERO TRABAJA CON LA VENTANA ABIERTA",
+      "phrase": "EL HERRERO DEJA LA PUERTA ABIERTA",
       "secret": "J"
     },
     {
@@ -2268,9 +2266,9 @@ const v041Panels={
       "secret": "Z"
     },
     {
-      "clue": "Despacio y buena letra",
+      "clue": "Llegó el repartidor",
       "origin": "original",
-      "phrase": "FIRMÉ EL PAQUETE SIN ABRIRLO",
+      "phrase": "FIRMÉ EN LA PANTALLA SIN QUITARME EL GUANTE",
       "secret": "Q"
     },
     {
@@ -2365,9 +2363,9 @@ const v041Panels={
       "phrase": "TRES BARRAS RECIÉN HECHAS"
     },
     {
-      "clue": "Se oye en la estación",
+      "clue": "Por megafonía en el tren",
       "origin": "original",
-      "phrase": "PRÓXIMA PARADA EN SEGOVIA"
+      "phrase": "PRÓXIMA PARADA SEGOVIA"
     },
     {
       "clue": "Una prenda de invierno",
@@ -2430,9 +2428,9 @@ const v041Panels={
       "phrase": "LIMPIA LA LENTE DEL MÓVIL"
     },
     {
-      "clue": "A pulso",
+      "clue": "Con poca luz",
       "origin": "original",
-      "phrase": "ENHEBRAR LA AGUJA A OSCURAS"
+      "phrase": "ENHEBRAR LA AGUJA JUNTO A LA LÁMPARA"
     },
     {
       "clue": "Sabor a pueblo",
@@ -2482,7 +2480,7 @@ const v041Panels={
     {
       "clue": "Al llegar el frío",
       "origin": "original",
-      "phrase": "PONERLE AL EDREDÓN SU FUNDA"
+      "phrase": "METER EL EDREDÓN EN SU FUNDA"
     },
     {
       "clue": "En la plaza",
@@ -2512,7 +2510,7 @@ const v041Panels={
     {
       "clue": "En la primera cita",
       "origin": "original",
-      "phrase": "PEDIMOS LA MISMA PIZZA"
+      "phrase": "LOS DOS QUITAMOS LAS ACEITUNAS"
     },
     {
       "clue": "Casi siempre se me olvida",
@@ -2627,7 +2625,7 @@ const v041Panels={
       "phrase": "CROQUETAS DE PESCADO CON PEREJIL"
     },
     {
-      "clue": "Una sobremesa",
+      "clue": "Un postre de cuchara",
       "origin": "original",
       "phrase": "PERAS AL VINO TINTO CON CANELA"
     },
@@ -2657,7 +2655,7 @@ const v041Panels={
       "phrase": "TORTILLA DE CALABACÍN Y CEBOLLA"
     },
     {
-      "clue": "Una cuchara y listo",
+      "clue": "Un plato hondo y una cuchara",
       "origin": "original",
       "phrase": "SOPA DE AJO CON HUEVO ESCALFADO"
     },
@@ -2734,7 +2732,7 @@ const v041Panels={
     {
       "clue": "El toque final",
       "origin": "original",
-      "phrase": "NUECES TOSTADAS SOBRE LA CREMA"
+      "phrase": "REPARTIR NUECES ENCIMA DE LA TARTA"
     },
     {
       "clue": "Escoge tu bollo",
@@ -2797,9 +2795,9 @@ const v041Panels={
       "phrase": "EL MARCAPÁGINAS ERA UNA FOTO"
     },
     {
-      "clue": "Al salir del mar",
+      "clue": "Sin toalla a mano",
       "origin": "original",
-      "phrase": "ME PUSE LA CAMISETA MOJADA"
+      "phrase": "ME PUSE LA CAMISETA SIN SECARME"
     },
     {
       "clue": "Me hago mayor",
@@ -2832,9 +2830,9 @@ const v041Panels={
       "phrase": "UN GATO IMITA MIS MOVIMIENTOS"
     },
     {
-      "clue": "A buen puerto",
+      "clue": "Remo a la deriva",
       "origin": "original",
-      "phrase": "LA MAREA NOS DEVOLVIÓ EL REMO"
+      "phrase": "EL REMO APARECIÓ EN LA ORILLA"
     },
     {
       "clue": "Algo que no compras",
@@ -2842,9 +2840,9 @@ const v041Panels={
       "phrase": "LA PACIENCIA DE QUIEN TE ENSEÑA"
     },
     {
-      "clue": "Un truco de viaje",
+      "clue": "Un truco para la maleta",
       "origin": "original",
-      "phrase": "USA LOS CALCETINES PARA LOS CABLES"
+      "phrase": "GUARDA LOS CABLES DENTRO DE UN CALCETÍN"
     },
     {
       "clue": "En la pescadería",
@@ -2912,14 +2910,14 @@ const v041Panels={
       "phrase": "NOS FUIMOS ANTES DE LA MAREA ALTA"
     },
     {
-      "clue": "Un mensaje de audio",
+      "clue": "Prefiero decírtelo en persona",
       "origin": "original",
       "phrase": "TE LO CUENTO CUANDO LLEGUES"
     },
     {
-      "clue": "Truco para no despistarse",
+      "clue": "Para no olvidarlas al salir",
       "origin": "original",
-      "phrase": "PON LAS LLAVES JUNTO AL FELPUDO"
+      "phrase": "DEJA LAS LLAVES EN EL CUENCO DE LA ENTRADA"
     },
     {
       "clue": "¿Qué pone en la invitación?",
@@ -3017,7 +3015,7 @@ const v041Panels={
       "phrase": "ALMENDROS EN FLOR"
     },
     {
-      "clue": "Lo ves en un museo",
+      "clue": "En un taller de pintura",
       "origin": "original",
       "phrase": "UN CUADRO EN EL CABALLETE"
     },
@@ -3092,7 +3090,7 @@ const v041Panels={
       "phrase": "ESTRELLA EN LA PUNTA"
     },
     {
-      "clue": "Con el agua al cuello",
+      "clue": "Se complica la cosa",
       "origin": "original",
       "phrase": "METERSE EN UN BUEN LÍO"
     },
@@ -3132,12 +3130,12 @@ const v041Panels={
       "phrase": "UN ROLLO DE TERCIOPELO"
     },
     {
-      "clue": "En una orquesta",
+      "clue": "En el atril del director",
       "origin": "original",
-      "phrase": "EL BASTÓN NO ES UNA BATUTA"
+      "phrase": "BATUTA DE MADERA"
     },
     {
-      "clue": "Tiene hojas muy anchas",
+      "clue": "En un huerto antiguo",
       "origin": "original",
       "phrase": "UNA HIGUERA JUNTO AL POZO"
     },
@@ -3199,9 +3197,9 @@ const v041Panels={
       "phrase": "NO TODO FLORECE EN PRIMAVERA"
     },
     {
-      "clue": "Punto de vista",
+      "clue": "Parecía más fácil en el papel",
       "origin": "original",
-      "phrase": "EL MAPA NO SIENTE LAS CUESTAS"
+      "phrase": "EN EL MAPA NO SE VEÍA TANTA PENDIENTE"
     },
     {
       "clue": "Sobre las prisas",
@@ -3264,9 +3262,9 @@ const v041Panels={
       "phrase": "EL PRIMER INTENTO NO ES EL EXAMEN"
     },
     {
-      "clue": "Una forma de confiar",
+      "clue": "Para cuando no estemos",
       "origin": "original",
-      "phrase": "DAR LA LLAVE SIN PEDIR RECIBO"
+      "phrase": "LE DEJAMOS LAS LLAVES A LA VECINA"
     },
     {
       "clue": "De alguien que viaja",
@@ -3279,9 +3277,9 @@ const v041Panels={
       "phrase": "EL OÍDO TAMBIÉN SE ENTRENA"
     },
     {
-      "clue": "Una sugerencia",
+      "clue": "Antes de darlo por seguro",
       "origin": "original",
-      "phrase": "DEJA LA PUERTA ABIERTA A LA DUDA"
+      "phrase": "PREGUNTA ANTES DE SACAR CONCLUSIONES"
     },
     {
       "clue": "Cosas que no pesan",
@@ -3294,9 +3292,9 @@ const v041Panels={
       "phrase": "ESCUCHA LA LLUVIA SIN MIRAR LA HORA"
     },
     {
-      "clue": "Decidir cuesta",
+      "clue": "Cambio de planes",
       "origin": "original",
-      "phrase": "CERRAR UN CAMINO ABRE UNA TARDE"
+      "phrase": "SE CANCELÓ LA EXCURSIÓN Y NOS FUIMOS AL CINE"
     },
     {
       "clue": "En una espera larga",
@@ -3331,7 +3329,7 @@ const v041Panels={
     {
       "clue": "Para no rendirse",
       "origin": "original",
-      "phrase": "SI NO SALE HOY, YA SABES QUÉ PROBAR"
+      "phrase": "SI NO SALE A LA PRIMERA PRUEBA DE OTRA FORMA"
     },
     {
       "clue": "Lo que cuenta",
@@ -3339,9 +3337,9 @@ const v041Panels={
       "phrase": "ESTAR PRESENTE NO ES SOLO LLEGAR"
     },
     {
-      "clue": "Sobre las palabras",
+      "clue": "Cuando te acuerdas del favor",
       "origin": "original",
-      "phrase": "UN GRACIAS NO LLEGA TARDE"
+      "phrase": "NO TE DI LAS GRACIAS EN SU MOMENTO"
     },
     {
       "clue": "Haz tiempo",
@@ -3354,14 +3352,14 @@ const v041Panels={
       "phrase": "EL CUERPO RECUERDA EL CAMINO A CASA"
     },
     {
-      "clue": "Sobre empezar de cero",
+      "clue": "En una pizarra llena",
       "origin": "original",
-      "phrase": "TAMBIÉN SE BORRA PARA DEJAR SITIO"
+      "phrase": "BORRA LO DE AYER Y HAZ SITIO PARA LO DE HOY"
     },
     {
-      "clue": "En caso de duda",
+      "clue": "No hay segundas lecturas",
       "origin": "original",
-      "phrase": "NO LEAS ENTRE LÍNEAS UN PUNTO FINAL"
+      "phrase": "CUANDO DIGO QUE NO ES QUE NO"
     }
   ],
   "final": [
@@ -3627,7 +3625,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres sinónimos de valioso",
+      "clue": "Tres adjetivos para algo que valoramos",
       "origin": "original",
       "parts": [
         "PRECIADO",
@@ -3654,7 +3652,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres compuestas de la casa",
+      "clue": "Tres útiles compuestos de verbo y nombre",
       "origin": "original",
       "parts": [
         "SALVAMANTELES",
@@ -3696,7 +3694,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres del costurero",
+      "clue": "Tres útiles de costura",
       "origin": "original",
       "parts": [
         "ALFILETERO",
@@ -3710,7 +3708,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres del bosque",
+      "clue": "Un árbol, una planta sin flores y un mamífero de bosque",
       "origin": "original",
       "parts": [
         "ALCORNOQUE",
@@ -3724,7 +3722,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres de una orquesta",
+      "clue": "Madera, cuerda y metal en la orquesta",
       "origin": "original",
       "parts": [
         "OBOE",
@@ -3738,7 +3736,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres de primavera",
+      "clue": "Un ave, una flor y lo que construyen algunas aves en primavera",
       "origin": "original",
       "parts": [
         "GOLONDRINA",
@@ -3778,7 +3776,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres acciones en una panadería",
+      "clue": "Tres pasos para hacer pan",
       "origin": "original",
       "parts": [
         "AMASAR",
@@ -3819,7 +3817,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres formas de relieve",
+      "clue": "Un corte en la costa, una unión de tierras y una llanura elevada",
       "origin": "original",
       "parts": [
         "ACANTILADO",
@@ -3832,7 +3830,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Tres que se ven de noche",
+      "clue": "Dos luces en el cielo y una en el campo",
       "origin": "original",
       "parts": [
         "ESTRELLA",
@@ -3874,7 +3872,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Arquitecto y basílica",
+      "clue": "Un arquitecto catalán y su basílica inacabada",
       "origin": "original",
       "parts": [
         "GAUDÍ",
@@ -3887,7 +3885,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Pintor y museo",
+      "clue": "El pintor de Las meninas y el museo donde se expone el cuadro",
       "origin": "original",
       "parts": [
         "VELÁZQUEZ",
@@ -3900,7 +3898,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Escultor y obra",
+      "clue": "Un escultor francés y su figura sentada más famosa",
       "origin": "original",
       "parts": [
         "RODIN",
@@ -3912,7 +3910,7 @@ const v041Panels={
       ]
     },
     {
-      "clue": "Compositor y obra",
+      "clue": "Un compositor gaditano y su ballet con una danza del fuego",
       "origin": "original",
       "parts": [
         "FALLA",
@@ -5651,7 +5649,7 @@ const prizes=[1000,1000,1000,1500,1500,1500,2000,2000,2000,2000,2500,3000,3000,3
 const defaultPlayers=[{name:'Tú',ai:false,level:'Intermedio'},{name:'Clara',ai:true,level:'Intermedio'},{name:'Dani',ai:true,level:'Intermedio'}];
 let conf=read('ruletras:config',defaultPlayers);
 if(!Array.isArray(conf)||conf.length!==3||!conf.some(p=>!p.ai))conf=defaultPlayers;
-const opts=Object.assign({tts:false,narrationGender:'masculina',sfx:true,manual:true,writtenHelp:true,learnAI:true,spinDirection:'real',autoSpeed:'normal',handoffPause:0,boardSize:1,reduced:false,micEnabled:true,musicEnabled:true,voiceVolume:100,effectsVolume:100,musicVolume:100},read('ruletras:options',{}));
+const opts=Object.assign({tts:false,narrationGender:'masculina',sfx:true,manual:true,writtenHelp:true,learnAI:true,spinDirection:'real',autoSpeed:'normal',handoffPause:0,boardSize:1,reduced:false,micEnabled:true,voiceAutoSpin:true,musicEnabled:true,voiceVolume:100,effectsVolume:100,musicVolume:100},read('ruletras:options',{}));
 delete opts.autoMobileTalk;
 const narrationGender=()=>opts.narrationGender==='femenina'?'femenina':'masculina';
 opts.narrationGender=narrationGender();
@@ -8285,9 +8283,10 @@ const voiceGuardReply=t=>voiceAnswerYes(t)||/^(?:SI (?:LO USO|QUIERO USARLO|USO 
  voiceAnswerNo(t)||/^(?:NO (?:LO USO|LO UTILIZO|QUIERO USARLO)|ME LO GUARDO|LO GUARDO|MEJOR LO GUARDO)$/.test(t)?'no':null;
 const voiceExpressReply=t=>voiceAnswerYes(t)||/^(?:SI ACEPTO|ACEPTO)$/.test(t)?'yes':
  voiceAnswerNo(t)||/^(?:NO ACEPTO|RECHAZO|RECHAZO EL EXPRES|SEGUIR NORMAL|MEJOR SIGO NORMAL)$/.test(t)?'no':null;
+const voiceSpinNow=t=>/^(?:GIRA (?:LA )?RULETA(?: DE PREMIOS)?|GIRALA|DALE A LA RULETA)$/.test(t);
 function interpret(s){
  const t=answer(s);
- if(voiceSpinOrder.test(t))return {cmd:'spin'};
+ if(voiceSpinNow(t)||voiceSpinOrder.test(t))return {cmd:'spin',automatic:voiceSpinNow(t)};
  if(voicePassOrder.test(t))return {cmd:'pass'};
  if(/^(?:ACEPTO|LEVANTO|QUIERO|VOY A JUGAR) (?:EL )?EXPRES$/.test(t))return {cmd:'express'};
  if(/^(?:CANCELO|CANCELAR|NO QUIERO COMPRAR)$/.test(t))return {cmd:'cancel'};
@@ -8345,9 +8344,13 @@ function spokenAnswer(text){
 }
 function dispatchHandsAction(act){
  if(act.cmd==='cancel'&&S.state==='vowel'){cancelVowel();return true;}
- if(act.cmd==='spin'&&canSpin()){
-   if(!S.wheelOpen){S.wheelOpen=true;say('Gira la ruleta');render();}
-   return true; // Abrir no mueve la rueda: solo el gesto hace la tirada.
+ if(act.cmd==='spin'&&handsOn&&canSpin()){
+   if(!S.wheelOpen){S.wheelOpen=true;say('Gira la ruleta');render();return true;}
+   if(handsOn&&act.automatic){
+     if(opts.voiceAutoSpin){unlock();return automaticSpin(14+Math.random()*10);}
+     voiceMessage('Desliza la ruleta para girarla. El giro automático por voz está desactivado.');
+   }
+   return true;
  }
  if(act.cmd==='pass'&&S.mode==='crono'&&['cronoPick','cronoDecision'].includes(S.state)){pruebaPass();return true;}
  if(act.cmd==='express'&&S.state==='offer'){startClock(45);return true;}
@@ -8371,6 +8374,7 @@ function dispatchHandsAction(act){
 // Hands-free mode is an opt-in for the current match, never a saved preference.
 let handsOn=false,handsRec=null,handsTimer=0,handsStart=0,handsStartedAt=0,handsReadyAt=0,handsShortSessions=0,handsPending=null,handsContext=null;
 let handsConsentAccepted=false,handsPermission=null,handsNeedTap='',handsStream=null,handsMuted=false,handsEpoch=0,handsEpochAt=0,handsRetries=0;
+let handsWasListening=false,handsReturningFromAI=false;
 const handsSoftErrors=new Set(['no-speech','aborted']);
 const handsPlayStates=new Set(['roundStart','action','consonant','vowel','double','express','offer','guard','give','stealTarget','reveal','cronoIntro','cronoPick','cronoReveal','cronoDecision','buzzIntro','buzzRun','buzzSolve','envelope','envelopeTake','helpEnvelope','finalPick','finalSolve','question','prizeClosed','prizeDone','ended']);
 const handsSpeech=()=>window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -8431,7 +8435,7 @@ function handsSuspend(keepStream=false){
  if(handsOn)handsSetBadge('wait');
 }
 function handsStop(message=''){
- handsOn=false;handsMeterRelease();
+ handsOn=false;handsWasListening=handsReturningFromAI=false;handsMeterRelease();
  const interrupted=cronoCancelOpening();handsPending=null;handsNeedTap='';handsRetries=0;clearGameTimer(handsTimer);handsTimer=0;
  handsSuspend();handsSetBadge();
  if(message)pruebaSyncIntroCue();
@@ -8444,7 +8448,7 @@ function handsStop(message=''){
 }
 function handsWaitForTap(message,reason='retry'){
  // Keep the option selected. Do not repeatedly start the browser's permission flow.
- handsNeedTap=reason;if(reason==='permission')handsMeterRelease();handsSuspend(reason!=='permission');handsSetBadge('tap');
+ handsNeedTap=reason;if(reason==='permission'){handsReturningFromAI=false;handsMeterRelease();}handsSuspend(reason!=='permission');handsSetBadge('tap');
  if(message)appNotice(message);
 }
 function handsWatchPermission(){
@@ -8513,6 +8517,9 @@ function handsRefresh(userGesture=false){
  if(!handsOn)return;
  if(appView!=='game'||!appSession||!opts.micEnabled||!handsPeople()){handsStop();return;}
  if(!handsCaptureAllowed()){
+   if(mobile.matches&&handsWasListening&&!handsNeedTap&&!document.hidden&&S&&!S.end&&who().ai){
+     handsReturningFromAI=true;
+   }
    // Stop transcription immediately, but do not drop the authorization on every hand-off.
    // A retained track sends no microphone audio and is released in a hidden tab or on exit.
    handsSuspend(true);handsSetBadge(handsNeedTap?'tap':'wait');handsPulse(document.hidden?500:160);return;
@@ -8533,8 +8540,13 @@ function handsRefresh(userGesture=false){
  }
  if(ready&&!handsRec&&now>=handsReadyAt&&!handsNeedTap){
    const permission=handsPermission?.state;
+   // Tras un relevo de la IA, un navegador móvil puede seguir indicando
+   // «prompt» aun si acaba de reconocer con permiso en esta sesión.
+   // Probamos una sola vez; una denegación del navegador siempre se respeta.
+   const resumeFromAI=handsReturningFromAI&&!who().ai;
+   handsReturningFromAI=false;
    if(permission==='denied')handsWaitForTap('Permite el micrófono para Ruletras en los ajustes del sitio y pulsa Reanudar voz.','permission');
-   else if(permission==='prompt'&&!userGesture&&!handsLiveTrack())handsWaitForTap('El navegador pide permiso de nuevo. Pulsa Reanudar voz cuando quieras concederlo.','permission');
+   else if(permission==='prompt'&&!userGesture&&!handsLiveTrack()&&!resumeFromAI)handsWaitForTap('El navegador pide permiso de nuevo. Pulsa Reanudar voz cuando quieras concederlo.','permission');
    else handsBeginRecognition();
  }
  if(handsOn)handsPulse();
@@ -8677,7 +8689,7 @@ function handsBeginRecognition(){
  rec.onstart=()=>{
    if(rec!==handsRec)return;
    if(!handsCaptureAllowed()){handsSuspend(true);handsRefresh();return;}
-   handsStartedAt=gameNow()||1;handsRefresh();pruebaSyncIntroCue();sessionContext=captureContext();
+   handsStartedAt=gameNow()||1;handsWasListening=true;handsRefresh();pruebaSyncIntroCue();sessionContext=captureContext();
  };
  rec.onsoundstart=()=>{
    if(rec===handsRec){sound=captureContext()??heardWhilePaused;utterance=null;voiceFinish=null;handsMeterSpeak(acceptedContext(sound));}
@@ -8833,7 +8845,7 @@ function handsActivate(){
  if(!opts.micEnabled||!handsPeople()||!handsSpeech()||appView!=='game')return false;
  if(who().ai&&!['buzzRun','buzzIntro','cronoIntro','roundStart','ended','prizeClosed','prizeDone'].includes(S.state)){appNotice('Activa Modo voz cuando llegue tu turno.');return false;}
  if($('solveDlg').open)$('solveDlg').close();
- stopSpeech();handsOn=true;handsPending=null;handsNeedTap='';handsReadyAt=0;handsShortSessions=0;handsRetries=0;
+ stopSpeech();handsOn=true;handsWasListening=handsReturningFromAI=false;handsPending=null;handsNeedTap='';handsReadyAt=0;handsShortSessions=0;handsRetries=0;
  // Start within the click that enabled the mode, before rendering or queuing retries.
  if(S.state==='reveal'&&S.pending&&!S.pending.auto){
    S.pending.auto=true;say(S.pending.msg);scheduleAIReveal();
@@ -9045,7 +9057,7 @@ function installHandsVoice(){
  $('handsEnable').onclick=()=>{$('handsConsent').close();handsConsentAccepted=true;handsActivate();};
  document.addEventListener('visibilitychange',()=>{
    if(!handsOn)return;
-   if(document.hidden){if(cronoCancelOpening())render();handsMeterRelease();handsSuspend();handsSetBadge(handsNeedTap?'tap':'wait');clearGameTimer(handsTimer);handsTimer=0;}
+   if(document.hidden){handsReturningFromAI=false;if(cronoCancelOpening())render();handsMeterRelease();handsSuspend();handsSetBadge(handsNeedTap?'tap':'wait');clearGameTimer(handsTimer);handsTimer=0;}
    else {if(handsPermission?.state==='granted')handsMeterRequest();if(S?.end&&cronoReadyForInvite())render();else handsRefresh();}
  });
  addEventListener('pagehide',()=>{if(handsOn)handsStop();});
@@ -10185,7 +10197,7 @@ function musicGameBank(){
  }
  return [...bank.values()];
 }
-const tieWords=Object.freeze(tvOverlay([['Se suma al final','DESENLACE'],['Nace en el campo y se abre en una casa','PARAGUAS'],['Alumbra sin estar en el cielo','LUMBRERA'],['No es un libro, pero marca una página','MARCAPÁGINAS'],['Vecino del arroyo','LIBÉLULA'],['A mano y sin teclas','CALIGRAFÍA'],['Da vueltas sin avanzar','PEONZA'],['Uno de los sentidos','OLFATO'],['Se congela mucho antes de la primavera','CARÁMBANO'],['Una primera decisión','PROPÓSITO'],...originalCatalogue.word],(tvBatch.word??[]).map(p=>Object.freeze(Object.assign([p.clue,p.phrase],{source:p.source,date:p.date}))),p=>p[1]));
+const tieWords=Object.freeze(tvOverlay([['Lo que ocurre al final de una historia','DESENLACE'],['Lo sacas si empieza a llover','PARAGUAS'],['Una persona que destaca por su inteligencia','LUMBRERA'],['No es un libro, pero marca una página','MARCAPÁGINAS'],['Vecino del arroyo','LIBÉLULA'],['A mano y sin teclas','CALIGRAFÍA'],['Da vueltas sin avanzar','PEONZA'],['Uno de los sentidos','OLFATO'],['Cuelga del tejado cuando hiela','CARÁMBANO'],['Se hace al comenzar el año','PROPÓSITO'],...originalCatalogue.word],(tvBatch.word??[]).map(p=>Object.freeze(Object.assign([p.clue,p.phrase],{source:p.source,date:p.date}))),p=>p[1]));
 const programmeOrigins=Object.freeze({
  tv:{label:'Solo de emisiones',help:'Usa solo paneles verificados de emisiones diurnas.'},
  any:{label:'Todos los paneles internos',help:'Combina los de emisiones diurnas y los originales de Ruletras.'},
@@ -10492,7 +10504,7 @@ function installProgramme(){
 }
 
 const enigmaPractice=Object.freeze(tvOverlay([
- {title:'Un invento en el museo',panels:[['Se guarda dentro','SE CARGA CON UN CARRETE'],['En el objetivo','UNA LENTE ENFOCA LA LUZ'],['Un buen recuerdo','PUEDE RETRATAR A UNA FAMILIA']],clue:'¿Qué objeto relaciona las tres pistas?',solution:'CÁMARA FOTOGRÁFICA',aliases:['CÁMARA','CÁMARA DE FOTOS']},
+ {title:'Un invento en el museo',panels:[['Antes de usarlo','SE CARGA CON UN CARRETE'],['En el objetivo','UNA LENTE ENFOCA LA LUZ'],['Un buen recuerdo','PUEDE RETRATAR A UNA FAMILIA']],clue:'¿Qué aparato describen las tres pistas?',solution:'CÁMARA FOTOGRÁFICA',aliases:['CÁMARA','CÁMARA DE FOTOS']},
  {title:'Un paseo junto al mar',panels:[['Lo ves desde lejos','TIENE UNA LUZ QUE GIRA'],['Busca altura','SE ALZA SOBRE UN ACANTILADO'],['Ayuda a orientarse','GUÍA A LOS BARCOS DE NOCHE']],clue:'¿Qué construcción describen?',solution:'FARO',aliases:['UN FARO']},
  ...originalCatalogue.enigma
 ],tvBatch.enigma,p=>p.solution));
@@ -10719,7 +10731,7 @@ function resolveQuestion(value){
  render();return success;
 }
 const internalQuestions=Object.freeze(tvOverlay([
-     {panel:['En la orquesta','SUENA UNA TROMPA ENTRE LOS METALES'],question:'¿A qué familia de viento pertenece la trompa?',accepted:['viento metal','metal','instrumentos de viento metal']},
+     {panel:['En la orquesta','LA SECCIÓN DE VIENTO ENTRA AL FINAL'],question:'¿Qué instrumento de metal lleva el mismo nombre que la nariz de un elefante?',accepted:['trompa','la trompa','corno francés']},
      {panel:['Sobre el escenario','EL PIANISTA LEVANTA LA TAPA'],question:'¿Cuántas teclas tiene un piano de concierto estándar?',accepted:['88','ochenta y ocho']},
      {panel:['En el museo','LA GIOCONDA SONRÍE EN SU RETRATO'],question:'¿Quién pintó la Gioconda?',accepted:['Leonardo da Vinci','Leonardo']}
    ,...originalCatalogue.question],tvBatch.question,p=>p.panel[1]));
@@ -10741,7 +10753,7 @@ function catalogueId(group,p){
  const owner=group==='triple'&&internalPanels.pulsador.includes(p)?'pulsador':group;
  return owner+':'+answer(catalogueText(p));
 }
-const editorialLegacyIds=Object.freeze({"normal:EL TRUCO ES CAMBIAR UNA CUERDA DE LA GUITARRA":"normal:SE ROMPIO LA CUERDA EN PLENO CONCIERTO","normal:SIEMPRE ME ACUERDO DE LEER UN POEMA":"normal:MI ABUELO ESCONDIA POEMAS EN LOS LIBROS","normal:SIEMPRE ME ACUERDO DE ESPERAR EL TRANVIA":"normal:EL TRANVIA TAMBIEN PARA AQUI LOS DOMINGOS","normal:SIEMPRE ME ACUERDO DE CRUZAR LA FRONTERA":"normal:YA ESTABAMOS EN PORTUGAL SIN DARNOS CUENTA","normal:EL TRUCO ES DOBLAR UNA ESQUINA PARA NO PERDERSE":"normal:DOBLAR LA ESQUINA DE UN LIBRO PRESTADO","normal:ANTES DE NADA HAY QUE PINTAR UNA MACETA":"normal:ESA MACETA NO CABE EN LA REPISA","normal:EL TRUCO ES AMASAR LA PIZZA SOBRE LA ENCIMERA":"normal:ESPOLVOREAR HARINA PARA QUE NO SE PEGUE","normal:ANTES DE NADA HAY QUE CAMBIAR DE CANAL":"normal:A VER SI EN EL OTRO CANAL YA HA EMPEZADO","normal:EL TRUCO ES ESQUIVAR UN CHARCO DE UN SALTO":"normal:EL COCHE PASO JUSTO POR EL CHARCO","normal:EL TRUCO ES TEMPLAR EL CHOCOLATE PARA QUE BRILLE":"normal:EL BOMBON TIENE QUE BRILLAR SIN BARNIZ","normal:SIEMPRE ME ACUERDO DE PROBAR LA BISAGRA":"normal:ABRI LA PUERTA SIN QUE CHIRRIARA","normal:EL TRUCO ES ABRIR UNA NUEZ CON UN CASCANUECES":"normal:DEJAR LAS NUECES MAS DURAS PARA EL FINAL","oculta:HOY ME APETECE APARTAR LOS CARACOLES":"oculta:HABIA CARACOLES HASTA EN EL FELPUDO","oculta:ACUERDATE DE MARCAR UN CAPITULO CON UNA CINTA":"oculta:DEJE EL TICKET DEL TREN ENTRE LAS PAGINAS","oculta:AL FINAL VAMOS A COPIAR UN VERSO":"oculta:COPIE UN VERSO EN EL SOBRE DE LA CARTA","oculta:MAÑANA NOS TOCA PRESTAR UNA GOMA":"oculta:ME PIDIERON LA GOMA CUANDO IBA A BORRAR","oculta:PARA MIRAR LAS NUBES ANTES DE SALIR":"oculta:COGI EL PARAGUAS POR SI ACASO","oculta:HOY ME APETECE VOLVER AL ANDEN":"oculta:EL TREN ARRANCO CON MI MALETA DENTRO","oculta:ACUERDATE DE ENDEREZAR EL CUADRO EN EL PASILLO":"oculta:EL CUADRO DEL PASILLO SE QUEDA TORCIDO","oculta:AL FINAL VAMOS A LEER EL CUENTO":"oculta:SE DURMIO JUSTO ANTES DEL FINAL","oculta:MAÑANA NOS TOCA DEJAR LAS MALETAS":"oculta:DEJAMOS LAS MALETAS Y NOS FUIMOS A LA PLAYA","oculta:PARA BUSCAR UN ASIENTO JUNTO A LA VENTANA":"oculta:ME TOCO VENTANA PERO NO PODIA ABRIRLA","oculta:HOY ME APETECE BORRAR UNA ERRATA":"oculta:HABIA UNA ERRATA EN EL TITULO","oculta:ACUERDATE DE TENDER LAS SABANAS DONDE DE EL SOL":"oculta:LAS SABANAS SE SECARON ANTES DE COMER","oculta:AL FINAL VAMOS A RECOGER LAS GAFAS":"oculta:LLEVABA LAS GAFAS ENCIMA DE LA CABEZA","oculta:MAÑANA NOS TOCA IMITAR AL DESPERTADOR":"oculta:APAGUE EL DESPERTADOR SIN ABRIR LOS OJOS","oculta:PUEDES COLOCAR EL ATRIL CERCA DEL PIANO":"oculta:EL ATRIL ME TAPABA LAS PARTITURAS","oculta:PARA ESPERAR EL TRANVIA BAJO LA MARQUESINA":"oculta:ME ENTERO DE QUE ESPERABA EN OTRA PARADA","oculta:HOY ME APETECE DOBLAR UNA ESQUINA":"oculta:USA EL MARCAPAGINAS QUE TE REGALE","oculta:ACUERDATE DE TRASPLANTAR UN CACTUS SIN PINCHARSE":"oculta:TRASPLANTE EL CACTUS CON GUANTES DE HORNO","oculta:AL FINAL VAMOS A DOBLAR EL MAPA":"oculta:NUNCA CONSIGO DOBLARLO COMO ESTABA","oculta:MAÑANA NOS TOCA COLAR EL CALDO":"oculta:EL CALDO QUEDO CLARO DESPUES DE COLARLO","oculta:PARA TEMPLAR EL CHOCOLATE PARA QUE BRILLE":"oculta:HAY QUE TEMPLAR EL CHOCOLATE","oculta:HOY ME APETECE BUSCAR LOMBRICES":"oculta:LOS NIÑOS BUSCARON LOMBRICES EN EL HUERTO","oculta:ACUERDATE DE ATAR LA HAMACA ENTRE DOS PINOS":"oculta:ATAMOS LA HAMACA LEJOS DE LAS HORMIGAS","oculta:AL FINAL VAMOS A BARRER LA TERRAZA":"oculta:EL VIENTO DEVOLVIO LAS HOJAS A LA TERRAZA","oculta:MAÑANA NOS TOCA LIMPIAR EL PINCEL":"oculta:DEJE EL PINCEL A REMOJO TODA LA NOCHE","oculta:PUEDES BATIR TRES CLARAS HASTA QUE MONTEN":"oculta:BATE LAS CLARAS HASTA QUE FORMEN PICOS","oculta:PARA ABRIR UNA LATA SIN MANCHAR LA MESA":"oculta:SE ROMPIO LA ANILLA AL ABRIR LA LATA","oculta:HOY ME APETECE FOTOGRAFIAR UN BUHO":"oculta:EL BUHO NO DEJABA DE GIRAR LA CABEZA","oculta:AL FINAL VAMOS A PEDIR INDICACIONES":"oculta:ACABAMOS PREGUNTANDO EN UNA PANADERIA","oculta:MAÑANA NOS TOCA CRUZAR LA FRONTERA":"oculta:NOS CAMBIO EL IDIOMA DE LOS CARTELES","oculta:PARA ECHAR LA CARTA EN EL BUZON AMARILLO":"oculta:LA CARTA IBA SIN SELLO","oculta:HOY ME APETECE DEJAR PASAR AL BUS":"oculta:DEJE PASAR EL AUTOBUS SIN HACERLE SEÑAS","oculta:ACUERDATE DE GRABAR UN ENSAYO DESDE EL PATIO":"oculta:EN EL VIDEO SOLO SE OIAN LOS ESTORNUDOS","oculta:AL FINAL VAMOS A CRUZAR EL ARROYO":"oculta:CRUCE EL ARROYO CON UN ZAPATO MOJADO","oculta:MAÑANA NOS TOCA ENCUADERNAR UN CUADERNO":"oculta:FORRE EL CUADERNO CON PAPEL DE REGALO","oculta:PUEDES PINTAR UNA MACETA DE COLOR VERDE":"oculta:ELEGI UNA MACETA QUE CABIA EN LA BARANDILLA","oculta:PARA ORDENAR LOS CAJONES POR TAMAÑOS":"oculta:TODO LO QUE BUSCO ESTA EN EL ULTIMO CAJON","oculta:HOY ME APETECE AMASAR LA PIZZA":"oculta:LA MASA SE ME PEGABA HASTA EN LOS CODOS","oculta:ACUERDATE DE GUARDAR LAS ENTRADAS COMO RECUERDO":"oculta:GUARDE LA ENTRADA DEL PRIMER CONCIERTO","oculta:AL FINAL VAMOS A COPIAR EL TITULO":"oculta:ME DEJE LA FECHA Y PUSE EL TITULO DOS VECES","oculta:MAÑANA NOS TOCA CONTAR LAS ESTRELLAS":"oculta:VIMOS UNA ESTRELLA FUGAZ CERCA DEL HORIZONTE","oculta:PARA RECOGER HOJAS CON UN RASTRILLO":"oculta:EL RASTRILLO SE ENREDABA CON LAS RAMAS","oculta:HOY ME APETECE COLGAR UN COMEDERO":"oculta:LLEGO UN GORRION ANTES DE LLENAR EL COMEDERO","oculta:AL FINAL VAMOS A PESAR LA HARINA":"oculta:PESE LA HARINA ANTES DE MEZCLAR LA MASA","oculta:MAÑANA NOS TOCA CORTAR UNA CEBOLLA":"oculta:LLORE AL CORTAR LA PRIMERA CEBOLLA","oculta:PUEDES ABRIR EL TELON CUANDO DEN LA SEÑAL":"oculta:ABRIERON EL TELON MIENTRAS ME ATABA EL ZAPATO","oculta:PARA GUARDAR EL PASAPORTE EN UNA FUNDA":"oculta:COMPROBE DOS VECES QUE LLEVABA EL PASAPORTE","oculta:HOY ME APETECE BUSCAR LA FARMACIA":"oculta:BUSCAMOS LA FARMACIA DE GUARDIA","oculta:AL FINAL VAMOS A CRUZAR LA AVENIDA":"oculta:NOS ESPERO UN COCHE PARA QUE CRUZARAMOS","oculta:MAÑANA NOS TOCA LIJAR UNA TABLA":"oculta:LIJE LA TABLA HASTA QUITAR LAS ASTILLAS","oculta:PUEDES SEGUIR LAS HUELLAS POR LA NIEVE":"oculta:LAS HUELLAS TERMINABAN JUNTO A LA PUERTA","oculta:PARA PROBAR LA BISAGRA ANTES DE PINTARLA":"oculta:LA BISAGRA CHIRRIABA HASTA RECIEN PINTADA","oculta:HOY ME APETECE SEMBRAR TOMATES":"oculta:LOS TOMATES NO MADURARON TODOS A LA VEZ","oculta:AL FINAL VAMOS A TOSTAR EL PAN":"oculta:EL PAN SALTO CUANDO YA TENIA LA MANTEQUILLA","oculta:MAÑANA NOS TOCA PINTAR EL MURAL":"oculta:CADA CLASE PINTO UNA PARTE DEL MAPA","oculta:PUEDES OBSERVAR LAS OLAS DESDE EL MUELLE":"oculta:UNA OLA SALPICO A TODOS MENOS AL PESCADOR","oculta:PARA ORDENAR LAS NOVELAS POR AUTORES":"oculta:ORDENE LAS NOVELAS POR APELLIDO DEL AUTOR","oculta:HOY ME APETECE MARCAR EL CENTRO":"oculta:MIDE DESDE LOS DOS LADOS Y MARCA EL CENTRO","expres:Y ME FALTABA TOSTAR EL PAN":"expres:SALTO LA TOSTADA Y CAYO EN EL CAFE","expres:QUE ME TOCO OBSERVAR LAS OLAS":"expres:ME EMPAPO SIN HABERME BAÑADO","expres:ESPERA QUE VOY A FOTOGRAFIAR UN BUHO":"expres:EL BUHO POSO MEJOR QUE YO","expres:PERO AL FINAL HUBO QUE MEDIR DOS VECES":"expres:MEDI DOS VECES Y CORTE POR EL LADO MALO","expres:QUE TODAVIA TENGO QUE LEER LA PARTITURA":"expres:DAR LA VUELTA A LA PARTITURA","expres:Y ME FALTABA SALUDAR AL VECINO":"expres:PARECE QUE HOY NO VA A LLOVER","expres:QUE ME TOCO PISAR UN JUGUETE":"expres:PISE UNA PIEZA DE LEGO","expres:ESPERA QUE VOY A BORRAR UNA ERRATA":"expres:NO ES LO MISMO CASAR QUE CAZAR","expres:PERO AL FINAL HUBO QUE RECOGER PIÑAS":"expres:VOLVI CON PIÑAS EN LOS BOLSILLOS","expres:QUE TODAVIA TENGO QUE BUSCAR LAS GAFAS":"expres:TENIA LAS GAFAS EN LA CABEZA","expres:Y ME FALTABA MARCAR UN CAPITULO":"expres:DEJE EL MARCAPAGINAS EN OTRO LIBRO","expres:QUE ME TOCO ESCONDER UNA CARTA":"expres:LA CARTA QUE NUNCA ENVIE","expres:ESPERA QUE VOY A PROBAR LA BISAGRA":"expres:LA BISAGRA CHIRRIA AL ABRIR","expres:PERO AL FINAL HUBO QUE DISFRAZAR AL PERRO":"expres:MI PERRO IBA DE ABEJA","expres:QUE TODAVIA TENGO QUE COPIAR UN VERSO":"expres:ME SE EL PRIMER VERSO Y NADA MAS","expres:Y ME FALTABA COLGAR UN COMEDERO":"expres:LAS MIGAS SON POR CUENTA DE LA CASA","expres:QUE ME TOCO BUSCAR UNA SOMBRA":"expres:CRUZAMOS LA CALLE BUSCANDO SOMBRA","expres:ESPERA QUE VOY A APAGAR LOS FOCOS":"expres:QUE NADIE SE DEJE LAS LUCES ENCENDIDAS","expres:PERO AL FINAL HUBO QUE GUARDAR LAS MANTAS":"expres:SACAR LAS MANTAS DEL ARMARIO","expres:QUE TODAVIA TENGO QUE MARCAR EL CENTRO":"expres:LA DIANA ESTABA DETRAS DE MI","expres:Y ME FALTABA GUARDAR LAS ENTRADAS":"expres:LAS ENTRADAS ESTABAN EN EL OTRO ABRIGO","expres:QUE ME TOCO RECOGER EL PAN":"expres:EL PANADERO ME GUARDA LA ULTIMA BARRA","expres:ESPERA QUE VOY A DOBLAR EL MAPA":"expres:ESTAMOS MIRANDO EL MAPA DEL REVES","expres:PERO AL FINAL HUBO QUE HOJEAR UN ATLAS":"expres:BUSCAR MI PUEBLO EN UN ATLAS","expres:QUE TODAVIA TENGO QUE APRENDER EL ESTRIBILLO":"expres:ME INVENTO LA LETRA HASTA EL ESTRIBILLO","expres:Y ME FALTABA GUARDAR EL PASAPORTE":"expres:NI UN PASO MAS SIN EL PASAPORTE","expres:QUE ME TOCO SEGUIR EL COMPAS":"expres:BAILO MEJOR CUANDO NO ME MIRAN","expres:ESPERA QUE VOY A COLAR EL CALDO":"expres:EL CALDO LLEVA TODA LA MAÑANA AL FUEGO","expres:PERO AL FINAL HUBO QUE JUGAR AL DOMINO":"expres:ME QUEDAN DOS FICHAS DE DOMINO","expres:AHORA QUIEREN SUBIR AL BARCO POR LA PASARELA":"expres:LA PASARELA SE MUEVE CON LAS OLAS","expres:QUE TODAVIA TENGO QUE ABRIR UNA LATA":"expres:NO TODAS LAS LATAS TIENEN ANILLA","expres:Y ME FALTABA SALUDAR A UN MANIQUI":"expres:LE DI LOS BUENOS DIAS A UN MANIQUI","expres:QUE ME TOCO COMENTAR LA PELICULA":"expres:NO ME CUENTES COMO TERMINA","expres:ESPERA QUE VOY A PODAR UN ROSAL":"expres:ME PINCHE AL PODAR EL ROSAL","expres:PERO AL FINAL HUBO QUE DOBLAR UN FOLIO":"expres:MI AVION DE PAPEL NO DESPEGA","expres:AHORA QUIEREN LEER UNA PLACA EN LA FACHADA":"expres:AQUI VIVIO ALGUIEN IMPORTANTE","expres:QUE TODAVIA TENGO QUE CORTAR LA MENTA":"expres:UNAS HOJAS DE MENTA PARA LA LIMONADA","expres:Y ME FALTABA LEER EL ITINERARIO":"expres:LA MEJOR PARADA NO ESTABA EN EL PLAN","expres:QUE ME TOCO CORTAR UNA CEBOLLA":"expres:LA CEBOLLA ME HIZO LLORAR","expres:ESPERA QUE VOY A MIRAR LAS NUBES":"expres:ESA NUBE TIENE FORMA DE BALLENA","expres:PERO AL FINAL HUBO QUE CAMBIAR DE CANAL":"expres:NO CAMBIES JUSTO AHORA","expres:QUE TODAVIA TENGO QUE ABRIR EL TELON":"expres:TODOS A SUS PUESTOS","expres:Y ME FALTABA CONTAR LAS ESTRELLAS":"expres:PEDI UN DESEO AL VER UNA ESTRELLA FUGAZ","expres:QUE ME TOCO HACER UN BRINDIS":"expres:QUE NO FALTE UN BRINDIS POR LOS AUSENTES","expres:ESPERA QUE VOY A CERRAR LA VENTANA":"expres:CIERRA LA VENTANA QUE VIENE TORMENTA","expres:PERO AL FINAL HUBO QUE DEJAR PASAR AL BUS":"expres:PASO DE LARGO JUSTO DELANTE DE MI","expres:QUE TODAVIA TENGO QUE LEER EL CUENTO":"expres:PAPA CUENTAME OTRO CUENTO","expres:Y ME FALTABA COPIAR EL TITULO":"expres:HE PUESTO EL TITULO Y POCO MAS","expres:QUE ME TOCO CRUZAR EL ARROYO":"expres:CRUCE EL ARROYO DE PIEDRA EN PIEDRA","expres:ESPERA QUE VOY A FORRAR UN LIBRO":"expres:FORRAR LOS LIBROS SIN DEJAR BURBUJAS","expres:PERO AL FINAL HUBO QUE VALIDAR EL BILLETE":"expres:SE ME OLVIDO VALIDAR EL BILLETE","expres:QUE TODAVIA TENGO QUE SOPLAR LAS VELAS":"expres:PIDE UN DESEO ANTES DE SOPLAR","expres:Y ME FALTABA DOBLAR UNA ESQUINA":"expres:NO ME DOBLES LA ESQUINA DEL LIBRO","expres:QUE ME TOCO TEMPLAR EL CHOCOLATE":"expres:ME HE COMIDO LA MITAD ANTES DE FUNDIRLO","expres:ESPERA QUE VOY A PEDIR INDICACIONES":"expres:SIGA RECTO Y GIRE EN LA PANADERIA","expres:PERO AL FINAL HUBO QUE SEMBRAR TOMATES":"expres:LOS TOMATES NO CRECEN DE UN DIA A OTRO","expres:QUE TODAVIA TENGO QUE SEGUIR LAS HUELLAS":"expres:LAS HUELLAS LLEGABAN HASTA LA PUERTA","expres:Y ME FALTABA AMASAR LA PIZZA":"expres:MI PIZZA HA SALIDO CUADRADA","bote:ARROZ CON POLLO Y SETAS Y TOMILLO":"bote:ARROZ CON POLLO SETAS Y TOMILLO","bote:TOSTADAS CON AGUACATE Y SESAMO Y LIMA":"bote:TOSTADAS CON AGUACATE SESAMO Y LIMA","bote:PASTA CON CALABACIN Y TOMATE Y ALBAHACA":"bote:PASTA CON CALABACIN TOMATE Y ALBAHACA","bote:PASTA CON CALABACIN Y LIMON Y MENTA":"bote:PASTA CON CALABACIN LIMON Y MENTA","bote:PASTA CON SETAS Y PUERRO Y QUESO":"bote:PASTA CON SETAS PUERRO Y QUESO","bote:PASTA CON SETAS Y NATA Y PIMIENTA":"bote:PASTA CON SETAS NATA Y PIMIENTA","bote:ARROZ CON VERDURAS Y CALABAZA Y SALVIA":"bote:ARROZ CON VERDURAS CALABAZA Y SALVIA","crono:ME DIO POR PRESTAR UNA GOMA":"crono:ME DEJAS LA GOMA UN MOMENTO","crono:OLVIDE QUE TENIA QUE SUBIR AL BARCO":"crono:EL BARCO YA HABIA ZARPADO","crono:HE VENIDO A GUARDAR EL PASAPORTE EN UNA FUNDA":"crono:EL PASAPORTE NO ESTABA EN SU FUNDA","crono:ME DIO POR VOLVER AL ANDEN":"crono:ME HE DEJADO EL PARAGUAS EN EL TREN","crono:ME DIO POR BUSCAR LA FARMACIA":"crono:LA CRUZ VERDE SE VE DESDE LA ESQUINA","crono:NO TE VOY A PEDIR QUE VAYAS A TAPAR LA SIESTA":"crono:BAJA LA PERSIANA ANTES DE DORMIRTE","crono:HE VENIDO A ORDENAR LOS CAJONES POR TAMAÑOS":"crono:ESTE CAJON ES PARA LOS CUBIERTOS","crono:ME DIO POR SEGUIR EL COMPAS":"crono:LA BATERIA NOS MARCABA EL RITMO","crono:NO TE VOY A PEDIR QUE VAYAS A ABRIR UNA NUEZ":"crono:HA PARTIDO LA NUEZ CON LA MANO","crono:NO TE VOY A PEDIR QUE VAYAS A PISAR UN JUGUETE":"crono:GUARDA LOS JUGUETES ANTES DE ACOSTARTE","crono:OLVIDE QUE TENIA QUE CONTAR UN CHISTE":"crono:NO ME ACUERDO DE COMO ACABA EL CHISTE","crono:ME DIO POR CORTAR UNA CEBOLLA":"crono:ABRE LA VENTANA QUE ME LLORAN LOS OJOS","crono:SI QUE VOY A BUSCAR UN ASIENTO":"crono:MEJOR ME QUEDO DE PIE QUE YA ME BAJO","crono:NO TE VOY A PEDIR QUE VAYAS A TENDER LAS SABANAS":"crono:RECOGE LA ROPA QUE SE PONE A LLOVER","crono:OLVIDE QUE TENIA QUE ENVOLVER UN REGALO":"crono:SOLO ME FALTA HACER EL LAZO","crono:ME DIO POR SALUDAR AL VECINO":"crono:CREIA QUE ERAS MI VECINO DEL QUINTO","crono:YA PODREMOS ENCUADERNAR UN CUADERNO CON HILO AZUL":"crono:COSER LAS PAGINAS PARA QUE NO SE SUELTEN","crono:SI QUE VOY A PROBAR LA BISAGRA":"crono:VAMOS A ENGRASAR ESA PUERTA","crono:HE VENIDO A FOTOGRAFIAR UN BUHO AL ANOCHECER":"crono:APAGA EL FLASH QUE LO VAS A ESPANTAR","pulsador:SOPLAR LAS VELAS":"pulsador:APAGAR TODAS LAS VELAS DE UN SOPLIDO","pulsador:COPIAR EL TITULO":"pulsador:ESCRIBIR LA FECHA CON TIZA","pulsador:TAPAR LA SIESTA":"pulsador:QUEDARSE DORMIDO EN EL SOFA","pulsador:DOBLAR UNA ESQUINA PARA NO PERDERSE":"pulsador:DEVOLVERLO SIN DOBLAR NI UNA PAGINA","pulsador:ARMAR EL PUZLE":"pulsador:FALTA LA ULTIMA PIEZA DEL PUZLE","pulsador:BUSCAR UN ASIENTO":"pulsador:CEDER EL ASIENTO","pulsador:UNIR LAS PIEZAS":"pulsador:HA SOBRADO UN TORNILLO","pulsador:CANTAR EL CUMPLEAÑOS FUERA DE TONO":"pulsador:CANTAR TODOS EN UN TONO DISTINTO","pulsador:IMITAR AL DESPERTADOR A LA HORA DE COMER":"pulsador:PONER CINCO ALARMAS Y NO OIR NINGUNA","pulsador:COLGAR UN COMEDERO":"pulsador:PONER MIGAS PARA LOS GORRIONES","pulsador:MEDIR DOS VECES":"pulsador:EL METRO NO LLEGA DE PARED A PARED","pulsador:ABRIR UNA LATA":"pulsador:NO ENCUENTRO EL ABRELATAS","pulsador:PROBAR LA BISAGRA":"pulsador:LA PUERTA ROZA CON EL SUELO","pulsador:LEER UNA PLACA":"pulsador:HAN CAMBIADO EL NOMBRE DE LA CALLE","pulsador:MARCAR UN CAPITULO":"pulsador:USAR EL BILLETE DE TREN COMO MARCAPAGINAS","pulsador:BORRAR UNA ERRATA DEL BORRADOR":"pulsador:ME HE COMIDO UNA LETRA","pulsador:LEER LA PARTITURA SIN PERDER EL PULSO":"pulsador:NO TE ADELANTES AL COMPAS","decreciente:NO TODO TRUENO ANUNCIA TORMENTA":"decreciente:MUCHO RUIDO PARA CUATRO GOTAS","decreciente:HASTA EL MAR SE TOMA SUS PAUSAS":"decreciente:HOY NO SE MUEVE NI UNA BARCA","decreciente:DA CONSEJOS COMO QUIEN PRESTA UN ABRIGO":"decreciente:PARA OPINAR SIEMPRE HAY VOLUNTARIOS","decreciente:UN LIBRO PUEDE CABER EN TODO UN VIAJE":"decreciente:CASI ME PASO LA PARADA POR SEGUIR LEYENDO","decreciente:PREGUNTAR LE AHORRA VUELTAS A LA DUDA":"decreciente:PREGUNTANDO SE LLEGA A ROMA","decreciente:UN RODEO PUEDE MOSTRARTE OTRA PUERTA":"decreciente:DIMOS UN RODEO Y DESCUBRIMOS UNA CALA","decreciente:UNA PROMESA PESA MAS AL CUMPLIRLA":"decreciente:PROMETER ES MAS FACIL QUE CUMPLIR","decreciente:UNA SOLA MANO NO MUEVE TODA LA MESA":"decreciente:TU COGE LA MESA POR EL OTRO LADO","decreciente:EL PAN COMPARTIDO SABE A CONVERSACION":"decreciente:NI NOS DIMOS CUENTA DE LA HORA QUE ERA","decreciente:NO PIERDAS HOY POR ENSAYAR MAÑANA":"decreciente:AL FINAL SE NOS FUE EL DIA","decreciente:EL RUIDO NO DICE CUANTO HAS AVANZADO":"decreciente:LA MOTO HACIA ESTRUENDO PERO NO ARRANCABA","decreciente:CUMPLIR UN SILENCIO TAMBIEN ACOMPAÑA":"decreciente:A VECES BASTA CON SENTARSE AL LADO","decreciente:RECTIFICAR NO DESHACE LO APRENDIDO":"decreciente:NO ME CUESTA NADA DARTE LA RAZON","decreciente:QUEDATE UN POCO DONDE ESTAS":"decreciente:ESCUCHA COMO SUENA LA LLUVIA","decreciente:UNA COSA PEQUEÑA TAMBIEN CUENTA":"decreciente:LLEVO UN MES SIN CAMBIAR ESA BOMBILLA","decreciente:DORMIR TAMBIEN ES HACER PLANES":"decreciente:DEJO LA ROPA PREPARADA Y ME ACUESTO","decreciente:LA COMPARACION TE ROBA LA MERIENDA":"decreciente:EL BOCADILLO DEL VECINO PARECE MAS GRANDE","decreciente:UN HABITO CRECE A BASE DE DIAS":"decreciente:SALGO A PASEAR AUNQUE NO TENGA GANAS","final:PEZ PAYASO MERO PEZ LORO":"final:PEZ PAYASO PEZ CIRUJANO PEZ SOLDADO"});
+const editorialLegacyIds=Object.freeze({"normal:EL TRUCO ES CAMBIAR UNA CUERDA DE LA GUITARRA":"normal:SE ROMPIO LA CUERDA EN PLENO CONCIERTO","normal:SIEMPRE ME ACUERDO DE LEER UN POEMA":"normal:MI ABUELO ESCONDIA POEMAS EN LOS LIBROS","normal:SIEMPRE ME ACUERDO DE ESPERAR EL TRANVIA":"normal:EL TRANVIA TAMBIEN PARA AQUI LOS DOMINGOS","normal:SIEMPRE ME ACUERDO DE CRUZAR LA FRONTERA":"normal:YA ESTABAMOS EN PORTUGAL SIN DARNOS CUENTA","normal:EL TRUCO ES DOBLAR UNA ESQUINA PARA NO PERDERSE":"normal:DOBLAR LA ESQUINA DE UN LIBRO PRESTADO","normal:ANTES DE NADA HAY QUE PINTAR UNA MACETA":"normal:ESA MACETA NO CABE EN LA REPISA","normal:EL TRUCO ES AMASAR LA PIZZA SOBRE LA ENCIMERA":"normal:ESPOLVOREAR HARINA PARA QUE NO SE PEGUE","normal:ANTES DE NADA HAY QUE CAMBIAR DE CANAL":"normal:A VER SI EN EL OTRO CANAL YA HA EMPEZADO","normal:EL TRUCO ES ESQUIVAR UN CHARCO DE UN SALTO":"normal:EL COCHE PASO JUSTO POR EL CHARCO","normal:EL TRUCO ES TEMPLAR EL CHOCOLATE PARA QUE BRILLE":"normal:EL BOMBON TIENE QUE BRILLAR SIN BARNIZ","normal:SIEMPRE ME ACUERDO DE PROBAR LA BISAGRA":"normal:ABRI LA PUERTA SIN QUE CHIRRIARA","normal:EL TRUCO ES ABRIR UNA NUEZ CON UN CASCANUECES":"normal:DEJAR LAS NUECES MAS DURAS PARA EL FINAL","oculta:HOY ME APETECE APARTAR LOS CARACOLES":"oculta:HABIA CARACOLES HASTA EN EL FELPUDO","oculta:ACUERDATE DE MARCAR UN CAPITULO CON UNA CINTA":"oculta:DEJE EL TICKET DEL TREN ENTRE LAS PAGINAS","oculta:AL FINAL VAMOS A COPIAR UN VERSO":"oculta:COPIE UN VERSO EN EL SOBRE DE LA CARTA","oculta:MAÑANA NOS TOCA PRESTAR UNA GOMA":"oculta:ME PIDIERON LA GOMA CUANDO IBA A BORRAR","oculta:PARA MIRAR LAS NUBES ANTES DE SALIR":"oculta:COGI EL PARAGUAS POR SI ACASO","oculta:HOY ME APETECE VOLVER AL ANDEN":"oculta:EL TREN ARRANCO CON MI MALETA DENTRO","oculta:ACUERDATE DE ENDEREZAR EL CUADRO EN EL PASILLO":"oculta:EL CUADRO DEL PASILLO SE QUEDA TORCIDO","oculta:AL FINAL VAMOS A LEER EL CUENTO":"oculta:SE DURMIO JUSTO ANTES DEL FINAL","oculta:MAÑANA NOS TOCA DEJAR LAS MALETAS":"oculta:DEJAMOS LAS MALETAS Y NOS FUIMOS A LA PLAYA","oculta:PARA BUSCAR UN ASIENTO JUNTO A LA VENTANA":"oculta:ME TOCO VENTANA PERO NO PODIA ABRIRLA","oculta:HOY ME APETECE BORRAR UNA ERRATA":"oculta:HABIA UNA ERRATA EN EL TITULO","oculta:ACUERDATE DE TENDER LAS SABANAS DONDE DE EL SOL":"oculta:LAS SABANAS SE SECARON ANTES DE COMER","oculta:AL FINAL VAMOS A RECOGER LAS GAFAS":"oculta:LLEVABA LAS GAFAS ENCIMA DE LA CABEZA","oculta:MAÑANA NOS TOCA IMITAR AL DESPERTADOR":"oculta:APAGUE EL DESPERTADOR SIN ABRIR LOS OJOS","oculta:PUEDES COLOCAR EL ATRIL CERCA DEL PIANO":"oculta:EL ATRIL ME TAPABA LAS PARTITURAS","oculta:PARA ESPERAR EL TRANVIA BAJO LA MARQUESINA":"oculta:ME ENTERO DE QUE ESPERABA EN OTRA PARADA","oculta:HOY ME APETECE DOBLAR UNA ESQUINA":"oculta:USA EL MARCAPAGINAS QUE TE REGALE","oculta:ACUERDATE DE TRASPLANTAR UN CACTUS SIN PINCHARSE":"oculta:TRASPLANTE EL CACTUS CON GUANTES DE HORNO","oculta:AL FINAL VAMOS A DOBLAR EL MAPA":"oculta:NUNCA CONSIGO DOBLARLO COMO ESTABA","oculta:MAÑANA NOS TOCA COLAR EL CALDO":"oculta:EL CALDO QUEDO CLARO DESPUES DE COLARLO","oculta:PARA TEMPLAR EL CHOCOLATE PARA QUE BRILLE":"oculta:HAY QUE TEMPLAR EL CHOCOLATE","oculta:HOY ME APETECE BUSCAR LOMBRICES":"oculta:LOS NIÑOS BUSCARON LOMBRICES EN EL HUERTO","oculta:ACUERDATE DE ATAR LA HAMACA ENTRE DOS PINOS":"oculta:ATAMOS LA HAMACA LEJOS DE LAS HORMIGAS","oculta:AL FINAL VAMOS A BARRER LA TERRAZA":"oculta:EL VIENTO DEVOLVIO LAS HOJAS A LA TERRAZA","oculta:MAÑANA NOS TOCA LIMPIAR EL PINCEL":"oculta:DEJE EL PINCEL A REMOJO TODA LA NOCHE","oculta:PUEDES BATIR TRES CLARAS HASTA QUE MONTEN":"oculta:BATE LAS CLARAS HASTA QUE FORMEN PICOS","oculta:PARA ABRIR UNA LATA SIN MANCHAR LA MESA":"oculta:SE ROMPIO LA ANILLA AL ABRIR LA LATA","oculta:HOY ME APETECE FOTOGRAFIAR UN BUHO":"oculta:EL BUHO NO DEJABA DE GIRAR LA CABEZA","oculta:AL FINAL VAMOS A PEDIR INDICACIONES":"oculta:ACABAMOS PREGUNTANDO EN UNA PANADERIA","oculta:MAÑANA NOS TOCA CRUZAR LA FRONTERA":"oculta:NOS CAMBIO EL IDIOMA DE LOS CARTELES","oculta:PARA ECHAR LA CARTA EN EL BUZON AMARILLO":"oculta:LA CARTA IBA SIN SELLO","oculta:HOY ME APETECE DEJAR PASAR AL BUS":"oculta:DEJE PASAR EL AUTOBUS SIN HACERLE SEÑAS","oculta:ACUERDATE DE GRABAR UN ENSAYO DESDE EL PATIO":"oculta:EN EL VIDEO SOLO SE OIAN LOS ESTORNUDOS","oculta:AL FINAL VAMOS A CRUZAR EL ARROYO":"oculta:CRUCE EL ARROYO CON UN ZAPATO MOJADO","oculta:MAÑANA NOS TOCA ENCUADERNAR UN CUADERNO":"oculta:FORRE EL CUADERNO CON PAPEL DE REGALO","oculta:PUEDES PINTAR UNA MACETA DE COLOR VERDE":"oculta:ELEGI UNA MACETA QUE CABIA EN LA BARANDILLA","oculta:PARA ORDENAR LOS CAJONES POR TAMAÑOS":"oculta:TODO LO QUE BUSCO ESTA EN EL ULTIMO CAJON","oculta:HOY ME APETECE AMASAR LA PIZZA":"oculta:LA MASA SE ME PEGABA HASTA EN LOS CODOS","oculta:ACUERDATE DE GUARDAR LAS ENTRADAS COMO RECUERDO":"oculta:GUARDE LA ENTRADA DEL PRIMER CONCIERTO","oculta:AL FINAL VAMOS A COPIAR EL TITULO":"oculta:ME DEJE LA FECHA Y PUSE EL TITULO DOS VECES","oculta:MAÑANA NOS TOCA CONTAR LAS ESTRELLAS":"oculta:VIMOS UNA ESTRELLA FUGAZ CERCA DEL HORIZONTE","oculta:PARA RECOGER HOJAS CON UN RASTRILLO":"oculta:EL RASTRILLO SE ENREDABA CON LAS RAMAS","oculta:HOY ME APETECE COLGAR UN COMEDERO":"oculta:LLEGO UN GORRION ANTES DE LLENAR EL COMEDERO","oculta:AL FINAL VAMOS A PESAR LA HARINA":"oculta:PESE LA HARINA ANTES DE MEZCLAR LA MASA","oculta:MAÑANA NOS TOCA CORTAR UNA CEBOLLA":"oculta:LLORE AL CORTAR LA PRIMERA CEBOLLA","oculta:PUEDES ABRIR EL TELON CUANDO DEN LA SEÑAL":"oculta:ABRIERON EL TELON MIENTRAS ME ATABA EL ZAPATO","oculta:PARA GUARDAR EL PASAPORTE EN UNA FUNDA":"oculta:COMPROBE DOS VECES QUE LLEVABA EL PASAPORTE","oculta:HOY ME APETECE BUSCAR LA FARMACIA":"oculta:BUSCAMOS LA FARMACIA DE GUARDIA","oculta:AL FINAL VAMOS A CRUZAR LA AVENIDA":"oculta:NOS ESPERO UN COCHE PARA QUE CRUZARAMOS","oculta:MAÑANA NOS TOCA LIJAR UNA TABLA":"oculta:LIJE LA TABLA HASTA QUITAR LAS ASTILLAS","oculta:PUEDES SEGUIR LAS HUELLAS POR LA NIEVE":"oculta:LAS HUELLAS TERMINABAN JUNTO A LA PUERTA","oculta:PARA PROBAR LA BISAGRA ANTES DE PINTARLA":"oculta:LA BISAGRA CHIRRIABA HASTA RECIEN PINTADA","oculta:HOY ME APETECE SEMBRAR TOMATES":"oculta:LOS TOMATES NO MADURARON TODOS A LA VEZ","oculta:AL FINAL VAMOS A TOSTAR EL PAN":"oculta:EL PAN SALTO CUANDO YA TENIA LA MANTEQUILLA","oculta:MAÑANA NOS TOCA PINTAR EL MURAL":"oculta:CADA CLASE PINTO UNA PARTE DEL MAPA","oculta:PUEDES OBSERVAR LAS OLAS DESDE EL MUELLE":"oculta:UNA OLA SALPICO A TODOS MENOS AL PESCADOR","oculta:PARA ORDENAR LAS NOVELAS POR AUTORES":"oculta:ORDENE LAS NOVELAS POR APELLIDO DEL AUTOR","oculta:HOY ME APETECE MARCAR EL CENTRO":"oculta:MIDE DESDE LOS DOS LADOS Y MARCA EL CENTRO","expres:Y ME FALTABA TOSTAR EL PAN":"expres:SALTO LA TOSTADA Y CAYO EN EL CAFE","expres:QUE ME TOCO OBSERVAR LAS OLAS":"expres:ME EMPAPO SIN HABERME BAÑADO","expres:ESPERA QUE VOY A FOTOGRAFIAR UN BUHO":"expres:EL BUHO POSO MEJOR QUE YO","expres:PERO AL FINAL HUBO QUE MEDIR DOS VECES":"expres:MEDI DOS VECES Y CORTE POR EL LADO MALO","expres:QUE TODAVIA TENGO QUE LEER LA PARTITURA":"expres:DAR LA VUELTA A LA PARTITURA","expres:Y ME FALTABA SALUDAR AL VECINO":"expres:PARECE QUE HOY NO VA A LLOVER","expres:QUE ME TOCO PISAR UN JUGUETE":"expres:PISE UNA PIEZA DE LEGO","expres:ESPERA QUE VOY A BORRAR UNA ERRATA":"expres:NO ES LO MISMO CASAR QUE CAZAR","expres:PERO AL FINAL HUBO QUE RECOGER PIÑAS":"expres:VOLVI CON PIÑAS EN LOS BOLSILLOS","expres:QUE TODAVIA TENGO QUE BUSCAR LAS GAFAS":"expres:TENIA LAS GAFAS EN LA CABEZA","expres:Y ME FALTABA MARCAR UN CAPITULO":"expres:DEJE EL MARCAPAGINAS EN OTRO LIBRO","expres:QUE ME TOCO ESCONDER UNA CARTA":"expres:LA CARTA QUE NUNCA ENVIE","expres:ESPERA QUE VOY A PROBAR LA BISAGRA":"expres:LA BISAGRA CHIRRIA AL ABRIR","expres:PERO AL FINAL HUBO QUE DISFRAZAR AL PERRO":"expres:MI PERRO IBA DE ABEJA","expres:QUE TODAVIA TENGO QUE COPIAR UN VERSO":"expres:ME SE EL PRIMER VERSO Y NADA MAS","expres:Y ME FALTABA COLGAR UN COMEDERO":"expres:LAS MIGAS SON POR CUENTA DE LA CASA","expres:QUE ME TOCO BUSCAR UNA SOMBRA":"expres:CRUZAMOS LA CALLE BUSCANDO SOMBRA","expres:ESPERA QUE VOY A APAGAR LOS FOCOS":"expres:QUE NADIE SE DEJE LAS LUCES ENCENDIDAS","expres:PERO AL FINAL HUBO QUE GUARDAR LAS MANTAS":"expres:SACAR LAS MANTAS DEL ARMARIO","expres:QUE TODAVIA TENGO QUE MARCAR EL CENTRO":"expres:LA DIANA ESTABA DETRAS DE MI","expres:Y ME FALTABA GUARDAR LAS ENTRADAS":"expres:LAS ENTRADAS ESTABAN EN EL OTRO ABRIGO","expres:QUE ME TOCO RECOGER EL PAN":"expres:EL PANADERO ME GUARDA LA ULTIMA BARRA","expres:ESPERA QUE VOY A DOBLAR EL MAPA":"expres:ESTAMOS MIRANDO EL MAPA DEL REVES","expres:PERO AL FINAL HUBO QUE HOJEAR UN ATLAS":"expres:BUSCAR MI PUEBLO EN UN ATLAS","expres:QUE TODAVIA TENGO QUE APRENDER EL ESTRIBILLO":"expres:ME INVENTO LA LETRA HASTA EL ESTRIBILLO","expres:Y ME FALTABA GUARDAR EL PASAPORTE":"expres:NI UN PASO MAS SIN EL PASAPORTE","expres:QUE ME TOCO SEGUIR EL COMPAS":"expres:BAILO MEJOR CUANDO NO ME MIRAN","expres:ESPERA QUE VOY A COLAR EL CALDO":"expres:EL CALDO LLEVA TODA LA MAÑANA AL FUEGO","expres:PERO AL FINAL HUBO QUE JUGAR AL DOMINO":"expres:ME QUEDAN DOS FICHAS DE DOMINO","expres:AHORA QUIEREN SUBIR AL BARCO POR LA PASARELA":"expres:LA PASARELA SE MUEVE CON LAS OLAS","expres:QUE TODAVIA TENGO QUE ABRIR UNA LATA":"expres:NO TODAS LAS LATAS TIENEN ANILLA","expres:Y ME FALTABA SALUDAR A UN MANIQUI":"expres:LE DI LOS BUENOS DIAS A UN MANIQUI","expres:QUE ME TOCO COMENTAR LA PELICULA":"expres:NO ME CUENTES COMO TERMINA","expres:ESPERA QUE VOY A PODAR UN ROSAL":"expres:ME PINCHE AL PODAR EL ROSAL","expres:PERO AL FINAL HUBO QUE DOBLAR UN FOLIO":"expres:MI AVION DE PAPEL NO DESPEGA","expres:AHORA QUIEREN LEER UNA PLACA EN LA FACHADA":"expres:AQUI VIVIO ALGUIEN IMPORTANTE","expres:QUE TODAVIA TENGO QUE CORTAR LA MENTA":"expres:UNAS HOJAS DE MENTA PARA LA LIMONADA","expres:Y ME FALTABA LEER EL ITINERARIO":"expres:LA MEJOR PARADA NO ESTABA EN EL PLAN","expres:QUE ME TOCO CORTAR UNA CEBOLLA":"expres:LA CEBOLLA ME HIZO LLORAR","expres:ESPERA QUE VOY A MIRAR LAS NUBES":"expres:ESA NUBE TIENE FORMA DE BALLENA","expres:PERO AL FINAL HUBO QUE CAMBIAR DE CANAL":"expres:NO CAMBIES JUSTO AHORA","expres:QUE TODAVIA TENGO QUE ABRIR EL TELON":"expres:TODOS A SUS PUESTOS","expres:Y ME FALTABA CONTAR LAS ESTRELLAS":"expres:PEDI UN DESEO AL VER UNA ESTRELLA FUGAZ","expres:QUE ME TOCO HACER UN BRINDIS":"expres:QUE NO FALTE UN BRINDIS POR LOS AUSENTES","expres:ESPERA QUE VOY A CERRAR LA VENTANA":"expres:CIERRA LA VENTANA QUE VIENE TORMENTA","expres:PERO AL FINAL HUBO QUE DEJAR PASAR AL BUS":"expres:PASO DE LARGO JUSTO DELANTE DE MI","expres:QUE TODAVIA TENGO QUE LEER EL CUENTO":"expres:PAPA CUENTAME OTRO CUENTO","expres:Y ME FALTABA COPIAR EL TITULO":"expres:HE PUESTO EL TITULO Y POCO MAS","expres:QUE ME TOCO CRUZAR EL ARROYO":"expres:CRUCE EL ARROYO DE PIEDRA EN PIEDRA","expres:ESPERA QUE VOY A FORRAR UN LIBRO":"expres:FORRAR LOS LIBROS SIN DEJAR BURBUJAS","expres:PERO AL FINAL HUBO QUE VALIDAR EL BILLETE":"expres:SE ME OLVIDO VALIDAR EL BILLETE","expres:QUE TODAVIA TENGO QUE SOPLAR LAS VELAS":"expres:PIDE UN DESEO ANTES DE SOPLAR","expres:Y ME FALTABA DOBLAR UNA ESQUINA":"expres:NO ME DOBLES LA ESQUINA DEL LIBRO","expres:QUE ME TOCO TEMPLAR EL CHOCOLATE":"expres:ME HE COMIDO LA MITAD ANTES DE FUNDIRLO","expres:ESPERA QUE VOY A PEDIR INDICACIONES":"expres:SIGA RECTO Y GIRE EN LA PANADERIA","expres:PERO AL FINAL HUBO QUE SEMBRAR TOMATES":"expres:LOS TOMATES NO CRECEN DE UN DIA A OTRO","expres:QUE TODAVIA TENGO QUE SEGUIR LAS HUELLAS":"expres:LAS HUELLAS LLEGABAN HASTA LA PUERTA","expres:Y ME FALTABA AMASAR LA PIZZA":"expres:MI PIZZA HA SALIDO CUADRADA","bote:ARROZ CON POLLO Y SETAS Y TOMILLO":"bote:ARROZ CON POLLO SETAS Y TOMILLO","bote:TOSTADAS CON AGUACATE Y SESAMO Y LIMA":"bote:TOSTADAS CON AGUACATE SESAMO Y LIMA","bote:PASTA CON CALABACIN Y TOMATE Y ALBAHACA":"bote:PASTA CON CALABACIN TOMATE Y ALBAHACA","bote:PASTA CON CALABACIN Y LIMON Y MENTA":"bote:PASTA CON CALABACIN LIMON Y MENTA","bote:PASTA CON SETAS Y PUERRO Y QUESO":"bote:PASTA CON SETAS PUERRO Y QUESO","bote:PASTA CON SETAS Y NATA Y PIMIENTA":"bote:PASTA CON SETAS NATA Y PIMIENTA","bote:ARROZ CON VERDURAS Y CALABAZA Y SALVIA":"bote:ARROZ CON VERDURAS CALABAZA Y SALVIA","crono:ME DIO POR PRESTAR UNA GOMA":"crono:ME DEJAS LA GOMA UN MOMENTO","crono:OLVIDE QUE TENIA QUE SUBIR AL BARCO":"crono:EL BARCO YA HABIA ZARPADO","crono:HE VENIDO A GUARDAR EL PASAPORTE EN UNA FUNDA":"crono:EL PASAPORTE NO ESTABA EN SU FUNDA","crono:ME DIO POR VOLVER AL ANDEN":"crono:ME HE DEJADO EL PARAGUAS EN EL TREN","crono:ME DIO POR BUSCAR LA FARMACIA":"crono:LA CRUZ VERDE SE VE DESDE LA ESQUINA","crono:NO TE VOY A PEDIR QUE VAYAS A TAPAR LA SIESTA":"crono:BAJA LA PERSIANA ANTES DE DORMIRTE","crono:HE VENIDO A ORDENAR LOS CAJONES POR TAMAÑOS":"crono:ESTE CAJON ES PARA LOS CUBIERTOS","crono:ME DIO POR SEGUIR EL COMPAS":"crono:LA BATERIA NOS MARCABA EL RITMO","crono:NO TE VOY A PEDIR QUE VAYAS A ABRIR UNA NUEZ":"crono:HA PARTIDO LA NUEZ CON LA MANO","crono:NO TE VOY A PEDIR QUE VAYAS A PISAR UN JUGUETE":"crono:GUARDA LOS JUGUETES ANTES DE ACOSTARTE","crono:OLVIDE QUE TENIA QUE CONTAR UN CHISTE":"crono:NO ME ACUERDO DE COMO ACABA EL CHISTE","crono:ME DIO POR CORTAR UNA CEBOLLA":"crono:ABRE LA VENTANA QUE ME LLORAN LOS OJOS","crono:SI QUE VOY A BUSCAR UN ASIENTO":"crono:MEJOR ME QUEDO DE PIE QUE YA ME BAJO","crono:NO TE VOY A PEDIR QUE VAYAS A TENDER LAS SABANAS":"crono:RECOGE LA ROPA QUE SE PONE A LLOVER","crono:OLVIDE QUE TENIA QUE ENVOLVER UN REGALO":"crono:SOLO ME FALTA HACER EL LAZO","crono:ME DIO POR SALUDAR AL VECINO":"crono:CREIA QUE ERAS MI VECINO DEL QUINTO","crono:YA PODREMOS ENCUADERNAR UN CUADERNO CON HILO AZUL":"crono:COSER LAS PAGINAS PARA QUE NO SE SUELTEN","crono:SI QUE VOY A PROBAR LA BISAGRA":"crono:VAMOS A ENGRASAR ESA PUERTA","crono:HE VENIDO A FOTOGRAFIAR UN BUHO AL ANOCHECER":"crono:APAGA EL FLASH QUE LO VAS A ESPANTAR","pulsador:SOPLAR LAS VELAS":"pulsador:APAGAR TODAS LAS VELAS DE UN SOPLIDO","pulsador:COPIAR EL TITULO":"pulsador:ESCRIBIR LA FECHA CON TIZA","pulsador:TAPAR LA SIESTA":"pulsador:QUEDARSE DORMIDO EN EL SOFA","pulsador:DOBLAR UNA ESQUINA PARA NO PERDERSE":"pulsador:DEVOLVERLO SIN DOBLAR NI UNA PAGINA","pulsador:ARMAR EL PUZLE":"pulsador:FALTA LA ULTIMA PIEZA DEL PUZLE","pulsador:BUSCAR UN ASIENTO":"pulsador:CEDER EL ASIENTO","pulsador:UNIR LAS PIEZAS":"pulsador:HA SOBRADO UN TORNILLO","pulsador:CANTAR EL CUMPLEAÑOS FUERA DE TONO":"pulsador:CANTAR TODOS EN UN TONO DISTINTO","pulsador:IMITAR AL DESPERTADOR A LA HORA DE COMER":"pulsador:PONER CINCO ALARMAS Y NO OIR NINGUNA","pulsador:COLGAR UN COMEDERO":"pulsador:PONER MIGAS PARA LOS GORRIONES","pulsador:MEDIR DOS VECES":"pulsador:EL METRO NO LLEGA DE PARED A PARED","pulsador:ABRIR UNA LATA":"pulsador:NO ENCUENTRO EL ABRELATAS","pulsador:PROBAR LA BISAGRA":"pulsador:LA PUERTA ROZA CON EL SUELO","pulsador:LEER UNA PLACA":"pulsador:HAN CAMBIADO EL NOMBRE DE LA CALLE","pulsador:MARCAR UN CAPITULO":"pulsador:USAR EL BILLETE DE TREN COMO MARCAPAGINAS","pulsador:BORRAR UNA ERRATA DEL BORRADOR":"pulsador:ME HE COMIDO UNA LETRA","pulsador:LEER LA PARTITURA SIN PERDER EL PULSO":"pulsador:NO TE ADELANTES AL COMPAS","decreciente:NO TODO TRUENO ANUNCIA TORMENTA":"decreciente:MUCHO RUIDO PARA CUATRO GOTAS","decreciente:HASTA EL MAR SE TOMA SUS PAUSAS":"decreciente:HOY NO SE MUEVE NI UNA BARCA","decreciente:DA CONSEJOS COMO QUIEN PRESTA UN ABRIGO":"decreciente:PARA OPINAR SIEMPRE HAY VOLUNTARIOS","decreciente:UN LIBRO PUEDE CABER EN TODO UN VIAJE":"decreciente:CASI ME PASO LA PARADA POR SEGUIR LEYENDO","decreciente:PREGUNTAR LE AHORRA VUELTAS A LA DUDA":"decreciente:PREGUNTANDO SE LLEGA A ROMA","decreciente:UN RODEO PUEDE MOSTRARTE OTRA PUERTA":"decreciente:DIMOS UN RODEO Y DESCUBRIMOS UNA CALA","decreciente:UNA PROMESA PESA MAS AL CUMPLIRLA":"decreciente:PROMETER ES MAS FACIL QUE CUMPLIR","decreciente:UNA SOLA MANO NO MUEVE TODA LA MESA":"decreciente:TU COGE LA MESA POR EL OTRO LADO","decreciente:EL PAN COMPARTIDO SABE A CONVERSACION":"decreciente:NI NOS DIMOS CUENTA DE LA HORA QUE ERA","decreciente:NO PIERDAS HOY POR ENSAYAR MAÑANA":"decreciente:AL FINAL SE NOS FUE EL DIA","decreciente:EL RUIDO NO DICE CUANTO HAS AVANZADO":"decreciente:LA MOTO HACIA ESTRUENDO PERO NO ARRANCABA","decreciente:CUMPLIR UN SILENCIO TAMBIEN ACOMPAÑA":"decreciente:A VECES BASTA CON SENTARSE AL LADO","decreciente:RECTIFICAR NO DESHACE LO APRENDIDO":"decreciente:NO ME CUESTA NADA DARTE LA RAZON","decreciente:QUEDATE UN POCO DONDE ESTAS":"decreciente:ESCUCHA COMO SUENA LA LLUVIA","decreciente:UNA COSA PEQUEÑA TAMBIEN CUENTA":"decreciente:LLEVO UN MES SIN CAMBIAR ESA BOMBILLA","decreciente:DORMIR TAMBIEN ES HACER PLANES":"decreciente:DEJO LA ROPA PREPARADA Y ME ACUESTO","decreciente:LA COMPARACION TE ROBA LA MERIENDA":"decreciente:EL BOCADILLO DEL VECINO PARECE MAS GRANDE","decreciente:UN HABITO CRECE A BASE DE DIAS":"decreciente:SALGO A PASEAR AUNQUE NO TENGA GANAS","final:PEZ PAYASO MERO PEZ LORO":"final:PEZ PAYASO PEZ CIRUJANO PEZ SOLDADO","normal:LA TIZA DIVIDE EL SUELO EN CASILLAS":"normal:DIBUJAMOS UNA RAYUELA CON TIZA","normal:UNA POSTAL SIN FIRMA NI SELLO":"normal:UNA POSTAL CON MATASELLOS DE OTRO PAIS","normal:VENDE HOJALDRES JUNTO A LA PLAZA":"normal:VENDE HOJALDRES EN LA PLAZA","oculta:LA LAGARTIJA SE ESCONDIO AL SOL":"oculta:LA LAGARTIJA SE ESCONDIO BAJO UNA TEJA","oculta:EL HERRERO TRABAJA CON LA VENTANA ABIERTA":"oculta:EL HERRERO DEJA LA PUERTA ABIERTA","oculta:FIRME EL PAQUETE SIN ABRIRLO":"oculta:FIRME EN LA PANTALLA SIN QUITARME EL GUANTE","expres:PROXIMA PARADA EN SEGOVIA":"expres:PROXIMA PARADA SEGOVIA","expres:ENHEBRAR LA AGUJA A OSCURAS":"expres:ENHEBRAR LA AGUJA JUNTO A LA LAMPARA","expres:PONERLE AL EDREDON SU FUNDA":"expres:METER EL EDREDON EN SU FUNDA","expres:PEDIMOS LA MISMA PIZZA":"expres:LOS DOS QUITAMOS LAS ACEITUNAS","bote:NUECES TOSTADAS SOBRE LA CREMA":"bote:REPARTIR NUECES ENCIMA DE LA TARTA","crono:ME PUSE LA CAMISETA MOJADA":"crono:ME PUSE LA CAMISETA SIN SECARME","crono:LA MAREA NOS DEVOLVIO EL REMO":"crono:EL REMO APARECIO EN LA ORILLA","crono:USA LOS CALCETINES PARA LOS CABLES":"crono:GUARDA LOS CABLES DENTRO DE UN CALCETIN","crono:PON LAS LLAVES JUNTO AL FELPUDO":"crono:DEJA LAS LLAVES EN EL CUENCO DE LA ENTRADA","pulsador:EL BASTON NO ES UNA BATUTA":"pulsador:BATUTA DE MADERA","decreciente:EL MAPA NO SIENTE LAS CUESTAS":"decreciente:EN EL MAPA NO SE VEIA TANTA PENDIENTE","decreciente:DAR LA LLAVE SIN PEDIR RECIBO":"decreciente:LE DEJAMOS LAS LLAVES A LA VECINA","decreciente:DEJA LA PUERTA ABIERTA A LA DUDA":"decreciente:PREGUNTA ANTES DE SACAR CONCLUSIONES","decreciente:CERRAR UN CAMINO ABRE UNA TARDE":"decreciente:SE CANCELO LA EXCURSION Y NOS FUIMOS AL CINE","decreciente:SI NO SALE HOY YA SABES QUE PROBAR":"decreciente:SI NO SALE A LA PRIMERA PRUEBA DE OTRA FORMA","decreciente:UN GRACIAS NO LLEGA TARDE":"decreciente:NO TE DI LAS GRACIAS EN SU MOMENTO","decreciente:TAMBIEN SE BORRA PARA DEJAR SITIO":"decreciente:BORRA LO DE AYER Y HAZ SITIO PARA LO DE HOY","decreciente:NO LEAS ENTRE LINEAS UN PUNTO FINAL":"decreciente:CUANDO DIGO QUE NO ES QUE NO","question:SUENA UNA TROMPA ENTRE LOS METALES":"question:LA SECCION DE VIENTO ENTRA AL FINAL"});
 function catalogueChanges(){
  const x=read(catalogueEditsKey,{});
  if(!x||typeof x!=='object'||Array.isArray(x))return {};
@@ -11169,7 +11181,7 @@ const appBackupFormat='ruletras-backup';
 const appBackupLimit=2_000_000;
 const appBackupKeys={panels:'ruletras:panels',scores:'ruletras:app:records:1',options:'ruletras:options',players:'ruletras:config'};
 const appBackupLevels=baseRivalLevels;
-const appBackupBool=['tts','sfx','manual','writtenHelp','reduced','micEnabled','musicEnabled','learnAI'];
+const appBackupBool=['tts','sfx','manual','writtenHelp','reduced','micEnabled','voiceAutoSpin','musicEnabled','learnAI'];
 const appBackupChoices={narrationGender:['masculina','femenina'],spinDirection:['invertido','real'],autoSpeed:['pausado','normal','agil'],handoffPause:[0,1500,3000],boardSize:[.9,1,1.08]};
 const appBackupFail=message=>{throw new Error(message);};
 function appBackupFields(value,allowed,label,required=[]){

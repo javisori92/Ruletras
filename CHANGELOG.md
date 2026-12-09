@@ -1,5 +1,11 @@
 # Cambios de Ruletras
 
+## 1.79 · 2026-12-09
+- Revisados 284 originales heredados y corregidos 52. Los de emisión, los paneles del jugador y el catálogo musical siguen intactos.
+- La ruleta se asienta abajo en móvil en turnos humanos y de IA, también con Modo voz.
+- Modo voz intenta reanudar automáticamente la escucha al recuperar el turno en móvil si ya estaba autorizada. Mantiene el micrófono en pausa durante la IA y respeta los permisos del navegador.
+- «Tiro» o «giro» abre la ruleta; después «gira la ruleta» la mueve si está activo Giro automático por voz. Fuera de Modo voz no cambia ningún control.
+
 ## 1.78 · 2026-12-09
 - Primera pasada editorial amplia al catálogo propio: 543 fichas revisadas o ajustadas en once familias. Pistas escritas por separado en Palabra y Pregunta; reformulación de Letra Oculta y Exprés, pistas de Bote más precisas y correcciones en Normal, Crono, Pulsador, Decreciente, Gran Final y Enigmática.
 - Los paneles de emisiones y los paneles del jugador no cambian. Las ediciones locales de fichas de fábrica mantienen su asociación si cambia la solución. El material legado de Letra Traducida no se ha reintroducido ni reescrito.
