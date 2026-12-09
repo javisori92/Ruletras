@@ -1750,8 +1750,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.90">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.90</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.91">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.91</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6278,22 +6278,24 @@ function hostMoneyWedge(n){
 }
 // Instrucciones de juego redactadas para Ruletras, no citas atribuidas al programa.
 const specialPickupCue=Object.freeze({
- double:'en doble letra',guard:'en el comodín',allVowels:'en todas las vocales',
- steal:'en Me lo quedo',help:'en Ayuda final',reward:'en el premio',starter:'en Empiezo yo'
+ double:['doble letra','Doble letra'],guard:['el comodín','Comodín'],allVowels:['todas las vocales','Todas las vocales'],
+ steal:['«Me lo quedo»','Me lo quedo'],help:['ayuda final','Ayuda final'],reward:['el premio','Premio'],starter:['«Empiezo yo»','Empiezo yo']
 });
+function specialWedgeLead(type,at,name){
+ return hostVariant('wedge:'+type,['Has caído en '+at+'.','¡'+name+'!']);
+}
 function hostSpecialWedge(type,label){
- const lead='Has caído ';
  if(Object.hasOwn(specialPickupCue,type))
-   return lead+specialPickupCue[type]+'. Dime una consonante y si aciertas te lo llevas.';
+   return specialWedgeLead(type,...specialPickupCue[type])+' Dime una consonante y si aciertas te lo llevas.';
  if(type==='halfA'||type==='halfB'){
    const half=type==='halfA'?'primera':'segunda';
-   return lead+'en la '+half+' mitad del Gran Premio. Dime una consonante y si aciertas te la llevas.';
+   return specialWedgeLead(type,'la '+half+' mitad del Gran Premio',type==='halfA'?'Primera mitad del Gran Premio':'Segunda mitad del Gran Premio')+' Dime una consonante y si aciertas te la llevas.';
  }
- if(type==='bote')return lead+'en el bote. Dime una consonante y si aciertas podrás resolver por el bote.';
- if(type==='express')return lead+'en el exprés. Dime una consonante y si aciertas podrás jugarlo.';
- if(type==='x2')return 'Ha salido el doble. Dime una consonante y si aciertas duplicas tu saldo de la ronda.';
- if(type==='half')return 'Ha salido la mitad. Dime una consonante. Si aciertas, tu saldo de la ronda se queda en la mitad.';
- if(type==='zero')return 'Ha salido cero euros. Dime una consonante. Si aciertas, sigues jugando sin sumar dinero.';
+ if(type==='bote')return specialWedgeLead(type,'el bote','Bote')+' Dime una consonante y si aciertas podrás resolver por el bote.';
+ if(type==='express')return specialWedgeLead(type,'el exprés','Exprés')+' Dime una consonante y si aciertas podrás jugarlo.';
+ if(type==='x2')return specialWedgeLead(type,'el doble','El doble')+' Dime una consonante y si aciertas duplicas tu saldo de la ronda.';
+ if(type==='half')return specialWedgeLead(type,'la mitad','La mitad')+' Dime una consonante. Si aciertas, tu saldo de la ronda se queda en la mitad.';
+ if(type==='zero')return specialWedgeLead(type,'cero euros','Cero euros')+' Dime una consonante.';
  return 'Ha salido '+label+'. Dime una consonante.';
 }
 function hostBuyVowel(){
@@ -7166,6 +7168,11 @@ function spin(velocity,isAI=false,automatic=false){
  S.state='spinning';S.motionSave={kind:small?'small':'main',start,direction,...plan,duration:small&&reduce.matches?160:plan.duration,quiet:reduce.matches,elapsed:0,automatic};
  say('Gira la ruleta');render();runSavedSpin();return true;
 }
+// Special wedges are already identified beside the pointer. The presenter
+// announces them once when the game is ready for the next action.
+function wheelLandingCaption(type,label){
+ return typeof type==='number'||type==='envelope'?'Ha salido: '+label+'.':'';
+}
 function runSavedSpin(){
  const plan=S.motionSave,id=version,{kind,start,direction,elapsed,quiet,automatic}=plan,small=kind==='small';
  if(kind==='wrong'){
@@ -7176,7 +7183,7 @@ function runSavedSpin(){
   const outcome=pointerOutcome(small?prizeReadAngle(rot,direction):mainSettledAngle(rot,direction),Math.PI);
   S.state='landshow';S.landOutcome=outcome;
   lastPicked=outcome.type==='envelope'?'Sobre '+(outcome.i+1):outcome.label;
-  say('Ha salido: '+lastPicked+'.');render();
+  say(wheelLandingCaption(outcome.type,lastPicked));render();
   settleTimer=gameTimeout(()=>{if(id===version&&S.state==='landshow')land(outcome);},aiDelayMs(Math.max(readingLeft(),Math.round((automatic?1150:950)*autoPace()))));
  };
  if(small)pawlCoast(prizePawl,start,direction,plan.distance,plan.duration,plan.drag,finish,quiet,elapsed);
@@ -7195,17 +7202,18 @@ function land({label,type,i}){
    const p=who(),lost=p.round;p.round=0;
    // Protections can keep the turn, not restore the round balance.
    const effect=lost?' Pierdes los '+fmt(lost)+' euros de este panel.':'';
-   const line=hostVariant('broke',['Caemos en la quiebra.','Uy, quiebra.','Vamos a quebrar.']);
+   const line=hostVariant('broke',['Has caído en la quiebra.','¡Quiebra!','Uy, quiebra.']);
    lose(line+effect,true,true);return;
- }else if(type==='turno'){lose(hostVariant('missTurn',['Perdemos el turno, pero no el dinero.','Pierde turno. Conservas lo que llevabas.','Se acaba tu turno, pero te quedas con el dinero.']));return}
+ }else if(type==='turno'){lose(hostVariant('missTurn',['Has caído en pierde turno.','¡Pierde turno!']));return}
  else if(type==='give'){
+   const lead=specialWedgeLead(type,'«Se lo doy»','Se lo doy');
    S.stake=0;S.state='give';S.letterValue=0;
    if(S.variant?.solo||!who().round&&!who().tokens.some(transferable)){
      S.state='action';
-     narrate('Has caído en Se lo doy. '+(S.variant?.solo?'No hay otro jugador.':'No tienes dinero ni gajos que dar.')+' Conservas el turno.');
+     narrate(lead+(S.variant?.solo?'':' No tienes dinero ni gajos que dar.')+' Conservas el turno.');
      render();maybeAI();return;
    }
-   narrate('Has caído en Se lo doy. Elige a quién le das tu saldo de la ronda y tus gajos transferibles. Conservas el turno.');
+   narrate(lead+' Elige a quién le das tu saldo de la ronda y tus gajos transferibles. Conservas el turno.');
    if(!who().ai)targetDialog('give');
  }
  else{
@@ -7399,7 +7407,7 @@ function lose(msg,allowProtection=true,bankrupt=false,quote=null){
  cancelReveal();S.claim=false;S.stake=0;S.letterValue=0;S.tileOffer=null;S.vowelFrom=null;
  S.loss={msg,bankrupt,quote};
  if(allowProtection&&who().tokens.some(k=>k==='guard'||k==='super')){
-   S.state='guard';const guide=msg+(handsOn&&!who().ai?' ¿Quieres usar tu comodín?':' Toca un comodín para conservar el turno o elige Pasar.');
+   S.state='guard';S.loss.announced=true;const guide=msg+(handsOn&&!who().ai?' ¿Quieres usar tu comodín?':' Toca un comodín para conservar el turno o elige Pasar.');
    if(quote)hostQuote(quote,guide,null,{before:true});else narrate(guide);
    render();maybeAI();return;
  }
@@ -7407,7 +7415,7 @@ function lose(msg,allowProtection=true,bankrupt=false,quote=null){
 }
 function resolveLoss(index=null){
  if(!S.loss)return false;
- const p=who(),{msg,bankrupt,quote}=S.loss;
+ const p=who(),{msg,bankrupt,quote,announced}=S.loss;
  const keep=Number.isInteger(index);
  if(keep&&!['guard','super'].includes(p.tokens[index]))return false;
  const name=keep?tokenDesign[p.tokens.splice(index,1)[0]].name:'';
@@ -7417,10 +7425,10 @@ function resolveLoss(index=null){
  else{const incoming=S.variant?.solo?0:(S.turn+1)%S.players.length;
    p.tokens=p.tokens.filter(k=>k!=='provisional');
    S.aiHandoff=incoming!==S.turn&&S.players[incoming].ai;S.turn=incoming;
-   if(S.variant?.solo)narrate(msg+' Puedes seguir jugando.');
+   if(S.variant?.solo)narrate((announced?'':msg+' ')+'Puedes seguir jugando.');
    else{
-     const transition=bankrupt?hostVariant('brokeHandoff',['Pasamos al siguiente atril.','Seguimos con el siguiente atril.']):'';
-     announceTurn({before:[msg,transition].filter(Boolean).join(' ')});
+     const transition=bankrupt&&!announced?hostVariant('brokeHandoff',['Pasamos al siguiente atril.','Seguimos con el siguiente atril.']):'';
+     announceTurn({before:[announced?'':msg,transition].filter(Boolean).join(' ')});
    }}
  render();maybeAI();return true;
 }
@@ -10122,7 +10130,7 @@ function landAtType(type,showLanding=false){
  if(i>=0){rot=Math.PI-(i+.5)*(tau/w.length);draw();}
  const label=tokenDesign[type].name;
  if(!showLanding){land({label,type,i});return;}
- lastPicked=label;S.state='landshow';S.landOutcome={label,type,i};say('Ha salido: '+label+'.');render();
+ lastPicked=label;S.state='landshow';S.landOutcome={label,type,i};say(wheelLandingCaption(type,label));render();
  const id=version;
  settleTimer=gameTimeout(()=>{if(id===version&&S.state==='landshow')land({label,type,i});},3100);
 }
@@ -10675,7 +10683,7 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  if(S.state==='finalIntro'){runFinalRecap();return true;}
  if(S.state==='landshow'&&S.landOutcome){
    const outcome=S.landOutcome;
-   if(panelSave&&Number.isFinite(snap.landingDelay)){const id=version;render();settleTimer=gameTimeout(()=>{if(id===version&&S.state==='landshow')land(outcome);},snap.landingDelay);}
+   if(panelSave&&Number.isFinite(snap.landingDelay)){const id=version;say(wheelLandingCaption(outcome.type,lastPicked??outcome.label));render();settleTimer=gameTimeout(()=>{if(id===version&&S.state==='landshow')land(outcome);},snap.landingDelay);}
    else land(outcome);
    return true;
  }

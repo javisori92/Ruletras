@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.91 · 2026-12-09
+- Los gajos especiales se identifican junto al puntero y el presentador los anuncia una sola vez, con frases que alternan y solo la explicación necesaria. Al caer en Comodín dice «Has caído en el comodín» o «¡Comodín!» antes de pedir la consonante. Al rechazar usarlo, no se vuelve a anunciar el gajo que provocó la pérdida de turno.
+
 ## 1.90 · 2026-12-09
 - Tras acertar un panel, la felicitación se elige al azar sin repetir la anterior y los marcadores se quedan en los atriles. En Juego rápido, «¿Quieres jugar otro panel?» aparece en la segunda línea y mantiene las respuestas por voz y los botones. Programa Completo y las series no cambian de recorrido.
 
