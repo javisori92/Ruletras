@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.75 · 2026-12-09
+- El icono de Modo voz cambia de tamaño, color y halo según el nivel real de entrada cuando el navegador ofrece la señal al juego. Si no puede medirla, conserva la reacción sencilla al detectar voz. Respeta movimiento reducido.
+
 ## 1.74 · 2026-12-09
 - En Modo voz, «giro», «tiro» y expresiones similares muestran la ruleta. La tirada se hace con el dedo o el ratón.
 - «Sí», «vale» y «no» sirven para contestar a la oferta de comodín y a otras preguntas compatibles, según el momento. Más expresiones para iniciar, pasar, comprar, resolver y continuar.

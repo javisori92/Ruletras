@@ -1294,15 +1294,20 @@ body[data-hands-play="1"][data-wheel-view="letters"] #handsMeter{
  min-block-size:106px;min-inline-size:150px;padding:8px;color:#c5e0ff;text-align:center
 }
 .hands-meter-orb{position:relative;display:grid;place-items:center;inline-size:70px;block-size:70px;
- border:1px solid #6b95d5;border-radius:50%;background:radial-gradient(circle at 50% 33%,#294c8c,#13264f 72%);
- color:#d5ecff;box-shadow:0 6px 21px #07122e81}
+
+ border:1px solid #6b95d5;border-radius:50%;background:radial-gradient(circle at 50% 27%,#9ee3ff40,transparent 71%) #13264f;
+ color:#d5ecff;box-shadow:0 6px 21px #07122e81;
+ transform:scale(var(--mic-scale,1));transition:transform 78ms linear,background-color 170ms,border-color 170ms,color 170ms,box-shadow 180ms
+}
 .hands-meter-orb svg{inline-size:35px;block-size:35px}
-.hands-meter-orb::after,.hands-meter-orb::before{content:"";position:absolute;inset:0;border:1px solid #9de7ff;border-radius:inherit;opacity:0;pointer-events:none}
+.hands-meter-orb::before{content:"";position:absolute;inset:-5px;border:2px solid #9de7ff;border-radius:inherit;opacity:var(--mic-halo,0);transform:scale(var(--mic-ring,1));transition:opacity 85ms linear,transform 85ms linear;pointer-events:none}
 #handsMeter[data-voice="live"] .hands-meter-orb{color:#e8faff;border-color:#95d5fc}
-#handsMeter[data-speaking="1"] .hands-meter-orb{color:#fff3b2;border-color:#ffeb8f;box-shadow:0 0 25px #ffe18d73}
-#handsMeter[data-speaking="1"] .hands-meter-orb::before,#handsMeter[data-speaking="1"] .hands-meter-orb::after{animation:voiceRipple .88s ease-out infinite}
-#handsMeter[data-speaking="1"] .hands-meter-orb::after{animation-delay:.28s}
-@keyframes voiceRipple{0%{opacity:.68;transform:scale(.94)}100%{opacity:0;transform:scale(1.43)}}
+#handsMeter[data-speaking="1"] .hands-meter-orb{color:#fff;border-color:#b9f4ff;background-color:#1266d0;box-shadow:0 0 var(--mic-glow,20px) #61cafb89,0 6px 21px #07122e81}
+#handsMeter[data-signal="event"][data-speaking="1"] .hands-meter-orb{--mic-scale:1.10;--mic-ring:1.08;--mic-halo:.54}
+@media(prefers-reduced-motion:reduce){
+ #handsMeter .hands-meter-orb,#handsMeter .hands-meter-orb::before{transform:none;transition:none}
+}
+html[data-reduce-game="1"] #handsMeter .hands-meter-orb,html[data-reduce-game="1"] #handsMeter .hands-meter-orb::before{transform:none;transition:none}
 #handsMeterLabel{font-size:.77rem;font-weight:840;letter-spacing:.04em}
 #handsMeterHint{max-inline-size:min(85vw,285px);font-size:.77rem;color:#c5dafa}
 @media(max-width:860px){
@@ -1740,8 +1745,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.74">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.74</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.75">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.75</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -8377,12 +8382,13 @@ function handsSetBadge(state='off'){
  const label=speaking?'Locución':({off:'Modo voz',wait:'Voz en pausa',ready:'Activando voz',live:'Escuchando',tap:'Reanudar voz'})[state];
  $('handsMeter').dataset.voice=state;
  if(state!=='live')handsMeterSpeak(false);
+ handsMeterSync(state==='live');
  if($('handsMeterLabel').textContent!==label)$('handsMeterLabel').textContent=label;
  if($('handsLabel').textContent!==label)$('handsLabel').textContent=label;
  if($('handsAria').textContent!==b.title)$('handsAria').textContent=b.title;
 }
 function handsCloseStream(stream=handsStream){
- if(stream===handsStream)handsStream=null;
+ if(stream===handsStream){handsStream=null;if(stream&&handsLevelGraph?.stream===stream)handsMeterDetach();}
  stream?.getTracks?.().forEach(track=>track.stop());
 }
 function handsCanUseTrack(){
@@ -8393,6 +8399,7 @@ function handsCanUseTrack(){
 function handsSetMuted(muted){
  if(handsMuted!==muted){handsMuted=muted;handsEpoch++;handsEpochAt=gameNow();voiceFinish=null;}
  handsStream?.getAudioTracks?.().forEach(track=>{if(track.enabled!==!muted)track.enabled=!muted;});
+ handsMeterStream?.getAudioTracks?.().forEach(track=>{if(track.enabled!==!muted)track.enabled=!muted;});
 }
 function handsQuiet(sound=false){
  // Chrome can keep the authorized input open but deliver silence on our turn.
@@ -8419,7 +8426,7 @@ function handsSuspend(keepStream=false){
  if(handsOn)handsSetBadge('wait');
 }
 function handsStop(message=''){
- handsOn=false;
+ handsOn=false;handsMeterRelease();
  const interrupted=cronoCancelOpening();handsPending=null;handsNeedTap='';handsRetries=0;clearGameTimer(handsTimer);handsTimer=0;
  handsSuspend();handsSetBadge();
  if(message)pruebaSyncIntroCue();
@@ -8432,7 +8439,7 @@ function handsStop(message=''){
 }
 function handsWaitForTap(message,reason='retry'){
  // Keep the option selected. Do not repeatedly start the browser's permission flow.
- handsNeedTap=reason;handsSuspend(reason!=='permission');handsSetBadge('tap');
+ handsNeedTap=reason;if(reason==='permission')handsMeterRelease();handsSuspend(reason!=='permission');handsSetBadge('tap');
  if(message)appNotice(message);
 }
 function handsWatchPermission(){
@@ -8528,7 +8535,111 @@ function handsUnstampedAllowed(spoken,act){
  if(act?.cmd==='buy')return canBuy();
  return act?.cmd==='solve'&&canSolve()&&!S.deadline;
 }
-function handsMeterSpeak(active){$('handsMeter').dataset.speaking=active?'1':'0';}
+
+let handsMeterStream=null,handsMeterContext=null,handsLevelGraph=null,handsMeterFrame=0,handsMeterAttempt=0,handsMeterOpening=false;
+let handsMeterLevel=0,handsMeterActive=false,handsMeterLast=0;
+function handsSignalSource(kind){
+ const el=$('handsMeter');
+ if(el.dataset.signal===kind)return;
+ el.dataset.signal=kind;
+ if(kind==='event'){
+   for(const prop of ['--mic-scale','--mic-ring','--mic-halo','--mic-glow'])el.style.removeProperty(prop);
+ }
+}
+function handsMeterSpeak(active){
+ // When there is a measured level, recognition start/end events do not set its intensity.
+ if(handsLevelGraph&&handsMeterActive)return;
+ handsSignalSource('event');
+ $('handsMeter').dataset.speaking=active?'1':'0';
+}
+function handsMeterPaint(level){
+ const e=$('handsMeter');
+ e.style.setProperty('--mic-scale',(1+.23*level).toFixed(3));
+ e.style.setProperty('--mic-ring',(1+.39*level).toFixed(3));
+ e.style.setProperty('--mic-halo',(.78*level).toFixed(3));
+ e.style.setProperty('--mic-glow',(12+24*level).toFixed(1)+'px');
+ e.dataset.speaking=level>.055?'1':'0';
+}
+function handsMeterStill(){
+ if(handsMeterFrame){cancelAnimationFrame(handsMeterFrame);handsMeterFrame=0;}
+ if(handsMeterActive||handsMeterLevel){handsMeterActive=false;handsMeterLevel=0;handsMeterPaint(0);}
+}
+function handsMeterDetach(){
+ handsMeterStill();
+ if(handsLevelGraph){try{handsLevelGraph.source.disconnect();handsLevelGraph.node.disconnect();}catch{}handsLevelGraph=null;}
+ handsSignalSource('event');
+}
+function handsMeterRelease(){
+ handsMeterAttempt++;handsMeterOpening=false;handsMeterDetach();
+ const stream=handsMeterStream;handsMeterStream=null;
+ stream?.getTracks?.().forEach(track=>track.stop());
+ const context=handsMeterContext;handsMeterContext=null;
+ try{context?.close?.()?.catch?.(()=>{});}catch{}
+}
+function handsMeterBuildContext(){
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)return null;
+ try{
+   if(!handsMeterContext||handsMeterContext.state==='closed')handsMeterContext=new Ctx();
+   if(handsMeterContext.state==='suspended')handsMeterContext.resume()?.catch?.(()=>{});
+   return handsMeterContext;
+ }catch{return null;}
+}
+function handsMeterRequest(){
+ if(!handsOn||handsNeedTap==='permission'||handsPermission?.state==='denied'||!handsMeterBuildContext()||handsCanUseTrack()||handsMeterOpening||
+    handsMeterStream?.getAudioTracks?.().some(t=>t.readyState==='live'))return;
+ const media=window.navigator?.mediaDevices;
+ if(!media?.getUserMedia)return;
+ const attempt=++handsMeterAttempt;
+ handsMeterOpening=true;
+ // Only on a user gesture, except when the browser reports an existing grant.
+ // This stream is analysed locally, never connected to the speakers or recorded.
+ try{media.getUserMedia({audio:true,video:false}).then(stream=>{
+   if(attempt!==handsMeterAttempt||!handsOn||document.hidden){stream.getTracks().forEach(t=>t.stop());return;}
+   handsMeterOpening=false;
+   handsMeterStream?.getTracks?.().forEach(t=>t.stop());
+   handsMeterStream=stream;
+   stream.getAudioTracks().forEach(t=>{t.enabled=!handsMuted;});
+   handsMeterSync($('handsMeter').dataset.voice==='live');
+ }).catch(()=>{if(attempt===handsMeterAttempt)handsMeterOpening=false;});}
+ catch{if(attempt===handsMeterAttempt)handsMeterOpening=false;}
+}
+function handsMeterSync(live){
+ const stream=[handsStream,handsMeterStream].find(s=>s?.getAudioTracks?.().some(t=>t.readyState==='live'));
+ const context=handsMeterContext;
+ const visible=document.body.dataset.wheelView==='letters';
+ if(!stream||!context||context.state!=='running'){if(handsLevelGraph)handsMeterDetach();return;}
+ if(!live||!visible||handsMuted||document.hidden){handsMeterStill();return;}
+ if(handsLevelGraph?.stream!==stream){
+   handsMeterDetach();
+   try{
+     const node=context.createAnalyser();
+     node.fftSize=512;
+     const source=context.createMediaStreamSource(stream);source.connect(node);
+     handsLevelGraph={stream,source,node,samples:new Uint8Array(node.fftSize)};
+   }catch{return;}
+ }
+ handsSignalSource('level');
+ if(!handsMeterActive){handsMeterActive=true;handsMeterLast=0;handsMeterFrame=requestAnimationFrame(handsMeterSample);}
+}
+function handsMeterSample(now){
+ handsMeterFrame=0;
+ if(!handsMeterActive||!handsLevelGraph)return;
+ if(now-handsMeterLast>=26){
+   handsMeterLast=now;
+   const {node,samples}=handsLevelGraph;
+   node.getByteTimeDomainData(samples);
+   let sum=0,dc=0;
+   for(const byte of samples){const x=(byte-128)/128;sum+=x*x;dc+=x;}
+   const rms=Math.sqrt(Math.max(0,sum/samples.length-(dc/samples.length)**2));
+   const target=Math.min(1,Math.sqrt(Math.max(0,(rms-.010)/.22)));
+   handsMeterLevel+= (target-handsMeterLevel)*(target>handsMeterLevel?.62:.28);
+   if(handsMeterLevel<.008)handsMeterLevel=0;
+   handsMeterPaint(handsMeterLevel);
+ }
+ handsMeterFrame=requestAnimationFrame(handsMeterSample);
+}
+
 function handsBeginRecognition(){
  const Speech=handsSpeech();if(!Speech){handsStop('Este navegador no permite el modo voz. Usa los botones.');return;}
  let rec;
@@ -8546,7 +8657,7 @@ function handsBeginRecognition(){
    handsStartedAt=gameNow()||1;handsRefresh();pruebaSyncIntroCue();sessionContext=captureContext();
  };
  rec.onsoundstart=()=>{
-   if(rec===handsRec){sound=captureContext()??heardWhilePaused;utterance=null;voiceFinish=null;}
+   if(rec===handsRec){sound=captureContext()??heardWhilePaused;utterance=null;voiceFinish=null;handsMeterSpeak(acceptedContext(sound));}
  };
  rec.onspeechstart=()=>{
    if(rec!==handsRec)return;
@@ -8697,7 +8808,7 @@ function handsActivate(){
  if(S.state==='reveal'&&S.pending&&!S.pending.auto){
    S.pending.auto=true;say(S.pending.msg);scheduleAIReveal();
  }
- handsRefresh(true);render();return true;
+ handsMeterBuildContext();handsRefresh(true);handsMeterRequest();render();return true;
 }
 function handsAnswer(text){
  if(!text.trim()||!canSolve()||who().ai)return false;
@@ -8887,7 +8998,7 @@ function installHandsVoice(){
      if(handsPermission?.state==='denied'){
        appNotice('Permite primero el micro en los ajustes del sitio de tu navegador.');return;
      }
-     handsNeedTap='';handsShortSessions=0;handsRetries=0;handsReadyAt=0;handsRefresh(true);return;
+     handsNeedTap='';handsShortSessions=0;handsRetries=0;handsReadyAt=0;handsMeterBuildContext();handsRefresh(true);handsMeterRequest();return;
    }
    if(handsOn){handsStop('Modo voz desactivado.');return;}
    if(!opts.micEnabled){appNotice('Activa «Permitir el modo voz» en Ajustes.');return;}
@@ -8900,8 +9011,8 @@ function installHandsVoice(){
  $('handsEnable').onclick=()=>{$('handsConsent').close();handsConsentAccepted=true;handsActivate();};
  document.addEventListener('visibilitychange',()=>{
    if(!handsOn)return;
-   if(document.hidden){if(cronoCancelOpening())render();handsSuspend();handsSetBadge(handsNeedTap?'tap':'wait');clearGameTimer(handsTimer);handsTimer=0;}
-   else if(S?.end&&cronoReadyForInvite())render();else handsRefresh();
+   if(document.hidden){if(cronoCancelOpening())render();handsMeterRelease();handsSuspend();handsSetBadge(handsNeedTap?'tap':'wait');clearGameTimer(handsTimer);handsTimer=0;}
+   else {if(handsPermission?.state==='granted')handsMeterRequest();if(S?.end&&cronoReadyForInvite())render();else handsRefresh();}
  });
  addEventListener('pagehide',()=>{if(handsOn)handsStop();});
 }
