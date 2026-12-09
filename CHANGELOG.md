@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.22 · 2026-12-09
+- La entrada y la salida de Resolver en móvil enlazan con el mismo plató. El cuadro entra con un recorrido corto cuando el teclado deja sitio y, al volver o confirmar, se retira mientras reaparecen los controles. No se retrasa el turno ni se cambia la distribución final.
+
 ## 2.21 · 2026-12-09
 - En móvil, al pulsar Resolver el tablero conserva su posición inicial mientras se desvanecen los atriles y controles. El cuadro de respuesta entra desde abajo junto al teclado; el destino es la misma composición de v2.20. Se respeta la preferencia del sistema de reducir el movimiento.
 

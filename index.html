@@ -1882,6 +1882,9 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button[type="button"]{grid-column:1;grid-row:1}
  body[data-app-view="game"][data-final-typing="1"] #finalBack{display:block}
  @media(prefers-reduced-motion:no-preference){
+   body[data-app-view="game"][data-solve-enter] :is(#solveDlg[open],#enigmaDlg[open],#finalForm[data-solve-pending]){
+     opacity:0;pointer-events:none;
+   }
    body[data-app-view="game"][data-solve-enter] main > .left > .stage{
      position:fixed;z-index:4;box-sizing:border-box;
      inset:var(--solve-hold-y) auto auto var(--solve-hold-x);
@@ -1893,19 +1896,18 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
    }
    body[data-app-view="game"][data-solve-enter] :is(.shell > header,.shell > nav,.shell .host-band,#aiCaptions,#podiums,#aiPaceRow,#handsMeter,.wheeldeck),
    body[data-app-view="game"][data-solve-enter] #gameControls > :not(#finalForm){
-     animation:solve-fade-lower 155ms ease-out both;pointer-events:none;
+     animation:solve-fade-lower 135ms ease-out both;pointer-events:none;
    }
    body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open])[data-solve-raise],
    body[data-app-view="game"][data-final-typing="1"] #finalForm[data-solve-raise]:not([hidden]){
-     animation:solve-raise-form 235ms cubic-bezier(.16,.76,.25,1) both;
+     animation:solve-raise-form 155ms cubic-bezier(.2,.72,.25,1) both;
    }
  }
 
 }
 @keyframes solve-fade-lower{to{opacity:0}}
 @keyframes solve-raise-form{
- from{translate:0 62px;opacity:0}
- 18%{opacity:1}
+ from{translate:0 18px;opacity:0}
  to{translate:0 0;opacity:1}
 }
 
@@ -2008,8 +2010,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.21">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.21</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.22">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.22</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -10270,7 +10272,7 @@ function finalKeyboardEntries(raw){
  if(answer(raw)!==answer(board))return [];
  return S.parts??[S.phrase];
 }
-$('finalForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('finalAnswer').value;if(S.state==='finalSolve'&&raw.trim())evaluateSolve(finalKeyboardEntries(raw));});
+$('finalForm').addEventListener('submit',e=>{e.preventDefault();const raw=$('finalAnswer').value;if(S.state==='finalSolve'&&raw.trim()){const f=$('finalForm');leaveSolveView(f,()=>evaluateSolve(finalKeyboardEntries(raw)),()=>!f.hidden);}});
 $('autoSpin').onclick=()=>{unlock();automaticSpin(14+Math.random()*11)};
 $('leaveWheel').onclick=()=>{
  if(['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state))return;
@@ -10282,7 +10284,7 @@ $('accept').onclick=()=>{if(S.state==='offer'&&!who().ai)startClock(45)};
 $('reject').onclick=()=>{if(S.state==='offer'&&!who().ai){S.state='action';if(!consonantsLeft())announceRevealCompletion();else narrate('Sigues con el turno normal.');render()}};
 $('next').onclick=()=>{if(S.end&&S.mode==='final'&&playingDaily()&&!prizeCeremony())openSetup(true);else next();};
 $('postPanels').onclick=()=>openSetup(false);
-$('solveForm').addEventListener('submit',e=>{e.preventDefault();const inputs=[...$('answers').querySelectorAll('input')];const entry=inputs.map(x=>x.value.trim());if(entry.some(x=>!x)){$('solveError').textContent='Completa todos los campos antes de confirmar.';return}evaluateSolve(entry);});
+$('solveForm').addEventListener('submit',e=>{e.preventDefault();const inputs=[...$('answers').querySelectorAll('input')];const entry=inputs.map(x=>x.value.trim());if(entry.some(x=>!x)){$('solveError').textContent='Completa todos los campos antes de confirmar.';return}const dlg=$('solveDlg');leaveSolveView(dlg,()=>evaluateSolve(entry),()=>dlg.open);});
 $('answers').addEventListener('input',e=>{if(e.target.matches('input'))allowWriting(e.target)});
 $('finalAnswer').addEventListener('input',e=>allowWriting(e.target));
 $('solveDlg').addEventListener('close',()=>{
@@ -10293,12 +10295,13 @@ $('solveDlg').addEventListener('close',()=>{
 const visual=window.visualViewport;
 const solveIOS=/iPhone|iPad|iPod/.test(window.navigator?.userAgent??'');
 let solveRestHeight=0,solveDockFrame=0,solveBlurFrame=0;
-let solveEntryTimer=0,solveEntryForm=null,solveStageMotion=null,solveEntrySpace=null;
+let solveEntryTimer=0,solveEntryQuiet=0,solveEntryForm=null,solveStageMotion=null,solveEntrySpace=null,solveEntrySettle=null,solveExitEffects=null;
+const solvePlatoChrome='.shell > header,.shell > nav,.shell .host-band,#aiCaptions,#podiums,#aiPaceRow,#handsMeter,.wheeldeck,#gameControls > :not(#finalForm)';
 const reducedSolveMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function cancelSolveEntry(form){
  if(form&&solveEntryForm!==form)return;
- clearTimeout(solveEntryTimer);solveEntryTimer=0;
- if(solveEntryForm)delete solveEntryForm.dataset.solveRaise;
+ clearTimeout(solveEntryTimer);clearTimeout(solveEntryQuiet);solveEntryTimer=solveEntryQuiet=0;solveEntrySettle=null;
+ if(solveEntryForm){delete solveEntryForm.dataset.solveRaise;delete solveEntryForm.dataset.solvePending;}
  solveEntryForm=null;
  delete document.body.dataset.solveEnter;
  solveEntrySpace?.remove();solveEntrySpace=null;
@@ -10306,7 +10309,7 @@ function cancelSolveEntry(form){
 }
 function beginSolveEntry(form){
  if(!mobile.matches||appView!=='game'||reducedSolveMotion.matches)return;
- cancelSolveEntry();
+ cancelSolveExit();cancelSolveEntry();
  const stage=document.querySelector('main > .left > .stage');
  if(!stage)return;
  const rect=stage.getBoundingClientRect(),style=getComputedStyle(stage);
@@ -10324,31 +10327,87 @@ function beginSolveEntry(form){
  });
  stage.before(solveEntrySpace);
  solveEntryForm=form;
- form.dataset.solveRaise='1';
+ form.dataset.solvePending='1';
  document.body.dataset.solveEnter='1';
- // Keep the focus call synchronous: mobile browsers only open the native
- // keyboard reliably when it is still part of the player's tap.
- solveEntryTimer=setTimeout(()=>{
-   if(solveEntryForm!==form)return;
+ const started=performance.now();
+ let lastHeight=NaN,lastTop=NaN;
+ const settle=()=>{
+   if(solveEntryForm!==form||!solveEntrySettle)return;
    if(form.id==='finalForm'?form.hidden||document.body.dataset.finalTyping!=='1':!form.open){cancelSolveEntry(form);return;}
+   clearTimeout(solveEntryTimer);clearTimeout(solveEntryQuiet);solveEntrySettle=null;
    const from=stage.getBoundingClientRect();
-   delete document.body.dataset.solveEnter;
+   delete document.body.dataset.solveEnter;delete form.dataset.solvePending;
    solveEntrySpace?.remove();solveEntrySpace=null;
    syncSolveViewport();
-   const to=stage?.getBoundingClientRect();
-   // Only the board can settle into the measured upper slot once the old
-   // controls have disappeared; never translate the whole studio.
-   if(from&&to&&to.width>0&&to.height>0&&typeof stage.animate==='function'){
-     const x=from.left-to.left,y=from.top-to.top;
-     const sx=from.width/to.width,sy=from.height/to.height;
-     if(Math.abs(x)+Math.abs(y)>2||Math.abs(sy-1)>.02||Math.abs(sx-1)>.02){
-       solveStageMotion=stage.animate([
-         {transform:'translate('+x+'px, calc(-50% + '+y+'px)) scale('+sx+', '+sy+')',transformOrigin:'top left'},
-         {transform:'translate(0, -50%) scale(1, 1)',transformOrigin:'top left'}
-       ],{duration:165,easing:'cubic-bezier(.2,.65,.3,1)'});
-     }
-   }
- },155);
+   form.dataset.solveRaise='1';
+   solveStageMotion=moveSolveBoard(stage,from,175);
+ };
+ // Let the native keyboard move first. Commit once its viewport stops moving
+ // briefly, or take the no-keyboard path when it never resizes.
+ solveEntrySettle=(height,top,keyboard)=>{
+   if(!keyboard||(Math.abs(height-lastHeight)<3&&Math.abs(top-lastTop)<3))return;
+   lastHeight=height;lastTop=top;
+   clearTimeout(solveEntryQuiet);
+   solveEntryQuiet=setTimeout(settle,Math.max(58,138-(performance.now()-started)));
+ };
+ solveEntryTimer=setTimeout(settle,visual?390:145);
+}
+function moveSolveBoard(stage,from,duration){
+ const to=stage?.getBoundingClientRect();
+ if(!from||!to||!to.width||!to.height||typeof stage.animate!=='function')return null;
+ const x=from.left-to.left,y=from.top-to.top,sx=from.width/to.width,sy=from.height/to.height;
+ if(Math.abs(x)+Math.abs(y)<2&&Math.abs(sy-1)<.02&&Math.abs(sx-1)<.02)return null;
+ const raw=getComputedStyle(stage).transform,base=raw&&raw!=='none'?raw:'translate(0,0)';
+ return stage.animate([
+   {transform:base+' translate('+x+'px,'+y+'px) scale('+sx+','+sy+')',transformOrigin:'top left'},
+   {transform:base+' translate(0,0) scale(1)',transformOrigin:'top left'}
+ ],{duration,easing:'cubic-bezier(.24,.68,.28,1)'});
+}
+function cancelSolveExit(){
+ if(!solveExitEffects)return;
+ solveExitEffects.card?.remove();solveExitEffects.animations.forEach(a=>a.cancel());
+ solveExitEffects=null;
+}
+function solveExitCard(form){
+ const box=form.getBoundingClientRect();
+ if(!box.width||!box.height||form.dataset.solvePending||typeof form.animate!=='function')return null;
+ const card=document.createElement('div'),computed=getComputedStyle(form);
+ card.inert=true;card.setAttribute('aria-hidden','true');
+ Object.assign(card.style,{
+   position:'fixed',zIndex:'120',pointerEvents:'none',boxSizing:'border-box',overflow:'hidden',
+   top:box.top+'px',left:box.left+'px',width:box.width+'px',height:box.height+'px',
+   display:computed.display==='grid'?'grid':'block',gridTemplateColumns:computed.gridTemplateColumns,rowGap:computed.rowGap,
+   background:computed.background,border:computed.border,borderRadius:computed.borderRadius,padding:computed.padding,
+   opacity:computed.opacity
+ });
+ for(const src of form.children)card.append(src.cloneNode(true));
+ const originals=[...form.querySelectorAll('*')],copies=[...card.querySelectorAll('*')];
+ const properties=['display','box-sizing','grid-template-columns','grid-column','grid-row','gap','width','min-height','padding','margin','border','border-radius','background','font','color','line-height','text-align','outline','outline-offset'];
+ copies.forEach((element,i)=>{
+   const src=originals[i],style=getComputedStyle(src);
+   element.removeAttribute('id');element.removeAttribute('for');
+   for(const prop of properties)element.style.setProperty(prop,style.getPropertyValue(prop));
+   if(src.matches('input'))element.value=src.value;
+ });
+ return card;
+}
+function leaveSolveView(form,close,stillOpen){
+ if(!mobile.matches||appView!=='game'||reducedSolveMotion.matches){close();return;}
+ const stage=document.querySelector('main > .left > .stage');
+ if(!stage||typeof stage.animate!=='function'){close();return;}
+ const from=stage.getBoundingClientRect(),card=solveExitCard(form);
+ close(); // Real focus, timer and game state change at once, not after the animation.
+ if(stillOpen?.())return;
+ cancelSolveEntry(form);cancelSolveExit();
+ if(card)document.body.append(card);
+ const fx={card,animations:[]};solveExitEffects=fx;
+ const move=moveSolveBoard(stage,from,155);if(move)fx.animations.push(move);
+ for(const element of document.querySelectorAll(solvePlatoChrome)){
+   if(!element.getClientRects().length||getComputedStyle(element).visibility==='hidden')continue;
+   fx.animations.push(element.animate([{opacity:0},{opacity:1}],{duration:138,delay:20,fill:'backwards',easing:'ease-out'}));
+ }
+ if(card)fx.animations.push(card.animate([{translate:'0 0'},{translate:'0 22px',opacity:0}],{duration:130,fill:'forwards',easing:'ease-in'}));
+ setTimeout(()=>{if(solveExitEffects===fx)cancelSolveExit();},190);
 }
 for(const id of ['solveDlg','enigmaDlg','finalForm']){
  const form=$(id);
@@ -10367,6 +10426,7 @@ function syncSolveViewport(){
  if(!d)return;
  const m=solveViewportMetrics(window.innerHeight,visual?.height??window.innerHeight,visual?.offsetTop??0,solveRestHeight,solveIOS);
  document.body.dataset.solveKeyboard=m.accessory?'1':'0';
+ solveEntrySettle?.(m.height,m.top,!!m.accessory);
  for(const [suffix,x] of Object.entries(m)){
    const key=suffix==='accessory'?'--solve-accessory':'--solve-view-'+suffix;
    const val=Math.round(x)+'px';
@@ -10376,7 +10436,7 @@ function syncSolveViewport(){
  if(root.style.getPropertyValue('--solve-dock-height')!==height)root.style.setProperty('--solve-dock-height',height);
  const stage=document.querySelector('main > .left > .stage');
  if(stage){
-   const h=Math.round(stage.getBoundingClientRect().height)+'px';
+   const h=(stage.offsetHeight||Math.round(stage.getBoundingClientRect().height))+'px';
    if(root.style.getPropertyValue('--solve-stage-height')!==h)root.style.setProperty('--solve-stage-height',h);
  }
 }
@@ -10404,7 +10464,7 @@ for(const id of ['solveDlg','enigmaDlg','finalForm']){
    if(!mobile.matches||appView!=='game')return;
    e.preventDefault();e.stopImmediatePropagation();
    // Close before blurring; this removes the whole solve view on the first tap.
-   el.close();
+   leaveSolveView(el,()=>el.close());
  });
 }
 $('finalAnswer').addEventListener('focus',()=>{
@@ -10424,7 +10484,9 @@ $('finalForm').addEventListener('focusout',e=>{
  solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement)){delete document.body.dataset.finalTyping;cancelSolveEntry($('finalForm'));}});
 });
 $('finalBack').onclick=()=>{
- $('finalAnswer').blur();$('finalBack').blur();delete document.body.dataset.finalTyping;cancelSolveEntry($('finalForm'));
+ leaveSolveView($('finalForm'),()=>{
+   $('finalAnswer').blur();$('finalBack').blur();delete document.body.dataset.finalTyping;
+ });
 };
 if(typeof ResizeObserver==='function'){
  const solveStage=document.querySelector('main > .left > .stage');
@@ -12551,7 +12613,7 @@ function resolveEnigma(i,text){
  if(!canAttemptEnigma(i)||!text.trim())return false;
  const v=S.variant;
  const ok=[v.enigma.solution,...v.enigma.aliases].some(x=>answer(x)===answer(text));
- $('enigmaDlg').close();v.enigmaAttempted=true;
+ leaveSolveView($('enigmaDlg'),()=>$('enigmaDlg').close());v.enigmaAttempted=true;
  if(ok){
    v.done=true;S.players[i].score+=300;S.bonusAnswer=v.enigma.solution;
    (appSession?say:narrate)('¡Enigma resuelto! '+S.players[i].name+' gana 300 € más.');
