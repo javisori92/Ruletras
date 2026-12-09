@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.82 · 2026-12-09
+- En las rondas normales con ruleta de Programa Completo, los jugadores reales tienen 15 s para decidir y otros 15 s para pedir consonante. Ajustes incluye un ritmo relajado de 30 s. Los últimos cinco segundos aparecen arriba a la derecha del panel. Si acaba el tiempo, se pierde el turno, no el saldo.
+- El tiempo no corre con la ruleta abierta, durante el giro ni mientras el presentador habla o el micrófono se prepara. No se modifican Exprés, Gran Final ni las pruebas cronometradas.
+
 ## 1.81 · 2026-12-09
 - Al terminar un panel suelto, el presentador muestra los marcadores y pregunta «¿Jugamos otro panel?». Con Modo voz, «sí» o «vale» repite el tipo de panel con los mismos jugadores, configuración y bote; «no» vuelve a Paneles. Las series y el Programa Completo mantienen su avance propio.
 - Los resultados muestran € junto a cada importe. Cuando no caben compactos, se separan el resultado y los marcadores; la pregunta no corta la locución.
