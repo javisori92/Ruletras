@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.88 · 2026-12-09
+- El micrófono del Modo voz vuelve a reaccionar al nivel de entrada cuando el navegador lo comparte. Si solo entrega la transcripción, un destello indica que se ha recibido la frase. El indicador no pide un permiso adicional ni cambia el reconocimiento.
+
 ## 1.87 · 2026-12-09
 - «Resuelvo» seguido de la solución se valida directamente, sin interrumpir. Si el jugador dice solo «Resuelvo», el presentador le invita a decir la frase despacio y con calma. Con reloj, usa una indicación más corta y no interrumpe la escucha ni amplía el tiempo.
 
