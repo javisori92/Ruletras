@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.93 · 2026-12-09
+- El indicador de Modo voz vuelve a medir localmente la intensidad del micrófono. Al activarlo con un toque, Safari puede abrir esa entrada aunque no comunique un permiso previo; en cambios de turno no se vuelven a solicitar permisos. El tamaño, halo y color reaccionan al nivel real en lugar de simular un nivel a partir del reconocimiento.
+
 ## 1.92 · 2026-12-09
 - En Modo voz, la ruleta se muestra automáticamente cuando puedes tirar y el micrófono animado aparece encima. Puedes comprar vocal, resolver o usar un gajo por voz sin cerrar la ruleta antes. Al tocar el borde para tirar se oculta el icono sin mover la ruleta. El giro automático por voz sigue siendo opcional y el reloj de decisión no se pausa por mostrar la ruleta.
 

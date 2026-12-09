@@ -1323,7 +1323,7 @@ body[data-hands-wheel="1"][data-hands-drag="1"] #handsWheelDock{visibility:hidde
 .hands-meter-orb svg{inline-size:35px;block-size:35px}
 .hands-meter-orb::before{content:"";position:absolute;inset:-5px;border:2px solid #9de7ff;border-radius:inherit;opacity:var(--mic-halo,0);transform:scale(var(--mic-ring,1));transition:opacity 85ms linear,transform 85ms linear;pointer-events:none}
 #handsMeter[data-voice="live"] .hands-meter-orb{color:#e8faff;border-color:#95d5fc}
-#handsMeter[data-speaking="1"] .hands-meter-orb{color:#fff;border-color:#b9f4ff;background-color:#1266d0;box-shadow:0 0 var(--mic-glow,20px) #61cafb89,0 6px 21px #07122e81}
+#handsMeter[data-speaking="1"] .hands-meter-orb{color:#fff;border-color:#b9f4ff;background-color:var(--mic-color,#1266d0);box-shadow:0 0 var(--mic-glow,20px) #61cafb89,0 6px 21px #07122e81}
 #handsMeter[data-signal="event"][data-speaking="1"] .hands-meter-orb{--mic-scale:1.10;--mic-ring:1.08;--mic-halo:.54}
 @media(prefers-reduced-motion:reduce){
  #handsMeter .hands-meter-orb,#handsMeter .hands-meter-orb::before{transform:none;transition:none}
@@ -1767,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.92">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.92</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.93">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.93</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1826,7 +1826,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 </div>
 <dialog id="appRoundIntro" class="app-pop" aria-labelledby="appIntroTitle"><div class="app-pop-banner"><p class="app-eyebrow" id="appIntroKicker">EN EL PLATÓ</p><h2 id="appIntroTitle"></h2><p id="appIntroText"></p></div><div class="app-actions"><button type="button" class="app-primary" id="appBeginRound">Entrar al plató</button><button type="button" id="appIntroExit">Menú principal</button></div></dialog>
 <dialog id="appPauseDlg" class="app-pop" aria-labelledby="appPauseTitle"><div class="app-pop-banner"><p class="app-eyebrow">PAUSA</p><h2 id="appPauseTitle">Menú de pausa</h2><p id="appPauseHint">Vuelve al mismo turno cuando quieras.</p></div><div class="app-actions"><button id="appKeepPlaying" class="app-primary" type="button">Continuar</button><button id="appSaveExit" type="button">Guardar y salir</button><button id="appDiscardExit" type="button">Salir sin guardar</button><button id="appGameSettings" type="button" hidden>Ajustes</button><button id="appLeave" type="button" hidden>Salir al menú</button></div><p id="appPauseError" role="alert" hidden></p></dialog>
-<dialog id="handsConsent" class="app-pop" aria-labelledby="handsTitle"><h2 id="handsTitle">Modo voz</h2><p>Di «giro» o «tiro» para mostrar la ruleta. Después gírala con el dedo o el ratón, o di «gira la ruleta» si tienes esa opción activada. También puedes decir «la ce de casa», «compro la e» o «mi solución es…». En las pruebas rápidas puedes decir «pulso». Para tus gajos, prueba «utilizo el comodín» o «uso doble letra». Si sale Se lo doy, puedes decir «se lo doy a Laura» o «al atril rojo».</p><p>Modo voz se mantiene activado durante la partida. En versiones compatibles de Chrome conservamos abierta la entrada del micrófono, pero la silenciamos mientras habla el presentador o juega un rival. El indicador de Chrome puede seguir encendido. Al cambiar de pestaña dejamos de usar el micrófono. Ruletras no graba ni guarda audio; el navegador puede enviarlo a su servicio de reconocimiento. Pulsa «Apagar voz» o di «apaga el micrófono» para cerrar el micro y recuperar los controles manuales.</p><div class="app-actions"><button type="button" class="app-primary" id="handsEnable">Activar micrófono</button><button type="button" data-close="handsConsent">Cancelar</button></div></dialog>
+<dialog id="handsConsent" class="app-pop" aria-labelledby="handsTitle"><h2 id="handsTitle">Modo voz</h2><p>Cuando puedas tirar, la ruleta aparecerá sola. Gírala con el dedo o el ratón, o di «gira la ruleta» si tienes esa opción activada. También puedes decir «la ce de casa», «compro la e» o «mi solución es…». En las pruebas rápidas puedes decir «pulso». Para tus gajos, prueba «utilizo el comodín» o «uso doble letra». Si sale Se lo doy, puedes decir «se lo doy a Laura» o «al atril rojo».</p><p>Modo voz se mantiene activado durante la partida. El icono mide localmente la intensidad de la entrada, si el navegador permite acceder a la señal del micrófono. La medición se pausa mientras habla el presentador o juega un rival; el indicador del navegador puede seguir encendido. Al cambiar de pestaña dejamos de usar el micrófono. Ruletras no graba ni guarda audio; el navegador puede enviarlo a su servicio de reconocimiento. Pulsa «Apagar voz» o di «apaga el micrófono» para cerrar el micro y recuperar los controles manuales.</p><div class="app-actions"><button type="button" class="app-primary" id="handsEnable">Activar micrófono</button><button type="button" data-close="handsConsent">Cancelar</button></div></dialog>
 <dialog id="appConfirmDlg" class="app-pop" aria-labelledby="appConfirmTitle"><h2 id="appConfirmTitle"></h2><p id="appConfirmText"></p><div class="app-actions"><button id="appConfirmYes" class="app-primary" type="button">Confirmar</button><button id="appConfirmNo" type="button">Cancelar</button></div></dialog>
 <dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><div class="check" id="appImportSettingsRow" hidden><input type="checkbox" id="appImportSettings"><label for="appImportSettings">Reemplazar también mis ajustes y nombres</label></div><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
 <dialog id="enigmaDlg"><form id="enigmaForm"><h2>Resolver el enigma</h2><p id="enigmaPrompt"></p><label for="enigmaAnswer">Solución</label><input id="enigmaAnswer" type="text" maxlength="80" autocomplete="off" required><p id="enigmaFeedback" class="helper"></p><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="enigmaDlg">Atrás</button></div></form></dialog><dialog id="gajoDlg" aria-labelledby="gajoTitle"><h2 id="gajoTitle">Gajos</h2><p id="gajoInfo"></p><div id="gajoOptions" class="gajo-extra-row"></div><div class="actions"><button type="button" class="primary" id="gajoBack">Volver</button></div></dialog>
@@ -8640,6 +8640,7 @@ function handsWatchPermission(){
        if(!handsOn)return;
        if(status.state==='denied')handsWaitForTap('Permite el micrófono para Ruletras en los ajustes del sitio y pulsa Reanudar voz.','permission');
        else if(status.state==='granted'){
+          handsMeterBlocked=false;
           if(handsNeedTap==='permission'){handsNeedTap='';handsRetries=0;handsShortSessions=0;handsRefresh();}
           if(handsStartedAt&&handsRec&&handsCaptureAllowed())handsMeterRequest();
         }
@@ -8789,14 +8790,14 @@ function handsUnstampedAllowed(spoken,act){
  return act?.cmd==='solve'&&canSolve();
 }
 
-let handsMeterStream=null,handsMeterContext=null,handsLevelGraph=null,handsMeterFrame=0,handsMeterAttempt=0,handsMeterOpening=false;
+let handsMeterStream=null,handsMeterContext=null,handsLevelGraph=null,handsMeterFrame=0,handsMeterAttempt=0,handsMeterOpening=false,handsMeterBlocked=false;
 let handsMeterLevel=0,handsMeterActive=false,handsMeterLast=0,handsMeterEvent=false,handsMeterPulseTimer=0;
 function handsSignalSource(kind){
  const el=$('handsMeter');
  if(el.dataset.signal===kind)return;
  el.dataset.signal=kind;
  if(kind==='event'){
-   for(const prop of ['--mic-scale','--mic-ring','--mic-halo','--mic-glow'])el.style.removeProperty(prop);
+   for(const prop of ['--mic-scale','--mic-ring','--mic-halo','--mic-glow','--mic-color'])el.style.removeProperty(prop);
  }
 }
 function handsMeterSpeak(active){
@@ -8818,10 +8819,11 @@ function handsMeterResultPulse(){
 }
 function handsMeterPaint(level){
  const e=$('handsMeter');
- e.style.setProperty('--mic-scale',(1+.23*level).toFixed(3));
- e.style.setProperty('--mic-ring',(1+.39*level).toFixed(3));
+ e.style.setProperty('--mic-scale',(1+.55*level).toFixed(3));
+ e.style.setProperty('--mic-ring',(1+.54*level).toFixed(3));
  e.style.setProperty('--mic-halo',(.78*level).toFixed(3));
- e.style.setProperty('--mic-glow',(12+24*level).toFixed(1)+'px');
+ e.style.setProperty('--mic-glow',(12+26*level).toFixed(1)+'px');
+ e.style.setProperty('--mic-color','hsl('+Math.round(219-31*level)+' 82% '+Math.round(37+22*level)+'%)');
  e.dataset.speaking=level>.055?'1':'0';
 }
 function handsMeterStill(){
@@ -8830,7 +8832,7 @@ function handsMeterStill(){
 }
 function handsMeterDetach(){
  handsMeterStill();
- if(handsLevelGraph){try{handsLevelGraph.source.disconnect();handsLevelGraph.node.disconnect();}catch{}handsLevelGraph=null;}
+ if(handsLevelGraph){try{handsLevelGraph.source.disconnect();handsLevelGraph.node.disconnect();handsLevelGraph.silent?.disconnect();}catch{}handsLevelGraph=null;}
  handsSignalSource('event');
 }
 function handsMeterRelease(){
@@ -8852,24 +8854,29 @@ function handsMeterBuildContext(){
    return handsMeterContext;
  }catch{return null;}
 }
-function handsMeterRequest(){
- if(!handsOn||document.hidden||handsNeedTap==='permission'||handsPermission?.state!=='granted'||!handsMeterBuildContext()||handsCanUseTrack()||handsMeterOpening||
+function handsMeterRequest(userGesture=false){
+ if(!handsOn||!handsCaptureAllowed()||handsNeedTap==='permission'||handsPermission?.state==='denied'||handsCanUseTrack()||handsMeterOpening||
     handsMeterStream?.getAudioTracks?.().some(t=>t.readyState==='live'))return;
+ // Safari may report «prompt» or no status even when recognition works.
+ // Allow opening the raw level feed on the player's explicit activation only;
+ // automatic transitions may reuse a confirmed permission, never prompt.
+ if(!userGesture&&(handsMeterBlocked||handsPermission?.state!=='granted'))return;
+ if(!handsMeterBuildContext())return;
  const media=window.navigator?.mediaDevices;
  if(!media?.getUserMedia)return;
  const attempt=++handsMeterAttempt;
  handsMeterOpening=true;
- // Do not open a second permission prompt just for the level animation.
- // This stream is analysed locally, never connected to the speakers or recorded.
+ const failed=()=>{if(attempt===handsMeterAttempt){handsMeterOpening=false;handsMeterBlocked=true;}};
+ // The level is calculated locally; the audio is never recorded or played.
  try{media.getUserMedia({audio:true,video:false}).then(stream=>{
    if(attempt!==handsMeterAttempt||!handsOn||document.hidden){stream.getTracks().forEach(t=>t.stop());return;}
-   handsMeterOpening=false;
+   handsMeterOpening=false;handsMeterBlocked=false;
    handsMeterStream?.getTracks?.().forEach(t=>t.stop());
    handsMeterStream=stream;
    stream.getAudioTracks().forEach(t=>{t.enabled=!handsMuted;});
    handsMeterSync($('handsMeter').dataset.voice==='live');
- }).catch(()=>{if(attempt===handsMeterAttempt)handsMeterOpening=false;});}
- catch{if(attempt===handsMeterAttempt)handsMeterOpening=false;}
+ }).catch(failed);}
+ catch{failed();}
 }
 function handsMeterSync(live){
  const stream=[handsStream,handsMeterStream].find(s=>s?.getAudioTracks?.().some(t=>t.readyState==='live'));
@@ -8881,9 +8888,17 @@ function handsMeterSync(live){
    handsMeterDetach();
    try{
      const node=context.createAnalyser();
-     node.fftSize=512;
-     const source=context.createMediaStreamSource(stream);source.connect(node);
-     handsLevelGraph={stream,source,node,samples:new Uint8Array(node.fftSize)};
+     node.fftSize=1024;
+     const source=context.createMediaStreamSource(stream);
+     // A zero-gain sink keeps WebKit rendering the graph without ever playing the mic.
+     let silent=null;
+     if(context.createGain&&context.destination){
+       silent=context.createGain();silent.gain.value=0;
+       silent.connect(context.destination);node.connect(silent);
+     }
+     source.connect(node);
+     const floats=typeof node.getFloatTimeDomainData==='function';
+     handsLevelGraph={stream,source,node,silent,floats,samples:new (floats?Float32Array:Uint8Array)(node.fftSize)};
    }catch{return;}
  }
  handsSignalSource('level');
@@ -8894,12 +8909,13 @@ function handsMeterSample(now){
  if(!handsMeterActive||!handsLevelGraph)return;
  if(now-handsMeterLast>=26){
    handsMeterLast=now;
-   const {node,samples}=handsLevelGraph;
-   node.getByteTimeDomainData(samples);
+   const {node,samples,floats}=handsLevelGraph;
+   if(floats)node.getFloatTimeDomainData(samples);else node.getByteTimeDomainData(samples);
    let sum=0,dc=0;
-   for(const byte of samples){const x=(byte-128)/128;sum+=x*x;dc+=x;}
+   for(const sample of samples){const x=floats?sample:(sample-128)/128;sum+=x*x;dc+=x;}
    const rms=Math.sqrt(Math.max(0,sum/samples.length-(dc/samples.length)**2));
-   const target=Math.max(handsMeterEvent?.30:0,Math.min(1,Math.sqrt(Math.max(0,(rms-.010)/.22))));
+   // Animate from the level of the samples, not from recognition events.
+   const target=Math.min(1,Math.sqrt(Math.max(0,(rms-.005)/.24)));
    handsMeterLevel+= (target-handsMeterLevel)*(target>handsMeterLevel?.62:.28);
    if(handsMeterLevel<.008)handsMeterLevel=0;
    handsMeterPaint(handsMeterLevel);
@@ -9107,7 +9123,7 @@ function handsActivate(){
  if(S.state==='reveal'&&S.pending&&!S.pending.auto){
    S.pending.auto=true;say(S.pending.msg);scheduleAIReveal();
  }
- handsMeterBuildContext();handsRefresh(true);handsMeterRequest();render();return true;
+ handsMeterBuildContext();handsMeterRequest(true);handsRefresh(true);render();return true;
 }
 function handsAnswer(text){
  if(!answer(text))return handsNoAnswer(false);
@@ -9295,7 +9311,7 @@ function installHandsVoice(){
      if(handsPermission?.state==='denied'){
        appNotice('Permite primero el micro en los ajustes del sitio de tu navegador.');return;
      }
-     handsNeedTap='';handsShortSessions=0;handsRetries=0;handsReadyAt=0;handsMeterBuildContext();handsRefresh(true);handsMeterRequest();return;
+     handsNeedTap='';handsShortSessions=0;handsRetries=0;handsReadyAt=0;handsMeterBuildContext();handsMeterRequest(true);handsRefresh(true);return;
    }
    if(handsOn){handsStop('Modo voz desactivado.');return;}
    if(!opts.micEnabled){appNotice('Activa «Permitir el modo voz» en Ajustes.');return;}
