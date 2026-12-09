@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.01 · 2026-12-09
+- En Crono, las respuestas finales por voz se tramitan con menos espera y «Paso» cambia de jugador en cuanto se reconoce. El «Paso» de la IA dura dos segundos y no añade otra pausa.
+- El bocadillo de la IA conserva la letra anunciada hasta que se destapa la última coincidencia.
+- La locución elegida al configurar una partida se aplica aunque esté desactivada en Ajustes generales. Si falta la voz preferida, se usa otra voz de español de España del dispositivo.
+
 ## 2.00 · 2026-12-09
 - Añadido un Panel de la Letra Oculta de la emisión diurna del 9 de diciembre, cotejado en el vídeo de Antena 3, con su pista, solución y consonante secreta.
 

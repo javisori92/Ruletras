@@ -1767,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.00">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.00</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.01">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.01</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1883,6 +1883,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+let appMatchNarration=null;
 let appView='home',appSession=false,appCurtain=null,appConfirmAction=null,appSetupBack='home',appSetupSpecial=null,appNoticeTimer=0,appPreparedImport=null,appIntroSetup=null;
 const letters=[...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'], vowels='AEIOU', tau=2*Math.PI;
 const clean=s=>String(s??'').toLocaleUpperCase('es-ES').replace(/Ñ/g,'~').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/~/g,'Ñ');
@@ -5722,7 +5723,7 @@ function releaseAudioDuck(beat){
  clearGameTimer(duckTimer);duckTimer=0;duckOwner=null;refreshAudioMix();
 }
 function beginAudioDuck(beat){
- if(!opts.tts||opts.voiceVolume===0||beat.ended||voiceBeat!==beat)return;
+ if(!narrationOn()||opts.voiceVolume===0||beat.ended||voiceBeat!==beat)return;
  duckOwner=beat;clearGameTimer(duckTimer);refreshAudioMix();
  // Algunos motores de voz omiten el evento de fin; el audio se recupera igualmente.
  duckTimer=gameTimeout(()=>releaseAudioDuck(beat),Math.max(500,beat.limit-gameNow()+250));
@@ -5914,17 +5915,17 @@ function aiHasTurn(){
 }
 const aiPaceKey='ruletras:ai-double-speed';
 let aiDoubleSpeed=read(aiPaceKey,false)===true;
-function aiRate(){return aiDoubleSpeed&&!opts.tts&&mobile.matches&&aiHasTurn()?2:1;}
+function aiRate(){return aiDoubleSpeed&&!narrationOn()&&mobile.matches&&aiHasTurn()?2:1;}
 function aiDelayMs(ms){return Math.round(ms/aiRate());}
 function syncAISpeedControl(){
- const eligible=mobile.matches&&aiHasTurn()&&!opts.tts;
+ const eligible=mobile.matches&&aiHasTurn()&&!narrationOn();
  const onWheel=eligible&&document.body.dataset.wheelView==='wheel'&&!pruebaIsMode();
  $('aiSpeedToggle').hidden=!onWheel;
  $('aiPaceRow').hidden=!eligible||onWheel;
  for(const id of ['aiSpeedToggle','aiSpeedFallback'])$(id).setAttribute('aria-pressed',String(aiDoubleSpeed));
 }
 function toggleAISpeed(){
- if(!mobile.matches||!aiHasTurn()||opts.tts)return;
+ if(!mobile.matches||!aiHasTurn()||narrationOn())return;
  aiDoubleSpeed=!aiDoubleSpeed;save(aiPaceKey,aiDoubleSpeed);syncAISpeedControl();
 }
 $('aiSpeedToggle').onclick=$('aiSpeedFallback').onclick=toggleAISpeed;
@@ -5949,6 +5950,7 @@ function setStatus(s,extra='',override=null,format=null){
  return script;
 }
 const conversationGap=260;
+const narrationOn=()=>appSession&&appView==='game'?(appMatchNarration??!!opts.tts):!!opts.tts;
 // Web Speech exposes no gender field. Match known voice names for the chosen voice type;
 // leaving utterance.voice unset could select an unspecified default.
 const narrationRejected=new Set();
@@ -5976,17 +5978,24 @@ function rankNarrationVoices(voices,edge=false,gender=narrationGender()){
 function availableNarrationVoices(){
  try{
    const edge=/\bEdg(?:A|iOS)?\//.test(window.navigator?.userAgent??'');
-   return rankNarrationVoices(window.speechSynthesis?.getVoices?.()??[],edge)
-     .filter(v=>!narrationRejected.has(narrationVoiceKey(v)));
+   const voices=(window.speechSynthesis?.getVoices?.()??[]).filter(v=>!narrationRejected.has(narrationVoiceKey(v)));
+   const preferred=rankNarrationVoices(voices,edge);
+   if(!(appSession&&appView==='game'&&appMatchNarration===true))return preferred;
+   // iOS may expose only a single Spanish (Spain) voice, or a name unknown
+   // to the gender matcher. Prefer the selected profile, never fall silent
+   // just because the device supplies a different Spanish voice.
+   const spanish=voices.filter(v=>/^es[-_]es(?:[-_]|$)/i.test(v.lang??''));
+   return [...new Set([...preferred,...spanish.filter(v=>v.default),...spanish])];
  }catch{return [];}
 }
 function updateNarrationVoice(){
  const gender=narrationGender(),voice=availableNarrationVoices()[0],status=$('narrationVoiceInfo');
- $('narrationChoice').hidden=!opts.tts;
+ const active=narrationOn(),fallback=voice&&!rankNarrationVoices([voice],false,gender).length;
+ $('narrationChoice').hidden=!active;
  $('narrationVoiceSelect').value=gender;
- $('narrationVoiceTest').disabled=!opts.tts||!voice;
- const next=voice?'Voz utilizada: '+voice.name+'.'+(narrationOnline(voice)&&!/online/i.test(voice.name)?' En línea.':''):
-   'No se ha encontrado una voz '+gender+' en español de España. Puedes jugar con los textos del presentador.';
+ $('narrationVoiceTest').disabled=!active||!voice;
+ const next=voice?'Voz utilizada: '+voice.name+'.'+(fallback?' No está disponible la voz '+gender+' preferida.':'')+(narrationOnline(voice)&&!/online/i.test(voice.name)?' En línea.':''):
+   'El navegador no ofrece una voz en español de España. Puedes jugar con los textos del presentador.';
  if(status.textContent!==next)status.textContent=next;
 }
 // Spell out isolated letters in the game's prompts before speaking. This
@@ -6003,7 +6012,7 @@ function narrationText(words){
    (_,intro,list)=>intro+list.replace(/[A-ZÑ]/g,l=>narrationLetters[l]));
 }
 function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,preview=false,answerCue=false}={}){
- if((!opts.tts&&!preview)||!window.speechSynthesis?.speak||!words||typeof SpeechSynthesisUtterance==='undefined')return null;
+ if((!narrationOn()&&!preview)||!window.speechSynthesis?.speak||!words||typeof SpeechSynthesisUtterance==='undefined')return null;
  const voices=availableNarrationVoices();
  if(!voices.length)return null;
  const spoken=narrationText(words);
@@ -6055,10 +6064,10 @@ function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=
  const hard=current.deadline?Math.max(start,current.deadline-margin):Infinity;
  const poll=()=>{
    if(current!==S||version!==id)return;
-   const now=gameNow(),validBeat=opts.tts&&beat?.game===current;
+   const now=gameNow(),validBeat=narrationOn()&&beat?.game===current;
    const speaking=validBeat&&!beat.ended&&now<beat.limit;
    const voiceAt=validBeat?(beat.ended?beat.endAt+gap:beat.limit):0;
-   const accelerated=rival&&mobile.matches&&!opts.tts&&aiHasTurn(),rate=accelerated?aiRate():1;
+   const accelerated=rival&&mobile.matches&&!narrationOn()&&aiHasTurn(),rate=accelerated?aiRate():1;
    elapsed+=Math.max(0,now-previous)*rate;previous=now;
    const remaining=accelerated?(delay+hold-elapsed)/rate:Math.max(earliest,voiceAt)+hold-now;
    const left=Math.min(hard-now,remaining);
@@ -7380,7 +7389,7 @@ function requestLetter(l,isAI=false){
  const msg=[hostLetterHit(l,n),award].filter(Boolean).join(' ');
  const extra=(hidden?' ¡Letra Oculta! Supercomodín provisional.':'')+(earned?' '+tokenDesign[earned.type].name+' conseguido.':S.claim?' Puedes resolver por el Bote; otro giro o comprar una vocal hace que renuncies.':'');
  S.earned=earned;
- S.pending={resume,msg:msg+extra,award,lastConsonant:!wasVowel&&!consonantsLeft(),auto:isAI||handsOn,hitAnnounced:isAI||handsOn||S.inside||opts.manual};
+ S.pending={resume,msg:msg+extra,award,contestantCaption:isAI?aiLetterLine(l,wasVowel):null,lastConsonant:!wasVowel&&!consonantsLeft(),auto:isAI||handsOn,hitAnnounced:isAI||handsOn||S.inside||opts.manual};
  if(isAI||handsOn||S.inside){
    S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;
    if(S.inside&&award){say(msg);speakHost(award);}
@@ -7419,7 +7428,7 @@ function announceRevealCompletion(hit='',hitAnnounced=false){
      speakHost(!hit||hitAnnounced?cue:hit+' '+cue,{answerCue:full});
    maybeAI();
  };
- const waiting=opts.tts&&hitAnnounced&&prior?.game===round&&!prior.ended;
+ const waiting=narrationOn()&&hitAnnounced&&prior?.game===round&&!prior.ended;
  if(waiting)queueConversation(()=>{},next,0,{beat:prior,gap:200});
  else next();
 }
@@ -8363,7 +8372,10 @@ function captionWithoutPeriod(text){
  return line.endsWith('.')&&!line.endsWith('..')?line.slice(0,-1):line;
 }
 function visibleAI(){
- return S&&aiLine&&aiLine.game===S&&aiLine.owner===S.turn&&aiLine.state===S.state&&!S.end?aiLine:null;
+ if(!S||S.end)return null;
+ if(aiLine&&aiLine.game===S&&aiLine.owner===S.turn&&aiLine.state===S.state)return aiLine;
+ const reveal=S.pending?.contestantCaption;
+ return reveal&&who().ai&&S.hot.size&&['reveal','cronoReveal'].includes(S.state)?{owner:S.turn,text:reveal}:null;
 }
 function aiLetterLine(letter,buying=false){
  const mnemonic=letterExamples[letter];
@@ -8389,8 +8401,14 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    return true;
  };
  clearGameTimer(aiTimer);aiLine=snapshot;render();
- const line=speakLine(text,'contestant',advanceOnSpeechEnd?snapshot.advance:null);
+ const pass=answer(text)==='PASO';
+ const line=speakLine(text,'contestant',advanceOnSpeechEnd&&!pass?snapshot.advance:null);
  if(aiLine!==snapshot)return;
+ if(pass){
+   // Exactly two seconds from the first render, independent of narration
+   // and IA speed; a shorter live deadline still gets the final say.
+   aiTimer=gameTimeout(snapshot.advance,Math.max(1,Math.min(2000,S.deadline?S.deadline-gameNow():Infinity)));return;
+ }
  if(advanceOnSpeechEnd&&line){
    // A real onend transfers the turn directly. The timer only covers a
    // synthesis error, missing end event, or expiry of the shared clock.
@@ -8746,9 +8764,9 @@ function handsStartAnswer(){
  if(S.state==='finalSolve')$('finalSpeech').textContent=words;
  handsUpdateHint();
  if(S.state==='action')render();
- if(opts.tts&&handsOn){
+ if(narrationOn()&&handsOn){
    const tryCue=()=>{
-     if(handsCurrentAnswer()!==pending||pending.received||!handsOn||!opts.tts)return;
+     if(handsCurrentAnswer()!==pending||pending.received||!handsOn||!narrationOn())return;
      // Leave room for a continuation in the same breath. Never interrupt a
      // previous presenter line, or talk over the last seconds of a timed round.
      const now=gameNow();
@@ -8785,7 +8803,7 @@ function handsNoAnswer(silence=false){
 const cronoPromptEcho=spoken=>/^(?:RESUELVE(?:S|N)?|RESUELVO|RESOLVER) O (?:PASA(?:S|N|R)?|PASO)$/.test(answer(spoken));
 function handsSoundPlaying(){
  const now=gameNow();
- return !!(opts.tts&&voiceBeat?.game===S&&!(voiceBeat.keepListening&&(handsCronoDecision()||voiceBeat.answerCue))&&((!voiceBeat.ended&&now<voiceBeat.limit)||(voiceBeat.ended&&now<voiceBeat.endAt+160)))||
+ return !!(narrationOn()&&voiceBeat?.game===S&&!(voiceBeat.keepListening&&(handsCronoDecision()||voiceBeat.answerCue))&&((!voiceBeat.ended&&now<voiceBeat.limit)||(voiceBeat.ended&&now<voiceBeat.endAt+160)))||
    !!(audio&&melodyEnd&&audio.currentTime<melodyEnd+.18);
 }
 function handsEligibility(){
@@ -8997,6 +9015,7 @@ function handsBeginRecognition(){
  rec.lang='es-ES';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=3;
  handsSetBadge('ready');
  let utterance=null,sound=null,sessionContext=null,lastResult=-1,dictation=null,dictationTimer=0;
+ let spokenEndedAt=-Infinity;
  handsTalking=false;
  const heardWhilePaused={};
  const captureContext=()=>!handsMuted&&handsEligibility()?{...voiceContext(),curtain:appCurtain,epoch:handsEpoch}:null;
@@ -9007,11 +9026,11 @@ function handsBeginRecognition(){
    handsStartedAt=gameNow()||1;handsWasListening=true;handsRefresh();pruebaSyncIntroCue();sessionContext=captureContext();handsMeterRequest();
  };
  rec.onsoundstart=()=>{
-   if(rec===handsRec){handsMeterResetSignal();sound=captureContext()??heardWhilePaused;utterance=null;voiceFinish=null;handsMeterSpeak(acceptedContext(sound));}
+   if(rec===handsRec){spokenEndedAt=-Infinity;handsMeterResetSignal();sound=captureContext()??heardWhilePaused;utterance=null;voiceFinish=null;handsMeterSpeak(acceptedContext(sound));}
  };
  rec.onspeechstart=()=>{
    if(rec!==handsRec)return;
-   handsMeterResetSignal();utterance=captureContext()??heardWhilePaused;voiceFinish=null;
+   spokenEndedAt=-Infinity;handsMeterResetSignal();utterance=captureContext()??heardWhilePaused;voiceFinish=null;
    handsMeterSpeak(acceptedContext(utterance));
    handsTalking=acceptedContext(utterance);
  };
@@ -9020,8 +9039,11 @@ function handsBeginRecognition(){
    if(rec!==handsRec)return;
    handsMeterSpeak(false);handsTalking=false;
    if(acceptedContext(utterance??sound)&&handsEligibility()){
-     turnClockHeard();
+     spokenEndedAt=gameNow();turnClockHeard();
      if(S.deadline&&S.state!=='cronoReveal')voiceFinish={context:voiceContext(),at:gameNow()};
+     if(S.mode==='crono'&&acceptedContext(dictation?.context)&&dictation.submit){
+       clearGameTimer(dictationTimer);dictationTimer=gameTimeout(dictation.submit,65);
+     }
    }
  };
  rec.onresult=e=>{
@@ -9044,7 +9066,7 @@ function handsBeginRecognition(){
    const context=utterance??sound, safe=acceptedContext(context);
    utterance=null;sound=null;
    if(handsMuted||!handsEligibility()||S.state==='cronoReveal')return;
-   const deadline=voiceGrace();
+   const deadline=voiceGrace(),heardEnd=gameNow()-spokenEndedAt<=750;
    // Some engines return a result without speechstart. Trust a sound start in
    // the same phase, or an explicit letter in an uninterrupted session.
    const canDictate=(handsCronoCanDictate()||!S.deadline&&canSolve())&&!$('gajoDlg').open&&!$('enigmaDlg').open;
@@ -9063,7 +9085,7 @@ function handsBeginRecognition(){
    const settled=acceptedContext(sessionContext)||(handsStartedAt&&gameNow()-Math.max(handsStartedAt,handsEpochAt)>=500);
    // The Crono question keeps the same recognizer and microphone live. Let
    // plain replies through immediately when Chrome omits both start events.
-   const liveDecision=handsCronoDecision()&&!!handsStartedAt&&(letter?.cmd==='pass'||letter?.cmd==='solve'&&!letter.phrase);
+   const liveDecision=!!handsStartedAt&&(handsCronoCanDictate()&&letter?.cmd==='pass'||handsCronoDecision()&&letter?.cmd==='solve'&&!letter.phrase);
    const liveDictation=!!handsStartedAt&&!!dictationText&&(collecting||letter?.cmd==='solve');
    // Safari y otros motores pueden entregar la frase sin evento de inicio.
    // Solo se acepta sin ese evento si acabamos de abrir la solución de este turno
@@ -9094,7 +9116,7 @@ function handsBeginRecognition(){
        if(dictation!==draft)return;
        if(!acceptedContext(draft.context)||!handsEligibility()){dictation=null;return;}
        const waitingForSpeechEnd=handsTalking&&(timed?gameNow()-draft.started<950:gameNow()-draft.last<3200);
-       if(waitingForSpeechEnd){dictationTimer=gameTimeout(submit,80);return;}
+       if(waitingForSpeechEnd){dictationTimer=gameTimeout(submit,S.mode==='crono'?45:80);return;}
        dictation=null;
        const inTime=voiceGrace();
        enforceVoiceArrival=inTime;
@@ -9106,7 +9128,9 @@ function handsBeginRecognition(){
        }finally{enforceVoiceArrival=false;voiceFinish=null;}
        handsRefresh();
      };
-     dictationTimer=gameTimeout(submit,timed?Math.max(0,Math.min(260,950-(now-draft.started))):360);
+     draft.submit=submit;
+     const gap=S.mode==='crono'?(heardEnd?65:155):260;
+     dictationTimer=gameTimeout(submit,timed?Math.max(0,Math.min(gap,950-(now-draft.started))):360);
      return;
    }
    if(dictation&&dictationControl(spoken,letter)){clearGameTimer(dictationTimer);dictation=null;}
@@ -9380,7 +9404,7 @@ function resumeForegroundAudio(userGesture=false){
  if(document.hidden||!appSession||appView!=='game')return;
  if(audio?.state==='closed')unlock(opts.musicEnabled);
  else resumeGameAudioContext(audio);
- if(opts.tts)try{
+ if(narrationOn())try{
    const engine=window.speechSynthesis;
    if(engine?.paused||!userGesture&&engine?.speaking)engine.resume?.();
  }catch{}
@@ -9438,7 +9462,7 @@ function installHandsVoice(){
  document.addEventListener('click',recoverFromGesture,true);
  document.addEventListener('keydown',recoverFromGesture,true);
 }
-for(const k of Object.keys(opts))if($(k)){$(k).checked=!!opts[k];$(k).addEventListener('change',()=>{opts[k]=$(k).checked;save('ruletras:options',opts);if(k==='tts'&&!opts[k]){releaseAudioDuck();if(voiceBeat){voiceBeat.ended=true;voiceBeat.endAt=0;}window.speechSynthesis?.cancel();}if(k==='tts'){updateNarrationVoice();syncAISpeedControl();}if(k==='sfx'){unlock();refreshAudioMix();}if(k==='musicEnabled')refreshAudioMix();});}
+for(const k of Object.keys(opts))if($(k)){$(k).checked=!!opts[k];$(k).addEventListener('change',()=>{opts[k]=$(k).checked;if(k==='tts'&&appSession&&appView==='game')appMatchNarration=opts[k];save('ruletras:options',opts);if(k==='tts'&&!opts[k]){releaseAudioDuck();if(voiceBeat){voiceBeat.ended=true;voiceBeat.endAt=0;}window.speechSynthesis?.cancel();}if(k==='tts'){updateNarrationVoice();syncAISpeedControl();}if(k==='sfx'){unlock();refreshAudioMix();}if(k==='musicEnabled')refreshAudioMix();});}
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(b)showTile(Number(b.dataset.cell));});
 $('keys').addEventListener('click',e=>{
  if(e.target.closest('#cancelVowel')){stopSpeech();cancelVowel();return}
@@ -9634,7 +9658,7 @@ $('setupForm').addEventListener('submit',e=>{
  const launch=()=>{
    appSingleSeat=solo?configured:null;
    if(!solo){conf=configured;save('ruletras:config',conf);}
-   if(fromMenu){appReadSetupOptions();appEnterGame();appIntroSetup=setupDraft;}
+   if(fromMenu){appEnterGame(appReadSetupOptions());primeMatchNarration();appIntroSetup=setupDraft;}
    $('setupDlg').close();
    if(programme)startProgramme(origin,plan);
    else if(special){seq=null;dailyRun=null;index=0;playQuickPractice(special,solo?setup(configured):null,0,null,practiceOrigin);}
@@ -9919,7 +9943,7 @@ const pruebaSeenKey='ruletras:explicaciones-de-prueba:1';
 const cronoOpening=new WeakSet(),cronoHandoffs=new WeakMap();
 let cronoJoinFrom=null,cronoLinkOpening=false;
 function cronoCanTalk(){
- return handsOn&&opts.tts&&appSession&&appView==='game'&&!appCurtain&&!document.hidden&&
+ return handsOn&&narrationOn()&&appSession&&appView==='game'&&!appCurtain&&!document.hidden&&
   !document.querySelector('dialog[open]');
 }
 function cronoCancelOpening(){
@@ -10013,7 +10037,7 @@ function cronoStartAfterHandoff(linked){
  const check=()=>{
    if(!active())return;
    const engine=window.speechSynthesis;
-   if(!opts.tts||beat.ended||engine?.speaking===false&&!engine.pending){start();return;}
+   if(!narrationOn()||beat.ended||engine?.speaking===false&&!engine.pending){start();return;}
    gameTimeout(check,1000);
  };
  gameTimeout(check,12000);
@@ -10062,14 +10086,14 @@ function pruebaRequest(l,isAI=false){
  // Keep individual flips readable. Long batches tighten the spacing rather
  // than spending several seconds of shared clock on the same input.
  const normalStep=normalRevealPace().gap+normalRevealPace().touch;
- S.pending={auto:true,cronoStep:aiDelayMs(Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1)))))};
+ S.pending={auto:true,contestantCaption:isAI?aiLetterLine(l):null,cronoStep:aiDelayMs(Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1)))))};
  S.hot=new Set(matches.map(c=>c.id));
  const hit=handsOn?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
  // In voice mode the mark, flip and ping already confirm the hit. Save
  // the spoken cue for the next action so it needn't wait on two lines.
  if(handsOn)say(hit);else narrate(hit);
  // nextAt is the actual reveal time, so a saved Crono can resume mid-animation.
- S.prueba.nextAt=gameNow()+aiDelayMs(140);
+ S.prueba.nextAt=gameNow()+aiDelayMs(handsOn&&!isAI?85:140);
  render();scheduleCronoReveal();return true;
 }
 function scheduleCronoReveal(){
@@ -10169,7 +10193,7 @@ function pruebaAI(){
  if(!pruebaIsMode())return false;
  clearGameTimer(aiTimer);aiTimer=0;
  const round=version, state=S.state, owner=S.turn;
- const voicedCrono=S.mode==='crono'&&opts.tts&&availableNarrationVoices().length>0;
+ const voicedCrono=S.mode==='crono'&&narrationOn()&&availableNarrationVoices().length>0;
  const aiDelay=(cb,delay)=>{aiTimer=gameTimeout(()=>{
    if(round!==version||S.state!==state||S.end)return;cb();
  },delay)};
@@ -10779,7 +10803,7 @@ function snapshotMatch(){
    used:[...S.used],seen:[...S.seen],hot:[...S.hot],removed:[...S.removed],helpUsed:S.helpUsed?[...S.helpUsed]:null};
  const finalDraft=S.state==='finalSolve'&&!who().ai?$('finalAnswer').value.slice(0,160):'';
  const follow=aiFollowup?.game===S?{owner:aiFollowup.owner,state:aiFollowup.state,key:aiFollowup.key}:null;
- return {version:1,index,rot,lastPicked,data,finalDraft,follow};
+ return {version:1,index,rot,lastPicked,data,finalDraft,follow,narration:appMatchNarration};
 }
 function programmeSnapshot(){
  if(!S||!savedStates.has(S.state)||gamePausedAt!==null)return false;
@@ -10804,7 +10828,8 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  if(!(practice?[1,3]:[3]).includes(a.players?.length)||!Number.isInteger(a.turn)||!a.players[a.turn]||
     !Array.isArray(a.used)||!Array.isArray(a.seen)||!Array.isArray(a.rows)||
     (practice&&!panelSave&&(!a.prueba||a.mode!=='crono'||!cronoReloadStates.has(a.state))))return false;
- unlock();version++;cancelGameFrame(motion);clearGameTimer(aiTimer);clearGameTimer(revealTimer);
+ if(appSession)appMatchNarration=typeof snap.narration==='boolean'?snap.narration:null;
+ unlock();primeMatchNarration();version++;cancelGameFrame(motion);clearGameTimer(aiTimer);clearGameTimer(revealTimer);
  clearGameTimer(settleTimer);clearGameTimer(envelopeTimer);clearGameTimer(tickTimer);stopSpeech();
  for(const x of ['setupDlg','solveDlg','gajoDlg'])if($(x).open)$(x).close();
  seq=practice?null:demo;index=practice?0:snap.index;rot=snap.rot;lastPicked=snap.lastPicked;pointerFlex=panelSave&&Number.isFinite(snap.pointerFlex)?snap.pointerFlex:0;drag=null;
@@ -12040,10 +12065,16 @@ function appSetup(programme,mode=null,special=null){
  $('setupHeading').focus();
 }
 function appReadSetupOptions(){
- opts.tts=$('appSetupVoice').checked;if(!$('appSetupManualRow').hidden)opts.manual=$('appSetupManual').checked;
- $('tts').checked=opts.tts;$('manual').checked=opts.manual;save('ruletras:options',opts);
+ if(!$('appSetupManualRow').hidden)opts.manual=$('appSetupManual').checked;
+ $('manual').checked=opts.manual;save('ruletras:options',opts);
+ return !!$('appSetupVoice').checked;
 }
-function appEnterGame(){
+function primeMatchNarration(){
+ if(!narrationOn())return;
+ try{const engine=window.speechSynthesis;engine?.getVoices?.();engine?.resume?.();}catch{}
+}
+function appEnterGame(narration=null){
+ appMatchNarration=typeof narration==='boolean'?narration:null;
  appIntroSetup=null;
  if(appView!=='setup'){appSetupSpecial=null;seriesSingle=null;appSingleSeat=null;}
  appSession=true;appCurtain=null;panelSessionId=appId();appGo('game',false);
@@ -12072,7 +12103,7 @@ function appShowIntro(){
 }
 function appReleaseIntro(){
  if(appCurtain!=='intro')return;
- appIntroSetup=null;appCurtain=null;$('appRoundIntro').close();lastSpoken='';
+ appIntroSetup=null;appCurtain=null;$('appRoundIntro').close();lastSpoken='';primeMatchNarration();
  if(S.starterOffer)narrate(starterOfferCue());else if(S.hostKey)speakHost($('hostLine').textContent);render();maybeAI();
  $('phase').setAttribute('tabindex','-1');$('phase').focus({preventScroll:true});
 }
@@ -12368,7 +12399,7 @@ function appLeave(preservePanel=false){
  if(playingDaily()&&!(S.end&&S.mode==='final'&&!prizeCeremony()))preserved=programmeSnapshot();
  for(const id of ['appRoundIntro','appPauseDlg','appConfirmDlg','gajoDlg','solveDlg','enigmaDlg','handsConsent'])if($(id).open)$(id).close();
  stopSpeech();version++;clearGameTimer(aiTimer);clearGameTimer(settleTimer);clearGameTimer(revealTimer);clearGameTimer(envelopeTimer);clearGameTimer(tickTimer);cancelGameFrame(motion);
- aiLine=null;drag=null;seq=null;dailyRun=null;appSingleSeat=null;appSession=false;appCurtain=null;turnClockSync();appGo('home');
+ aiLine=null;drag=null;seq=null;dailyRun=null;appSingleSeat=null;appSession=false;appMatchNarration=null;appCurtain=null;turnClockSync();appGo('home');
  return preserved;
 }
 function appConfirm(title,body,label,action){
