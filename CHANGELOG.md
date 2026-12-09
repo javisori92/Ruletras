@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.87 · 2026-12-09
+- «Resuelvo» seguido de la solución se valida directamente, sin interrumpir. Si el jugador dice solo «Resuelvo», el presentador le invita a decir la frase despacio y con calma. Con reloj, usa una indicación más corta y no interrumpe la escucha ni amplía el tiempo.
+
 ## 1.86 · 2026-12-09
 - En Modo voz la solución se valida directamente al terminar de dictarla. Ya no pide confirmar la transcripción ni seleccionar una corrección. La frase captada se muestra junto al veredicto y se aplican las reglas de la prueba.
 - El silencio y el reconocimiento sin texto utilizable tienen mensajes distintos. Ninguno consume un intento ni amplía los cronómetros de las pruebas.

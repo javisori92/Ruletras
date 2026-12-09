@@ -1745,8 +1745,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.86">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.86</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.87">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.87</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -5972,7 +5972,7 @@ function narrationText(words){
    .replace(/(Letras de oficio:\s*)((?:[A-ZÑ],\s*)*[A-ZÑ]\s+y\s+[A-ZÑ])(?=[.!?]|$)/gu,
    (_,intro,list)=>intro+list.replace(/[A-ZÑ]/g,l=>narrationLetters[l]));
 }
-function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,preview=false}={}){
+function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,preview=false,answerCue=false}={}){
  if((!opts.tts&&!preview)||!window.speechSynthesis?.speak||!words||typeof SpeechSynthesisUtterance==='undefined')return null;
  const voices=availableNarrationVoices();
  if(!voices.length)return null;
@@ -5981,7 +5981,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
  const engine=window.speechSynthesis;
  if(voiceBeat&&!voiceBeat.ended){voiceBeat.ended=true;releaseAudioDuck(voiceBeat);engine.cancel();}
  const now=gameNow();
- const beat={game:S,keepListening,ended:false,endAt:0,limit:now+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
+ const beat={game:S,keepListening,answerCue,ended:false,endAt:0,limit:now+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
  let currentUtterance;
  const play=i=>{
    const choice=voices[i],voice=new SpeechSynthesisUtterance(spoken);
@@ -8491,7 +8491,7 @@ function dispatchHandsAction(act){
 let handsOn=false,handsRec=null,handsTimer=0,handsStart=0,handsStartedAt=0,handsReadyAt=0,handsShortSessions=0,handsPending=null,handsContext=null;
 let handsConsentAccepted=false,handsPermission=null,handsNeedTap='',handsStream=null,handsMuted=false,handsEpoch=0,handsEpochAt=0,handsRetries=0;
 // An observed grant for the active match, not a stored browser permission.
-let handsWasListening=false;
+let handsWasListening=false,handsTalking=false;
 const handsPreviouslyAuthorized=()=>handsPermission?.state==='granted'||handsWasListening||!!handsLiveTrack();
 function handsRetryStart(){
  if(!handsOn||!handsPreviouslyAuthorized()||handsPermission?.state==='denied'||handsRetries>=3)return false;
@@ -8548,7 +8548,7 @@ function handsMayKeepStream(){
  return handsOn&&appSession&&appView==='game'&&opts.micEnabled&&handsPeople()&&!document.hidden&&handsPermission?.state!=='denied'&&!!handsLiveTrack();
 }
 function handsSuspend(keepStream=false){
- handsSetMuted(true);
+ handsTalking=false;handsSetMuted(true);
  if(!keepStream||!handsMayKeepStream())handsCloseStream();
  handsMeterSpeak(false);
  const current=handsRec;
@@ -8619,10 +8619,32 @@ function handsUpdateHint(){
  hint.hidden=!message;
 }
 function handsStartAnswer(){
- handsPending={...voiceContext(),until:gameNow()+25000};
- voiceMessage('Adelante, di la solución completa.');
+ const pending=handsPending={...voiceContext(),until:gameNow()+25000,received:false};
+ const timed=!!S.deadline;
+ const words=timed?'Dime la frase.':'Dime la frase despacio y con calma.';
+ say(words);
+ if(S.state==='finalSolve')$('finalSpeech').textContent=words;
  handsUpdateHint();
+ if(opts.tts&&handsOn){
+   const tryCue=()=>{
+     if(handsCurrentAnswer()!==pending||pending.received||!handsOn||!opts.tts)return;
+     // Leave room for a continuation in the same breath. Never interrupt a
+     // previous presenter line, or talk over the last seconds of a timed round.
+     const now=gameNow();
+     if(S.deadline&&S.deadline-now<=2500)return;
+     const speaking=voiceBeat?.game===S&&!voiceBeat.ended&&now<voiceBeat.limit;
+     if(handsTalking||speaking||!handsEligibility()){gameTimeout(tryCue,100);return;}
+     speakLine(words,'host',null,{keepListening:timed,answerCue:true});
+   };
+   gameTimeout(tryCue,240);
+ }
  return true;
+}
+function handsAnswerCueEcho(text){
+ const beat=voiceBeat,now=gameNow();
+ return !!(handsAwaitingAnswer()&&beat?.game===S&&beat.answerCue&&
+   (beat.ended?now<beat.endAt+400:now<beat.limit)&&
+   /^(?:DIME(?: LA(?: FRASE)?)?|LA FRASE)$/.test(answer(text)));
 }
 const dictationControl=(spoken,act)=>voiceCancelAnswer(answer(spoken))||
  /^(?:APAGA EL MICROFONO|MODO VOZ OFF|DESACTIVA EL MICROFONO)$/.test(answer(spoken))||
@@ -8641,7 +8663,7 @@ function handsNoAnswer(silence=false){
 const cronoPromptEcho=spoken=>/^(?:RESUELVE(?:S|N)?|RESUELVO|RESOLVER) O (?:PASA(?:S|N|R)?|PASO)$/.test(answer(spoken));
 function handsSoundPlaying(){
  const now=gameNow();
- return !!(opts.tts&&voiceBeat?.game===S&&!(voiceBeat.keepListening&&handsCronoDecision())&&((!voiceBeat.ended&&now<voiceBeat.limit)||(voiceBeat.ended&&now<voiceBeat.endAt+160)))||
+ return !!(opts.tts&&voiceBeat?.game===S&&!(voiceBeat.keepListening&&(handsCronoDecision()||voiceBeat.answerCue))&&((!voiceBeat.ended&&now<voiceBeat.limit)||(voiceBeat.ended&&now<voiceBeat.endAt+160)))||
    !!(audio&&melodyEnd&&audio.currentTime<melodyEnd+.18);
 }
 function handsEligibility(){
@@ -8816,7 +8838,8 @@ function handsBeginRecognition(){
  handsRec=rec;handsContext={...voiceContext(),curtain:appCurtain};handsStart=gameNow();handsStartedAt=0;
  rec.lang='es-ES';rec.continuous=true;rec.interimResults=false;rec.maxAlternatives=3;
  handsSetBadge('ready');
- let utterance=null,sound=null,sessionContext=null,lastResult=-1,dictation=null,dictationTimer=0,dictationSpeaking=false;
+ let utterance=null,sound=null,sessionContext=null,lastResult=-1,dictation=null,dictationTimer=0;
+ handsTalking=false;
  const heardWhilePaused={};
  const captureContext=()=>!handsMuted&&handsEligibility()?{...voiceContext(),curtain:appCurtain,epoch:handsEpoch}:null;
  const acceptedContext=ctx=>!!ctx&&ctx.game===S&&ctx.turn===S.turn&&ctx.state===S.state&&ctx.curtain===appCurtain&&ctx.epoch===handsEpoch;
@@ -8832,12 +8855,12 @@ function handsBeginRecognition(){
    if(rec!==handsRec)return;
    utterance=captureContext()??heardWhilePaused;voiceFinish=null;
    handsMeterSpeak(acceptedContext(utterance));
-   dictationSpeaking=acceptedContext(utterance);
+   handsTalking=acceptedContext(utterance);
  };
- rec.onsoundend=()=>{if(rec===handsRec){handsMeterSpeak(false);dictationSpeaking=false;}};
+ rec.onsoundend=()=>{if(rec===handsRec){handsMeterSpeak(false);handsTalking=false;}};
  rec.onspeechend=()=>{
    if(rec!==handsRec)return;
-   handsMeterSpeak(false);dictationSpeaking=false;
+   handsMeterSpeak(false);handsTalking=false;
    if(acceptedContext(utterance??sound)&&handsEligibility()){
      turnClockHeard();
      if(S.deadline&&S.state!=='cronoReveal')voiceFinish={context:voiceContext(),at:gameNow()};
@@ -8874,7 +8897,7 @@ function handsBeginRecognition(){
    const collectingPhrase=canDictate&&(collecting||first?.cmd==='solve');
    const spoken=readingAnswer||collectingPhrase?parts.map(part=>part[0]).join(' '):
      voiceBestLine(lines,!handsCurrentAnswer()&&!$('gajoDlg').open&&!$('enigmaDlg').open);
-   if(handsCronoDecision()&&cronoPromptEcho(spoken)){voiceFinish=null;return;}
+   if(handsAnswerCueEcho(spoken)||handsCronoDecision()&&cronoPromptEcho(spoken)){voiceFinish=null;return;}
    const letter=interpret(spoken);
    const dictationText=collectingPhrase&&!dictationControl(spoken,letter)?(letter?.cmd==='solve'&&!hasDraft?letter.phrase:spoken):'';
    // With no speech/sound-start event, only recover an explicit, legal order
@@ -8898,6 +8921,7 @@ function handsBeginRecognition(){
    if(answer(dictationText)){
      const now=gameNow(),timed=!!S.deadline;
      if(timed&&now>=S.deadline&&!deadline)return;
+     const pending=handsCurrentAnswer();if(pending)pending.received=true;
      // Keep the full top transcript, including a spoken correction, rather
      // than picking a candidate that happens to match the hidden answer.
      // A short quiet gap joins final fragments; a new turn drops them.
@@ -8910,7 +8934,7 @@ function handsBeginRecognition(){
      const submit=()=>{
        if(dictation!==draft)return;
        if(!acceptedContext(draft.context)||!handsEligibility()){dictation=null;return;}
-       const waitingForSpeechEnd=dictationSpeaking&&(timed?gameNow()-draft.started<950:gameNow()-draft.last<3200);
+       const waitingForSpeechEnd=handsTalking&&(timed?gameNow()-draft.started<950:gameNow()-draft.last<3200);
        if(waitingForSpeechEnd){dictationTimer=gameTimeout(submit,80);return;}
        dictation=null;
        const inTime=voiceGrace();
@@ -8935,7 +8959,7 @@ function handsBeginRecognition(){
  };
  rec.onnomatch=()=>{
    if(rec!==handsRec||!handsEligibility()||handsMuted||S.state==='cronoReveal'||dictation)return;
-   dictationSpeaking=false;
+   handsTalking=false;
    if(handsNoAnswer(false))return;
    if(!(handsCronoDecision()&&voiceBeat?.game===S&&voiceBeat.keepListening&&!voiceBeat.ended))appNotice('He detectado voz, pero no he entendido la frase. Puedes repetirla.');
  };
@@ -8960,7 +8984,7 @@ function handsBeginRecognition(){
  };
  rec.onend=()=>{
    if(rec!==handsRec)return;
-   handsRec=null;handsContext=null;dictationSpeaking=false;
+   handsRec=null;handsContext=null;handsTalking=false;
    if(!acceptedContext(dictation?.context))voiceFinish=null;
    handsSetBadge('wait');
    const fast=gameNow()-(handsStartedAt||handsStart)<850;
