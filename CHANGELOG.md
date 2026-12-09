@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.71 · 2026-12-09
+- Se quita Pausa del menú de gajos y sus elecciones. Pausa se conserva en el plató y en el selector independiente de panel «Tú eliges».
+
 ## 1.70 · 2026-12-09
 - Vuelve a la base estable 1.68. La prueba online 1.69 queda separada.
 - Se elimina el botón Micro y el dictado puntual. Modo voz centraliza el reconocimiento, mantiene oculta la botonera y muestra un micrófono reactivo en la parte inferior cuando no está visible la ruleta.

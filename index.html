@@ -1735,8 +1735,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.70">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.70</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.71">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.71</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6378,7 +6378,7 @@ function renderFinalLetters(){
 function render(){
   if(!S||gamePausedAt!==null)return;
  $('appPause').textContent=appSession&&!playingDaily()?'Pausa':'Menú';
- for(const id of ['appRoundIntro','solveDlg','gajoDlg','enigmaDlg','handsConsent'])if($('pause-'+id))$('pause-'+id).hidden=!panelPauseAvailable();
+ for(const id of ['appRoundIntro','solveDlg','enigmaDlg','handsConsent'])if($('pause-'+id))$('pause-'+id).hidden=!panelPauseAvailable();
 
  const ceremony=prizeCeremony(), reviewingCar=showCarWheel(), finalResults=finalResultsView();
  const recap=S.state==='finalIntro';
@@ -9777,9 +9777,11 @@ function gajoTargets(kind){
  return S.players.map((p,i)=>i).filter(i=>!S.variant?.solo&&i!==S.turn&&(kind==='give'||S.players[i].round>0||S.players[i].tokens.some(transferable)))
  .sort((a,b)=>{const x=S.players[a],y=S.players[b];const diff=y.round+90*y.tokens.length-x.round-90*x.tokens.length;return diff||a-b});
 }
-function gajoDialog(title,info,buttons,locked=false,inventory=false,help=false){
+function gajoDialog(title,info,buttons,locked=false,inventory=false,help=false,panelChooser=false){
  $('gajoTitle').textContent=title;$('gajoInfo').textContent=info;$('gajoOptions').innerHTML=buttons;
  $('gajoBack').hidden=locked;
+ const pause=$('pause-gajoDlg');
+ if(pause)pause.hidden=!panelChooser||!panelPauseAvailable();
  const dialog=$('gajoDlg');dialog.classList.toggle('gajo-inventory',inventory);dialog.classList.toggle('help-ceremony',help);
  if(!dialog.open)dialog.showModal();
  else dialog.querySelector('button:not([disabled]):not([hidden])')?.focus();
@@ -10851,8 +10853,7 @@ let alternativeChoices=null,alternativeContinuation=null;
 function renderPanelChoice(){
  const choices=alternativeChoices;
  $('appPause').textContent=panelPauseAvailable()?'Pausa':'Menú';
- if($('pause-gajoDlg'))$('pause-gajoDlg').hidden=!panelPauseAvailable();
- gajoDialog('Tú eliges',choices.length===1?'Queda un panel en este ciclo. Pulsa su pista para jugar.':'Elige la pista del panel que quieres jugar.',choices.map((p,i)=>'<button type="button" data-choice="'+i+'">'+esc(p.clue)+'</button>').join(''));
+ gajoDialog('Tú eliges',choices.length===1?'Queda un panel en este ciclo. Pulsa su pista para jugar.':'Elige la pista del panel que quieres jugar.',choices.map((p,i)=>'<button type="button" data-choice="'+i+'">'+esc(p.clue)+'</button>').join(''),false,false,false,true);
  hostQuote('choose','Elige la pista que quieres jugar.');
 }
 function chooseAlternative(i){
