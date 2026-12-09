@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.05 · 2026-12-09
+- Ruletras intenta mantener encendida la pantalla de móviles y tabletas mientras está visible. Libera el bloqueo al salir o pasar a segundo plano y lo solicita de nuevo al volver.
+
 ## 2.04 · 2026-12-09
 - Los gajos especiales sustituidos usan importes de su ruleta sin repetir el de ninguno de sus vecinos. Se conserva el importe habitual de esa posición cuando encaja y, si no, se favorecen los importes menos representados según esa fase.
 

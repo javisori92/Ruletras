@@ -1767,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.04">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.04</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.05">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.05</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -12655,10 +12655,53 @@ function installApp(){
  appGo('home',false);
 }
 
+// Keep the screen awake only while Ruletras is visible on mobile.
+function installScreenAwake(){
+ const nav=window.navigator;
+ if(typeof nav?.wakeLock?.request!=='function')return;
+ const ua=nav.userAgent??'';
+ const handheld=/iPhone|iPad|iPod|Android/i.test(ua)||nav.userAgentData?.platform==='Android'||
+   (nav.platform==='MacIntel'&&nav.maxTouchPoints>1);
+ if(!handheld)return;
+ let held=null,pending=false,suspended=false,generation=0,lastAttempt=-Infinity;
+ const visible=()=>!suspended&&document.visibilityState==='visible';
+ const release=async lock=>{try{if(lock&&!lock.released)await lock.release();}catch{}};
+ const stop=()=>{
+   generation++;
+   const lock=held;held=null;
+   void release(lock);
+ };
+ const start=async()=>{
+   if(!visible()||pending||(held&&!held.released))return;
+   const epoch=generation;
+   pending=true;lastAttempt=performance.now();
+   try{
+     const lock=await nav.wakeLock.request('screen');
+     if(epoch!==generation||!visible()){await release(lock);return;}
+     if(lock.released)return;
+     held=lock;
+     lock.addEventListener('release',()=>{if(held===lock)held=null;},{once:true});
+   }catch{/* Power saving and browser policy may deny the request. */}
+   finally{
+     pending=false;
+     if(epoch!==generation&&visible())void start();
+   }
+ };
+ document.addEventListener('visibilitychange',()=>{if(visible())void start();else stop();});
+ window.addEventListener('pagehide',()=>{suspended=true;stop();});
+ window.addEventListener('pageshow',()=>{suspended=false;void start();});
+ // Retry on a real interaction, without polling if the OS refuses the lock.
+ document.addEventListener('pointerup',event=>{
+   if(event.isTrusted&&performance.now()-lastAttempt>=2000)void start();
+ },{capture:true,passive:true});
+ void start();
+}
+
 installProgramme();
 game();
 installApp();
 resumeCronoReload();
+installScreenAwake();
 // Conserva el aspecto anterior si el navegador no deja usar Futura local.
 if(document.fonts?.load){
  document.fonts.load('700 16px "Ruletras Futura Local"','ABCDEFGHIJKLMNÑOPQRSTUVWXYZÁÉÍÓÚÜ')
