@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.19 · 2026-12-09
+- En móviles, Resolver mantiene visibles el tablero, la pista y el reloj. El panel se adapta y se centra en el hueco superior; el campo y los botones quedan sobre el teclado. No cambia la distribución de PC.
+
 ## 2.18 · 2026-12-09
 - Añadidos 50 paneles diurnos verificados de 19 fechas del 9 de octubre al 8 de noviembre, separados por tipo y con registro de fuentes. La cobertura de las emisiones completas sigue siendo parcial.
 - En la Gran Final se escribe el panel en un solo campo sin exigir comas; si el tablero lleva «y», se exige escribirla. Con la ayuda de escritura activa, el primer texto no vacío da, una sola vez, al menos 1 segundo por letra, sin reducir tiempo y sin cambiar el límite de voz.

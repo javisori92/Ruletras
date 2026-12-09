@@ -1811,6 +1811,65 @@ body[data-panel-pause="1"] #appPauseDlg>.app-actions{grid-template-columns:1fr}
 #appPauseError,#appPanelSaveError{color:#ffd39e}
 /* Answer screens keep only their own controls, including when inline. */
 body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{visibility:hidden}
+#finalBack{display:none}
+@media(max-width:860px){
+ body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))){
+   --solve-pad:clamp(8px,2.4vw,16px);
+   --solve-header:34px;
+   --solve-board-chrome:75px;
+   --solve-available:max(56px,calc(var(--solve-view-height,100dvh) - var(--solve-header) - var(--solve-dock-height,147px)));
+ }
+ body[data-app-view="game"][data-final-typing="1"]{--solve-board-chrome:88px}
+ body[data-app-view="game"]:not(:has(#appRoundProgress:not([hidden]))):is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))){--solve-header:4px}
+ body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) .shell{visibility:hidden}
+ body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) #appRoundProgress:not([hidden]){
+   position:fixed;z-index:5;inset:calc(var(--solve-view-top,0px) + 4px) var(--solve-pad) auto;
+   width:auto;min-height:0;height:27px;margin:0;padding:3px 8px;visibility:visible;
+ }
+ body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage{
+   position:fixed;z-index:4;inset:calc(var(--solve-view-top,0px) + var(--solve-header) + var(--solve-available) / 2) var(--solve-pad) auto;
+   transform:translateY(-50%);margin:0 auto;width:min(calc(100% - var(--solve-pad) * 2),650px);padding:4px 6px;visibility:visible;pointer-events:none;
+ }
+ body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .frame{
+   width:min(100%,max(90px,calc((var(--solve-available) - var(--solve-board-chrome)) * 2.45)));
+   margin-inline:auto;
+ }
+ body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .screen{width:100%;margin-inline:auto}
+ body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .clue{
+   margin-block:3px 0;padding:3px 6px;min-height:0;
+ }
+ body[data-app-view="game"] #solveDlg[open],body[data-app-view="game"] #enigmaDlg[open],
+ body[data-app-view="game"][data-final-typing="1"] #finalForm:not([hidden]){
+   position:fixed;inset:calc(var(--solve-view-top,0px) + var(--solve-view-height,100dvh)) 0 auto;
+   transform:translateY(-100%);
+   z-index:6;box-sizing:border-box;width:min(100%,650px);max-width:100%;
+   margin:0 auto;padding:7px var(--solve-pad,10px) calc(7px + var(--solve-accessory,0px));
+   height:max-content;max-height:min(65dvh,calc(var(--solve-view-height,100dvh) - 64px));
+   overflow:auto;overscroll-behavior:contain;border-radius:14px 14px 0 0;
+   background:#152449;border:1px solid #82b8e4;visibility:visible;
+ }
+ body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open]::backdrop{background:transparent;backdrop-filter:none}
+ body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] h2,
+ body[data-app-view="game"] #solveDlg:not([data-solve-kind="question"]) #solveHelp,
+ body[data-app-view="game"] #solveDlg:not([data-writing-budget="1"]) #writingHint{display:none}
+ body[data-app-view="game"][data-final-typing="1"] #finalForm:not([hidden]),
+ body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form{display:grid;grid-template-columns:1fr;gap:4px}
+ body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form .fields{display:grid;grid-template-columns:1fr;gap:3px;margin:0}
+ body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) :is(.helper,label,#solveHelp,#enigmaPrompt){margin:0;font-size:.81rem;line-height:1.2}
+ body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) :is(.helper,#solveHelp,#enigmaPrompt):empty{display:none}
+ body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) input{
+   min-height:42px;width:100%;margin:0;font-size:16px;scroll-margin-block:0;
+ }
+ body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions{
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;
+ }
+ body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button{
+   min-height:44px;width:100%;padding:4px 7px;line-height:1.13;
+ }
+ body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button[type="submit"]{grid-column:2;grid-row:1}
+ body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button[type="button"]{grid-column:1;grid-row:1}
+ body[data-app-view="game"][data-final-typing="1"] #finalBack{display:block}
+}
 .app-modal-pause{display:block;width:max-content;margin:0 0 8px auto;padding:.35em .8em;min-height:36px;font-size:.86rem}
 </style>
 </head>
@@ -1910,8 +1969,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.18">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.18</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.19">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.19</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1961,7 +2020,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <div id="handsMeter" aria-hidden="true" data-speaking="0"><span class="hands-meter-orb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="11.5" y="3" width="9" height="16" rx="4.5"/><path d="M7.5 14.5v1a8.5 8.5 0 0 0 17 0v-1M16 24v5m-4.5 0h9"/></svg></span><span id="handsMeterLabel">Modo voz</span><span id="handsMeterHint" hidden></span></div>
 <section class="deck" id="gameControls"><div id="mobileResult"></div><p class="status" id="status" hidden></p><div class="actions">
 <button class="primary" id="spin">Girar</button><button id="buy">Vocal · 50 €</button><button id="solve">Resolver</button><button id="reveal" type="button" hidden>Destapar todas</button><button id="accept">Aceptar Exprés</button><button id="reject">Seguir normal</button><button id="next" type="button" class="primary">Siguiente ronda</button><button id="postRecords" type="button" hidden>Récords</button><button id="postPanels" type="button" hidden>Volver a Paneles</button><button id="postHome" type="button" hidden>Menú principal</button>
-</div><div class="keys" id="keys" aria-label="Teclado de letras"></div><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe el panel tal como aparece"><div class="actions"><button type="submit" class="primary">Confirmar solución</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
+</div><div class="keys" id="keys" aria-label="Teclado de letras"></div><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe el panel tal como aparece"><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" id="finalBack">Volver</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
 </div><aside class="right"><div class="app-round-progress" id="appRoundProgress" hidden aria-label="Progreso del programa"><small id="appRoundStep"></small><strong id="appRoundName"></strong></div><div class="quicktools"><label for="scenario">Ir a una prueba</label><select id="scenario"><option value="">Elegir panel</option><option value="normal">Panel normal</option><option value="oculta">Letra Oculta</option><option value="expres">Exprés · entrada directa</option><option value="bote">Bote · entrada directa</option><option value="final">Gran Final</option><optgroup label="Probar Ayuda Final"><option value="final-c">Gran Final · Consonante extra</option><option value="final-v">Gran Final · Vocal extra</option><option value="final-cv">Gran Final · Ambas ayudas</option></optgroup></select></div>
 <section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><div id="handsWheelDock" hidden></div><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button><button id="aiSpeedToggle" hidden type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
 </aside></main>
@@ -8211,7 +8270,8 @@ function allowWriting(input){
  S.writeWindow={original,scope:S.writeScope,turn:S.turn,inline};
  S.deadline=Math.max(original,now+offered*1000);
  const info='Tiempo de escritura: '+Math.ceil((S.deadline-now)/1000)+' s. No se reinicia al corregir.';
- if(inline)$('finalSpeech').textContent=info;else $('writingHint').textContent=info;
+ if(inline)$('finalSpeech').textContent=info;
+ else{$('writingHint').textContent=info;$('solveDlg').dataset.writingBudget='1';}
  timeDisplay();
  if(inline)programmeSnapshot();
 }
@@ -8296,6 +8356,8 @@ function startClock(seconds,final=false){
 function openSolve(){
  if(!canSolve()||who().ai)return;
  if(S.state==='finalSolve'){$('finalAnswer').focus();return;}
+ if(!$('solveDlg').open)delete $('solveDlg').dataset.writingBudget;
+ $('solveDlg').dataset.solveKind=S.state;
  $('solveHelp').textContent=S.state==='question'?S.custom.question:S.mode==='final'?'Introduce todos los elementos. Puedes ponerlos en cualquier orden.':'Escribe la frase. No se envía hasta que la confirmes.';
  $('answers').innerHTML=Array.from({length:S.parts?.length??1},(_,i)=>'<label for="answer'+i+'">'+(S.parts?'Elemento '+(i+1):'Solución')+'</label><input id="answer'+i+'" type="text" autocomplete="off" enterkeyhint="done" maxlength="100">').join('');
  $('solveError').textContent='';$('writingHint').textContent=S.deadline&&opts.writtenHelp?'Al empezar a escribir, tendrás al menos 1 segundo por letra.':'';if(!$('solveDlg').open){const dlg=$('solveDlg');if(dlg.classList.contains('landscape-inline'))dlg.show();else dlg.showModal();}$('answer0').focus();turnClockSync();
@@ -10190,6 +10252,63 @@ $('solveDlg').addEventListener('close',()=>{
  turnClockSync();
 });
 const visual=window.visualViewport;
+const solveIOS=/iPhone|iPad|iPod/.test(window.navigator?.userAgent??'');
+let solveRestHeight=0,solveDockFrame=0,solveBlurFrame=0;
+function solveViewportMetrics(inner,height,offset,rest,ios){
+ const loss=Math.max(0,Math.max(inner,rest)-height);
+ return {top:Math.max(0,offset),height,bottom:Math.max(0,inner-height-offset),accessory:loss>90?(ios?43:6):0};
+}
+function syncSolveViewport(){
+ if(!mobile.matches||appView!=='game')return;
+ const root=document.documentElement;
+ const d=$('solveDlg').open?$('solveDlg'):$('enigmaDlg').open?$('enigmaDlg'):
+   document.body.dataset.finalTyping==='1'&&!$('finalForm').hidden?$('finalForm'):null;
+ if(!d)return;
+ const m=solveViewportMetrics(window.innerHeight,visual?.height??window.innerHeight,visual?.offsetTop??0,solveRestHeight,solveIOS);
+ for(const [suffix,x] of Object.entries(m)){
+   const key=suffix==='accessory'?'--solve-accessory':'--solve-view-'+suffix;
+   const val=Math.round(x)+'px';
+   if(root.style.getPropertyValue(key)!==val)root.style.setProperty(key,val);
+ }
+ const height=Math.round(d.getBoundingClientRect().height)+'px';
+ if(root.style.getPropertyValue('--solve-dock-height')!==height)root.style.setProperty('--solve-dock-height',height);
+}
+function queueSolveViewport(){
+ cancelAnimationFrame(solveDockFrame);
+ solveDockFrame=requestAnimationFrame(syncSolveViewport);
+}
+function startSolveViewport(){
+ if(!mobile.matches)return;
+ solveRestHeight=Math.max(window.innerHeight,visual?.height??0);
+ syncSolveViewport();queueSolveViewport();
+}
+for(const id of ['solveDlg','enigmaDlg','finalForm']){
+ const el=$(id);
+ if(typeof ResizeObserver==='function')new ResizeObserver(queueSolveViewport).observe(el);
+ el.addEventListener('focusin',()=>{if(id!=='finalForm')startSolveViewport();});
+}
+$('finalAnswer').addEventListener('focus',()=>{
+ if(!mobile.matches)return;
+ cancelAnimationFrame(solveBlurFrame);
+ document.body.dataset.finalTyping='1';startSolveViewport();
+});
+$('finalAnswer').addEventListener('blur',()=>{
+ // Keep the dock in place while a button tap moves focus out of the input.
+ cancelAnimationFrame(solveBlurFrame);
+ solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement))delete document.body.dataset.finalTyping;});
+});
+$('finalForm').addEventListener('focusout',e=>{
+ if(e.relatedTarget&&$('finalForm').contains(e.relatedTarget))return;
+ cancelAnimationFrame(solveBlurFrame);
+ solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement))delete document.body.dataset.finalTyping;});
+});
+$('finalBack').onclick=()=>{
+ $('finalAnswer').blur();$('finalBack').blur();delete document.body.dataset.finalTyping;
+};
+window.addEventListener('resize',queueSolveViewport);
+visual?.addEventListener('resize',queueSolveViewport);
+visual?.addEventListener('scroll',queueSolveViewport);
+
 const editorPhone=matchMedia('(max-width:860px), (pointer:coarse) and (max-width:1050px)');
 function editorPullAtTop(dx,dy,stepY,scrollTops){
  return stepY>0&&dy>Math.max(3,Math.abs(dx))&&scrollTops.every(top=>top<=1);
