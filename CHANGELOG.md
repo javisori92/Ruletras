@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.06 · 2026-12-09
+- En Panel con crono en PC, el plató se centra en la ventana, con el panel algo más pequeño y los atriles más grandes. No cambia la vista táctil ni el resto de rondas.
+
 ## 2.05 · 2026-12-09
 - Ruletras intenta mantener encendida la pantalla de móviles y tabletas mientras está visible. Libera el bloqueo al salir o pasar a segundo plano y lo solicita de nuevo al volver.
 
