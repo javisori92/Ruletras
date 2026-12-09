@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.84 · 2026-12-09
+- Juego rápido limita a dos copias nuevas de cada gajo por atril. Si un atril ya tiene dos, la ruleta pone dinero en ese hueco durante el panel. El gajo puede volver al preparar el siguiente si ya no hay dos en ningún atril. Los excesos de un traspaso se conservan en su atril original.
+- Si un jugador puede usar Empiezo yo para cambiar quién abre el siguiente panel de ruleta, el presentador se lo pregunta antes de la primera tirada. «Sí» o «vale» lo gasta y le cede la salida; «no» conserva el gajo y el orden previsto. También funciona con botones. Programa Completo no cambia.
+
 ## 1.83 · 2026-12-09
 - Ajustes permite elegir 15, 20, 25 o 30 segundos por decisión y por consonante. El mismo reloj se aplica a las rondas normales con ruleta en Paneles, incluso en las rondas de una serie, sin cambiar Exprés, Gran Final ni las pruebas con su propio crono.
 
