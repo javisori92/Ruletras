@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.03 · 2026-12-09
+- En Juego rápido, al practicar sin rivales se sustituyen Empiezo yo, Se lo doy y Me lo quedo por gajos de dinero. Los tres se mantienen en partidas con rivales.
+
 ## 2.02 · 2026-12-09
 - Siete paneles verificados del episodio diurno 4839: Velocidad Musical, dos de ruleta normal (uno con Gran Premio), Crono, Exprés, Bote y Gran Final. Letra Oculta ya estaba incluida. La revisión aún tiene una ronda pendiente de confirmar.
 
