@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.90 · 2026-12-09
+- Tras acertar un panel, la felicitación se elige al azar sin repetir la anterior y los marcadores se quedan en los atriles. En Juego rápido, «¿Quieres jugar otro panel?» aparece en la segunda línea y mantiene las respuestas por voz y los botones. Programa Completo y las series no cambian de recorrido.
+
 ## 1.89 · 2026-12-09
 - «Se lo doy» y «Me lo quedo» abren el selector sin destacar a ningún rival. Un solo toque en el destinatario aplica el traspaso; se conserva el control por teclado y voz.
 

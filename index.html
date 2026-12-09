@@ -775,7 +775,7 @@ body[data-dock-state="finalIntro"] .wheeldeck{visibility:hidden}
 }
 
 /* El presentador y los avisos comparten un solo mensaje, sin subtítulo paralelo. */
-#hostLine:not([hidden]){display:block;color:#fff}
+#hostLine:not([hidden]){display:block;color:#fff;white-space:pre-line}
 /* Solo durante la localización del coche se ve la rueda de premios completa. */
 #prizeLegend[hidden],.prize-marker[hidden]{display:none}
 .prize-marker{position:absolute;z-index:4;left:var(--marker-x);top:var(--marker-y);width:var(--marker-w,33px);height:auto;
@@ -1750,8 +1750,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.89">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.89</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.90">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.90</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -11929,7 +11929,17 @@ function appRoundOutcome(){
 }
 // Keep round results on the board; only the full programme writes records.
 const announcedResults=new WeakMap(),roundResultsFlow=new WeakMap();
-const roundReplayQuestion='¿Jugamos otro panel?';
+const roundReplayQuestion='¿Quieres jugar otro panel?';
+const solvedRoundLines=Object.freeze(['Muy bien, panel correcto.', 'Panel correcto, enhorabuena.', 'Eso es, lo has acertado.', '¡Exacto! Panel resuelto.', '¡Bien hecho! Esa es la solución.', '¡Correcto! Enhorabuena.']);
+const solvedRoundPraises=new WeakMap();
+let previousRoundPraise='';
+function solvedRoundPraise(round){
+ if(solvedRoundPraises.has(round))return solvedRoundPraises.get(round);
+ const options=solvedRoundLines.filter(line=>line!==previousRoundPraise);
+ previousRoundPraise=options[Math.floor(Math.random()*options.length)];
+ solvedRoundPraises.set(round,previousRoundPraise);
+ return previousRoundPraise;
+}
 const roundReplayReply=t=>voiceAnswerYes(t)||/^(?:SI SIGAMOS|SI QUIERO SEGUIR(?: JUGANDO)?|QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'yes':
  voiceAnswerNo(t)||/^(?:NO QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'no':null;
 const resultVisual=text=>text.replace(/(\d(?:[.,]\d+)*)\s*(?:euros\b|€)/gi,'$1\u00a0€');
@@ -11958,18 +11968,18 @@ function resultScorePages(summary,title,totals,cap){
  flush();
  return [summary,...pages];
 }
-function renderRoundReplay(title,totals){
+function renderRoundReplay(title,totals,praise=''){
  const round=S;
  let flow=roundResultsFlow.get(round);
  if(!flow){
    const cap=mobile.matches?82:115;
-   const pages=resultScorePages(resultVisual(S.message??''),title,totals,cap);
+   const pages=praise?[praise]:resultScorePages(resultVisual(S.message??''),title,totals,cap);
    flow={pages,i:0,waiting:false,asked:false};
    roundResultsFlow.set(round,flow);
  }
  const done=flow.i>=flow.pages.length;
  const words=done?roundReplayQuestion:flow.pages[flow.i];
- setStatus(round.message,'',words);
+ setStatus(round.message,'',praise?praise+'\n'+roundReplayQuestion:words);
  if(!roundResultsVisible()||flow.waiting||flow.asked)return;
  if(done){
    flow.asked=true;
@@ -11986,7 +11996,10 @@ function renderRoundReplay(title,totals){
  const later=ms=>{if(!scheduled){scheduled=true;gameTimeout(advance,ms);}};
  const spoken=speakHost(resultSpoken(words),{mustFinish:true,onComplete:()=>later(300),
    onFailure:()=>later(Math.min(2450,readingMs(words)))});
- if(!spoken)later(Math.min(3000,readingMs(words)));
+ if(!spoken){
+   if(praise){flow.waiting=false;flow.asked=true;handsUpdateHint();}
+   else later(Math.min(3000,readingMs(words)));
+ }
 }
 function appRenderEnd(){
  if(!appSession||appView!=='game')return false;
@@ -11995,10 +12008,13 @@ function appRenderEnd(){
  const totals=x.order.map(p=>p.name+', '+groupScore(p.score)+'\u00a0€');
  const title=x.programme?'Totales del programa':x.series?'Totales de la serie':'Marcadores';
  const exhausted=x.panelPractice&&!x.canReplay;
+ const praise=x.won&&!x.final?solvedRoundPraise(S):'';
  if(roundReplayAvailable(x)){
-   renderRoundReplay(title,totals);
+   renderRoundReplay(title,totals,praise);
  }else{
-   const line=setStatus(S.message,title+': '+totals.join('; ')+'.'+(exhausted?' No queda otro panel con estos filtros en este ciclo.':''),null,resultVisual);
+   // In a programme or series the next-round button still drives the same flow.
+   const line=praise?setStatus(S.message,'',praise):
+     setStatus(S.message,title+': '+totals.join('; ')+'.'+(exhausted?' No queda otro panel con estos filtros en este ciclo.':''),null,resultVisual);
    if(roundResultsVisible()&&announcedResults.get(S)!==line){
      announcedResults.set(S,line);
      speakHost(resultSpoken(line),{mustFinish:true});
