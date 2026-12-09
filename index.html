@@ -1767,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.93">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.93</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.94">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.94</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6448,7 +6448,7 @@ function render(){
 
  const ceremony=prizeCeremony(), reviewingCar=showCarWheel(), finalResults=finalResultsView();
  const recap=S.state==='finalIntro';
- const spoken=visibleAI();
+ const spoken=visibleAI(), contestantCaption=spoken?captionWithoutPeriod(spoken.text):'';
  const aiDriving=aiHasTurn();
  document.body.dataset.aiDriving=aiDriving?'1':'0';
  document.body.dataset.prizeShow=ceremony?(reviewingCar?'wheel':'card'):'';
@@ -6508,7 +6508,7 @@ function render(){
   if(finalTalk){
    finalTalk.hidden=!(S.mode==='final'&&spoken);
    const text=finalTalk.querySelector('span');
-   if(text)text.textContent=spoken?S.players[spoken.owner].name+': «'+spoken.text+'»':'';
+   if(text)text.textContent=spoken?S.players[spoken.owner].name+': «'+contestantCaption+'»':'';
   }
   const hasRivals=!programmeTotals&&S.mode!=='final'&&S.players.some(p=>p.ai);
   const showTotals=!finalResults&&!programmeTotals&&!!(seq||S.variant?.quickKey||S.variant?.panelPractice||S.variant?.plan||(S.variant?.series&&S.variant.entries.length>1));
@@ -6536,10 +6536,10 @@ function render(){
      '<path class="shine" d="M6 4.2H114L111 9H9Z"/>'+
      '<text x="60" y="23.4" dominant-baseline="middle" text-anchor="middle" class="score">'+esc(displayText)+'€</text></svg>'+
      '<span class="seatmeta'+(!showTotals&&!programmeTotals&&!seq&&!(finalResults&&p.awards?.length)?' plain':'')+'">'+esc(meta)+'</span>'+
-     (hasRivals?'<div class="ai-talk-slot">'+(spoken?.owner===i?'<span class="ai-bubble" title="'+esc(spoken.text)+'"><span>«'+esc(spoken.text)+'»</span></span>':'')+'</div>':'')+'</div>';
+     (hasRivals?'<div class="ai-talk-slot">'+(spoken?.owner===i?'<span class="ai-bubble" title="'+esc(contestantCaption)+'"><span>«'+esc(contestantCaption)+'»</span></span>':'')+'</div>':'')+'</div>';
   }).join('');
   const captions=$('aiCaptions');
-  if(captions)captions.textContent=spoken?S.players[spoken.owner].name+': '+spoken.text:'';
+  if(captions)captions.textContent=spoken?S.players[spoken.owner].name+': '+contestantCaption:'';
   const ai=who().ai;const interactive=!ai&&!S.end;
   $('spin').hidden=S.mode==='final'&&S.state!=='envelope'&&S.state!=='spinning';
   $('spin').textContent=S.state==='envelope'?'Girar rueda de premios':'Girar';
@@ -7361,7 +7361,7 @@ function requestLetter(l,isAI=false){
  const msg=[hostLetterHit(l,n),award].filter(Boolean).join(' ');
  const extra=(hidden?' ¡Letra Oculta! Supercomodín provisional.':'')+(earned?' '+tokenDesign[earned.type].name+' conseguido.':S.claim?' Puedes resolver por el Bote; otro giro o comprar una vocal hace que renuncies.':'');
  S.earned=earned;
- S.pending={resume,msg:msg+extra,award,auto:isAI||handsOn,hitAnnounced:isAI||handsOn||S.inside||opts.manual};
+ S.pending={resume,msg:msg+extra,award,lastConsonant:!wasVowel&&!consonantsLeft(),auto:isAI||handsOn,hitAnnounced:isAI||handsOn||S.inside||opts.manual};
  if(isAI||handsOn||S.inside){
    S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;
    if(S.inside&&award){say(msg);speakHost(award);}
@@ -7375,15 +7375,36 @@ function requestLetter(l,isAI=false){
  ping(395,.11);
  return true;
 }
+function allConsonantsCue(){
+ const vowelLeft=cells().some(c=>isLetter(c.ch)&&vowels.includes(c.key)&&!S.seen.has(c.id));
+ return 'Todas las consonantes han sido descubiertas. '+
+   (canBuy()&&vowelLeft?(S.claim?'Compra vocal o resuelve por el Bote.':'Compra vocal o resuelve.'):
+     S.claim?'Resuelve el panel por el Bote.':'Resuelve el panel.');
+}
+function announceLastConsonant(hit,hitAnnounced){
+ const round=S,seat=S.turn,cue=allConsonantsCue(),prior=voiceBeat;
+ say(cue);
+ const next=()=>{
+   if(S!==round||S.turn!==seat||S.state!=='action'||S.end||S.message!==cue)return;
+   speakHost(hitAnnounced?cue:hit+' '+cue);
+   maybeAI();
+ };
+ const waiting=opts.tts&&hitAnnounced&&prior?.game===round&&!prior.ended;
+ if(waiting)queueConversation(()=>{},next,0,{beat:prior,gap:200});
+ else next();
+}
 function settleReveal(){
  if(!S.pending)return;
- const {resume,msg,hitAnnounced,award}=S.pending;S.pending=null;S.hot.clear();S.state=resume;
+ const {resume,msg,hitAnnounced,award,lastConsonant}=S.pending;S.pending=null;S.hot.clear();S.state=resume;
  if(S.earned){
    if(Number.isInteger(S.earned.i))S.removed.add(S.earned.i);
    if(playingDaily())dailyRun.taken.add(S.earned.type);
    if(quickCanReceive(who(),S.earned.type)){who().tokens.push(S.earned.type);markQuickFull(who());}S.earned=null;
  }
  if(resume==='action'&&handsOn&&!who().ai)S.wheelOpen=false;
+ if(resume==='action'&&lastConsonant){
+   announceLastConsonant(msg,hitAnnounced);render();return;
+ }
  if(resume==='action'&&!S.claim){
    const buying=canBuy(),spinning=canSpin(),solving=canSolve(),gajos=who().tokens.some(tokenAvailable);
    const options=Number(buying)+Number(spinning)+Number(solving)+Number(gajos);
@@ -8305,6 +8326,11 @@ function readingMs(text){
 }
 function readingLeft(){
  return statusReading&&statusReading.game===S?Math.max(0,Math.ceil(statusReading.until-gameNow())):0;
+}
+// Strip the final full stop in captions, not the punctuation read by the voice.
+function captionWithoutPeriod(text){
+ const line=text.trimEnd();
+ return line.endsWith('.')&&!line.endsWith('..')?line.slice(0,-1):line;
 }
 function visibleAI(){
  return S&&aiLine&&aiLine.game===S&&aiLine.owner===S.turn&&aiLine.state===S.state&&!S.end?aiLine:null;
@@ -9375,7 +9401,7 @@ $('leaveWheel').onclick=()=>{
 $('buy').onclick=()=>buyVowel();$('solve').onclick=()=>{stopSpeech();openSolve()};
 $('reveal').onclick=()=>{S.hot.forEach(i=>S.seen.add(i));settleReveal()};
 $('accept').onclick=()=>{if(S.state==='offer'&&!who().ai)startClock(45)};
-$('reject').onclick=()=>{if(S.state==='offer'&&!who().ai){S.state='action';say('Sigues con el turno normal.');render()}};
+$('reject').onclick=()=>{if(S.state==='offer'&&!who().ai){S.state='action';if(!consonantsLeft())narrate(allConsonantsCue());else say('Sigues con el turno normal.');render()}};
 $('next').onclick=()=>{if(S.end&&S.mode==='final'&&playingDaily()&&!prizeCeremony())openSetup(true);else next();};
 $('postPanels').onclick=()=>openSetup(false);
 $('solveForm').addEventListener('submit',e=>{e.preventDefault();const inputs=[...$('answers').querySelectorAll('input')];const entry=inputs.map(x=>x.value.trim());if(entry.some(x=>!x)){$('solveError').textContent='Completa todos los campos antes de confirmar.';return}evaluateSolve(entry);});

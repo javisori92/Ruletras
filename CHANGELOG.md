@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.94 · 2026-12-09
+- Al destaparse la última consonante de un panel de ruleta, el presentador anuncia las opciones: «Todas las consonantes han sido descubiertas. Compra vocal o resuelve.» Si la compra no es posible, solo pide resolver.
+- Los bocadillos de la IA no muestran el punto final; la locución y los signos de interrogación, exclamación y puntos suspensivos se conservan.
+
 ## 1.93 · 2026-12-09
 - El indicador de Modo voz vuelve a medir localmente la intensidad del micrófono. Al activarlo con un toque, Safari puede abrir esa entrada aunque no comunique un permiso previo; en cambios de turno no se vuelven a solicitar permisos. El tamaño, halo y color reaccionan al nivel real en lugar de simular un nivel a partir del reconocimiento.
 
