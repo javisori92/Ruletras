@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.97 · 2026-12-09
+- En Juego rápido, «Empiezo yo» y «Todas las vocales» tienen una sola copia entre todos los jugadores. Mientras estén en cualquier atril se reemplazan por dinero en la ruleta; gastarlos permite que vuelvan a aparecer. Las transferencias no crean copias y Programa Completo no cambia.
+
 ## 1.96 · 2026-12-09
 - El presentador distingue entre quedarse sin consonantes y tener el panel de ruleta totalmente descubierto. Cuando está completo, anuncia «Resolvemos el panel» y activa la respuesta en Modo voz sin orden previa.
 - Al juzgar una respuesta por voz desaparece la transcripción secundaria: solo el presentador comunica el veredicto. Los avisos de silencio o reconocimiento incompleto se mantienen.

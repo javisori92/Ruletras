@@ -1767,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.96">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.96</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.97">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.97</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6683,13 +6683,18 @@ function quickGajoRules(){
  return !!(S&&appSession&&!playingDaily()&&!S.tokenTrial&&!S.tie&&['normal','oculta','expres','bote'].includes(S.mode));
 }
 const gajoCopies=(p,k)=>p.tokens.filter(x=>x===k).length;
-const quickCanReceive=(p,k)=>!quickGajoRules()||gajoCopies(p,k)<2;
+// These two prizes have one shared copy, not two copies per player.
+const quickUniqueGajos=new Set(['starter','allVowels']);
+const quickBlocksFace=k=>quickGajoRules()&&(quickUniqueGajos.has(k)?
+ S.players.some(p=>p.tokens.includes(k)):S.quickWheelBlocked?.includes(k));
+const quickCanReceive=(p,k,{transfer=false}={})=>!quickGajoRules()||(quickUniqueGajos.has(k)?
+ (transfer?!p.tokens.includes(k):!quickBlocksFace(k)):gajoCopies(p,k)<2);
 function markQuickFull(p){
  if(!quickGajoRules())return;
  // Freeze suppressed faces until the next panel: spending a gajo during the
  // panel should never change the section a wheel is already pointing at.
  const blocked=S.quickWheelBlocked??=[];
- for(const k of new Set(p.tokens))if(gajoCopies(p,k)>=2&&!blocked.includes(k))blocked.push(k);
+ for(const k of new Set(p.tokens))if(!quickUniqueGajos.has(k)&&gajoCopies(p,k)>=2&&!blocked.includes(k))blocked.push(k);
 }
 function wheelCashFace(mount,i){
  const base=wheelFaces[mount]?.find(([n])=>n===i+1)?.[1]??raw[i];
@@ -6700,7 +6705,7 @@ function mainWheelWedges(mount,{displayOnly=false}={}){
   for(const [n,face] of wheelFaces[mount]??[])w[n-1]=face;
   for(const [n,k] of dailyWheel[mount]??[]){
    if(k==='help'&&!displayOnly&&!hasFinalAhead())continue;
-   if(!displayOnly&&quickGajoRules()&&S.quickWheelBlocked?.includes(k)){
+   if(!displayOnly&&quickBlocksFace(k)){
      w[n-1]=wheelCashFace(mount,n-1);continue;
    }
    if(displayOnly||!S.removed.has(n-1)&&!(playingDaily()&&dailyRun.taken.has(k))){
@@ -7235,7 +7240,7 @@ function runSavedSpin(){
  else mainWheelMotion(start,direction,plan.initial,finish,elapsed);
 }
 function land({label,type,i}){
- if(quickGajoRules()&&liftingTokens.has(type)&&(!quickCanReceive(who(),type)||S.quickWheelBlocked?.includes(type))){
+ if(quickGajoRules()&&liftingTokens.has(type)&&(!quickCanReceive(who(),type)||quickBlocksFace(type))){
    [label,,type]=wheelCashFace(S.mount??(S.mode==='normal'?'initial':S.mode),i);
  }
  S.landOutcome=null;lastPicked=label;S.wheelOpen=false;
@@ -10305,13 +10310,13 @@ function transferGajos(kind,i,j,isAI=false){
  let surplus=0;
  from.tokens=from.tokens.filter(k=>{
    if(!transferable(k))return true;
-   if(!quickCanReceive(to,k)){surplus++;return true;}
+   if(!quickCanReceive(to,k,{transfer:true})){surplus++;return true;}
    to.tokens.push(k);return false;
  });
  markQuickFull(to);
  const msg=give?actor.name+' entrega '+fmt(amount)+' € y sus gajos a '+peer.name+'.':
    actor.name+' se queda con el saldo y los gajos de '+peer.name+'.';
- const note=surplus?' '+(surplus===1?'Un gajo no cambia de atril':'Hay '+surplus+' gajos que no cambian de atril')+': se permiten hasta dos iguales.':'';
+ const note=surplus?' '+(surplus===1?'Un gajo no cambia de atril':'Hay '+surplus+' gajos que no cambian de atril')+': el jugador ya tiene el máximo permitido.':'';
  if($('gajoDlg').open)$('gajoDlg').close();
  if(give){S.state='action';say(msg+note+' Conserva el turno.');render();maybeAI();return true;}
  S.state='action';S.stealToken=null;S.wheelOpen=false;say(msg+note);render();maybeAI();return true;
@@ -10749,7 +10754,7 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  S={...a,turnBudget:turnClockRestored(a.turnBudget,a.turn),deadline:at(a.deadline),writeWindow:a.writeWindow?{...a.writeWindow,original:now+a.writeWindow.original}:null,
    used:new Set(a.used),seen:new Set(a.seen),hot:new Set(a.hot),removed:new Set(a.removed),helpUsed:a.helpUsed?new Set(a.helpUsed):null};
  if(quickGajoRules()){
-   S.quickWheelBlocked=Array.isArray(S.quickWheelBlocked)?unique(S.quickWheelBlocked.filter(k=>Object.hasOwn(tokenDesign,k))):[];
+   S.quickWheelBlocked=Array.isArray(S.quickWheelBlocked)?unique(S.quickWheelBlocked.filter(k=>Object.hasOwn(tokenDesign,k)&&!quickUniqueGajos.has(k))):[];
    if(!Array.isArray(a.quickWheelBlocked))for(const p of S.players)markQuickFull(p);
  }
  // v1.84 saved the quick-play offer under a separate name. Older daily
