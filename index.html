@@ -1817,7 +1817,16 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
    --solve-pad:clamp(8px,2.4vw,16px);
    --solve-header:34px;
    --solve-board-chrome:75px;
-   --solve-available:max(56px,calc(var(--solve-view-height,100dvh) - var(--solve-header) - var(--solve-dock-height,147px)));
+   --solve-gap:clamp(10px,2.7vw,18px);
+   --solve-space:calc(var(--solve-view-height,100dvh) - var(--solve-header));
+   --solve-lift:var(--solve-accessory,0px);
+   --solve-middle:calc(var(--solve-header) + var(--solve-available) / 2);
+   --solve-available:max(56px,calc(var(--solve-view-height,100dvh) - var(--solve-header) - var(--solve-dock-height,147px) - var(--solve-lift) - var(--solve-gap)));
+ }
+ body[data-app-view="game"][data-solve-keyboard="0"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))){
+   --solve-lift:max(10px,calc((var(--solve-space) - var(--solve-stage-height,210px) - var(--solve-dock-height,147px) - var(--solve-gap)) / 2));
+   --solve-available:max(56px,calc(var(--solve-space) - var(--solve-dock-height,147px) - var(--solve-gap) - 10px));
+   --solve-middle:calc(var(--solve-view-height,100dvh) - var(--solve-lift) - var(--solve-dock-height,147px) - var(--solve-gap) - var(--solve-stage-height,210px) / 2);
  }
  body[data-app-view="game"][data-final-typing="1"]{--solve-board-chrome:88px}
  body[data-app-view="game"]:not(:has(#appRoundProgress:not([hidden]))):is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))){--solve-header:4px}
@@ -1827,7 +1836,7 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
    width:auto;min-height:0;height:27px;margin:0;padding:3px 8px;visibility:visible;
  }
  body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage{
-   position:fixed;z-index:4;inset:calc(var(--solve-view-top,0px) + var(--solve-header) + var(--solve-available) / 2) var(--solve-pad) auto;
+   position:fixed;z-index:4;inset:calc(var(--solve-view-top,0px) + var(--solve-middle)) var(--solve-pad) auto;
    transform:translateY(-50%);margin:0 auto;width:min(calc(100% - var(--solve-pad) * 2),650px);padding:4px 6px;visibility:visible;pointer-events:none;
  }
  body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .frame{
@@ -1840,12 +1849,12 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  }
  body[data-app-view="game"] #solveDlg[open],body[data-app-view="game"] #enigmaDlg[open],
  body[data-app-view="game"][data-final-typing="1"] #finalForm:not([hidden]){
-   position:fixed;inset:calc(var(--solve-view-top,0px) + var(--solve-view-height,100dvh)) 0 auto;
+   position:fixed;inset:calc(var(--solve-view-top,0px) + var(--solve-view-height,100dvh) - var(--solve-lift,0px)) var(--solve-pad,10px) auto;
    transform:translateY(-100%);
-   z-index:6;box-sizing:border-box;width:min(100%,650px);max-width:100%;
-   margin:0 auto;padding:7px var(--solve-pad,10px) calc(7px + var(--solve-accessory,0px));
+   z-index:6;box-sizing:border-box;width:min(calc(100% - var(--solve-pad,10px) * 2),650px);max-width:100%;
+   margin:0 auto;padding:clamp(9px,2.9vw,15px);
    height:max-content;max-height:min(65dvh,calc(var(--solve-view-height,100dvh) - 64px));
-   overflow:auto;overscroll-behavior:contain;border-radius:14px 14px 0 0;
+   overflow:auto;overscroll-behavior:contain;border-radius:15px;
    background:#152449;border:1px solid #82b8e4;visibility:visible;
  }
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open]::backdrop{background:transparent;backdrop-filter:none}
@@ -1853,15 +1862,18 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  body[data-app-view="game"] #solveDlg:not([data-solve-kind="question"]) #solveHelp,
  body[data-app-view="game"] #solveDlg:not([data-writing-budget="1"]) #writingHint{display:none}
  body[data-app-view="game"][data-final-typing="1"] #finalForm:not([hidden]),
- body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form{display:grid;grid-template-columns:1fr;gap:4px}
- body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form .fields{display:grid;grid-template-columns:1fr;gap:3px;margin:0}
+ body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form{display:grid;grid-template-columns:1fr;gap:10px}
+ body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form .fields{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) :is(.helper,label,#solveHelp,#enigmaPrompt){margin:0;font-size:.81rem;line-height:1.2}
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) :is(.helper,#solveHelp,#enigmaPrompt):empty{display:none}
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) input{
-   min-height:42px;width:100%;margin:0;font-size:16px;scroll-margin-block:0;
+   min-height:44px;width:100%;margin:0;font-size:16px;scroll-margin-block:0;
+ }
+ body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) input:focus{
+   outline:2px solid #82edff;outline-offset:-2px;
  }
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions{
-   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0;
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;
  }
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button{
    min-height:44px;width:100%;padding:4px 7px;line-height:1.13;
@@ -1969,8 +1981,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.19">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.19</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.20">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.20</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -10256,7 +10268,7 @@ const solveIOS=/iPhone|iPad|iPod/.test(window.navigator?.userAgent??'');
 let solveRestHeight=0,solveDockFrame=0,solveBlurFrame=0;
 function solveViewportMetrics(inner,height,offset,rest,ios){
  const loss=Math.max(0,Math.max(inner,rest)-height);
- return {top:Math.max(0,offset),height,bottom:Math.max(0,inner-height-offset),accessory:loss>90?(ios?43:6):0};
+ return {top:Math.max(0,offset),height,accessory:loss>90?(ios?10:6):0};
 }
 function syncSolveViewport(){
  if(!mobile.matches||appView!=='game')return;
@@ -10265,6 +10277,7 @@ function syncSolveViewport(){
    document.body.dataset.finalTyping==='1'&&!$('finalForm').hidden?$('finalForm'):null;
  if(!d)return;
  const m=solveViewportMetrics(window.innerHeight,visual?.height??window.innerHeight,visual?.offsetTop??0,solveRestHeight,solveIOS);
+ document.body.dataset.solveKeyboard=m.accessory?'1':'0';
  for(const [suffix,x] of Object.entries(m)){
    const key=suffix==='accessory'?'--solve-accessory':'--solve-view-'+suffix;
    const val=Math.round(x)+'px';
@@ -10272,6 +10285,11 @@ function syncSolveViewport(){
  }
  const height=Math.round(d.getBoundingClientRect().height)+'px';
  if(root.style.getPropertyValue('--solve-dock-height')!==height)root.style.setProperty('--solve-dock-height',height);
+ const stage=document.querySelector('main > .left > .stage');
+ if(stage){
+   const h=Math.round(stage.getBoundingClientRect().height)+'px';
+   if(root.style.getPropertyValue('--solve-stage-height')!==h)root.style.setProperty('--solve-stage-height',h);
+ }
 }
 function queueSolveViewport(){
  cancelAnimationFrame(solveDockFrame);
@@ -10285,7 +10303,20 @@ function startSolveViewport(){
 for(const id of ['solveDlg','enigmaDlg','finalForm']){
  const el=$(id);
  if(typeof ResizeObserver==='function')new ResizeObserver(queueSolveViewport).observe(el);
- el.addEventListener('focusin',()=>{if(id!=='finalForm')startSolveViewport();});
+ el.addEventListener('focusin',e=>{if(id!=='finalForm'&&e.target.matches('input'))startSolveViewport();});
+ // On touch, keep the input focused until the button click is dispatched: otherwise
+ // iOS can move the action when the keyboard collapses between pointerdown and click.
+ el.addEventListener('pointerdown',e=>{
+   if(mobile.matches&&e.isPrimary&&e.button===0&&document.activeElement?.matches('input')&&
+      el.contains(document.activeElement)&&e.target.closest('.actions button'))e.preventDefault();
+ });
+ const back=el.querySelector('button[data-close]');
+ back?.addEventListener('click',e=>{
+   if(!mobile.matches||appView!=='game')return;
+   e.preventDefault();e.stopImmediatePropagation();
+   // Close before blurring; this removes the whole solve view on the first tap.
+   el.close();
+ });
 }
 $('finalAnswer').addEventListener('focus',()=>{
  if(!mobile.matches)return;
@@ -10305,6 +10336,10 @@ $('finalForm').addEventListener('focusout',e=>{
 $('finalBack').onclick=()=>{
  $('finalAnswer').blur();$('finalBack').blur();delete document.body.dataset.finalTyping;
 };
+if(typeof ResizeObserver==='function'){
+ const solveStage=document.querySelector('main > .left > .stage');
+ if(solveStage)new ResizeObserver(queueSolveViewport).observe(solveStage);
+}
 window.addEventListener('resize',queueSolveViewport);
 visual?.addEventListener('resize',queueSolveViewport);
 visual?.addEventListener('scroll',queueSolveViewport);

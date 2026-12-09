@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.20 · 2026-12-09
+- Resolver en móvil separa el campo y los botones, centra el conjunto sin teclado y mantiene el tablero en el hueco superior con el teclado abierto. «Volver» cierra la vista de respuesta en una sola pulsación, también con el teclado visible. No cambia la distribución de PC.
+
 ## 2.19 · 2026-12-09
 - En móviles, Resolver mantiene visibles el tablero, la pista y el reloj. El panel se adapta y se centra en el hueco superior; el campo y los botones quedan sobre el teclado. No cambia la distribución de PC.
 
