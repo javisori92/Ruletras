@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.02 · 2026-12-09
+- Siete paneles verificados del episodio diurno 4839: Velocidad Musical, dos de ruleta normal (uno con Gran Premio), Crono, Exprés, Bote y Gran Final. Letra Oculta ya estaba incluida. La revisión aún tiene una ronda pendiente de confirmar.
+
 ## 2.01 · 2026-12-09
 - En Crono, las respuestas finales por voz se tramitan con menos espera y «Paso» cambia de jugador en cuanto se reconoce. El «Paso» de la IA dura dos segundos y no añade otra pausa.
 - El bocadillo de la IA conserva la letra anunciada hasta que se destapa la última coincidencia.
