@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.81 · 2026-12-09
+- Al terminar un panel suelto, el presentador muestra los marcadores y pregunta «¿Jugamos otro panel?». Con Modo voz, «sí» o «vale» repite el tipo de panel con los mismos jugadores, configuración y bote; «no» vuelve a Paneles. Las series y el Programa Completo mantienen su avance propio.
+- Los resultados muestran € junto a cada importe. Cuando no caben compactos, se separan el resultado y los marcadores; la pregunta no corta la locución.
+
 ## 1.80 · 2026-12-09
 - Modo voz recupera la escucha tras turnos, locución, pausas e interrupciones breves sin pedir un toque solo porque el navegador indique «preguntar». Si el navegador deniega el permiso, se respeta la decisión.
 - El medidor no abre un segundo aviso de permiso. «Gira la ruleta» solo se procesa con Modo voz activo; el giro normal no cambia.

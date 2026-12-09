@@ -1743,8 +1743,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.80">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.80</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.81">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.81</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -5900,10 +5900,11 @@ const osReduction=matchMedia('(prefers-reduced-motion: reduce)');
 const reduce={get matches(){return !!opts.reduced||osReduction.matches;}};
 const fmt=n=>typeof n==='number'?n.toLocaleString('es-ES'):n;
 const prizeText=n=>typeof n==='number'?fmt(n)+' €':n;
-function setStatus(s,extra='',override=null){
+function setStatus(s,extra='',override=null,format=null){
  S.message=s;
  const words=hostWords(), guide=s??'', box=$('mobileStatus'), line=$('hostLine'), legacy=$('status');
- const script=override??[...(words===guide?[words]:S.hostGuideFirst?[guide,words]:[words,guide]),extra].filter(Boolean).join(' ');
+ const raw=override??[...(words===guide?[words]:S.hostGuideFirst?[guide,words]:[words,guide]),extra].filter(Boolean).join(' ');
+ const script=format?format(raw):raw;
  line.hidden=!script;
  if(line.textContent!==script){
    line.textContent=script;box.scrollTop=0;box.title=script;
@@ -8494,7 +8495,8 @@ const voiceCancelAnswer=t=>/^(?:CANCELO|CANCELAR|ATRAS)$/.test(t);
 function handsUpdateHint(){
  const hint=$('handsMeterHint'),pending=handsOn&&S&&!who().ai?handsCurrentAnswer():null;
  let message='';
- if(pending)message=pending.entries?'«Confirmo» · «Repito» · «Cancelo»':'Di la solución completa · «Cancelo»';
+ if(handsOn&&S?.state==='ended'&&roundResultsFlow.get(S)?.asked)message='«Sí» o «vale» · «No»';
+ else if(pending)message=pending.entries?'«Confirmo» · «Repito» · «Cancelo»':'Di la solución completa · «Cancelo»';
  else if(handsOn&&S&&!who().ai&&!S.end&&S.state==='action'){
    message=[canSpin()?'«Giro»':'',canBuy()?'«Compro vocal»':'',canSolve()?'«Resuelvo»':'',who().tokens.some(tokenAvailable)?'«Mis gajos»':''].filter(Boolean).join(' · ');
  }
@@ -8559,7 +8561,7 @@ function handsUnstampedAllowed(spoken,act){
  const t=answer(spoken),state=S.state;
  if(appCurtain==='intro')return voiceEnterOrder(t);
  if(['cronoIntro','buzzIntro','roundStart'].includes(state))return voiceReadyOrder.test(t);
- if(state==='ended')return (cronoInvitation.get(S)==='asked'&&!!cronoReply(t))||voiceNextOrder.test(t);
+ if(state==='ended')return (roundReplayListening()&&!!roundReplayReply(t))||voiceNextOrder.test(t);
  if(state==='buzzRun')return /^(?:PULSO|PULSAR|PULSADOR|LE DOY AL PULSADOR)$/.test(t);
  if(state==='guard'&&S.loss&&!!voiceGuardReply(t))return true;
  if(state==='offer'&&(!!voiceExpressReply(t)||act?.cmd==='express'))return true;
@@ -8975,13 +8977,13 @@ function handsCommand(raw){
    if(!$('gajoDlg').classList.contains('gajo-inventory')||!handsGajoKey(t))return false;
  }
  if(st==='ended'){
-   if(cronoInvitation.get(S)==='asked'&&cronoCanTalk()){
-     const reply=cronoReply(t);
+   if(roundReplayListening()){
+     const reply=roundReplayReply(t);
      if(reply==='yes'&&!$('next').hidden){
        const old=S;
-       cronoJoinFrom=old;
+       cronoJoinFrom=S.mode==='crono'&&cronoCanTalk()?S:null;
        try{$('next').onclick();}finally{cronoJoinFrom=null;}
-       return S!==old;
+       return S!==old||!!alternativeChoices;
      }
      if(reply==='no'&&!$('postPanels').hidden){$('postPanels').onclick();return true;}
    }
@@ -9063,9 +9065,9 @@ function installHandsVoice(){
  };
  $('handsEnable').onclick=()=>{$('handsConsent').close();handsConsentAccepted=true;handsActivate();};
  document.addEventListener('visibilitychange',()=>{
-   if(!handsOn)return;
+   if(!handsOn){if(!document.hidden&&S?.end&&appSession&&appView==='game')render();return;}
    if(document.hidden){if(cronoCancelOpening())render();handsMeterRelease();handsSuspend();handsSetBadge(handsNeedTap?'tap':'wait');clearGameTimer(handsTimer);handsTimer=0;}
-   else {if(handsPermission?.state==='granted')handsMeterRequest();if(S?.end&&cronoReadyForInvite())render();else handsRefresh();}
+   else {if(handsPermission?.state==='granted')handsMeterRequest();if(S?.end&&appSession&&appView==='game')render();else handsRefresh();}
  });
  addEventListener('pagehide',()=>{if(handsOn)handsStop();});
 }
@@ -9540,27 +9542,11 @@ const wordFlashMs=1100,wordCycleMs=2200;
 function pruebaIsWord(){return S?.mode==='pulsador'&&(S.tie?.length===2||S.variant?.title==='Panel de la Palabra')}
 function pruebaIsMode(mode=S?.mode){return mode==='crono'||mode==='pulsador'||mode==='decreciente'}
 const pruebaSeenKey='ruletras:explicaciones-de-prueba:1';
-const cronoInvitation=new WeakMap(),cronoOpening=new WeakSet(),cronoScoresRead=new WeakSet(),cronoHandoffs=new WeakMap();
-const cronoQuestion='¿Quieres seguir jugando?';
+const cronoOpening=new WeakSet(),cronoHandoffs=new WeakMap();
 let cronoJoinFrom=null,cronoLinkOpening=false;
-const cronoReply=t=>voiceAnswerYes(t)||/^(?:SI SIGAMOS|SI QUIERO SEGUIR(?: JUGANDO)?|QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'yes':
- voiceAnswerNo(t)||/^(?:NO QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'no':null;
 function cronoCanTalk(){
  return handsOn&&opts.tts&&appSession&&appView==='game'&&!appCurtain&&!document.hidden&&
   !document.querySelector('dialog[open]');
-}
-function cronoReadyForInvite(outcome=appRoundOutcome()){
- return S?.mode==='crono'&&S.end&&cronoCanTalk()&&outcome?.canReplay&&!outcome.series&&!outcome.nextLabel;
-}
-function cronoQueueInvite(){
- if(!cronoReadyForInvite()||!cronoScoresRead.has(S)||cronoInvitation.has(S))return;
- const round=S;
- cronoInvitation.set(round,'pending');
- queueConversation(()=>{},()=>{
-   if(!cronoReadyForInvite()){cronoInvitation.delete(round);return;}
-   cronoInvitation.set(round,'asked');
-   render();speakHost(cronoQuestion);handsRefresh();
- },0,{gap:350});
 }
 function cronoCancelOpening(){
  if(!S||!cronoOpening.delete(S))return false;
@@ -10651,7 +10637,7 @@ function makeSeries(modes=seriesSingle?[seriesSingle]:seriesDraft){
    }
    seen.add(key(entry));entries.push(entry);
  }
- return {series:true,solo,modes:[...modes],entries,custom,step:0,done:true,panelPractice:single,
+ return {series:true,solo,modes:[...modes],entries,custom,origin,step:0,done:true,panelPractice:single,
    rotationPrepared:staged,rotationBanks:Object.fromEntries(Object.entries(banks).map(([m,x])=>[m,x.allowed])),
    practiceRemaining:single?banks[modes[0]].pool.filter((p,i,list)=>{const k=practiceSolution(p,custom);return banks[modes[0]].allowed.includes(k)&&k!==practiceSolution(entries[0],custom)&&list.findIndex(x=>practiceSolution(x,custom)===k)===i;}):null};
 }
@@ -10678,7 +10664,7 @@ function startSeries(series,players,turn){
  else if(!players)players=setup();
  if(series.panelPractice){
    const deck=series.practiceRemaining;
-   return playPanelPractice(p,{panelPractice:true,mode,solo:series.solo,custom,
+   return playPanelPractice(p,{panelPractice:true,mode,solo:series.solo,custom,origin:series.origin,
      catalog:[...deck,planned],allowed:[...allowed],played:1,title:seriesTypes[mode]},players,turn);
  }
  const panel=custom?p:[p.clue,p.phrase??p.parts.join(' ')];
@@ -11691,41 +11677,95 @@ function appRoundOutcome(){
  }else if(S.variant?.plan&&!S.variant.done&&S.variant.step<2){
    nextLabel='Minipanel '+(S.variant.step+2);
  }
- const panelPractice=!!S.variant?.panelPractice, canReplay=panelPractice?panelPracticeAvailable(S.variant):!!S.variant?.quickKey;
+ const panelPractice=!!S.variant?.panelPractice;
+ const quickKey=S.variant?.quickKey;
+ const canReplay=panelPractice?panelPracticeAvailable(S.variant):!!quickKey&&!missingQuickCategory(quickKey,S.variant.origin??'any');
  const won=S.winner!==null,champion=programme?seatAddress(who()):(won?seatAddress(S.players[S.winner]):null);
  return {final,programme,series,panelPractice,canReplay,order,won,champion,nextLabel,prize:final&&won?prizeText(S.envelope):null};
 }
 // Keep round results on the board; only the full programme writes records.
-const announcedResults=new WeakMap();
+const announcedResults=new WeakMap(),roundResultsFlow=new WeakMap();
+const roundReplayQuestion='¿Jugamos otro panel?';
+const roundReplayReply=t=>voiceAnswerYes(t)||/^(?:SI SIGAMOS|SI QUIERO SEGUIR(?: JUGANDO)?|QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'yes':
+ voiceAnswerNo(t)||/^(?:NO QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'no':null;
+const resultVisual=text=>text.replace(/(\d(?:[.,]\d+)*)\s*(?:euros\b|€)/gi,'$1\u00a0€');
+const resultSpoken=text=>text.replace(/\s*€/g,' euros');
+const roundResultsVisible=()=>appSession&&appView==='game'&&!appCurtain&&!document.hidden&&!document.querySelector('dialog[open]');
+function roundReplayAvailable(outcome){
+ return S?.state==='ended'&&!playingDaily()&&outcome.canReplay&&!outcome.series&&!outcome.nextLabel&&
+   !canAttemptEnigma(S.winner);
+}
+function roundReplayListening(){
+ return handsOn&&roundResultsFlow.get(S)?.asked===true&&roundResultsVisible()&&!handsSoundPlaying()&&
+   !$('next').hidden&&!$('postPanels').hidden;
+}
+function resultScorePages(summary,title,totals,cap){
+ const caption=title+': '+totals.join('; ')+'.';
+ if(!summary)return [caption];
+ const combined=summary+' '+caption;
+ if(combined.length<=cap)return [combined];
+ // Keep a player and their amount on the same caption whenever possible.
+ const pages=[], parts=[];
+ const flush=()=>{if(parts.length)pages.push(title+': '+parts.splice(0).join('; ')+'.');};
+ for(const entry of totals){
+   if(parts.length&&title.length+3+[...parts,entry].join('; ').length>cap)flush();
+   parts.push(entry);
+ }
+ flush();
+ return [summary,...pages];
+}
+function renderRoundReplay(title,totals){
+ const round=S;
+ let flow=roundResultsFlow.get(round);
+ if(!flow){
+   const cap=mobile.matches?82:115;
+   const pages=resultScorePages(resultVisual(S.message??''),title,totals,cap);
+   flow={pages,i:0,waiting:false,asked:false};
+   roundResultsFlow.set(round,flow);
+ }
+ const done=flow.i>=flow.pages.length;
+ const words=done?roundReplayQuestion:flow.pages[flow.i];
+ setStatus(round.message,'',words);
+ if(!roundResultsVisible()||flow.waiting||flow.asked)return;
+ if(done){
+   flow.asked=true;
+   speakHost(words);
+   handsUpdateHint();
+   return;
+ }
+ flow.waiting=true;
+ const advance=()=>{
+   if(S!==round||!appSession||appView!=='game')return;
+   flow.waiting=false;flow.i++;render();
+ };
+ let scheduled=false;
+ const later=ms=>{if(!scheduled){scheduled=true;gameTimeout(advance,ms);}};
+ const spoken=speakHost(resultSpoken(words),{mustFinish:true,onComplete:()=>later(300),
+   onFailure:()=>later(Math.min(2450,readingMs(words)))});
+ if(!spoken)later(Math.min(3000,readingMs(words)));
+}
 function appRenderEnd(){
  if(!appSession||appView!=='game')return false;
  const x=appRoundOutcome();if(!x)return false;
  personaFinish(x);
- const totals=x.order.map(p=>(p.name==='Tú'?'Tú':p.name)+', '+groupScore(p.score)+' euros').join('; ');
- const caption=(x.programme?'Totales del programa':x.series?'Totales de la serie':'Marcadores')+': '+totals+'.';
- const asking=cronoReadyForInvite(x)&&cronoInvitation.get(S)==='asked';
- const line=setStatus(S.message,caption+(x.panelPractice&&!x.canReplay?' No queda otro panel con estos filtros en este ciclo.':''),asking?cronoQuestion:null);
- if(!asking&&!appCurtain&&!document.querySelector('dialog[open]')&&announcedResults.get(S)!==line){
-   announcedResults.set(S,line);
-   if(S.mode==='crono'){
-     const round=S;
-     const completed=()=>{
-       cronoScoresRead.add(round);
-       if(S===round)cronoQueueInvite();
-     };
-     const spoken=speakHost(line,{mustFinish:true,onComplete:completed,
-       onFailure:()=>{if(!availableNarrationVoices().length)completed();}});
-     if(!spoken&&opts.tts)cronoScoresRead.add(round);
-   }else speakHost(line);
+ const totals=x.order.map(p=>p.name+', '+groupScore(p.score)+'\u00a0€');
+ const title=x.programme?'Totales del programa':x.series?'Totales de la serie':'Marcadores';
+ const exhausted=x.panelPractice&&!x.canReplay;
+ if(roundReplayAvailable(x)){
+   renderRoundReplay(title,totals);
+ }else{
+   const line=setStatus(S.message,title+': '+totals.join('; ')+'.'+(exhausted?' No queda otro panel con estos filtros en este ciclo.':''),null,resultVisual);
+   if(roundResultsVisible()&&announcedResults.get(S)!==line){
+     announcedResults.set(S,line);
+     speakHost(resultSpoken(line),{mustFinish:true});
+   }
  }
- cronoQueueInvite();
  $('next').textContent=x.nextLabel?(x.nextLabel==='Gran Final'?'Ir a la Gran Final':x.nextLabel==='Desempate'?'Ir al desempate':S.variant?.plan?'Siguiente minipanel':'Siguiente ronda'):x.programme?'Nuevo programa':x.series&&!seriesSingle?'Crear otra serie':'Jugar otro panel';
  $('next').title=x.nextLabel?'Siguiente: '+x.nextLabel:'';
- if(x.panelPractice&&!x.canReplay)$('next').hidden=true;
+ if(exhausted)$('next').hidden=true;
  $('postHome').hidden=!(x.programme||!x.nextLabel);
  $('postPanels').hidden=x.programme||!!x.nextLabel;
  $('postRecords').hidden=!x.programme;
- const exhausted=x.panelPractice&&!x.canReplay;
  $('tip').textContent=exhausted?'No queda otro panel con estos filtros en este ciclo.':x.nextLabel?'A continuación: '+x.nextLabel:'';
  $('tip').hidden=!x.nextLabel&&!exhausted;
  if(x.programme){
@@ -11795,7 +11835,7 @@ function appContinuePanel(){
  thawGameClock();
  try{window.speechSynthesis?.resume?.();}catch{}
  if(old.audioRunning&&audio?.state==='suspended')audio.resume().catch(()=>{});
- handsRefresh();
+ if(S?.end)render();else handsRefresh();
  const focus=old.focus;
  if(focus?.isConnected)focus.focus({preventScroll:true});
  else if(!document.querySelector('dialog[open]'))$('appPause').focus({preventScroll:true});
@@ -11861,7 +11901,6 @@ function appPause(){
    return;
  }
  if(drag){rot=drag.start;drag=null;pointerFlex=0;draw();}
- if(S.mode==='crono'&&S.end&&!cronoScoresRead.has(S)){announcedResults.delete(S);lastSpoken='';}
  appPauseLabels(false);appCurtain='pause';cronoCancelOpening();handsRefresh();clearGameTimer(aiTimer);aiTimer=0;stopSpeech();
  $('appPauseDlg').showModal();$('appKeepPlaying').focus();
 }
