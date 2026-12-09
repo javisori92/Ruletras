@@ -320,8 +320,7 @@ main{gap:4px}
  body[data-dock-mode="vowels"] .deck{margin:0 calc(-1 * var(--edge));background:transparent;border-color:transparent;box-shadow:none;padding-block-start:var(--decision-offset,8px);padding-block-end:4px}
  body[data-dock-mode="vowels"] .deck .actions{display:none}
  body[data-dock-mode="vowels"] #keys{width:min(94vw,400px);margin:0 auto;gap:clamp(4px,1.5vw,7px)}
- body[data-dock-mode="vowels"] #keys .vow{height:clamp(48px,13vw,60px);min-height:44px;font-size:clamp(1.05rem,5vw,1.5rem);font-weight:950;color:#1b2445;border:1px solid #fff3ae;border-radius:12px;background:linear-gradient(#fff0a8,#f5c64c);box-shadow:0 3px 8px #0005}
- body[data-dock-mode="vowels"] #keys .vow.used{background:#152a5a;color:#a6badf;border-color:#5576ac;box-shadow:none}
+ body[data-dock-mode="vowels"] #keys button[data-key]{height:clamp(48px,13vw,60px);min-height:44px;font-size:clamp(1.05rem,5vw,1.5rem);font-weight:950;border-radius:12px}
 }
 @media(max-width:860px) and (max-height:680px){
  main .quicktools,body[data-dock-mode="decisions"] main .quicktools{padding-block:3px}
@@ -1909,8 +1908,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.14">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.14</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.15">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.15</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6810,8 +6809,8 @@ function render(){
   $('next').hidden=!S.end||ceremony;$('next').textContent=finalResults&&playingDaily()?'Nuevo programa':playingDaily()&&(S.mode==='bote'||S.tie&&S.winner!==null)?'Ir a la Gran Final':seq&&index<seq.length-1||S.tie?'Siguiente prueba':S.variant?.series&&S.variant.step+1<S.variant.entries.length?'Siguiente panel':S.variant?.plan&&!S.variant.done?(S.variant.step<2?'Siguiente minipanel':S.variant.enigma?'Resolver el enigma':'Terminar prueba'):'Jugar otro panel';
   $('keys').hidden=!showsKeys()||aiDriving;
   $('keys').classList.toggle('vowel-only',vowelPicking);$('keys').setAttribute('aria-label',vowelPicking||finalVowels?'Vocales':finalPicking?'Consonantes':'Teclado de letras');
-  $('keys').innerHTML=$('keys').hidden?'':(vowelPicking||finalVowels?[...vowels]:finalPicking?letters.filter(l=>!vowels.includes(l)):letters).map(l=>'<button type="button" data-key="'+l+'" class="'+(vowels.includes(l)?'vow ':'')+(S.finalLetters.includes(l)?'picked-final':S.used.has(l)?'used':'')+'"'+(!interactive||!keyOK(l)?' disabled':'')+'>'+l+'</button>').join('')
-    +(vowelPicking&&interactive?'<button id="cancelVowel" class="primary" type="button">Atrás</button>':'');
+  $('keys').innerHTML=$('keys').hidden?'':(vowelPicking||finalVowels?[...vowels]:finalPicking?letters.filter(l=>!vowels.includes(l)):letters).map(l=>'<button type="button" data-key="'+l+'" class="'+(!vowelPicking&&vowels.includes(l)?'vow ':'')+(S.finalLetters.includes(l)?'picked-final':S.used.has(l)?'used':'')+'"'+(!interactive||!keyOK(l)?' disabled':'')+'>'+l+'</button>').join('')
+    +(vowelPicking&&interactive?'<button id="cancelVowel" class="primary" type="button">Volver</button>':'');
   $('tip').hidden=S.end;
   $('tip').textContent= S.state==='landshow'?'La rueda se ha detenido.':
     S.state==='finalPick'?finalPrompt()+' Las letras se destapan al completar la selección.':

@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.15 · 2026-12-09
+- En Comprar vocal, las vocales comparten los colores del teclado de consonantes. Las que ya se han usado se muestran tachadas y desactivadas; solo «Volver» va en amarillo.
+
 ## 2.14 · 2026-12-09
 - En Panel con Crono, la IA omite las instrucciones de pedir letra, resolver o pasar cuando la locución está activada. Los turnos conservan un aviso breve y la IA no avanza antes de que termine la frase anterior. Sin locución y en turnos humanos se mantienen las indicaciones.
 
