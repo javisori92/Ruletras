@@ -1745,8 +1745,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.84">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.84</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.85">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.85</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6151,7 +6151,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   else if(mode==='final'){
     if(recap){S.state='finalIntro';S.wheelOpen=false;}
     else openFinalStage();
-  }else if(quickGajoRules()&&offerQuickStarter()){
+  }else if(!tie&&(playingDaily()||quickGajoRules())&&offerStarterDecision()){
     // Let the offer settle before announcing a starter or a direct-entry test.
   }else if(direct&&mode==='expres'){
     S.state='offer';hostQuote('expressOffer','Exprés: aceptar o seguir con la rueda.');
@@ -6169,9 +6169,8 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   if(tokenTrial==='steal'){ps[(turn+1)%3].tokens=['double','help'];ps[(turn+1)%3].round=375;landAtType('steal');return;}
   if(tokenTrial==='give'){ps[turn].tokens=['double','steal','help'];ps[turn].round=350;landAtType('give');return;}
   if(tokenTrial==='guard'){ps[turn].tokens=['guard','super'];ps[turn].round=400;lose('Pierde turno. Conservas tu saldo.');return;}
-  if(playingDaily()&&!tie&&!pruebaIsMode(mode)&&mode!=='final')offerStarter();
   if(mode==='bote'&&S.state==='action')hostQuote('boteIntro',S.message);
-  if(S.variant?.title==='Panel con pregunta'&&!S.quickStarter)hostQuote('question',S.message);
+  if(S.variant?.title==='Panel con pregunta'&&!S.starterOffer)hostQuote('question',S.message);
   $('programme').classList.toggle('active',!!seq);$('panels').classList.toggle('active',!seq);
   if(S.state==='finalIntro'){runFinalRecap();return;}
   render();appShowIntro();maybeAI();
@@ -6431,7 +6430,7 @@ function render(){
   $('wheelbox').dataset.holding=S.state==='landshow'?'1':'0';
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
   $('phase').textContent=S.tie?'Desempate · '+(S.tie.length===2?'Palabra':'Velocidad'):(playingDaily()?'Panel de letras':phaseNames[S.mode]);
-  const starterOwner=S.quickStarter&&S.players[S.quickStarter.owner];
+  const starterOwner=S.starterOffer&&S.players[S.starterOffer.owner];
   const starterChoice=S.state==='roundStart'&&!!starterOwner&&!starterOwner.ai;
   $('beginWheelRound').hidden=S.state!=='roundStart'||!!starterOwner?.ai;
   $('beginWheelRound').textContent=starterChoice?'No, guardar el gajo':'Empezar ronda';
@@ -6512,7 +6511,7 @@ function render(){
     S.state==='reveal'?(S.pending?.auto?'Las letras se destapan de una en una.':'Toca las casillas naranjas para destaparlas.'):
     S.state==='vowel'?'Selecciona una vocal. El coste se aplica al confirmar la letra.':
     S.state==='express'?'Sin giros · 50 € por consonante y aparición · Las vocales cuestan 50 €.':
-    S.state==='roundStart'?(S.quickStarter?'Si no se usa el gajo, empieza quien tenía el turno.':'Puedes usar Empiezo yo antes de la primera tirada.'):
+    S.state==='roundStart'?(S.starterOffer?'Si no se usa el gajo, empieza quien tenía el turno.':'Puedes usar Empiezo yo antes de la primera tirada.'):
     S.state==='guard'?(handsOn?'Responde «sí», «vale» o «no».':'Toca un comodín de tu atril para seguir jugando, o cede el turno.'):
     S.state==='consonant'?'Elige una consonante nueva en el teclado o por voz.':
     S.state==='double'?'Pide una segunda consonante al mismo importe.':
@@ -8293,11 +8292,11 @@ function maybeAI(){
  if(appCurtain||visibleAI())return;
  if(S&&pruebaAI())return;
  clearGameTimer(aiTimer);aiTimer=0;
- if(S?.state==='roundStart'&&S.quickStarter){
-   const round=S,offer=S.quickStarter,owner=S.players[offer.owner];
+ if(S?.state==='roundStart'&&S.starterOffer){
+   const round=S,offer=S.starterOffer,owner=S.players[offer.owner];
    if(owner.ai){
      queueConversation(t=>{aiTimer=t;},()=>{
-       if(S!==round||S.quickStarter!==offer||appCurtain)return;
+       if(S!==round||S.starterOffer!==offer||appCurtain)return;
        if(document.querySelector('dialog[open]')){maybeAI();return;}
        const use=S.mode==='bote'||Math.random()<.30;
        startWheelRound(use?offer.owner:null,true);
@@ -8607,7 +8606,7 @@ const voiceCancelAnswer=t=>/^(?:CANCELO|CANCELAR|ATRAS)$/.test(t);
 function handsUpdateHint(){
  const hint=$('handsMeterHint'),pending=handsOn&&S&&!who().ai?handsCurrentAnswer():null;
  let message='';
- if(handsOn&&S?.state==='roundStart'&&S.quickStarter&&!S.players[S.quickStarter.owner]?.ai)message='«Sí» o «vale» · «No»';
+ if(handsOn&&S?.state==='roundStart'&&S.starterOffer&&!S.players[S.starterOffer.owner]?.ai)message='«Sí» o «vale» · «No»';
  else if(handsOn&&S?.state==='ended'&&roundResultsFlow.get(S)?.asked)message='«Sí» o «vale» · «No»';
  else if(pending)message=pending.entries?'«Confirmo» · «Repito» · «Cancelo»':'Di la solución completa · «Cancelo»';
  else if(handsOn&&S&&!who().ai&&!S.end&&S.state==='action'){
@@ -8673,7 +8672,7 @@ function handsRefresh(userGesture=false){
 function handsUnstampedAllowed(spoken,act){
  const t=answer(spoken),state=S.state;
  if(appCurtain==='intro')return voiceEnterOrder(t);
- if(state==='roundStart'&&S.quickStarter)return !!quickStarterReply(t);
+ if(state==='roundStart'&&S.starterOffer)return !!starterOfferReply(t);
  if(['cronoIntro','buzzIntro','roundStart'].includes(state))return voiceReadyOrder.test(t);
  if(state==='ended')return (roundReplayListening()&&!!roundReplayReply(t))||voiceNextOrder.test(t);
  if(state==='buzzRun')return /^(?:PULSO|PULSAR|PULSADOR|LE DOY AL PULSADOR)$/.test(t);
@@ -9070,10 +9069,10 @@ function handsCommand(raw){
    if(m)return pickHelp(['ROJO','AZUL','AMARILLO'].indexOf(m[1]));
    return handsGajoKey(t)==='help'&&!who().ai&&handsGajoFeedback('Elige un sobre de ayuda. Di «sobre rojo», «sobre azul» o «sobre amarillo».');
  }
- if(st==='roundStart'&&S.quickStarter){
-   const reply=quickStarterReply(t);
-   if(!reply||!handsOn||!handsEligibility()||S.players[S.quickStarter.owner].ai)return false;
-   return startWheelRound(reply==='yes'?S.quickStarter.owner:null);
+ if(st==='roundStart'&&S.starterOffer){
+   const reply=starterOfferReply(t);
+   if(!reply||!handsOn||!handsEligibility()||S.players[S.starterOffer.owner].ai)return false;
+   return startWheelRound(reply==='yes'?S.starterOffer.owner:null);
  }
  if(st==='give'||st==='stealTarget'){
    if(who().ai)return false;
@@ -10168,7 +10167,7 @@ function openGajoList(i){
  inventorySeat=i;
  const own=i===S.turn&&!p.ai&&!S.end;
  const rows=p.tokens.map((k,j)=>{
-  const available=(own&&tokenAvailable(k))||(S.state==='roundStart'&&i!==S.turn&&!p.ai&&k==='starter'&&(!S.quickStarter||S.quickStarter.owner===i));
+  const available=(own&&tokenAvailable(k))||(S.state==='roundStart'&&i!==S.turn&&!p.ai&&k==='starter'&&(!S.starterOffer||S.starterOffer.owner===i));
   const label=esc(tokenDesign[k].name),icon=tokenIcon(k);
   const content=icon+'<span>'+label+'<small>'+(available?'Usar ahora':k==='help'?'Para la Gran Final':k==='provisional'?'Provisional':own?'No disponible ahora':'En su atril')+'</small></span>';
   return available?'<button type="button" class="inventory-option can-use" data-seat="'+i+'" data-gajo="'+j+'">'+content+'</button>':
@@ -10419,32 +10418,25 @@ function beginTiebreak(players,eligible){
  game('pulsador',{panel,custom,players,turn:eligible[0],tie:eligible});
 }
 
-const quickStarterReply=t=>voiceAnswerYes(t)||/^(?:USO|UTILIZO|ACTIVO) (?:EL )?(?:GAJO )?EMPIEZO YO$/.test(t)?'yes':
+const starterOfferReply=t=>voiceAnswerYes(t)||/^(?:USO|UTILIZO|ACTIVO) (?:EL )?(?:GAJO )?EMPIEZO YO$/.test(t)?'yes':
  voiceAnswerNo(t)||/^(?:LO GUARDO|ME LO GUARDO|PASO|EMPEZAR|CONTINUAR)$/.test(t)?'no':null;
-function quickStarterCue(){
- const p=S.players[S.quickStarter.owner];
+function starterOfferCue(){
+ const p=S.players[S.starterOffer.owner];
  return (p.name==='Tú'?'Tienes el gajo Empiezo yo.':seatAddress(p)+', tienes el gajo Empiezo yo.')+' ¿Quieres usar este gajo?';
 }
-function offerQuickStarter(){
- const holder=S.players.map((_,n)=>(S.turn+n)%S.players.length).slice(1).find(i=>S.players[i].tokens.includes('starter'));
- if(holder===undefined)return false;
- S.quickStarter={owner:holder};S.state='roundStart';
- narrate(quickStarterCue());return true;
+function starterHolder(){
+ return S.players.map((_,n)=>(S.turn+n)%S.players.length).slice(1).find(i=>S.players[i].tokens.includes('starter'));
 }
-function offerStarter(){
- const holder=S.players.findIndex((p,i)=>i!==S.turn&&p.tokens.includes('starter'));
- if(holder<0)return;
- const owner=S.players[holder];
- if(owner.ai){
-   if(S.mode==='bote'||Math.random()<.30){owner.tokens.splice(owner.tokens.indexOf('starter'),1);S.turn=holder;S.openingTurn=holder;announceTurn({opening:true,before:owner.name+' usa Empiezo yo.'});}
-   return;
- }
- S.state='roundStart';say(owner.name+' puede usar Empiezo yo tocando su atril, o podéis empezar sin gastarlo.');
+function offerStarterDecision(){
+ const holder=starterHolder();
+ if(holder===undefined)return false;
+ S.starterOffer={owner:holder};S.state='roundStart';
+ narrate(starterOfferCue());return true;
 }
 function startWheelRound(i=null,isAI=false){
  if(S.state!=='roundStart'||appCurtain)return false;
- if(S.quickStarter){
-   const owner=S.quickStarter.owner;
+ if(S.starterOffer){
+   const owner=S.starterOffer.owner;
    if(S.players[owner].ai!==isAI||(i!==null&&i!==owner))return false;
  }
  if(i!==null){
@@ -10453,13 +10445,13 @@ function startWheelRound(i=null,isAI=false){
    p.tokens.splice(j,1);S.turn=i;S.openingTurn=i;
  }
  if($('gajoDlg').open)$('gajoDlg').close();
- const quick=!!S.quickStarter;
+ const directEntry=!!S.starterOffer&&S.direct;
  const before=i!==null?(isSoleHuman(who())?'Usas':seatAddress(who())+' usa')+' Empiezo yo.':'';
- S.quickStarter=null;
- if(quick&&S.direct&&S.mode==='expres'){
+ S.starterOffer=null;
+ if(directEntry&&S.mode==='expres'){
    S.state='offer';
    hostQuote('expressOffer',[before,turnCue(),'Exprés: aceptar o seguir con la rueda.'].filter(Boolean).join(' '),null,{before:true});
- }else if(quick&&S.direct&&S.mode==='bote'){
+ }else if(directEntry&&S.mode==='bote'){
    S.state='consonant';S.stake='bote';lastPicked='Bote';
    narrate([before,turnCue(),hostSpecialWedge('bote','Bote')].filter(Boolean).join(' '));
  }else{
@@ -10574,8 +10566,17 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
    S.quickWheelBlocked=Array.isArray(S.quickWheelBlocked)?unique(S.quickWheelBlocked.filter(k=>Object.hasOwn(tokenDesign,k))):[];
    if(!Array.isArray(a.quickWheelBlocked))for(const p of S.players)markQuickFull(p);
  }
- if(S.quickStarter&&(S.state!=='roundStart'||!Number.isInteger(S.quickStarter.owner)||!S.players[S.quickStarter.owner]?.tokens.includes('starter')||S.quickStarter.owner===S.turn)){
-   S.quickStarter=null;if(S.state==='roundStart'&&quickGajoRules())S.state='action';
+ // v1.84 saved the quick-play offer under a separate name. Older daily
+ // saves only had the stage, so rebuild the offer from their retained gajos.
+ const savedStarter=(a.starterOffer??a.quickStarter)?.owner;
+ delete S.quickStarter;
+ S.starterOffer=null;
+ if(S.state==='roundStart'){
+   const eligible=!S.tie&&!pruebaIsMode()&&S.mode!=='final'&&(playingDaily()||quickGajoRules());
+   const holder=eligible?(Number.isInteger(savedStarter)&&savedStarter!==S.turn&&S.players[savedStarter]?.tokens.includes('starter')?
+     savedStarter:starterHolder()):undefined;
+   if(holder===undefined){S.state='action';announceTurn({opening:true});}
+   else S.starterOffer={owner:holder};
  }
  if(S.mode==='normal'&&!hasFinalAhead(S.variant,S.tokenTrial??(S.variant?.quickKey==='gajo-help-wheel'?'help-wheel':null))){
    S.players.forEach(p=>{p.tokens=p.tokens.filter(k=>k!=='help');});
@@ -10628,7 +10629,7 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  if(pruebaIsMode()&&['cronoPick','cronoReveal','cronoDecision','buzzRun','buzzSolve'].includes(S.state))tickTimer=gameInterval(pruebaTick,70);
  if(S.state==='cronoReveal')scheduleCronoReveal();
  if(S.inside||S.state==='finalSolve')tickTimer=gameInterval(tickResolution,90);
- if(S.state==='roundStart'&&S.quickStarter)narrate(quickStarterCue());
+ if(S.state==='roundStart'&&S.starterOffer)narrate(starterOfferCue());
  render();
  if(panelSave){
    if(appCurtain==='intro')appShowIntro();
@@ -10663,7 +10664,7 @@ function installProgramme(){
  };
  document.querySelector('.deck > .actions').insertAdjacentHTML('beforeend','<button id="beginWheelRound" type="button" class="primary" hidden>Empezar ronda</button><button id="useStarterRound" type="button" class="primary" hidden>Sí, usar Empiezo yo</button><button id="hearMelody" type="button" hidden>♫ Escuchar pista</button>');
  $('beginWheelRound').onclick=()=>startWheelRound();
- $('useStarterRound').onclick=()=>S.quickStarter?startWheelRound(S.quickStarter.owner):false;
+ $('useStarterRound').onclick=()=>S.starterOffer?startWheelRound(S.starterOffer.owner):false;
  $('hearMelody').onclick=playMelody;
  $('startGame').insertAdjacentHTML('beforebegin','<button id="resumeProgramme" type="button" class="primary" hidden>Continuar partida</button>');
  $('resumeProgramme').onclick=()=>{if(!resumeProgramme())$('setupHelp').textContent='No se ha podido abrir la partida guardada.';};
@@ -11809,7 +11810,7 @@ function appShowIntro(){
  const daily=playingDaily(),title=S.variant?.title??phaseNames[S.mode]??'Nuevo panel';
  $('appIntroKicker').textContent=daily?'PROGRAMA COMPLETO · '+(index+1)+'/'+demo.length:'EN EL PLATÓ';
  $('appIntroTitle').textContent=daily&&!S.tie?dailyTitles[index]:title;
- $('appIntroText').textContent=pruebaIsMode()?'El panel está listo. Entra y empieza la prueba cuando estés preparado.':S.quickStarter?'Antes de la primera tirada se decide si se usa Empiezo yo.':'Primera tirada: '+(isSoleHuman(who())?'tú':seatAddress(who()))+'.';
+ $('appIntroText').textContent=pruebaIsMode()?'El panel está listo. Entra y empieza la prueba cuando estés preparado.':S.starterOffer?'Antes de la primera tirada se decide si se usa Empiezo yo.':'Primera tirada: '+(isSoleHuman(who())?'tú':seatAddress(who()))+'.';
  $('appIntroExit').textContent=appIntroSetup?'Atrás':'Menú principal';
  $('pause-appRoundIntro').hidden=!!appIntroSetup||!panelPauseAvailable();
  $('appRoundIntro').showModal();$('appBeginRound').focus();
@@ -11817,7 +11818,7 @@ function appShowIntro(){
 function appReleaseIntro(){
  if(appCurtain!=='intro')return;
  appIntroSetup=null;appCurtain=null;$('appRoundIntro').close();lastSpoken='';
- if(S.quickStarter)narrate(quickStarterCue());else if(S.hostKey)speakHost($('hostLine').textContent);render();maybeAI();
+ if(S.starterOffer)narrate(starterOfferCue());else if(S.hostKey)speakHost($('hostLine').textContent);render();maybeAI();
  $('phase').setAttribute('tabindex','-1');$('phase').focus({preventScroll:true});
 }
 function appBackFromIntro(){
