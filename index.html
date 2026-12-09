@@ -1830,21 +1830,21 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  }
  body[data-app-view="game"][data-final-typing="1"]{--solve-board-chrome:88px}
  body[data-app-view="game"]:not(:has(#appRoundProgress:not([hidden]))):is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))){--solve-header:4px}
- body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) .shell{visibility:hidden}
+ body[data-app-view="game"]:not([data-solve-enter]):is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) .shell{visibility:hidden}
  body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) #appRoundProgress:not([hidden]){
    position:fixed;z-index:5;inset:calc(var(--solve-view-top,0px) + 4px) var(--solve-pad) auto;
    width:auto;min-height:0;height:27px;margin:0;padding:3px 8px;visibility:visible;
  }
- body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage{
+ body[data-app-view="game"]:not([data-solve-enter]):is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage{
    position:fixed;z-index:4;inset:calc(var(--solve-view-top,0px) + var(--solve-middle)) var(--solve-pad) auto;
    transform:translateY(-50%);margin:0 auto;width:min(calc(100% - var(--solve-pad) * 2),650px);padding:4px 6px;visibility:visible;pointer-events:none;
  }
- body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .frame{
+ body[data-app-view="game"]:not([data-solve-enter]):is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .frame{
    width:min(100%,max(90px,calc((var(--solve-available) - var(--solve-board-chrome)) * 2.45)));
    margin-inline:auto;
  }
- body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .screen{width:100%;margin-inline:auto}
- body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .clue{
+ body[data-app-view="game"]:not([data-solve-enter]):is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .screen{width:100%;margin-inline:auto}
+ body[data-app-view="game"]:not([data-solve-enter]):is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))) main > .left > .stage .clue{
    margin-block:3px 0;padding:3px 6px;min-height:0;
  }
  body[data-app-view="game"] #solveDlg[open],body[data-app-view="game"] #enigmaDlg[open],
@@ -1881,7 +1881,34 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button[type="submit"]{grid-column:2;grid-row:1}
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button[type="button"]{grid-column:1;grid-row:1}
  body[data-app-view="game"][data-final-typing="1"] #finalBack{display:block}
+ @media(prefers-reduced-motion:no-preference){
+   body[data-app-view="game"][data-solve-enter] main > .left > .stage{
+     position:fixed;z-index:4;box-sizing:border-box;
+     inset:var(--solve-hold-y) auto auto var(--solve-hold-x);
+     width:var(--solve-hold-w);height:var(--solve-hold-h);margin:0;transform:none;
+     pointer-events:none;
+   }
+   body[data-app-view="game"][data-solve-enter] main > .left > .stage .frame{
+     width:var(--solve-hold-frame);max-width:100%;
+   }
+   body[data-app-view="game"][data-solve-enter] :is(.shell > header,.shell > nav,.shell .host-band,#aiCaptions,#podiums,#aiPaceRow,#handsMeter,.wheeldeck),
+   body[data-app-view="game"][data-solve-enter] #gameControls > :not(#finalForm){
+     animation:solve-fade-lower 155ms ease-out both;pointer-events:none;
+   }
+   body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open])[data-solve-raise],
+   body[data-app-view="game"][data-final-typing="1"] #finalForm[data-solve-raise]:not([hidden]){
+     animation:solve-raise-form 235ms cubic-bezier(.16,.76,.25,1) both;
+   }
+ }
+
 }
+@keyframes solve-fade-lower{to{opacity:0}}
+@keyframes solve-raise-form{
+ from{translate:0 62px;opacity:0}
+ 18%{opacity:1}
+ to{translate:0 0;opacity:1}
+}
+
 .app-modal-pause{display:block;width:max-content;margin:0 0 8px auto;padding:.35em .8em;min-height:36px;font-size:.86rem}
 </style>
 </head>
@@ -1981,8 +2008,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.20">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.20</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.21">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.21</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -8372,7 +8399,7 @@ function openSolve(){
  $('solveDlg').dataset.solveKind=S.state;
  $('solveHelp').textContent=S.state==='question'?S.custom.question:S.mode==='final'?'Introduce todos los elementos. Puedes ponerlos en cualquier orden.':'Escribe la frase. No se envía hasta que la confirmes.';
  $('answers').innerHTML=Array.from({length:S.parts?.length??1},(_,i)=>'<label for="answer'+i+'">'+(S.parts?'Elemento '+(i+1):'Solución')+'</label><input id="answer'+i+'" type="text" autocomplete="off" enterkeyhint="done" maxlength="100">').join('');
- $('solveError').textContent='';$('writingHint').textContent=S.deadline&&opts.writtenHelp?'Al empezar a escribir, tendrás al menos 1 segundo por letra.':'';if(!$('solveDlg').open){const dlg=$('solveDlg');if(dlg.classList.contains('landscape-inline'))dlg.show();else dlg.showModal();}$('answer0').focus();turnClockSync();
+ $('solveError').textContent='';$('writingHint').textContent=S.deadline&&opts.writtenHelp?'Al empezar a escribir, tendrás al menos 1 segundo por letra.':'';if(!$('solveDlg').open){const dlg=$('solveDlg');beginSolveEntry(dlg);if(dlg.classList.contains('landscape-inline'))dlg.show();else dlg.showModal();}$('answer0').focus();turnClockSync();
 }
 function evaluateSolve(entries,isAI=false){
  if(!canSolve()||(who().ai&&!isAI))return false;
@@ -10266,6 +10293,68 @@ $('solveDlg').addEventListener('close',()=>{
 const visual=window.visualViewport;
 const solveIOS=/iPhone|iPad|iPod/.test(window.navigator?.userAgent??'');
 let solveRestHeight=0,solveDockFrame=0,solveBlurFrame=0;
+let solveEntryTimer=0,solveEntryForm=null,solveStageMotion=null,solveEntrySpace=null;
+const reducedSolveMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function cancelSolveEntry(form){
+ if(form&&solveEntryForm!==form)return;
+ clearTimeout(solveEntryTimer);solveEntryTimer=0;
+ if(solveEntryForm)delete solveEntryForm.dataset.solveRaise;
+ solveEntryForm=null;
+ delete document.body.dataset.solveEnter;
+ solveEntrySpace?.remove();solveEntrySpace=null;
+ solveStageMotion?.cancel();solveStageMotion=null;
+}
+function beginSolveEntry(form){
+ if(!mobile.matches||appView!=='game'||reducedSolveMotion.matches)return;
+ cancelSolveEntry();
+ const stage=document.querySelector('main > .left > .stage');
+ if(!stage)return;
+ const rect=stage.getBoundingClientRect(),style=getComputedStyle(stage);
+ const frame=stage.querySelector('.frame')?.getBoundingClientRect();
+ const props={'x':rect.left,'y':rect.top,'w':rect.width,'h':rect.height,'frame':frame?.width??rect.width};
+ for(const [key,value] of Object.entries(props))stage.style.setProperty('--solve-hold-'+key,value+'px');
+ // Keep the space occupied by the live, now fixed board so the lower
+ // controls fade where they were instead of being reflowed towards the top.
+ solveEntrySpace=document.createElement('div');
+ solveEntrySpace.setAttribute('aria-hidden','true');
+ Object.assign(solveEntrySpace.style,{
+   visibility:'hidden',pointerEvents:'none',boxSizing:'border-box',width:rect.width+'px',
+   height:rect.height+'px',flex:'0 0 auto',margin:style.margin,order:style.order,
+   alignSelf:style.alignSelf,gridArea:style.gridArea
+ });
+ stage.before(solveEntrySpace);
+ solveEntryForm=form;
+ form.dataset.solveRaise='1';
+ document.body.dataset.solveEnter='1';
+ // Keep the focus call synchronous: mobile browsers only open the native
+ // keyboard reliably when it is still part of the player's tap.
+ solveEntryTimer=setTimeout(()=>{
+   if(solveEntryForm!==form)return;
+   if(form.id==='finalForm'?form.hidden||document.body.dataset.finalTyping!=='1':!form.open){cancelSolveEntry(form);return;}
+   const from=stage.getBoundingClientRect();
+   delete document.body.dataset.solveEnter;
+   solveEntrySpace?.remove();solveEntrySpace=null;
+   syncSolveViewport();
+   const to=stage?.getBoundingClientRect();
+   // Only the board can settle into the measured upper slot once the old
+   // controls have disappeared; never translate the whole studio.
+   if(from&&to&&to.width>0&&to.height>0&&typeof stage.animate==='function'){
+     const x=from.left-to.left,y=from.top-to.top;
+     const sx=from.width/to.width,sy=from.height/to.height;
+     if(Math.abs(x)+Math.abs(y)>2||Math.abs(sy-1)>.02||Math.abs(sx-1)>.02){
+       solveStageMotion=stage.animate([
+         {transform:'translate('+x+'px, calc(-50% + '+y+'px)) scale('+sx+', '+sy+')',transformOrigin:'top left'},
+         {transform:'translate(0, -50%) scale(1, 1)',transformOrigin:'top left'}
+       ],{duration:165,easing:'cubic-bezier(.2,.65,.3,1)'});
+     }
+   }
+ },155);
+}
+for(const id of ['solveDlg','enigmaDlg','finalForm']){
+ const form=$(id);
+ form.addEventListener('animationend',e=>{if(e.target===form&&e.animationName==='solve-raise-form')delete form.dataset.solveRaise;});
+ if(id!=='finalForm')form.addEventListener('close',()=>{if(!form.open)cancelSolveEntry(form);});
+}
 function solveViewportMetrics(inner,height,offset,rest,ios){
  const loss=Math.max(0,Math.max(inner,rest)-height);
  return {top:Math.max(0,offset),height,accessory:loss>90?(ios?10:6):0};
@@ -10321,20 +10410,21 @@ for(const id of ['solveDlg','enigmaDlg','finalForm']){
 $('finalAnswer').addEventListener('focus',()=>{
  if(!mobile.matches)return;
  cancelAnimationFrame(solveBlurFrame);
+ if(document.body.dataset.finalTyping!=='1')beginSolveEntry($('finalForm'));
  document.body.dataset.finalTyping='1';startSolveViewport();
 });
 $('finalAnswer').addEventListener('blur',()=>{
  // Keep the dock in place while a button tap moves focus out of the input.
  cancelAnimationFrame(solveBlurFrame);
- solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement))delete document.body.dataset.finalTyping;});
+ solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement)){delete document.body.dataset.finalTyping;cancelSolveEntry($('finalForm'));}});
 });
 $('finalForm').addEventListener('focusout',e=>{
  if(e.relatedTarget&&$('finalForm').contains(e.relatedTarget))return;
  cancelAnimationFrame(solveBlurFrame);
- solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement))delete document.body.dataset.finalTyping;});
+ solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement)){delete document.body.dataset.finalTyping;cancelSolveEntry($('finalForm'));}});
 });
 $('finalBack').onclick=()=>{
- $('finalAnswer').blur();$('finalBack').blur();delete document.body.dataset.finalTyping;
+ $('finalAnswer').blur();$('finalBack').blur();delete document.body.dataset.finalTyping;cancelSolveEntry($('finalForm'));
 };
 if(typeof ResizeObserver==='function'){
  const solveStage=document.querySelector('main > .left > .stage');
@@ -12453,7 +12543,7 @@ function chooseEnigmaSeat(i){
  $('enigmaPrompt').textContent=v.enigma.clue+(clues.length?' Pistas resueltas: '+clues.join(' · ')+'.':'');
  $('enigmaAnswer').value='';$('enigmaFeedback').textContent='';
  if($('gajoDlg').open)$('gajoDlg').close();
- if(!$('enigmaDlg').open)$('enigmaDlg').showModal();
+ if(!$('enigmaDlg').open){beginSolveEntry($('enigmaDlg'));$('enigmaDlg').showModal();}
  $('enigmaAnswer').focus();
  return true;
 }

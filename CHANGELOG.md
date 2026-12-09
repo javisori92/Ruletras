@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.21 · 2026-12-09
+- En móvil, al pulsar Resolver el tablero conserva su posición inicial mientras se desvanecen los atriles y controles. El cuadro de respuesta entra desde abajo junto al teclado; el destino es la misma composición de v2.20. Se respeta la preferencia del sistema de reducir el movimiento.
+
 ## 2.20 · 2026-12-09
 - Resolver en móvil separa el campo y los botones, centra el conjunto sin teclado y mantiene el tablero en el hueco superior con el teclado abierto. «Volver» cierra la vista de respuesta en una sola pulsación, también con el teclado visible. No cambia la distribución de PC.
 
