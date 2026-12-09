@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.74 · 2026-12-09
+- En Modo voz, «giro», «tiro» y expresiones similares muestran la ruleta. La tirada se hace con el dedo o el ratón.
+- «Sí», «vale» y «no» sirven para contestar a la oferta de comodín y a otras preguntas compatibles, según el momento. Más expresiones para iniciar, pasar, comprar, resolver y continuar.
+
 ## 1.73 · 2026-12-09
 - «Ritmo automático» empieza en Normal si todavía no hay una preferencia guardada. Se respeta el ritmo de los perfiles existentes.
 

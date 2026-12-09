@@ -1310,7 +1310,12 @@ body[data-hands-play="1"][data-wheel-view="letters"] #handsMeter{
    order:7;margin-block:auto max(14px,env(safe-area-inset-bottom));align-self:stretch
  }
 }
-@media(min-width:861px){#handsMeter{grid-row:4}}
+@media(min-width:861px){
+ #handsMeter{grid-row:4}
+ body[data-hands-play="1"][data-wheel-view="letters"]:not([data-prize-show="card"]) .wheeldeck:not(:has(#wheelbox[data-wheel-art="results"])){
+   visibility:hidden
+ }
+}
 /* ── Pruebas rápidas, pulsadores y premio decreciente ── */
 body[data-solo-prueba="1"] .wheeldeck{display:none!important}
 #counter{flex-shrink:0}
@@ -1735,8 +1740,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.73">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.73</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.74">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.74</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -1794,7 +1799,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 </div>
 <dialog id="appRoundIntro" class="app-pop" aria-labelledby="appIntroTitle"><div class="app-pop-banner"><p class="app-eyebrow" id="appIntroKicker">EN EL PLATÓ</p><h2 id="appIntroTitle"></h2><p id="appIntroText"></p></div><div class="app-actions"><button type="button" class="app-primary" id="appBeginRound">Entrar al plató</button><button type="button" id="appIntroExit">Menú principal</button></div></dialog>
 <dialog id="appPauseDlg" class="app-pop" aria-labelledby="appPauseTitle"><div class="app-pop-banner"><p class="app-eyebrow">PAUSA</p><h2 id="appPauseTitle">Menú de pausa</h2><p id="appPauseHint">Vuelve al mismo turno cuando quieras.</p></div><div class="app-actions"><button id="appKeepPlaying" class="app-primary" type="button">Continuar</button><button id="appSaveExit" type="button">Guardar y salir</button><button id="appDiscardExit" type="button">Salir sin guardar</button><button id="appGameSettings" type="button" hidden>Ajustes</button><button id="appLeave" type="button" hidden>Salir al menú</button></div><p id="appPauseError" role="alert" hidden></p></dialog>
-<dialog id="handsConsent" class="app-pop" aria-labelledby="handsTitle"><h2 id="handsTitle">Modo voz</h2><p>Di «giro», «la ce de casa», «compro la e» o «mi solución es…». También puedes girar con el dedo o el ratón si dices «muestra la ruleta». En las pruebas rápidas puedes decir «pulso». Para tus gajos, prueba «utilizo el comodín» o «uso doble letra». Si sale Se lo doy, puedes decir «se lo doy a Laura» o «al atril rojo».</p><p>Modo voz se mantiene activado durante la partida. En versiones compatibles de Chrome conservamos abierta la entrada del micrófono, pero la silenciamos mientras habla el presentador o juega un rival. El indicador de Chrome puede seguir encendido. Al cambiar de pestaña dejamos de usar el micrófono. Ruletras no graba ni guarda audio; el navegador puede enviarlo a su servicio de reconocimiento. Pulsa «Apagar voz» o di «apaga el micrófono» para cerrar el micro y recuperar los controles manuales.</p><div class="app-actions"><button type="button" class="app-primary" id="handsEnable">Activar micrófono</button><button type="button" data-close="handsConsent">Cancelar</button></div></dialog>
+<dialog id="handsConsent" class="app-pop" aria-labelledby="handsTitle"><h2 id="handsTitle">Modo voz</h2><p>Di «giro» o «tiro» para mostrar la ruleta y después gírala con el dedo o el ratón. También puedes decir «la ce de casa», «compro la e» o «mi solución es…». En las pruebas rápidas puedes decir «pulso». Para tus gajos, prueba «utilizo el comodín» o «uso doble letra». Si sale Se lo doy, puedes decir «se lo doy a Laura» o «al atril rojo».</p><p>Modo voz se mantiene activado durante la partida. En versiones compatibles de Chrome conservamos abierta la entrada del micrófono, pero la silenciamos mientras habla el presentador o juega un rival. El indicador de Chrome puede seguir encendido. Al cambiar de pestaña dejamos de usar el micrófono. Ruletras no graba ni guarda audio; el navegador puede enviarlo a su servicio de reconocimiento. Pulsa «Apagar voz» o di «apaga el micrófono» para cerrar el micro y recuperar los controles manuales.</p><div class="app-actions"><button type="button" class="app-primary" id="handsEnable">Activar micrófono</button><button type="button" data-close="handsConsent">Cancelar</button></div></dialog>
 <dialog id="appConfirmDlg" class="app-pop" aria-labelledby="appConfirmTitle"><h2 id="appConfirmTitle"></h2><p id="appConfirmText"></p><div class="app-actions"><button id="appConfirmYes" class="app-primary" type="button">Confirmar</button><button id="appConfirmNo" type="button">Cancelar</button></div></dialog>
 <dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><div class="check" id="appImportSettingsRow" hidden><input type="checkbox" id="appImportSettings"><label for="appImportSettings">Reemplazar también mis ajustes y nombres</label></div><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
 <dialog id="enigmaDlg"><form id="enigmaForm"><h2>Resolver el enigma</h2><p id="enigmaPrompt"></p><label for="enigmaAnswer">Solución</label><input id="enigmaAnswer" type="text" maxlength="80" autocomplete="off" required><p id="enigmaFeedback" class="helper"></p><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="enigmaDlg">Atrás</button></div></form></dialog><dialog id="gajoDlg" aria-labelledby="gajoTitle"><h2 id="gajoTitle">Gajos</h2><p id="gajoInfo"></p><div id="gajoOptions" class="gajo-extra-row"></div><div class="actions"><button type="button" class="primary" id="gajoBack">Volver</button></div></dialog>
@@ -6494,7 +6499,7 @@ function render(){
     S.state==='vowel'?'Selecciona una vocal. El coste se aplica al confirmar la letra.':
     S.state==='express'?'Sin giros · 50 € por consonante y aparición · Las vocales cuestan 50 €.':
     S.state==='roundStart'?'Puedes usar Empiezo yo antes de la primera tirada.':
-    S.state==='guard'?'Toca un comodín de tu atril para seguir jugando, o cede el turno.':
+    S.state==='guard'?(handsOn?'Responde «sí», «vale» o «no».':'Toca un comodín de tu atril para seguir jugando, o cede el turno.'):
     S.state==='consonant'?'Elige una consonante nueva en el teclado o por voz.':
     S.state==='double'?'Pide una segunda consonante al mismo importe.':
     S.mode==='final'?'El sobre queda fijado al girar y solo se adjudica si resuelves todos los elementos.':
@@ -7348,7 +7353,7 @@ function lose(msg,allowProtection=true,bankrupt=false,quote=null){
  cancelReveal();S.claim=false;S.stake=0;S.letterValue=0;S.tileOffer=null;S.vowelFrom=null;
  S.loss={msg,bankrupt,quote};
  if(allowProtection&&who().tokens.some(k=>k==='guard'||k==='super')){
-   S.state='guard';const guide=msg+' Toca un comodín para conservar el turno o elige Pasar.';
+   S.state='guard';const guide=msg+(handsOn&&!who().ai?' ¿Quieres usar tu comodín?':' Toca un comodín para conservar el turno o elige Pasar.');
    if(quote)hostQuote(quote,guide,null,{before:true});else narrate(guide);
    render();maybeAI();return;
  }
@@ -8260,15 +8265,26 @@ function voiceLetter(text){
  if(rest.length&&reference[0]!==letter)return {cmd:'mnemonic'};
  return {cmd:'letter',letter};
 }
+const voiceSpinOrder=/^(?:(?:(?:QUIERO|VOY A|VAMOS A|PUEDO|ME TOCA) (?:GIRAR|TIRAR)|GIRO|GIRA|GIRAR|TIRO|TIRA|TIRAR)(?:(?: (?:LA |A LA )?RULETA)(?: DE PREMIOS)?| (?:OTRA VEZ|DE NUEVO))?|(?:MUESTRA|ABRE|VER|ABRIR|MOSTRAR)(?: LA)? RULETA(?: DE PREMIOS)?)$/;
+const voicePassOrder=/^(?:PASO|PASAR|PASO TURNO|PASO EL TURNO|QUIERO PASAR|CEDO EL TURNO|QUE PASE EL SIGUIENTE|NO LO SE|ME RINDO)$/;
+const voiceReadyOrder=/^(?:EMPEZAR(?: (?:LA )?(?:RONDA|PRUEBA))?|ENTRAMOS|EMPEZAMOS|LISTO|LISTA|ESTOY LIST[OA]|ADELANTE|VAMOS ALLA|VAMOS A EMPEZAR|CUANDO QUIERAS)$/;
+const voiceEnterOrder=t=>t==='ENTRAR AL PLATO'||voiceReadyOrder.test(t);
+const voiceNextOrder=/^(?:SIGUIENTE(?: RONDA| PRUEBA| PANEL| MINIPANEL)?|CONTINUAR|IR A LA GRAN FINAL|IR AL DESEMPATE|NUEVO PROGRAMA|JUGAR OTRO PANEL|OTRO PANEL|OTRA RONDA|VAMOS A LA FINAL|VAMOS CON EL SIGUIENTE|SEGUIMOS)$/;
+const voiceAnswerYes=t=>/^(?:SI|VALE|DE ACUERDO|CLARO|ADELANTE|CONFIRMO|CONFIRMAR|CONFIRMA|SI (?:CLARO|POR FAVOR|QUIERO)|VALE (?:VENGA|ADELANTE))$/.test(t);
+const voiceAnswerNo=t=>/^(?:NO|NO GRACIAS|NO QUIERO|CANCELO|CANCELAR|MEJOR NO|NO POR AHORA)$/.test(t);
+const voiceGuardReply=t=>voiceAnswerYes(t)||/^(?:SI (?:LO USO|QUIERO USARLO|USO EL COMODIN)|LO USO|USALO|LO UTILIZO|QUIERO USARLO)$/.test(t)?'yes':
+ voiceAnswerNo(t)||/^(?:NO (?:LO USO|LO UTILIZO|QUIERO USARLO)|ME LO GUARDO|LO GUARDO|MEJOR LO GUARDO)$/.test(t)?'no':null;
+const voiceExpressReply=t=>voiceAnswerYes(t)||/^(?:SI ACEPTO|ACEPTO)$/.test(t)?'yes':
+ voiceAnswerNo(t)||/^(?:NO ACEPTO|RECHAZO|RECHAZO EL EXPRES|SEGUIR NORMAL|MEJOR SIGO NORMAL)$/.test(t)?'no':null;
 function interpret(s){
  const t=answer(s);
- if(/^(?:GIRAR|GIRO|TIRAR|TIRO|(?:QUIERO |VOY A )(?:GIRAR|TIRAR)|(?:GIRO|TIRO|GIRA) LA RULETA)$/.test(t))return {cmd:'spin'};
- if(/^(?:PASO|PASAR|PASO TURNO|PASO EL TURNO|QUIERO PASAR)$/.test(t))return {cmd:'pass'};
+ if(voiceSpinOrder.test(t))return {cmd:'spin'};
+ if(voicePassOrder.test(t))return {cmd:'pass'};
  if(/^(?:ACEPTO|LEVANTO|QUIERO|VOY A JUGAR) (?:EL )?EXPRES$/.test(t))return {cmd:'express'};
  if(/^(?:CANCELO|CANCELAR|NO QUIERO COMPRAR)$/.test(t))return {cmd:'cancel'};
- const solve=t.match(/^(?:RESUELVO|RESOLVER|QUIERO RESOLVER|VOY A RESOLVER|MI (?:RESPUESTA|SOLUCION) ES|LA (?:RESPUESTA|SOLUCION) ES)(?: (.+))?$/);
+ const solve=t.match(/^(?:RESUELVO|RESOLVER|QUIERO RESOLVER|VOY A RESOLVER|INTENTO RESOLVER|ME LA JUEGO|MI (?:RESPUESTA|SOLUCION) ES|LA (?:RESPUESTA|SOLUCION) ES)(?: (.+))?$/);
  if(solve)return {cmd:'solve',phrase:solve[1]??''};
- const purchase=t.match(/^(?:COMPRO|COMPRAR|VOY A COMPRAR|QUIERO COMPRAR)(?: (.+))?$/);
+ const purchase=t.match(/^(?:COMPRO|COMPRAR|VOY A COMPRAR|QUIERO COMPRAR|ME GUSTARIA COMPRAR)(?: (.+))?$/);
  if(purchase){
    const rest=purchase[1]??'';
    if(!rest||/^(?:(?:LA|UNA) )?VOCAL$/.test(rest))return {cmd:'buy'};
@@ -8320,7 +8336,10 @@ function spokenAnswer(text){
 }
 function dispatchHandsAction(act){
  if(act.cmd==='cancel'&&S.state==='vowel'){cancelVowel();return true;}
- if(act.cmd==='spin'&&canSpin()){unlock();automaticSpin(14+Math.random()*10);return true;}
+ if(act.cmd==='spin'&&canSpin()){
+   if(!S.wheelOpen){S.wheelOpen=true;say('Gira la ruleta');render();}
+   return true; // Abrir no mueve la rueda: solo el gesto hace la tirada.
+ }
  if(act.cmd==='pass'&&S.mode==='crono'&&['cronoPick','cronoDecision'].includes(S.state)){pruebaPass();return true;}
  if(act.cmd==='express'&&S.state==='offer'){startClock(45);return true;}
  if(act.cmd==='buy'){
@@ -8490,22 +8509,23 @@ function handsRefresh(userGesture=false){
  if(handsOn)handsPulse();
 }
 function handsUnstampedAllowed(spoken,act){
- const t=answer(spoken),state=S.state,starts=/^(?:EMPEZAR(?: (?:LA )?(?:RONDA|PRUEBA))?|ENTRAMOS|EMPEZAMOS|LISTO)$/;
- if(appCurtain==='intro')return /^(?:ENTRAR AL PLATO|ENTRAMOS|EMPEZAR|EMPEZAMOS|LISTO)$/.test(t);
- if(['cronoIntro','buzzIntro','roundStart'].includes(state))return starts.test(t);
- if(state==='ended'&&cronoInvitation.get(S)==='asked')return !!cronoReply(t);
- if(state==='buzzRun')return /^(?:PULSO|PULSAR|PULSADOR)$/.test(t);
- if(act?.cmd==='pass')return S.mode==='crono'&&['cronoPick','cronoDecision'].includes(state)&&/^(?:PASO|PASAR|PASO TURNO|PASO EL TURNO|QUIERO PASAR)$/.test(t);
+ const t=answer(spoken),state=S.state;
+ if(appCurtain==='intro')return voiceEnterOrder(t);
+ if(['cronoIntro','buzzIntro','roundStart'].includes(state))return voiceReadyOrder.test(t);
+ if(state==='ended')return (cronoInvitation.get(S)==='asked'&&!!cronoReply(t))||voiceNextOrder.test(t);
+ if(state==='buzzRun')return /^(?:PULSO|PULSAR|PULSADOR|LE DOY AL PULSADOR)$/.test(t);
+ if(state==='guard'&&S.loss&&!!voiceGuardReply(t))return true;
+ if(state==='offer'&&(!!voiceExpressReply(t)||act?.cmd==='express'))return true;
+ if(act?.cmd==='pass')return (S.mode==='crono'&&['cronoPick','cronoDecision'].includes(state))||['guard','question'].includes(state);
  if(handsCronoDecision()&&act?.cmd==='solve'&&!act.phrase)return true;
- if(/^(?:MUESTRA|ABRE|VER|ABRIR|MOSTRAR)(?: LA)? RULETA$/.test(t))return S.state==='action'&&canSpin()&&!$('gajoDlg').open;
- if(act?.cmd==='spin')return canSpin()&&!$('gajoDlg').open&&/^(?:GIRO|GIRAR|TIRO|GIRA LA RULETA|GIRO LA RULETA|TIRAR)$/.test(t);
+ if(act?.cmd==='spin')return canSpin()&&!$('gajoDlg').open;
  if(!who().ai&&(voiceInventory(t)&&who().tokens.length||handsGajoKey(t)&&who().tokens.includes(handsGajoKey(t))))return true;
  if($('gajoDlg').open||$('enigmaDlg').open)return false;
  if(handsPending&&voiceContextMatches(handsPending)&&gameNow()<=handsPending.until){
-   return !!handsPending.entries&&/^(?:CONFIRMO|CONFIRMAR|CONFIRMA|CANCELO|CANCELAR)$/.test(t);
+   return !!handsPending.entries&&(voiceAnswerYes(t)||voiceAnswerNo(t));
  }
  if(handsLetterAllowed(act,spoken))return /^(?:LA |EL |PIDO |DIGO |VOY CON |CON |COMPRO )| (?:DE|COMO EN) /.test(t);
- if(act?.cmd==='buy')return canBuy()&&/^(?:COMPRO|QUIERO COMPRAR|VOY A COMPRAR) (?:UNA )?VOCAL$/.test(t);
+ if(act?.cmd==='buy')return canBuy();
  return act?.cmd==='solve'&&canSolve()&&!S.deadline;
 }
 function handsMeterSpeak(active){$('handsMeter').dataset.speaking=active?'1':'0';}
@@ -8728,14 +8748,14 @@ function handsCommand(raw){
  const t=answer(raw),act=interpret(raw),st=S.state;
  if(!t)return false;
  if(/^(?:APAGA EL MICROFONO|MODO VOZ OFF|DESACTIVA EL MICROFONO)$/.test(t)){handsStop('Modo voz desactivado.');return true;}
- if(appCurtain==='intro'){if(/^(?:ENTRAR AL PLATO|ENTRAMOS|EMPEZAR|EMPEZAMOS|LISTO)$/.test(t)){appReleaseIntro();return true;}return false;}
+ if(appCurtain==='intro'){if(voiceEnterOrder(t)){appReleaseIntro();return true;}return false;}
  if(handsPending){
    const pending=handsPending;
    if(!voiceContextMatches(pending)||gameNow()>pending.until)handsPending=null;
-   else if(/^(?:CANCELO|CANCELAR|ATRAS)$/.test(t)){handsPending=null;say('Respuesta cancelada.');render();return true;}
+   else if(/^(?:CANCELO|CANCELAR|ATRAS)$/.test(t)||(pending.entries&&voiceAnswerNo(t))){handsPending=null;say('Respuesta cancelada.');render();return true;}
    else if(handsCronoCanDictate()&&act?.cmd==='pass')handsPending=null;
    else if(pending.entries){
-     if(/^(?:CONFIRMO|CONFIRMAR|CONFIRMA)$/.test(t)){
+     if(voiceAnswerYes(t)){
        handsPending=null;evaluateSolve(pending.entries);return true;
      }
      if(act?.cmd==='solve'&&act.phrase)return handsAnswer(act.phrase);
@@ -8743,6 +8763,15 @@ function handsCommand(raw){
    }else if(!act||act.cmd==='solve'){
      const text=act?.phrase??raw;handsPending=null;
      return text.trim()?handsAnswer(text):true;
+   }
+ }
+ if(st==='guard'&&S.loss&&!who().ai){
+   const reply=voiceGuardReply(t);
+   if(reply){
+     const p=who(),guard=p.tokens.indexOf('guard'),protection=guard>=0?guard:p.tokens.indexOf('super');
+     if(reply==='yes'&&protection<0)return false;
+     if($('gajoDlg').open&&$('gajoDlg').classList.contains('gajo-inventory')){inventorySeat=null;$('gajoDlg').close();}
+     return resolveLoss(reply==='yes'?protection:null);
    }
  }
  if($('enigmaDlg').open){
@@ -8794,15 +8823,15 @@ function handsCommand(raw){
    for(const [command,id] of [[/^(?:MENU PRINCIPAL|SALIR AL MENU)$/,'postHome'],[/^(?:VOLVER A PANELES|IR A PANELES)$/,'postPanels'],[/^(?:RECORDS|VER RECORDS)$/,'postRecords']]){
      if(command.test(t)&&!$(id).hidden){$(id).onclick();return true;}
    }
-   if(/^(?:SIGUIENTE(?: RONDA| PRUEBA| PANEL| MINIPANEL)?|CONTINUAR|IR A LA GRAN FINAL|IR AL DESEMPATE|NUEVO PROGRAMA|JUGAR OTRO PANEL)$/.test(t)){$('next').onclick();return true;}
+   if(voiceNextOrder.test(t)){$('next').onclick();return true;}
    if(/^(?:RESOLVER|RESUELVO|QUIERO RESOLVER) EL ENIGMA$/.test(t)&&canAttemptEnigma(S.winner)){openEnigma();return true;}
    if(t==='ESCUCHAR PISTA'||t==='ESCUCHAR MELODIA'){if(!S.variant?.afterMelody)return false;playMelody();return true;}
    return false;
  }
- if(st==='buzzRun'&&/^(?:PULSO|PULSAR|PULSADOR)$/.test(t)){
+ if(st==='buzzRun'&&/^(?:PULSO|PULSAR|PULSADOR|LE DOY AL PULSADOR)$/.test(t)){
    const i=eligibleBuzz().find(i=>!S.players[i].ai);return Number.isInteger(i)&&pruebaBuzz(i);
  }
- if(!cronoOpening.has(S)&&['cronoIntro','buzzIntro','roundStart'].includes(st)&&/^(?:EMPEZAR(?: (?:LA )?(?:RONDA|PRUEBA))?|ENTRAMOS|EMPEZAMOS|LISTO)$/.test(t)){
+ if(!cronoOpening.has(S)&&['cronoIntro','buzzIntro','roundStart'].includes(st)&&voiceReadyOrder.test(t)){
    if(st==='roundStart')startWheelRound();else pruebaBegin();return true;
  }
  const k=handsGajoKey(t);
@@ -8818,14 +8847,15 @@ function handsCommand(raw){
    const usable=unique(who().tokens.filter(tokenAvailable)).map(k=>tokenDesign[k].name);
    return handsGajoFeedback(usable.length?'Puedes usar: '+usable.join(', ')+'. Di el nombre del gajo.':'No tienes gajos que puedas usar ahora.');
  }
- if(st==='action'&&canSpin()&&/^(?:MUESTRA|ABRE|VER|ABRIR|MOSTRAR)(?: LA)? RULETA$/.test(t)){
-   S.wheelOpen=true;say('Gira la ruleta');render();return true;
- }
  if(['action','envelope'].includes(st)&&S.wheelOpen&&/^(?:ATRAS|VOLVER|CIERRA LA RULETA)$/.test(t)){
    $('leaveWheel').onclick();return true;
  }
  if(st==='reveal'&&!S.pending?.auto&&/^(?:DESTAPA|DESTAPAR|MUESTRA|REVELA)(?: TODAS| LAS LETRAS)?$/.test(t)){$('reveal').onclick();return true;}
- if(st==='offer'&&/^(?:NO ACEPTO|RECHAZO|RECHAZO EL EXPRES|SEGUIR NORMAL)$/.test(t)){$('reject').onclick();return true;}
+ if(st==='offer'){
+   const reply=voiceExpressReply(t);
+   if(reply==='yes'){startClock(45);return true;}
+   if(reply==='no'){$('reject').onclick();return true;}
+ }
  if((st==='guard'||st==='question')&&act?.cmd==='pass'){
    if(st==='guard')resolveLoss();else resolveQuestion(null);return true;
  }
@@ -9256,7 +9286,7 @@ document.addEventListener('keydown',e=>{
 const wheel=$('wheel');
 function angular(e){const b=wheel.getBoundingClientRect();const dx=e.clientX-b.left-geometry.x,dy=e.clientY-b.top-geometry.y;return {angle:Math.atan2(dy,dx),r:Math.hypot(dx,dy)}}
 wheel.addEventListener('pointerdown',e=>{
- if(!canSpin()||who().ai||e.button!==0||drag)return;
+ if(!canSpin()||who().ai||e.button!==0||drag||(handsOn&&!S.wheelOpen))return;
  const a=angular(e);if(a.r<geometry.r*.28||a.r>geometry.r*1.12)return;
  unlock();handsQuiet();wheel.setPointerCapture(e.pointerId);e.preventDefault();
  drag={id:e.pointerId,a:a.angle,offset:0,travel:0,dir:0,validDir:spinSign(),segment:0,segmentStart:e.timeStamp,samples:[[e.timeStamp,0]],start:rot};
@@ -9349,8 +9379,8 @@ const pruebaSeenKey='ruletras:explicaciones-de-prueba:1';
 const cronoInvitation=new WeakMap(),cronoOpening=new WeakSet(),cronoScoresRead=new WeakSet(),cronoHandoffs=new WeakMap();
 const cronoQuestion='¿Quieres seguir jugando?';
 let cronoJoinFrom=null,cronoLinkOpening=false;
-const cronoReply=t=>/^(?:SI|SI QUIERO|SI SIGAMOS|SI QUIERO SEGUIR(?: JUGANDO)?|QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'yes':
- /^(?:NO|NO GRACIAS|NO QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'no':null;
+const cronoReply=t=>voiceAnswerYes(t)||/^(?:SI SIGAMOS|SI QUIERO SEGUIR(?: JUGANDO)?|QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'yes':
+ voiceAnswerNo(t)||/^(?:NO QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'no':null;
 function cronoCanTalk(){
  return handsOn&&opts.tts&&appSession&&appView==='game'&&!appCurtain&&!document.hidden&&
   !document.querySelector('dialog[open]');
