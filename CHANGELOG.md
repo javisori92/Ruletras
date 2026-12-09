@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.95 · 2026-12-09
+- La locución y los textos usan «jugador» al hablar de una persona, incluido «Pasamos al siguiente jugador». «Atril» se conserva para el marcador físico y las órdenes por color.
+
 ## 1.94 · 2026-12-09
 - Al destaparse la última consonante de un panel de ruleta, el presentador anuncia las opciones: «Todas las consonantes han sido descubiertas. Compra vocal o resuelve.» Si la compra no es posible, solo pide resolver.
 - Los bocadillos de la IA no muestran el punto final; la locución y los signos de interrogación, exclamación y puntos suspensivos se conservan.
