@@ -1767,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.98">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.98</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.99">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.99</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6001,6 +6001,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
  const spoken=narrationText(words);
  if(!keepListening)handsQuiet(true);
  const engine=window.speechSynthesis;
+ if(!document.hidden&&engine.paused)try{engine.resume?.();}catch{}
  if(voiceBeat&&!voiceBeat.ended){voiceBeat.ended=true;releaseAudioDuck(voiceBeat);engine.cancel();}
  const now=gameNow();
  const beat={game:S,keepListening,answerCue,ended:false,endAt:0,limit:now+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
@@ -7038,9 +7039,13 @@ function ping(freq=135,dur=.035){
  if(!opts.sfx||opts.effectsVolume===0||!audio||audio.state!=='running')return;
  try{const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(.034,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);o.connect(g);g.connect(mixerBus('effects'));o.start();o.stop(audio.currentTime+dur)}catch{}
 }
+function resumeGameAudioContext(context){
+ if(document.hidden||!context||!['suspended','interrupted'].includes(context.state))return;
+ try{context.resume()?.catch?.(()=>{});}catch{}
+}
 function unlock(forMusic=false){
- if(!audio&&(opts.sfx||forMusic)){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){try{audio=new AudioCtx()}catch{}}}
- if(audio?.state==='suspended')audio.resume().catch(()=>{});
+ if((!audio||audio.state==='closed')&&(opts.sfx||forMusic)){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){try{audio=new AudioCtx()}catch{}}}
+ resumeGameAudioContext(audio);
 }
 function pegClick(intensity){
  if(!opts.sfx||opts.effectsVolume===0||!audio||audio.state!=='running')return;
@@ -8836,6 +8841,7 @@ function handsUnstampedAllowed(spoken,act){
  return act?.cmd==='solve'&&canSolve();
 }
 
+let handsMeterNeedsGesture=false;
 let handsMeterStream=null,handsMeterContext=null,handsLevelGraph=null,handsMeterFrame=0,handsMeterAttempt=0,handsMeterOpening=false,handsMeterBlocked=false;
 let handsMeterLevel=0,handsMeterActive=false,handsMeterLast=0,handsMeterEvent=false,handsMeterPulseTimer=0;
 function handsSignalSource(kind){
@@ -8882,7 +8888,7 @@ function handsMeterDetach(){
  handsSignalSource('event');
 }
 function handsMeterRelease(){
- handsMeterAttempt++;handsMeterOpening=false;handsMeterResetSignal();handsMeterDetach();
+ handsMeterAttempt++;handsMeterOpening=false;handsMeterNeedsGesture=false;handsMeterResetSignal();handsMeterDetach();
  const stream=handsMeterStream;handsMeterStream=null;
  stream?.getTracks?.().forEach(track=>track.stop());
  const context=handsMeterContext;handsMeterContext=null;
@@ -8896,7 +8902,7 @@ function handsMeterBuildContext(){
      const context=handsMeterContext=new Ctx();
      context.onstatechange=()=>{if(context===handsMeterContext)handsMeterSync($('handsMeter').dataset.voice==='live');};
    }
-   if(handsMeterContext.state==='suspended'||handsMeterContext.state==='interrupted')handsMeterContext.resume()?.catch?.(()=>{});
+   resumeGameAudioContext(handsMeterContext);
    return handsMeterContext;
  }catch{return null;}
 }
@@ -8915,11 +8921,17 @@ function handsMeterRequest(userGesture=false){
  const failed=()=>{if(attempt===handsMeterAttempt){handsMeterOpening=false;handsMeterBlocked=true;}};
  // The level is calculated locally; the audio is never recorded or played.
  try{media.getUserMedia({audio:true,video:false}).then(stream=>{
-   if(attempt!==handsMeterAttempt||!handsOn||document.hidden){stream.getTracks().forEach(t=>t.stop());return;}
-   handsMeterOpening=false;handsMeterBlocked=false;
+   if(attempt!==handsMeterAttempt||!handsOn){stream.getTracks().forEach(t=>t.stop());return;}
+   handsMeterOpening=false;handsMeterBlocked=false;handsMeterNeedsGesture=false;
    handsMeterStream?.getTracks?.().forEach(t=>t.stop());
    handsMeterStream=stream;
-   stream.getAudioTracks().forEach(t=>{t.enabled=!handsMuted;});
+   stream.getAudioTracks().forEach(t=>{
+     t.enabled=!document.hidden&&!handsMuted;
+     t.addEventListener?.('ended',()=>{
+       if(stream!==handsMeterStream||!handsOn)return;
+       handsMeterNeedsGesture=true;handsMeterDetach();handsMeterRequest();
+     },{once:true});
+   });
    handsMeterSync($('handsMeter').dataset.voice==='live');
  }).catch(failed);}
  catch{failed();}
@@ -9346,6 +9358,37 @@ function handsCommand(raw){
  if(act.cmd==='letter'&&!handsLetterAllowed(act,raw)&&!(st==='express'&&S.used.has(act.letter)))return false;
  return dispatchHandsAction(act);
 }
+function pauseBackgroundVoice(){
+ turnClockSync();
+ if(!handsOn)return;
+ if(cronoCancelOpening())render();
+ // Keep the already authorized stream disabled, never sample it in background.
+ // Dropping it here forces Safari to ask for a new grant even when ASR still works.
+ if(handsMeterStream||handsMeterOpening)handsMeterNeedsGesture=true;
+ handsSuspend();handsMeterStill();handsSetBadge(handsNeedTap?'tap':'wait');
+ clearGameTimer(handsTimer);handsTimer=0;
+}
+function resumeForegroundAudio(userGesture=false){
+ if(document.hidden||!appSession||appView!=='game')return;
+ if(audio?.state==='closed')unlock(opts.musicEnabled);
+ else resumeGameAudioContext(audio);
+ if(opts.tts)try{
+   const engine=window.speechSynthesis;
+   if(engine?.paused||!userGesture&&engine?.speaking)engine.resume?.();
+ }catch{}
+ if(!userGesture)turnClockSync();
+ if(!handsOn){if(!userGesture&&S?.end)render();return;}
+ if(handsMeterContext||handsMeterStream)handsMeterBuildContext();
+ const rawLive=handsMeterStream?.getAudioTracks?.().some(t=>t.readyState==='live');
+ if(rawLive)handsMeterNeedsGesture=false;
+ if(handsCaptureAllowed()&&!rawLive){
+   if(userGesture&&handsMeterNeedsGesture&&handsNeedTap!=='permission'){
+     handsMeterNeedsGesture=false;
+     handsMeterRequest(true);
+   }else if(!userGesture&&handsPermission?.state==='granted')handsMeterRequest();
+ }
+ if(!userGesture&&S?.end)render();else handsRefresh(userGesture);
+}
 function installHandsVoice(){
  handsWatchPermission();
  $('handsOff').onclick=()=>handsStop('Modo voz desactivado.');
@@ -9369,12 +9412,23 @@ function installHandsVoice(){
  };
  $('handsEnable').onclick=()=>{$('handsConsent').close();handsConsentAccepted=true;handsActivate();};
  document.addEventListener('visibilitychange',()=>{
-   turnClockSync();
-   if(!handsOn){if(!document.hidden&&S?.end&&appSession&&appView==='game')render();return;}
-   if(document.hidden){if(cronoCancelOpening())render();handsMeterRelease();handsSuspend();handsSetBadge(handsNeedTap?'tap':'wait');clearGameTimer(handsTimer);handsTimer=0;}
-   else {if(handsPermission?.state==='granted')handsMeterRequest();if(S?.end&&appSession&&appView==='game')render();else handsRefresh();}
+   if(document.hidden)pauseBackgroundVoice();
+   else resumeForegroundAudio();
  });
- addEventListener('pagehide',()=>{if(handsOn)handsStop();});
+ addEventListener('pagehide',event=>{
+   if(event.persisted)pauseBackgroundVoice();
+   else if(handsOn)handsStop();
+ });
+ addEventListener('pageshow',event=>{if(event.persisted)resumeForegroundAudio();});
+ addEventListener('focus',()=>resumeForegroundAudio());
+ // Some mobile browsers require another trusted gesture to unlock audio.
+ // Reuse a normal tap or wheel gesture, without a separate permission prompt.
+ const recoverFromGesture=event=>{
+   if(event.isTrusted&&appSession&&appView==='game')resumeForegroundAudio(true);
+ };
+ document.addEventListener('pointerup',recoverFromGesture,true);
+ document.addEventListener('click',recoverFromGesture,true);
+ document.addEventListener('keydown',recoverFromGesture,true);
 }
 for(const k of Object.keys(opts))if($(k)){$(k).checked=!!opts[k];$(k).addEventListener('change',()=>{opts[k]=$(k).checked;save('ruletras:options',opts);if(k==='tts'&&!opts[k]){releaseAudioDuck();if(voiceBeat){voiceBeat.ended=true;voiceBeat.endAt=0;}window.speechSynthesis?.cancel();}if(k==='tts'){updateNarrationVoice();syncAISpeedControl();}if(k==='sfx'){unlock();refreshAudioMix();}if(k==='musicEnabled')refreshAudioMix();});}
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(b)showTile(Number(b.dataset.cell));});

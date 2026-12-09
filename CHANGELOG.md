@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.99 · 2026-12-09
+- Al volver a la partida desde segundo plano se reanudan la escucha, el medidor de señal y el audio. El medidor no captura ni anima en segundo plano y aprovecha la entrada ya autorizada. Si el navegador bloquea la reanudación, se aprovecha el siguiente gesto de juego.
+
 ## 1.98 · 2026-12-09
 - La IA siempre acepta «Empiezo yo» cuando se le ofrece antes de la primera tirada. Si ya era su turno de abrir o la ronda no admite el gajo, lo conserva.
 - Al cambiar quién empieza, el presentador anuncia: «El turno era de [jugador]. Pero [jugador] utiliza Empiezo yo. Por lo tanto, turno de [jugador].»
