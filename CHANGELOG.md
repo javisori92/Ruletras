@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.89 · 2026-12-09
+- «Se lo doy» y «Me lo quedo» abren el selector sin destacar a ningún rival. Un solo toque en el destinatario aplica el traspaso; se conserva el control por teclado y voz.
+
 ## 1.88 · 2026-12-09
 - El micrófono del Modo voz vuelve a reaccionar al nivel de entrada cuando el navegador lo comparte. Si solo entrega la transcripción, un destello indica que se ha recibido la frase. El indicador no pide un permiso adicional ni cambia el reconocimiento.
 

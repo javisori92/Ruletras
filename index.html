@@ -665,6 +665,11 @@ html[data-panel-font="futura"] .screen .tile-glyph[data-panel-letter="W"]{font-s
 .gajo-caption{font:900 7px Arial,sans-serif;fill:white;stroke:#140d35;stroke-width:.7;paint-order:stroke;letter-spacing:-.3px}
 .gajo-extra-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0}
 body:is([data-dock-state="guard"],[data-dock-state="helpEnvelope"],[data-dock-state="give"]) .deck > .actions button:disabled{display:none}
+#gajoOptions button[data-transfer]{min-height:44px;touch-action:manipulation}
+@media (hover:none){
+ #gajoOptions button[data-transfer]:not(:disabled):hover{background:#1a3068}
+ #gajoOptions button[data-transfer]:not(:disabled):active{background:#2c4c8b}
+}
 #gajoDlg.gajo-inventory .gajo-extra-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:7px;max-height:40dvh;overflow-y:auto}
 .inventory-option{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;gap:7px;text-align:left;background:#182951;color:#fff;border:1px solid #536a98;border-radius:8px;padding:5px 8px;min-height:46px;font-weight:800}
 .inventory-option span{min-width:0}
@@ -1745,8 +1750,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.88">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.88</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v1.89">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v1.89</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -10148,14 +10153,19 @@ function gajoTargets(kind){
  return S.players.map((p,i)=>i).filter(i=>!S.variant?.solo&&i!==S.turn&&(kind==='give'||S.players[i].round>0||S.players[i].tokens.some(transferable)))
  .sort((a,b)=>{const x=S.players[a],y=S.players[b];const diff=y.round+90*y.tokens.length-x.round-90*x.tokens.length;return diff||a-b});
 }
-function gajoDialog(title,info,buttons,locked=false,inventory=false,help=false,panelChooser=false){
- $('gajoTitle').textContent=title;$('gajoInfo').textContent=info;$('gajoOptions').innerHTML=buttons;
+function gajoDialog(title,info,buttons,locked=false,inventory=false,help=false,panelChooser=false,focusTitle=false){
+ const heading=$('gajoTitle');
+ heading.textContent=title;
+ heading.toggleAttribute('autofocus',focusTitle);
+ if(focusTitle)heading.setAttribute('tabindex','-1');$('gajoInfo').textContent=info;$('gajoOptions').innerHTML=buttons;
  $('gajoBack').hidden=locked;
  const pause=$('pause-gajoDlg');
  if(pause)pause.hidden=!panelChooser||!panelPauseAvailable();
  const dialog=$('gajoDlg');dialog.classList.toggle('gajo-inventory',inventory);dialog.classList.toggle('help-ceremony',help);
  if(!dialog.open)dialog.showModal();
- else dialog.querySelector('button:not([disabled]):not([hidden])')?.focus();
+ else if(!focusTitle)dialog.querySelector('button:not([disabled]):not([hidden])')?.focus();
+ // A neutral focus leaves both rivals unselected, including on touch screens.
+ if(focusTitle)heading.focus({preventScroll:true});
 }
 function targetDialog(kind,j){
  const own=who();
@@ -10163,7 +10173,7 @@ function targetDialog(kind,j){
  gajoTargets(kind).map(i=>{
    const p=S.players[i];
    return '<button type="button" data-transfer="'+kind+'" data-target="'+i+'" data-use="'+(j??'')+'">'+esc(p.name)+(kind==='steal'?' · '+fmt(p.round)+' € · '+p.tokens.filter(transferable).length+' gajo(s)':'')+'</button>';
- }).join(''),kind==='give');
+ }).join(''),kind==='give',false,false,false,true);
 }
 function transferGajos(kind,i,j,isAI=false){
  if(who().ai!==isAI||!gajoTargets(kind).includes(i))return false;
