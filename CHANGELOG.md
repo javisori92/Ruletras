@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.16 · 2026-12-09
+- Panel con Crono no muestra ni aplica ×2, aunque esté activado para otros modos. Sin locución, los bocadillos de IA duran al menos dos segundos, salvo al agotarse el reloj, y los aciertos siguen visibles hasta la última letra.
+
 ## 2.15 · 2026-12-09
 - En Comprar vocal, las vocales comparten los colores del teclado de consonantes. Las que ya se han usado se muestran tachadas y desactivadas; solo «Volver» va en amarillo.
 

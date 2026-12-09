@@ -1908,8 +1908,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.15">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.15</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.16">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.16</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6114,17 +6114,18 @@ function aiHasTurn(){
 }
 const aiPaceKey='ruletras:ai-double-speed';
 let aiDoubleSpeed=read(aiPaceKey,false)===true;
-function aiRate(){return aiDoubleSpeed&&!narrationOn()&&mobile.matches&&aiHasTurn()?2:1;}
+const aiSpeedAvailable=()=>S?.mode!=='crono'&&mobile.matches&&aiHasTurn()&&!narrationOn();
+function aiRate(){return aiDoubleSpeed&&aiSpeedAvailable()?2:1;}
 function aiDelayMs(ms){return Math.round(ms/aiRate());}
 function syncAISpeedControl(){
- const eligible=mobile.matches&&aiHasTurn()&&!narrationOn();
+ const eligible=aiSpeedAvailable();
  const onWheel=eligible&&document.body.dataset.wheelView==='wheel'&&!pruebaIsMode();
  $('aiSpeedToggle').hidden=!onWheel;
  $('aiPaceRow').hidden=!eligible||onWheel;
  for(const id of ['aiSpeedToggle','aiSpeedFallback'])$(id).setAttribute('aria-pressed',String(aiDoubleSpeed));
 }
 function toggleAISpeed(){
- if(!mobile.matches||!aiHasTurn()||narrationOn())return;
+ if(!aiSpeedAvailable())return;
  aiDoubleSpeed=!aiDoubleSpeed;save(aiPaceKey,aiDoubleSpeed);syncAISpeedControl();
 }
 $('aiSpeedToggle').onclick=$('aiSpeedFallback').onclick=toggleAISpeed;
@@ -6279,7 +6280,7 @@ function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=
      return;
    }
    const voiceAt=validBeat?(beat.ended?beat.endAt+gap:beat.limit):0;
-   const accelerated=rival&&mobile.matches&&!narrationOn()&&aiHasTurn(),rate=accelerated?aiRate():1;
+   const accelerated=rival&&aiSpeedAvailable(),rate=accelerated?aiRate():1;
    elapsed+=Math.max(0,now-previous)*rate;previous=now;
    const remaining=accelerated?(delay+hold-elapsed)/rate:Math.max(earliest,voiceAt)+hold-now;
    const left=Math.min(hard-now,remaining);
@@ -8674,6 +8675,10 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    queueConversation(t=>{aiTimer=t;},snapshot.advance,0,{beat:line,gap:0,strictSpeech:cronoNarratedAI()});return;
  }
  const pace=Math.round(Math.min(2800,Math.max(800,text.length*31))*Math.max(.80,autoPace()));
+ if(S.mode==='crono'&&!narrationOn()){
+   const readableMs=Math.max(2000,pace+(promptResult?0:conversationGap+contestantCaptionHold));
+   queueConversation(t=>{aiTimer=t;},snapshot.advance,readableMs,{beat:null,gap:0});return;
+ }
  queueConversation(t=>{aiTimer=t;},snapshot.advance,line?Math.min(pace,promptResult?420:700):pace+(promptResult?0:conversationGap),
    {rival:true,margin:170,beat:line,gap:promptResult?60:conversationGap,hold:promptResult?0:contestantCaptionHold});
 }
