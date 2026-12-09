@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.09 · 2026-12-09
+- Crono y Pulsador en PC amplían un 15 % el ancho del plató. El panel, los atriles y los mandos crecen en altura cuando hay espacio y conservan la distribución compacta en ventanas bajas. Sin cambios en el plató móvil.
+- En el editor móvil, el campo activo se centra entre la vista previa y el teclado. Al cerrarlo se recupera la posición anterior del formulario.
+
 ## 2.08 · 2026-12-09
 - Crono y Pulsador comparten en PC las medidas y la posición del panel y los atriles. El panel gana altura cuando hay espacio y los mandos cambian sin mover el plató. Los pulsadores de escritorio usan el color de su atril. Móvil y rondas con ruleta sin cambios.
 

@@ -1653,64 +1653,88 @@ body[data-app-view="editor"] #editorDlg[open] .app-section-bar{
 }
 #editorDlg .app-section-bar .app-form-bar{margin:0;padding:0;border:0}
 #editorDlg .app-section-bar .editor-tabs{grid-column:1/-1;margin:0;padding:0;border:0}
+/* Al escribir, solo se desplaza el formulario y el panel queda a la vista. */
+@media(max-width:860px),(pointer:coarse) and (max-width:1050px){
+ html[data-editor-keyboard="1"] body[data-app-view="editor"] #editorDlg .app-section-scroll{
+   padding-block-end:max(20px,calc(var(--editor-viewport,100dvh) * .55));
+   overflow-anchor:none;scroll-behavior:auto
+ }
+ html[data-editor-keyboard="1"] #editorDlg .editor-key-preview{
+   position:sticky;top:0;z-index:2;margin-block-end:var(--editor-field-lead,0px);
+   padding-block:0 6px;background:#17284d
+ }
+ html[data-editor-keyboard="1"] #editorDlg .editor-key-preview .screen{
+   width:min(100%,225px,calc(var(--editor-viewport,100dvh) * .44))
+ }
+ html[data-editor-keyboard="1"] #editorDlg .editor-key-preview :is(.helper,.stage-title){display:none}
+ html[data-editor-keyboard="1"] #editorDlg .editor-key-preview .clue{
+   margin-block-start:4px;padding-block:4px;font-size:.73rem;
+   white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+ }
+}
 /* Crono y Pulsador comparten un plató: el mando inferior no mueve el tablero. */
 @media(min-width:861px) and (hover:hover) and (pointer:fine){
  body[data-app-view="game"][data-quick-stage="true"]{
    & .shell{
-     --dock-hit:clamp(34px,4.35dvh,42px);
+     --quick-grow:clamp(0px,calc((100dvh - 940px) * .11),15px);
+     --dock-hit:calc(clamp(34px,4.35dvh,42px) + var(--quick-grow) * .42);
      --dock-rows:3;--key-row-gap:4px;--dock-padding:clamp(5px,.9dvh,10px);
      padding-inline:var(--desktop-edge);
      display:grid;grid-template-rows:auto auto minmax(0,1fr);
      block-size:max(520px,var(--horizontal-viewport,100dvh));padding-block-end:6px
    }
    & .shell > :is(header,nav){margin-inline-end:0}
+   & .shell > header{padding-block:clamp(4px,.78dvh,14px)}
+   & .shell > nav{margin-block-end:clamp(4px,.85dvh,10px)}
    & .shell > main{
      grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;
-     padding-block-end:clamp(0px,calc(25dvh - 235px),40px)
+     padding-block-end:clamp(0px,calc(25dvh - 270px),40px)
    }
    & main > .right{display:none}
    & main > .left{
      display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;justify-items:center;justify-self:center;align-self:center;
-     width:min(100%,69vw,980px);block-size:min(100%,855px);min-block-size:0;
+     width:min(100%,79.35vw,1127px);block-size:min(100%,983.25px);min-block-size:0;
      gap:clamp(4px,.75dvh,9px)
    }
    & .left > :is(.stage,.host-band,#podiums,.deck){width:100%;margin-block:0}
    & .left > .stage{
-     grid-row:1;min-block-size:0;display:grid;grid-template-rows:22px minmax(0,1fr) auto;
+     grid-row:1;min-block-size:0;display:grid;grid-template-rows:calc(22px + var(--quick-grow) * .2) minmax(0,1fr) auto;
      padding:clamp(5px,1.05dvh,12px)
    }
-   & .left > .stage .stage-title{margin-block:0 3px}
+   & .left > .stage .stage-title{margin-block:0 3px;font-size:calc(.76rem + var(--quick-grow) * .12)}
    & .left > .stage .frame{
      min-block-size:0;display:grid;place-items:center;container-type:size;
      padding:clamp(3px,.75dvh,8px)
    }
-   & .left > .stage .screen{width:min(100%,246.3087cqh)}
+   & .left > .stage .screen{width:min(100%,246.3087cqh,979px)}
    & .left > .stage .clue{
-     display:grid;place-content:center;block-size:clamp(34px,4.6dvh,44px);
+     display:grid;place-content:center;block-size:calc(clamp(34px,4.6dvh,44px) + var(--quick-grow) * .44);
      margin-block-start:clamp(4px,.85dvh,9px);padding:1px 9px;
-     font-size:clamp(.79rem,1.95dvh,1.13rem);line-height:1.12;overflow-wrap:anywhere;overflow:auto
+     font-size:clamp(.79rem,calc(1.95dvh + var(--quick-grow) * .10),calc(1.13rem + var(--quick-grow) * .18));line-height:1.12;overflow-wrap:anywhere;overflow:auto
    }
-   & .left > .host-band{grid-row:2;padding-block:clamp(4px,.6dvh,7px)}
+   & .left > .host-band{grid-row:2;padding-block:calc(clamp(4px,.6dvh,7px) + var(--quick-grow) * .08)}
+   & .host-band #mobileStatus{font-size:clamp(.89rem,calc(1.15vw + var(--quick-grow) * .16),calc(1.04rem + var(--quick-grow) * .16))}
    & .left > #podiums{grid-row:3;margin-block-start:clamp(5px,.9dvh,10px)}
    & .left #podiums .podium{
      padding-block-end:clamp(34px,4.6dvh,44px)
    }
-   & .left #podiums .podium-front{max-height:clamp(45px,10.6dvh,92px)}
+   & .left #podiums .podium-front{max-height:clamp(45px,10.6dvh,calc(92px + var(--quick-grow) * .92))}
    & .left #podiums .seatmeta{position:static;clip-path:none;min-block-size:1.25em}
    & .left #podiums .seatmeta.plain{visibility:hidden}
    & .left #podiums .ai-talk-slot{
      position:absolute;inset:auto 0 0;min-block-size:clamp(34px,4.6dvh,44px);padding:4px 2px 0
    }
-   & .left #podiums[data-seats="1"] .podium{width:min(100%,280px)}
+   & .left #podiums[data-seats="1"] .podium{width:min(100%,322px)}
    & .left > .deck{
      grid-row:4;block-size:calc(var(--dock-rows) * var(--dock-hit) + (var(--dock-rows) - 1) * var(--key-row-gap) + 2 * var(--dock-padding) + 2px);
      padding:var(--dock-padding);display:grid;grid-template-rows:minmax(0,1fr);align-items:center
    }
    & .left > .deck > #buzzControls{
-     grid-area:1/1;justify-self:center;width:min(100%,580px);margin:0
+     grid-area:1/1;justify-self:center;width:min(100%,667px);margin:0
    }
    & .buzz-seat{
-     min-inline-size:clamp(86px,10vw,148px);min-block-size:clamp(42px,5.8dvh,54px);
+     min-inline-size:clamp(99px,11.5vw,170px);min-block-size:calc(clamp(42px,5.8dvh,54px) + var(--quick-grow) * .54);
+     font-size:calc(1rem + var(--quick-grow) * .16);
      background:linear-gradient(var(--buzz-light,#4976ff),var(--buzz-base,#1736be));
      border-color:var(--buzz-rim,#95b4ff);box-shadow:0 3px var(--buzz-shadow,#0d216b)
    }
@@ -1848,8 +1872,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.08">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.08</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.09">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.09</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -9685,16 +9709,80 @@ const editorPhone=matchMedia('(max-width:860px), (pointer:coarse) and (max-width
 function editorPullAtTop(dx,dy,stepY,scrollTops){
  return stepY>0&&dy>Math.max(3,Math.abs(dx))&&scrollTops.every(top=>top<=1);
 }
+const editorTextField='#editorDlg :is(textarea,input:not([type]),input[type="text"],input[type="search"])';
+const editorSurface=$('editorDlg');
+const editorScroller=editorSurface.querySelector('.app-section-scroll');
+let editorEdit=null,editorPreviewDock=null,editorFocusFrame=0,editorFocusTimer=0;
+function editorStartTyping(field){
+ if(appView!=='editor'||!editorPhone.matches||!visual||!field?.matches?.(editorTextField))return;
+ if(!editorEdit?.opened){
+   editorEdit={scrollTop:editorScroller.scrollTop,restHeight:Math.max(window.innerHeight,visual.height),
+     width:visual.width,field,opened:false};
+ }else editorEdit.field=field;
+}
+function editorFieldOffset(scrollTop,field,area,previewHeight=0){
+ const top=area.top+previewHeight,bottom=area.bottom;
+ const half=(field.bottom-field.top)/2;
+ const center=bottom-top>=2*half+12?(top+bottom)/2:Math.min(bottom-half-4,top+half+4);
+ return scrollTop+(field.top+field.bottom)/2-center;
+}
+function editorClearPreview(){
+ if(editorPreviewDock)editorPreviewDock.classList.remove('editor-key-preview');
+ editorPreviewDock=null;
+ editorScroller.style.removeProperty('--editor-field-lead');
+}
+function editorCenterField(session){
+ if(editorEdit!==session||!session.opened||appView!=='editor'||
+    document.activeElement!==session.field)return;
+ const field=session.field;
+ const preview=field.closest('#editorWorkspace,#catEdit')?.querySelector('.editor-preview');
+ if(preview!==editorPreviewDock){
+   editorClearPreview();editorPreviewDock=preview??null;
+   editorPreviewDock?.classList.add('editor-key-preview');
+ }
+ const box=editorScroller.getBoundingClientRect();
+ const previewHeight=preview?.getBoundingClientRect().height??0;
+ const stickyInset=preview?(parseFloat(getComputedStyle(editorScroller).paddingBlockStart)||0):0;
+ const area={top:box.top+stickyInset,bottom:Math.min(box.bottom,visual.offsetTop+visual.height)};
+ const top=editorScroller.scrollTop;
+ if(area.bottom<=area.top)return;
+ let offset=editorFieldOffset(top,field.getBoundingClientRect(),area,previewHeight);
+ if(preview){
+   const lead=parseFloat(editorScroller.style.getPropertyValue('--editor-field-lead'))||0;
+   const needed=Math.max(0,Math.ceil(lead-offset));
+   if(Math.abs(needed-lead)>1){
+     editorScroller.style.setProperty('--editor-field-lead',needed+'px');
+     offset=editorFieldOffset(editorScroller.scrollTop,field.getBoundingClientRect(),area,previewHeight);
+   }
+ }
+ editorScroller.scrollTop=Math.max(0,Math.round(offset));
+}
+function editorQueueCenter(session){
+ cancelAnimationFrame(editorFocusFrame);clearTimeout(editorFocusTimer);
+ editorFocusFrame=requestAnimationFrame(()=>editorCenterField(session));
+ editorFocusTimer=setTimeout(()=>editorCenterField(session),140);
+}
+function editorReleaseKeyboard(){
+ const session=editorEdit;
+ clearTimeout(editorFocusTimer);cancelAnimationFrame(editorFocusFrame);
+ editorClearPreview();editorEdit=null;
+ if(!session?.opened||appView!=='editor')return;
+ editorScroller.scrollTop=session.scrollTop;
+ requestAnimationFrame(()=>{if(!editorEdit&&appView==='editor')editorScroller.scrollTop=session.scrollTop;});
+}
 function dockKeyboard(){
  if(!visual)return;
  const root=document.documentElement;
  const loss=Math.max(0,window.innerHeight-visual.height);
  const dy=Math.max(0,loss-visual.offsetTop);
  const inEditor=appView==='editor';
- const typing=inEditor&&document.activeElement?.matches?.('#editorDlg :is(textarea,input:not([type]),input[type="text"],input[type="search"])');
- // A collapsing toolbar or a pinch is not the editor's software keyboard.
+ const field=document.activeElement;
+ if(inEditor&&!editorEdit&&field?.matches?.(editorTextField))editorStartTyping(field);
+ // Use the pre-focus height as well: some Android settings resize both viewports.
+ const editorLoss=Math.max(loss,(editorEdit?.restHeight??0)-visual.height);
  const keyboard=inEditor
-   ?!!typing&&loss>90&&Math.abs((visual.scale??1)-1)<.05
+   ?!!editorEdit&&editorPhone.matches&&editorLoss>90&&
+      Math.abs(visual.width-editorEdit.width)<48&&Math.abs((visual.scale??1)-1)<.05
    :dy>75;
  const px=(key,n)=>{
    const value=Math.round(n)+'px';
@@ -9710,11 +9798,26 @@ function dockKeyboard(){
  }
  const flag=keyboard?'1':'0';
  if(root.dataset.editorKeyboard!==flag)root.dataset.editorKeyboard=flag;
+ if(!editorEdit)return;
+ if(inEditor&&keyboard){
+   editorEdit.opened=true;
+   if(field?.matches?.(editorTextField)){editorEdit.field=field;editorQueueCenter(editorEdit);}
+ }else if(editorEdit.opened||!inEditor||!field?.matches?.(editorTextField)){
+   editorReleaseKeyboard();
+ }
 }
 visual?.addEventListener('resize',dockKeyboard);
 visual?.addEventListener('scroll',dockKeyboard);
-const editorSurface=$('editorDlg');
-for(const event of ['focusin','focusout'])editorSurface.addEventListener(event,()=>requestAnimationFrame(dockKeyboard));
+editorSurface.addEventListener('pointerdown',event=>editorStartTyping(event.target),true);
+editorSurface.addEventListener('focusin',event=>{
+ if(!editorEdit||editorEdit.field!==event.target)editorStartTyping(event.target);
+ requestAnimationFrame(dockKeyboard);
+});
+editorSurface.addEventListener('focusout',()=>requestAnimationFrame(dockKeyboard));
+editorSurface.addEventListener('input',event=>{
+ if(editorEdit?.opened&&editorEdit.field===event.target)editorQueueCenter(editorEdit);
+});
+editorSurface.addEventListener('close',()=>{editorReleaseKeyboard();dockKeyboard();});
 // Some WebKit versions still trigger pull-to-refresh despite CSS. Cancel
 // only a one-finger pull past the top, leaving taps, fields and scrolling alone.
 let editorTouch=null;
