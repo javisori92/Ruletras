@@ -1,5 +1,11 @@
 # Cambios de Ruletras
 
+## 1.70 · 2026-12-09
+- Vuelve a la base estable 1.68. La prueba online 1.69 queda separada.
+- Se elimina el botón Micro y el dictado puntual. Modo voz centraliza el reconocimiento, mantiene oculta la botonera y muestra un micrófono reactivo en la parte inferior cuando no está visible la ruleta.
+- Tras acertar, la ruleta no se abre sola. Puedes elegir por voz giro, vocal, solución y gajos disponibles. Los atriles conservan su posición en móvil.
+- Panel normal sin Gran Final no incluye Ayuda final; se conserva en Programa Completo, series con Gran Final y su práctica específica.
+
 ## 1.68 · 2026-12-08
 - El sentido horario pasa a ser el giro por defecto en la ruleta principal y la final. El sentido antihorario sigue disponible en Ajustes y se respeta la preferencia ya guardada.
 
