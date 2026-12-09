@@ -1767,8 +1767,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.03">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.03</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.04">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.04</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -6774,24 +6774,44 @@ function markQuickFull(p){
  const blocked=S.quickWheelBlocked??=[];
  for(const k of new Set(p.tokens))if(!quickUniqueGajos.has(k)&&gajoCopies(p,k)>=2&&!blocked.includes(k))blocked.push(k);
 }
-function wheelCashFace(mount,i){
- const base=wheelFaces[mount]?.find(([n])=>n===i+1)?.[1]??raw[i];
- return typeof base?.[2]==='number'?base:typeof raw[i]?.[2]==='number'?raw[i]:raw[3];
+// A replacement uses this wheel profile's existing cash faces, not a new prize.
+function wheelCashFace(profile,w,i){
+ const near=[w[(i+w.length-1)%w.length],w[(i+1)%w.length]];
+ const cash=profile.filter(f=>typeof f[2]==='number');
+ const legal=f=>typeof f?.[2]==='number'&&near.every(n=>n?.[2]!==f[2]);
+ const base=profile[i];
+ const preferred=legal(base)?base:legal(raw[i])?raw[i]:null;
+ if(preferred&&near.every(n=>n?.[1]!==preferred[1]))return preferred;
+ const frequency=(faces,value)=>faces.filter(f=>f?.[2]===value).length;
+ const candidates=cash.filter(legal);
+ const cost=f=>(frequency(w,f[2])+1)/frequency(cash,f[2]);
+ const colorCost=f=>near.filter(n=>n?.[1]===f[1]).length;
+ return candidates.sort((a,b)=>colorCost(a)-colorCost(b)||cost(a)-cost(b)
+   ||Number(b[2]===preferred?.[2])-Number(a[2]===preferred?.[2]))[0];
 }
-function mainWheelWedges(mount,{displayOnly=false}={}){
-  const w=[...raw];
-  for(const [n,face] of wheelFaces[mount]??[])w[n-1]=face;
+function mainWheelWedges(mount,{displayOnly=false,forceCashAt=-1}={}){
+  const profile=[...raw];
+  for(const [n,face] of wheelFaces[mount]??[])profile[n-1]=face;
+  const w=[...profile],replace=new Set();
   for(const [n,k] of dailyWheel[mount]??[]){
-   if(k==='help'&&!displayOnly&&!hasFinalAhead())continue;
-   if(!displayOnly&&quickBlocksFace(k)){
-     w[n-1]=wheelCashFace(mount,n-1);continue;
+   const i=n-1;
+   if(!displayOnly&&(k==='help'&&!hasFinalAhead()||quickBlocksFace(k))){
+     replace.add(i);continue;
    }
-   if(displayOnly||!S.removed.has(n-1)&&!(playingDaily()&&dailyRun.taken.has(k))){
+   if(displayOnly||!S.removed.has(i)&&!(playingDaily()&&dailyRun.taken.has(k))){
     const {name,color}=tokenDesign[k];
-    w[n-1]=[name,color,k];
-   }
+    w[i]=[name,color,k];
+   }else replace.add(i);
   }
-  if(!displayOnly)for(let i=0;i<w.length;i++)if(soloBlocksFace(w[i][2]))w[i]=wheelCashFace(mount,i);
+  if(!displayOnly){
+   for(let i=0;i<w.length;i++)if(soloBlocksFace(w[i][2]))replace.add(i);
+   if(forceCashAt>=0&&forceCashAt<w.length)replace.add(forceCashAt);
+   // Ignore all soon-to-be-replaced faces, then fill them in circular order.
+   // Each new face respects both fixed neighbours and replacements already set.
+   const slots=[...replace].sort((a,b)=>a-b);
+   for(const i of slots)w[i]=null;
+   for(const i of slots)w[i]=wheelCashFace(profile,w,i);
+  }
   return w;
 }
 const ci=$('wheel').getContext('2d');
@@ -7324,7 +7344,7 @@ function runSavedSpin(){
 }
 function land({label,type,i}){
  if(soloBlocksFace(type)||(quickGajoRules()&&liftingTokens.has(type)&&(!quickCanReceive(who(),type)||quickBlocksFace(type)))){
-   [label,,type]=wheelCashFace(S.mount??(S.mode==='normal'?'initial':S.mode),i);
+   [label,,type]=mainWheelWedges(S.mount??(S.mode==='normal'?'initial':S.mode),{forceCashAt:i})[i];
  }
  S.landOutcome=null;lastPicked=label;S.wheelOpen=false;
  if(type==='envelope'){

@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.04 · 2026-12-09
+- Los gajos especiales sustituidos usan importes de su ruleta sin repetir el de ninguno de sus vecinos. Se conserva el importe habitual de esa posición cuando encaja y, si no, se favorecen los importes menos representados según esa fase.
+
 ## 2.03 · 2026-12-09
 - En Juego rápido, al practicar sin rivales se sustituyen Empiezo yo, Se lo doy y Me lo quedo por gajos de dinero. Los tres se mantienen en partidas con rivales.
 
