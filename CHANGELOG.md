@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.00 · 2026-12-09
+- Añadido un Panel de la Letra Oculta de la emisión diurna del 9 de diciembre, cotejado en el vídeo de Antena 3, con su pista, solución y consonante secreta.
+
 ## 1.99 · 2026-12-09
 - Al volver a la partida desde segundo plano se reanudan la escucha, el medidor de señal y el audio. El medidor no captura ni anima en segundo plano y aprovecha la entrada ya autorizada. Si el navegador bloquea la reanudación, se aprovecha el siguiente gesto de juego.
 
