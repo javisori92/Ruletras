@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.23 · 2026-12-09
+- La primera apertura de Resolver en un turno de iPhone conserva el plató mientras aparece el teclado y evita mostrar el cuadro en una posición intermedia. Las reaperturas del mismo turno y la animación de salida conservan su ritmo.
+
 ## 2.22 · 2026-12-09
 - La entrada y la salida de Resolver en móvil enlazan con el mismo plató. El cuadro entra con un recorrido corto cuando el teclado deja sitio y, al volver o confirmar, se retira mientras reaparecen los controles. No se retrasa el turno ni se cambia la distribución final.
 

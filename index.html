@@ -1894,8 +1894,8 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
    body[data-app-view="game"][data-solve-enter] main > .left > .stage .frame{
      width:var(--solve-hold-frame);max-width:100%;
    }
-   body[data-app-view="game"][data-solve-enter] :is(.shell > header,.shell > nav,.shell .host-band,#aiCaptions,#podiums,#aiPaceRow,#handsMeter,.wheeldeck),
-   body[data-app-view="game"][data-solve-enter] #gameControls > :not(#finalForm){
+   body[data-app-view="game"][data-solve-fade] :is(.shell > header,.shell > nav,.shell .host-band,#aiCaptions,#podiums,#aiPaceRow,#handsMeter,.wheeldeck),
+   body[data-app-view="game"][data-solve-fade] #gameControls > :not(#finalForm){
      animation:solve-fade-lower 135ms ease-out both;pointer-events:none;
    }
    body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open])[data-solve-raise],
@@ -2010,8 +2010,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.22">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.22</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.23">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.23</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -8277,7 +8277,7 @@ function resolveLoss(index=null){
  if(keep)narrate('Con el '+name+' conservas el turno.');
  else{const incoming=S.variant?.solo?0:(S.turn+1)%S.players.length;
    p.tokens=p.tokens.filter(k=>k!=='provisional');
-   S.aiHandoff=incoming!==S.turn&&S.players[incoming].ai;S.turn=incoming;
+   S.aiHandoff=incoming!==S.turn&&S.players[incoming].ai;S.turn=incoming;resetSolveTurn();
    if(S.variant?.solo)narrate((announced?'':msg+' ')+'Puedes seguir jugando.');
    else{
      const transition=bankrupt&&!announced?hostVariant('brokeHandoff',['Pasamos al siguiente jugador.','Seguimos con el siguiente jugador.']):'';
@@ -10296,6 +10296,8 @@ const visual=window.visualViewport;
 const solveIOS=/iPhone|iPad|iPod/.test(window.navigator?.userAgent??'');
 let solveRestHeight=0,solveDockFrame=0,solveBlurFrame=0;
 let solveEntryTimer=0,solveEntryQuiet=0,solveEntryForm=null,solveStageMotion=null,solveEntrySpace=null,solveEntrySettle=null,solveExitEffects=null;
+let solveWarmRound=null,solveKnownKeyboardLoss=0;
+function resetSolveTurn(){solveWarmRound=null;}
 const solvePlatoChrome='.shell > header,.shell > nav,.shell .host-band,#aiCaptions,#podiums,#aiPaceRow,#handsMeter,.wheeldeck,#gameControls > :not(#finalForm)';
 const reducedSolveMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function cancelSolveEntry(form){
@@ -10303,7 +10305,7 @@ function cancelSolveEntry(form){
  clearTimeout(solveEntryTimer);clearTimeout(solveEntryQuiet);solveEntryTimer=solveEntryQuiet=0;solveEntrySettle=null;
  if(solveEntryForm){delete solveEntryForm.dataset.solveRaise;delete solveEntryForm.dataset.solvePending;}
  solveEntryForm=null;
- delete document.body.dataset.solveEnter;
+ delete document.body.dataset.solveEnter;delete document.body.dataset.solveFade;
  solveEntrySpace?.remove();solveEntrySpace=null;
  solveStageMotion?.cancel();solveStageMotion=null;
 }
@@ -10329,14 +10331,27 @@ function beginSolveEntry(form){
  solveEntryForm=form;
  form.dataset.solvePending='1';
  document.body.dataset.solveEnter='1';
- const started=performance.now();
- let lastHeight=NaN,lastTop=NaN;
+ solveRestHeight=Math.max(window.innerHeight,visual?.height??0);
+ const round=S,started=performance.now();
+ const cold=!!visual&&solveIOS&&solveWarmRound!==round;
+ const baseTop=visual?.offsetTop??0;
+ let lastHeight=NaN,lastTop=NaN,fadeStarted=null,lastResizeAt=0;
+ const fade=()=>{
+   if(fadeStarted!==null)return;
+   fadeStarted=performance.now();
+   document.body.dataset.solveFade='1';
+ };
+ if(!cold)fade();
  const settle=()=>{
    if(solveEntryForm!==form||!solveEntrySettle)return;
    if(form.id==='finalForm'?form.hidden||document.body.dataset.finalTyping!=='1':!form.open){cancelSolveEntry(form);return;}
    clearTimeout(solveEntryTimer);clearTimeout(solveEntryQuiet);solveEntrySettle=null;
    const from=stage.getBoundingClientRect();
-   delete document.body.dataset.solveEnter;delete form.dataset.solvePending;
+   const loss=solveRestHeight-(visual?.height??window.innerHeight);
+   if(loss>Math.max(145,solveRestHeight*.23)){
+     solveWarmRound=round;solveKnownKeyboardLoss=loss;
+   }
+   delete document.body.dataset.solveEnter;delete document.body.dataset.solveFade;delete form.dataset.solvePending;
    solveEntrySpace?.remove();solveEntrySpace=null;
    syncSolveViewport();
    form.dataset.solveRaise='1';
@@ -10346,11 +10361,30 @@ function beginSolveEntry(form){
  // briefly, or take the no-keyboard path when it never resizes.
  solveEntrySettle=(height,top,keyboard)=>{
    if(!keyboard||(Math.abs(height-lastHeight)<3&&Math.abs(top-lastTop)<3))return;
-   lastHeight=height;lastTop=top;
+   lastHeight=height;lastTop=top;lastResizeAt=performance.now();
    clearTimeout(solveEntryQuiet);
-   solveEntryQuiet=setTimeout(settle,Math.max(58,138-(performance.now()-started)));
+   if(cold){
+     stage.style.setProperty('--solve-hold-y',Math.max(0,rect.top+top-baseTop)+'px');
+     // The first native keyboard animation can pause at an intermediate
+     // viewport size. Don't show the form at that provisional height.
+     const loss=solveRestHeight-height;
+     if(loss<Math.max(145,solveRestHeight*.23))return;
+     // Reuse a previous size only as a guard against showing mid-animation;
+     // allow a different keyboard size to settle rather than waiting forever.
+     fade();
+     const closeToKnown=!solveKnownKeyboardLoss||loss>=solveKnownKeyboardLoss-48;
+     solveEntryQuiet=setTimeout(settle,Math.max(closeToKnown?105:180,128-(performance.now()-fadeStarted)));
+   }else solveEntryQuiet=setTimeout(settle,Math.max(58,138-(performance.now()-started)));
  };
- solveEntryTimer=setTimeout(settle,visual?390:145);
+ const fallback=()=>{
+   if(!cold){settle();return;}
+   if(fadeStarted===null)fade();
+   const now=performance.now();
+   const rest=Math.max(128-(now-fadeStarted),lastResizeAt?105-(now-lastResizeAt):0);
+   if(rest>0&&now-started<850)solveEntryTimer=setTimeout(fallback,rest);
+   else settle();
+ };
+ solveEntryTimer=setTimeout(fallback,cold?650:visual?390:145);
 }
 function moveSolveBoard(stage,from,duration){
  const to=stage?.getBoundingClientRect();
@@ -10446,7 +10480,7 @@ function queueSolveViewport(){
 }
 function startSolveViewport(){
  if(!mobile.matches)return;
- solveRestHeight=Math.max(window.innerHeight,visual?.height??0);
+ if(!solveEntrySettle)solveRestHeight=Math.max(window.innerHeight,visual?.height??0);
  syncSolveViewport();queueSolveViewport();
 }
 for(const id of ['solveDlg','enigmaDlg','finalForm']){
@@ -11133,7 +11167,7 @@ function pruebaTurn(msg,voicePrefix=''){
    finish(false,'Se ha acabado el Crono. Nadie se lleva los 300 euros.');return;
  }
  S.writeScope++;
- S.turn=S.variant?.solo?0:(S.turn+1)%S.players.length;S.state='cronoPick';
+ S.turn=S.variant?.solo?0:(S.turn+1)%S.players.length;S.state='cronoPick';resetSolveTurn();
  if(handsOn)cronoVoiceTurn(voicePrefix);
  else if(cronoNarratedAI())cronoVoiceTurn(msg==='Pasa el turno.'?'':msg);
  else announceTurn({before:msg,after:'Pide una letra o resuelve.'});
@@ -11200,7 +11234,7 @@ function pruebaBuzz(i,isAI=false){
  if(!isAI)rivalDecision(true,i);
  if(S.mode==='decreciente')S.prueba.priceFrozen=pruebaDecreaseValue();
  if(pruebaIsWord()){S.prueba.flashId=null;S.prueba.flashUntil=0;}
- clearGameTimer(aiTimer);aiTimer=0;S.turn=i;S.state='buzzSolve';
+ clearGameTimer(aiTimer);aiTimer=0;S.turn=i;S.state='buzzSolve';resetSolveTurn();
  endWriting();S.writeScope++;S.deadline=gameNow()+5000;
  narrate(S.players[i].name+' ha pulsado. Intenta resolver.',{keepListening:true,answerCue:true});
  render();ping(400,.13);
