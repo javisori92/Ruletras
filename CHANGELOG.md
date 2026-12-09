@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.13 · 2026-12-09
+- Revisado el orden del presentador: resultado antes de la siguiente acción, fallo antes del cambio de turno, una sola pregunta en Crono y confirmación de letra antes de pedir la vocal en la Final. El resultado de la pregunta extra y del enigma no se sustituye por una felicitación genérica.
+- «Bien, la D aparece dos veces» y normalización de recuentos procedentes de partidas antiguas. Un banco de un único panel puede reiniciar su ciclo.
+
 ## 2.12 · 2026-12-09
 - Interruptor «Locución: ON/OFF» en el plató, junto a Modo voz. Cambia solo esta partida y guarda el ajuste si se guarda la partida.
 - Se leen los avisos del presentador que antes quedaban en pantalla: aciertos en Crono, gajos, Exprés, preguntas y ceremonias de sobres, sin detener los relojes.
