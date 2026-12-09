@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.10 · 2026-12-09
+- En los modos con ruleta principal en PC, los atriles crecen hacia arriba sin desplazar su base. Los mensajes de la IA usan texto más grande y conservan su hueco debajo. El tablero cede altura cuando hace falta; la posición de la ruleta y la vista móvil no cambian.
+
 ## 2.09 · 2026-12-09
 - Crono y Pulsador en PC amplían un 15 % el ancho del plató. El panel, los atriles y los mandos crecen en altura cuando hay espacio y conservan la distribución compacta en ventanas bajas. Sin cambios en el plató móvil.
 - En el editor móvil, el campo activo se centra entre la vista previa y el teclado. Al cerrarlo se recupera la posición anterior del formulario.
