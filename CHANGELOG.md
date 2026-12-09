@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 1.86 · 2026-12-09
+- En Modo voz la solución se valida directamente al terminar de dictarla. Ya no pide confirmar la transcripción ni seleccionar una corrección. La frase captada se muestra junto al veredicto y se aplican las reglas de la prueba.
+- El silencio y el reconocimiento sin texto utilizable tienen mensajes distintos. Ninguno consume un intento ni amplía los cronómetros de las pruebas.
+
 ## 1.85 · 2026-12-09
 - «Empiezo yo» funciona igual en Programa Completo y Juego rápido: antes de la primera tirada, «sí» o «vale» consume una copia y cambia quién abre; «no» conserva el gajo y el orden previsto. Si su dueño ya empieza, no hay pregunta. No cambia la composición de las ruletas ni las reglas de inventario de cada modo.
 
