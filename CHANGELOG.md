@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 1.73 · 2026-12-09
+- «Ritmo automático» empieza en Normal si todavía no hay una preferencia guardada. Se respeta el ritmo de los perfiles existentes.
+
 ## 1.72 · 2026-12-09
 - En Paneles, la pantalla «Entrar al plató» ya no tiene Pausa ni «Menú principal». «Atrás» reabre la misma configuración con el tipo, origen, jugadores y opciones conservados.
 
