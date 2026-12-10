@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.54 · 2026-12-10
+- El botón amarillo Jugar queda centrado en la barra inferior de todos los paneles, pruebas y series de Juego rápido, en móvil, tablet y ordenador.
+
 ## 2.53 · 2026-12-10
 - El aprendizaje de gajos distingue el efecto inmediato de una jugada del resultado final de la ronda. Una Quiebra posterior no borra el valor de una Doble letra acertada.
 - La experiencia directa pesa más que el resultado final, preserva el estilo de cada rival y se conserva en las copias sin perder el historial anterior.

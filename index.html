@@ -1654,10 +1654,10 @@ html[data-ruletras-ipad="1"][data-setup-keyboard="1"] body[data-app-view="setup"
 html[data-ruletras-ipad="1"][data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg[data-setup-kind][open]{
  width:min(100%,var(--setup-keyboard-width,100%));margin-inline:auto;
 }
-html[data-ruletras-ipad="1"] body[data-app-view="setup"] #setupDlg[data-setup-panel="normal"][open] #setupForm>#setupPlayActions{
+#setupDlg[data-setup-kind="panels"][open] #setupForm>#setupPlayActions{
  justify-content:center;
 }
-html[data-ruletras-ipad="1"] body[data-app-view="setup"] #setupDlg[data-setup-panel="normal"][open] #setupForm>#setupPlayActions>#startGame{
+#setupDlg[data-setup-kind="panels"][open] #setupForm>#setupPlayActions>#startGame{
  flex:0 1 270px;
 }
 #setupDlg #names input[data-seat-kind]{font-size:max(16px,1rem)}
@@ -3060,8 +3060,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.53">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.53</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.54">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.54</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -14784,7 +14784,6 @@ function appCanResume(){
 }
 function appSetup(programme,mode=null,special=null){
  $('setupDlg').dataset.setupKind=programme?'programme':'panels';
- $('setupDlg').dataset.setupPanel=!programme&&!special&&mode==='normal'?'normal':'';
  appSetupSpecial=special;appSetupBack=programme?'home':'panels';appGo('setup',false);
  seriesSingle=mode;
  const mixed=!programme&&!mode&&!special;
