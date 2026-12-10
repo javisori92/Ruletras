@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.46 · 2026-12-10
+- Aprendizaje adaptativo de palabras por rival: refuerzo al ver una palabra en paneles distintos que haya jugado, y algo mayor al completarla o dar una solución correcta. Solo influye en candidatos compatibles con las casillas visibles. Se conserva en la copia de análisis.
+
 ## 2.45 · 2026-12-10
 - En iPad horizontal no se repite el resultado debajo de la ruleta: el gajo señalado sigue visible en el disco.
 

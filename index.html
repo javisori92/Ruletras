@@ -3052,8 +3052,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.45">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.45</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.46">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.46</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8135,7 +8135,7 @@ function finalLetterBatch(list,free=false,prefix=''){
    $('board').querySelector('[data-ai-lit="'+cell+'"]')?.classList.add('pressed');
    revealTimer=gameTimeout(()=>{
      if(id!==version||S.state!==mode)return;
-     S.hot.delete(cell);S.seen.add(cell);S.justShown=cell;ping(555,.075);
+     S.hot.delete(cell);S.seen.add(cell);if(!free)personaLearnRevealedLetter(cell);S.justShown=cell;ping(555,.075);
      if(!S.hot.size){launch();return}
      render();revealTimer=gameTimeout(next,Math.round(305*autoPace()));
    },voicedSingle&&narrationOn()?narrationPauseMs:reduce.matches?65:110);
@@ -8319,7 +8319,7 @@ function cancelReveal(){
 function showTile(id,automatic=false){
  if(S.state!=='reveal'||automatic!==!!S.pending?.auto||!S.hot.has(id)||S.pending?.singleAwait||
    (!automatic&&narrationOn()&&gameNow()<(S.pending?.singleReadyAt??0)))return;
- S.hot.delete(id);S.seen.add(id);S.justShown=id;ping(555,.075);
+ S.hot.delete(id);S.seen.add(id);personaLearnRevealedLetter(id);S.justShown=id;ping(555,.075);
  if(!S.hot.size){render();afterRevealPause(S.pending,settleReveal);return}
  render();
  if(!automatic){
@@ -8681,7 +8681,7 @@ function rivalEstimated(p){
 const adaptiveRivalLevel='Adaptativo';
 const rivalPersonaKey='ruletras:rivals:personas:2', rivalArchiveKey='ruletras:rivals:personas:1';
 const rivalPersonaMax=1_000_000;
-const personaBlank=()=>({rounds:0,wins:0,roundBest:0,matchBest:0,programmes:0,programmeWins:0,finalsWon:0,families:{},recent:[],words:{},links:{}});
+const personaBlank=()=>({rounds:0,wins:0,roundBest:0,matchBest:0,programmes:0,programmeWins:0,finalsWon:0,families:{},recent:[],words:{},links:{},wordProof:{}});
 const personaGroup=()=>({own:{},human:{}});
 const personaHash=text=>[...text].reduce((n,c)=>Math.imul(n^c.codePointAt(0),16777619)>>>0,2166136261).toString(36);
 function personaClean(raw,directory=rivalDirectory()){
@@ -8704,6 +8704,7 @@ function personaClean(raw,directory=rivalDirectory()){
    }));
    o.words=personaTokens(src.words,/^[A-ZÑ]{2,18}$/,200);
    o.links=personaTokens(src.links,/^[0-9a-z]{1,8}$/,140);
+   o.wordProof=personaCleanWordProof(src.wordProof);
    out[name]=o;
  }
  return out;
@@ -8713,17 +8714,59 @@ function personaTokens(raw,pattern,limit){
  return Object.fromEntries(Object.entries(raw).filter(([k,v])=>pattern.test(k)&&Number.isInteger(v)&&v>0)
    .sort((a,b)=>b[1]-a[1]).slice(0,limit).map(([k,v])=>[k,Math.min(v,255)]));
 }
-function personaLearnBoard(profile){
- // End-of-round board is already displayed to every contestant. Learn
- // individual words and hashed transitions, not complete solutions.
- const words=publicWordMasks(true);
- const touched=new Set();
- const inc=(target,key)=>{if(!touched.has(target===profile.words?'w'+key:'l'+key)){
-   touched.add((target===profile.words?'w':'l')+key);target[key]=Math.min(255,(target[key]??0)+1);
- }};
- for(const [i,w] of words.entries()){
-   if(/^[A-ZÑ]{2,18}$/.test(w))inc(profile.words,w);
-   if(i&&/^[A-ZÑ]{1,18}$/.test(w)&&/^[A-ZÑ]{1,18}$/.test(words[i-1]))inc(profile.links,personaHash(words[i-1]+' '+w));
+const personaWordKey=/^[A-ZÑ]{2,18}$/;
+const personaWordPanelKey=/^[0-9a-z]{1,8}$/;
+const personaWordProofCap=6,personaWordBankSize=200;
+function personaCleanWordProof(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return {};
+ const keep=values=>Array.isArray(values)?[...new Set(values.filter(v=>typeof v==='string'&&personaWordPanelKey.test(v)))].slice(0,personaWordProofCap):[];
+ return Object.fromEntries(Object.entries(raw).filter(([w,v])=>personaWordKey.test(w)&&v&&typeof v==='object').map(([word,v])=>[
+   word,{seen:keep(v.seen),own:keep(v.own)}
+ ]).filter(([,v])=>v.seen.length||v.own.length)
+   .sort((a,b)=>(b[1].own.length+b[1].seen.length*.75)-(a[1].own.length+a[1].seen.length*.75)).slice(0,personaWordBankSize));
+}
+// Attribute a completed word only after the actual new tile has flipped.
+// Word boundaries are public; the spelling is read only if every tile is open.
+function personaLearnRevealedLetter(cell,seat=S?.turn){
+ if(!opts.learnAI||!S?.players[seat]?.ai||!rivalObserveSession()||!recordsParticipants().includes(seat))return;
+ const row=S.rows.find(r=>r.some(c=>c.id===cell));
+ if(!row)return;
+ const i=row.findIndex(c=>c.id===cell);
+ if(!isLetter(row[i].ch))return;
+ let from=i,to=i;
+ while(from>0&&isLetter(row[from-1].ch))from--;
+ while(to+1<row.length&&isLetter(row[to+1].ch))to++;
+ const group=row.slice(from,to+1);
+ if(group.length<2||!group.every(c=>S.seen.has(c.id)))return;
+ const word=group.map(c=>c.key).join('');
+ if(!personaWordKey.test(word))return;
+ const learned=(S.personaWords??={})[seat]??=[];
+ if(learned.length<60&&!learned.includes(word))learned.push(word);
+}
+function personaLearnBoard(profile,ownWords=[],solved=false){
+ // Everyone eligible can read the solution at the end; completion or a
+ // correct submission adds stronger evidence for that contestant alone.
+ const wordList=publicWordMasks(true),words=[...new Set(wordList.filter(w=>personaWordKey.test(w)))];
+ const own=new Set(solved?words:ownWords.filter(w=>words.includes(w)));
+ // A replay, a different clue or a corrected accent cannot repeatedly
+ // strengthen an identical panel. Only a short hash is kept, not its text.
+ const panel=personaHash(answer(S.phrase));
+ const prior=profile.wordProof??={};
+ let novel=false;
+ for(const word of words){
+   const evidence=prior[word]??={seen:[],own:[]};
+   if(!evidence.seen.includes(panel)&&evidence.seen.length<personaWordProofCap){
+     evidence.seen.push(panel);
+     profile.words[word]=Math.min(255,(profile.words[word]??0)+1);
+     novel=true;
+   }
+   if(own.has(word)&&!evidence.own.includes(panel)&&evidence.own.length<personaWordProofCap)evidence.own.push(panel);
+ }
+ if(novel){
+   const links=new Set();
+   for(const [i,w] of wordList.entries())
+     if(i&&/^[A-ZÑ]{1,18}$/.test(w)&&/^[A-ZÑ]{1,18}$/.test(wordList[i-1]))links.add(personaHash(wordList[i-1]+' '+w));
+   for(const k of links)profile.links[k]=Math.min(255,(profile.links[k]??0)+1);
  }
 }
 function personaLoad(){return personaClean(read(rivalPersonaKey,{}));}
@@ -8867,7 +8910,7 @@ function personaFinish(x){
      if(!actor||!eligible.has(i))continue;const stats=g[actor][key]??=[0,0];stats[0]++;if(hit)stats[1]++;
      moves.push([actor,key,hit]);
    }
-   if(S.end&&(S.mode!=='final'||S.winner!==null))personaLearnBoard(o);
+   if(S.end)personaLearnBoard(o,S.personaWords?.[row.i],x.won&&S.winner===row.i);
    o.rounds++;if(S.winner===row.i)o.wins++;
    if(x.programme){o.programmes++;if(S.turn===row.i){o.programmeWins++;if(x.won)o.finalsWon++;}}
    o.roundBest=Math.max(o.roundBest,row.gain);o.matchBest=Math.max(o.matchBest,row.score);
@@ -9249,8 +9292,16 @@ function rivalLanguage(seat=S?.turn){
  return appSession&&opts.learnAI&&p?.ai&&p.level===adaptiveRivalLevel?personaRound[p.rivalId??rivalIdentity(p)?.id]??emptyRivalLanguage:null;
 }
 const rivalCommon=new Set(rivalWords.slice(0,215).map(clean));
-function learnedWordWeight(word,memory){
- return (rivalCommon.has(word)?.24:0)+Math.min(.66,Math.log1p(memory?.words?.[word]??0)*.20);
+function learnedWordWeight(word,memory,mask=null){
+ const visible=mask?[...mask].filter(c=>c!=='·').length:word.length;
+ const match=mask?Math.min(1,visible/Math.max(2,mask.length*.58)):1;
+ const evidence=memory?.wordProof?.[word];
+ const encounters=Math.max(memory?.words?.[word]??0,evidence?.seen?.length??0),own=evidence?.own?.length??0;
+ // Common vocabulary and seeing a word help even without a solve.
+ // Personal completion tips an otherwise plausible match; never overrides it.
+ const observed=Math.min(.68,Math.log1p(encounters)*.24);
+ const completed=Math.min(.67,Math.log1p(own)*.35);
+ return (rivalCommon.has(word)?.24:0)+(observed+completed)*match;
 }
 const rivalArticles=new Set('EL LA LOS LAS UN UNA UNOS UNAS'.split(' '));
 function phrasePairWeight(a,b,memory){
@@ -9264,9 +9315,9 @@ function matchingWords(mask,partial,late=false,memory=null,limit=7){
  if(!mask.includes('·'))return [mask];
  const invisible=!/[A-ZÑ0-9]/.test(mask);
  if(invisible&&(!late||mask.length>3))return [];
- const lexicon=rivalLexicon.get(mask.length)??[],learned=Object.keys(memory?.words??{}).filter(w=>w.length===mask.length);
+ const lexicon=rivalLexicon.get(mask.length)??[],learned=[...new Set([...Object.keys(memory?.words??{}),...Object.keys(memory?.wordProof??{})])].filter(w=>w.length===mask.length);
  const valid=(learned.length?[...new Set([...learned,...lexicon])]:lexicon).filter(w=>(!invisible||rivalSmallWords.has(w))&&[...mask].every((v,i)=>v==='·'?(partial||!S.used.has(w[i])):v===w[i]));
- if(memory)valid.sort((a,b)=>learnedWordWeight(b,memory)-learnedWordWeight(a,memory));
+ if(memory)valid.sort((a,b)=>learnedWordWeight(b,memory,mask)-learnedWordWeight(a,memory,mask));
  return valid.slice(0,limit);
 }
 function publicWordMasks(afterRound=false){
@@ -9294,7 +9345,7 @@ function choicesFromPublic(seat=S?.turn){
    if(!choices.length)return [];
    phrases=phrases.flatMap(p=>choices.map(w=>({
      text:p.text?p.text+' '+w:w,last:w,
-     weight:p.weight+learnedWordWeight(w,memory)+phrasePairWeight(p.last,w,memory)+(clues.has(w)?.17:0)
+     weight:p.weight+(mask.includes('·')?learnedWordWeight(w,memory,mask):0)+phrasePairWeight(p.last,w,memory)+(clues.has(w)?.17:0)
    }))).sort((a,b)=>b.weight-a.weight).slice(0,18);
  }
  return phrases.map(p=>p.text);
@@ -9319,9 +9370,24 @@ function aiClosing(candidates,urgent=false){
  if(who().level===adaptiveRivalLevel&&candidates.length===1&&progress.total-progress.shown<=3&&progress.ratio>=.72)
    return candidates[0];
  const habit=rivalSolveHabit(p.ratio,progress.ratio);
- const bonus=(who().round>=350?.10:0)+(S.claim?.13:0)+(urgent?.17:0)+rivalRisk().bonus;
+ const bonus=(who().round>=350?.10:0)+(S.claim?.13:0)+(urgent?.17:0)+rivalRisk().bonus+adaptiveWordConfidence(candidates);
  const base=aiSolveChance(p,progress,candidates.length,habit,bonus);
  return Math.random()<(base>0?rivalContextOdds(candidates.length,base,who().level):0)?rivalChoosePhrase(candidates):null;
+}
+function adaptiveWordConfidence(options){
+ const memory=rivalLanguage();if(!memory||!options.length||options.length>5)return 0;
+ const masks=publicWordMasks();
+ const proof=text=>{
+   const words=text.split(' ');if(words.length!==masks.length)return 0;
+   return masks.reduce((bonus,mask,i)=>{
+     const visible=mask.length-[...mask].filter(c=>c==='·').length;
+     if(!mask.includes('·')||visible<2||visible<mask.length*.5)return bonus;
+     return bonus+Math.max(0,learnedWordWeight(words[i],memory,mask)-(rivalCommon.has(words[i])?.24:0));
+   },0);
+ };
+ const scores=options.map(proof).sort((a,b)=>b-a);
+ // If two candidates have similar evidence, keep normal caution.
+ return Math.min(.13,Math.max(0,scores[0]-(scores[1]??0))*.12);
 }
 function rivalChoosePhrase(options,seat=S.turn){
  if(!options.length)return null;
@@ -9384,7 +9450,7 @@ function adaptiveLetterEvidence(seat=S.turn){
      const votes=Object.create(null);
      let total=0;
      for(const word of options){
-       const weight=Math.exp(learnedWordWeight(word,memory)+
+       const weight=Math.exp(learnedWordWeight(word,memory,mask)+
          (prev&&!prev.includes('·')?phrasePairWeight(prev,word,memory):0)+
          (next&&!next.includes('·')?phrasePairWeight(word,next,memory):0));
        total+=weight;
@@ -11812,7 +11878,7 @@ function scheduleCronoReveal(){
    revealTimer=gameTimeout(()=>{
      if(!active())return;
      if(gameNow()>=S.deadline){pruebaTick();return}
-     if(id!==undefined){S.hot.delete(id);S.seen.add(id);S.justShown=id;ping(555,.07);}
+     if(id!==undefined){S.hot.delete(id);S.seen.add(id);personaLearnRevealedLetter(id,owner);S.justShown=id;ping(555,.07);}
      if(S.hot.size){S.prueba.nextAt=gameNow()+step;render();scheduleCronoReveal();return;}
      render();afterRevealPause(pending,()=>{
        if(!active())return;
@@ -15610,7 +15676,7 @@ function installApp(){
  };
  $('rivalResetYes').onclick=()=>{
    if(!save(rivalLearningKey,rivalEmpty())||!save(rivalPersonaKey,{})){$('rivalResetError').textContent='No se pudieron borrar los datos en este navegador.';return;}
-   personaRound={};if(S)S.personaMoves=[];$('rivalResetDialog').close();rivalRenderSettings();$('rivalTransferStatus').textContent='Aprendizaje borrado. Los rivales vuelven al comportamiento base.';
+   personaRound={};if(S){S.personaMoves=[];S.personaWords={};}$('rivalResetDialog').close();rivalRenderSettings();$('rivalTransferStatus').textContent='Aprendizaje borrado. Los rivales vuelven al comportamiento base.';
  };
  const openSettings=$('settings').onclick,settings=()=>{openSettings();updateNarrationVoice();},editor=$('editor').onclick,playNext=$('next').onclick,resume=$('resumeProgramme').onclick;
  $('appBrand').onclick=()=>appGo('home');$('appProgramme').onclick=()=>profileGate(()=>appSetup(true));
