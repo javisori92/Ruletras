@@ -2047,8 +2047,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.30">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.30</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.31">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.31</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -2167,7 +2167,8 @@ let appMatchNarration=null;
 let appView='home',appSession=false,appCurtain=null,appConfirmAction=null,appSetupBack='home',appSetupSpecial=null,appNoticeTimer=0,appPreparedImport=null,appIntroSetup=null;
 const letters=[...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'], vowels='AEIOU', tau=2*Math.PI;
 const clean=s=>String(s??'').toLocaleUpperCase('es-ES').replace(/Ñ/g,'~').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/~/g,'Ñ');
-const answer=s=>clean(s).replace(/[^A-ZÑ0-9]+/g,' ').trim();
+// Compose equivalent spellings before clean removes accents; Ñ must remain distinct from N.
+const answer=s=>clean(String(s??'').normalize('NFC')).replace(/[^A-ZÑ0-9]+/g,' ').trim();
 const isLetter=s=>letters.includes(clean(s));
 const unique=a=>[...new Set(a)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
