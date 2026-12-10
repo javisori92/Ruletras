@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.47 · 2026-12-10
+- Locución: un segundo después de pedir una letra acertada, el presentador y la animación de destape automático arrancan juntos, también con rivales de IA. La casilla única sigue marcada al menos un segundo y el Crono conserva su cuenta atrás.
+
 ## 2.46 · 2026-12-10
 - Aprendizaje adaptativo de palabras por rival: refuerzo al ver una palabra en paneles distintos que haya jugado, y algo mayor al completarla o dar una solución correcta. Solo influye en candidatos compatibles con las casillas visibles. Se conserva en la copia de análisis.
 

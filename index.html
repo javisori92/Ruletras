@@ -3052,8 +3052,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.46">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.46</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.47">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.47</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -6732,7 +6732,7 @@ function narrationText(words){
    .replace(/(Letras de oficio:\s*)((?:[A-ZÑ],\s*)*[A-ZÑ]\s+y\s+[A-ZÑ])(?=[.!?]|$)/gu,
    (_,intro,list)=>intro+list.replace(/[A-ZÑ]/g,l=>narrationLetters[l]));
 }
-function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,preview=false,answerCue=false}={}){
+function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false}={}){
  if((!narrationOn()&&!preview)||!window.speechSynthesis?.speak||!words||typeof SpeechSynthesisUtterance==='undefined')return null;
  const voices=availableNarrationVoices();
  if(!voices.length)return null;
@@ -6758,7 +6758,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
      beat.ended=true;beat.endAt=gameNow();releaseAudioDuck(beat);
      if(complete)onNaturalEnd?.();else onFailure?.();
    };
-   voice.onstart=()=>{if(current()){started=true;beginAudioDuck(beat);}};
+   voice.onstart=()=>{if(current()){started=true;beginAudioDuck(beat);onStart?.();}};
    voice.onend=()=>settle(true);
    voice.onerror=e=>{
      if(!current())return;
@@ -7138,7 +7138,7 @@ function tileRows(rows,{preview=false}={}){
  return '<div class="board-matrix">'+rows.map(row=>'<div class="row">'+row.map(c=>{
    if(!c.ch)return '<div class="tile '+(c.edge?'edge':'empty')+'" aria-hidden="true"></div>';
    const letter=isLetter(c.ch);
-   const vis=preview||!letter||S.end||(pruebaIsWord()?S.prueba?.flashId===c.id:S.seen.has(c.id)), lit=!preview&&S.hot.has(c.id)&&!vis&&!S.pending?.singleAwait;
+   const vis=preview||!letter||S.end||(pruebaIsWord()?S.prueba?.flashId===c.id:S.seen.has(c.id)), lit=!preview&&S.hot.has(c.id)&&!vis&&!S.pending?.singleAwait&&!S.pending?.letterCue;
    if(lit){
      if(S.pending?.auto)return '<div class="tile hot" data-ai-lit="'+c.id+'" aria-label="Casilla marcada"></div>';
      return '<button class="tile hot" type="button" data-cell="'+c.id+'" aria-label="Destapar letra marcada"></button>';
@@ -8192,10 +8192,8 @@ function requestLetter(l,isAI=false){
  const voiced=narrationOn()&&availableNarrationVoices().length>0;
  if(isAI||handsOn||S.inside||voiced&&!opts.manual){
    S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;S.pending.hitAnnounced=true;
-   // Mark on acceptance; the fixed visual lead runs alongside the presenter.
-   S.pending.visualLead=voiced?spokenLetterLeadMs:0;
-   narrate(msg+extra);
-   render();scheduleAIReveal(null);
+   if(voiced)queueLetterCue(msg+extra,isAI);
+   else{narrate(msg+extra);render();scheduleAIReveal(null);}
  }else if(opts.manual&&!S.inside){
    S.state='reveal';S.hot=new Set(spots.map(c=>c.id));
    if(voiced&&n===1)S.pending.singleReadyAt=gameNow()+narrationPauseMs;
@@ -8263,7 +8261,46 @@ function settleReveal(){
  else if(hitAnnounced)say(msg);else narrate(msg);
  render();maybeAI();
 }
-const spokenLetterLeadMs=2000;
+// The AI's spoken line already includes the same one-second turn-taking
+// pause in contestantSays. A human key/recognition result starts it here.
+function queueLetterCue(words,isAI,{crono=false,keepListening=false}={}){
+ const pending=S.pending;
+ pending.letterCue={words,isAI,crono,keepListening};
+ const elapsed=!isAI&&spokenLetterEndedAt!==null?Math.max(0,gameNow()-spokenLetterEndedAt):0;
+ render();resumeLetterCue(Math.max(0,narrationPauseMs-elapsed));
+}
+function resumeLetterCue(lead=narrationPauseMs){
+ clearGameTimer(revealTimer);
+ const round=S,id=version,owner=S.turn,pending=S.pending,cue=pending?.letterCue;
+ if(!cue)return;
+ const active=()=>round===S&&id===version&&owner===S.turn&&pending===S.pending&&pending.letterCue===cue&&!S.end;
+ const expired=()=>{
+   if(!S.deadline||beforeDeadline())return false;
+   if(cue.crono)pruebaTick();else if(S.inside)expressFail('Tiempo agotado.');
+   return true;
+ };
+ const start=()=>{
+   if(!active()||expired())return;
+   if(gamePausedAt!==null){revealTimer=gameTimeout(start,0);return;}
+   clearGameTimer(revealTimer);
+   delete pending.letterCue;
+   pending.syncedLetter=true;
+   pending.singleMarked=S.hot.size===1;
+   if(cue.crono){
+     S.prueba.nextAt=gameNow()+(pending.singleMarked&&narrationOn()?narrationPauseMs:aiDelayMs(cue.keepListening&&!cue.isAI?85:140));
+     render();scheduleCronoReveal();
+   }else{render();scheduleAIReveal(null);}
+ };
+ queueConversation(t=>{revealTimer=t;},()=>{
+   if(!active()||expired())return;
+   const beat=narrate(cue.words,{keepListening:cue.keepListening,answerCue:cue.keepListening,
+     onStart:start,onFailure:start,onComplete:start});
+   // If the browser has no usable start event, continue without making
+   // the board wait for a remote voice or for the whole sentence.
+   if(!beat)start();
+   else if(active())revealTimer=gameTimeout(start,200);
+ },narrationOn()&&!cue.isAI?lead:0);
+}
 function normalRevealPace(){
  return {lead:Math.round(720*autoPace()),gap:Math.round(410*autoPace()),touch:140};
 }
@@ -8291,7 +8328,7 @@ function scheduleAIReveal(beat=voiceBeat){
  const active=()=>sid===version&&owner===S.turn&&S.state==='reveal'&&S.pending===pending;
  if(!S.hot.size){if(active())settleReveal();return;}
  const single=!!pending?.singleAwait;
- const visualLead=narrationOn()?pending?.visualLead??0:0;
+ const visualLead=narrationOn()?pending?.visualLead??0:0; // compatibility with previous saves
 
  const {lead,gap,touch}=express?{lead:Math.round(330*autoPace()),gap:Math.round(150*autoPace()),touch:85}:normalRevealPace();
  function step(){
@@ -8303,8 +8340,9 @@ function scheduleAIReveal(beat=voiceBeat){
      if(!active())return;
      showTile(id,true);
      if(active())revealTimer=gameTimeout(step,aiDelayMs(gap));
-   },single&&narrationOn()?Math.max(narrationPauseMs,aiDelayMs(touch)):aiDelayMs(touch));
+   },(single||pending?.singleMarked)&&narrationOn()?Math.max(narrationPauseMs,aiDelayMs(touch)):aiDelayMs(touch));
  }
+ if(pending?.syncedLetter){step();return;}
  const leadMs=visualLead?Math.max(0,visualLead-aiDelayMs(touch)):aiDelayMs(express?lead:Math.max(lead,Math.min(1250,readingLeft())));
  queueConversation(t=>{revealTimer=t;},()=>{
    if(!active())return;
@@ -8317,7 +8355,7 @@ function cancelReveal(){
  S.pending=null;S.earned=null;S.justShown=null;S.hot.clear();
 }
 function showTile(id,automatic=false){
- if(S.state!=='reveal'||automatic!==!!S.pending?.auto||!S.hot.has(id)||S.pending?.singleAwait||
+ if(S.state!=='reveal'||automatic!==!!S.pending?.auto||!S.hot.has(id)||S.pending?.singleAwait||S.pending?.letterCue||
    (!automatic&&narrationOn()&&gameNow()<(S.pending?.singleReadyAt??0)))return;
  S.hot.delete(id);S.seen.add(id);personaLearnRevealedLetter(id);S.justShown=id;ping(555,.075);
  if(!S.hot.size){render();afterRevealPause(S.pending,settleReveal);return}
@@ -9696,6 +9734,7 @@ function maybeAI(){
  },contestantReplyDelay(think,handoff),{rival:true,margin:950,gap:contestantReplyGap});
 }
 let voiceFinish=null,enforceVoiceArrival=false;
+let spokenLetterEndedAt=null;
 const voiceGrace=()=>!!(voiceFinish&&voiceFinish.context.game===S&&voiceFinish.context.turn===S.turn&&voiceFinish.context.state===S.state&&voiceFinish.at<S.deadline&&gameNow()-voiceFinish.at<=1400);
 const beforeDeadline=()=>!S.deadline||gameNow()<S.deadline||enforceVoiceArrival;
 function stopSpeech({continueGame=false}={}){
@@ -10361,9 +10400,10 @@ function handsBeginRecognition(){
    }
    if(dictation&&dictationControl(spoken,letter)){clearGameTimer(dictationTimer);dictation=null;}
    enforceVoiceArrival=deadline;
+   spokenLetterEndedAt=safe&&Number.isFinite(spokenEndedAt)?spokenEndedAt:null;
    try{
      if(!handsCommand(spoken)&&!handsNoAnswer(false))appNotice('He oído «'+spoken.slice(0,72)+'». '+(letter?.cmd==='mnemonic'?'La letra no coincide con el ejemplo.':'No se puede usar esa orden ahora.'));
-   }finally{enforceVoiceArrival=false;voiceFinish=null;}
+   }finally{enforceVoiceArrival=false;voiceFinish=null;spokenLetterEndedAt=null;}
    handsRefresh();
  };
  rec.onnomatch=()=>{
@@ -11859,10 +11899,13 @@ function pruebaRequest(l,isAI=false){
  S.hot=new Set(matches.map(c=>c.id));
  const hit=handsOn?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
  const voiced=narrationOn()&&availableNarrationVoices().length>0;
- // Preserve the actual round deadline. Visual reveals needn't wait for speech.
- S.prueba.nextAt=gameNow()+(voiced?spokenLetterLeadMs:aiDelayMs(handsOn&&!isAI?85:140));
- narrate(hit,{keepListening:handsOn,answerCue:handsOn});
- render();scheduleCronoReveal();
+ // Preserve the actual round deadline. Visual reveals start with the voice.
+ if(voiced){S.prueba.nextAt=0;queueLetterCue(hit,isAI,{crono:true,keepListening:handsOn});}
+ else{
+   S.prueba.nextAt=gameNow()+aiDelayMs(handsOn&&!isAI?85:140);
+   narrate(hit,{keepListening:handsOn,answerCue:handsOn});
+   render();scheduleCronoReveal();
+ }
  return true;
 }
 function scheduleCronoReveal(){
@@ -12657,6 +12700,7 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  if(S.state==='finalFree'||S.state==='finalReveal'){const free=S.state==='finalFree';finalLetterBatch(free?finalGivenLetters:S.finalLetters,free);return true;}
  if(S.state==='reveal'&&S.pending){
    if(!S.hot.size)settleReveal();
+   else if(S.pending.letterCue)resumeLetterCue();
    else if(S.pending.auto){
      if(S.pending.together??S.pending.msg?.startsWith('Todas las vocales, sin coste.'))scheduleTogether();
      else scheduleAIReveal();
@@ -12673,8 +12717,11 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  if(S.state==='envelopeTake'&&who().ai){const id=version;envelopeTimer=gameTimeout(()=>{if(id===version)takeEnvelope(true)},760);}
  if(pruebaIsMode()&&['cronoPick','cronoReveal','cronoDecision','buzzRun','buzzSolve'].includes(S.state))tickTimer=gameInterval(pruebaTick,70);
  if(S.state==='cronoReveal'){
-   if(S.pending?.singleAwait){S.pending.singleAwait=false;S.prueba.nextAt=gameNow()+(narrationOn()?narrationPauseMs:0);render();}
-   scheduleCronoReveal();
+   if(S.pending?.letterCue)resumeLetterCue();
+   else{
+     if(S.pending?.singleAwait){S.pending.singleAwait=false;S.prueba.nextAt=gameNow()+(narrationOn()?narrationPauseMs:0);render();}
+     scheduleCronoReveal();
+   }
  }
  if(S.inside||S.state==='finalSolve')tickTimer=gameInterval(tickResolution,90);
  if(S.state==='roundStart'&&S.starterOffer)narrate(starterOfferCue());
