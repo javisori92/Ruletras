@@ -2663,6 +2663,110 @@ body[data-theme-view-bg][data-season-room="navidad"][data-app-view="setup"] #set
 #themeBannerWash{z-index:2}
 #themeBannerArt{z-index:3;inset:0;width:100%;height:100%;overflow:hidden}
 #themeBannerWash[hidden],#themeBannerArt[hidden]{display:none}
+
+/* iPad horizontal: teclado nativo y plató sin cambios fuera de este dispositivo. */
+#ipadSolvePreview[hidden]{display:none}
+body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-keyboard="1"] .shell{visibility:hidden}
+body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-keyboard="1"] #ipadSolvePreview:not([hidden]){
+ position:fixed;z-index:90;top:var(--ipad-solve-top,0px);left:0;right:0;
+ height:max(0px,calc(var(--ipad-solve-height,100dvh) - var(--ipad-solve-dock,60px) - 8px));
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;
+ overflow:hidden;pointer-events:none;visibility:visible
+}
+#ipadSolvePreview .frame{box-sizing:border-box;width:var(--ipad-solve-board,330px);margin:0 auto;padding:3px 4px;border-radius:8px;flex:none}
+#ipadSolvePreview .screen{width:100%;margin-inline:auto}
+#ipadSolvePreview .clue{box-sizing:border-box;min-height:0;line-height:1.15;padding:2px 6px;margin:0;font-size:.81rem;max-width:min(86vw,440px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-keyboard="1"] :is(dialog#solveDlg[open],.left > .deck form#finalForm:not([hidden]))[data-ipad-answer]{
+ position:fixed;z-index:91;inset:calc(var(--ipad-solve-top,0px) + var(--ipad-solve-height,100dvh) - 4px) 0 auto;
+ transform:translateY(-100%);box-sizing:border-box;margin:0 auto;width:min(calc(100% - 24px),690px);
+ height:auto;max-height:calc(var(--ipad-solve-height,100dvh) * .46);
+ padding:6px 8px;overflow:auto;visibility:visible;pointer-events:auto;
+ background:var(--theme-surface,#152449);border:1px solid #82b8e4;border-radius:12px;
+}
+body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer] form,#finalForm[data-ipad-answer]){
+ display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 8px;align-items:center
+}
+body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) .actions{
+ display:flex;flex-wrap:nowrap;gap:5px;margin:0
+}
+body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) :is(input[type="text"],.actions button){
+ box-sizing:border-box;min-height:40px;height:40px;margin:0;padding:4px 9px;font-size:16px;line-height:1
+}
+body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) input[type="text"]{min-width:0;width:100%}
+body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer] .fields,#finalForm[data-ipad-answer] .fields){display:block;min-width:0;margin:0}
+body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) :is(h2,#writingHint,#finalSpeech,#solveHelp){display:none}
+body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer][data-solve-kind="question"] #solveHelp{display:block;grid-column:1/-1;margin:0;font-size:.78rem}
+body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer] #solveError{grid-column:1/-1;margin:0;font-size:.78rem}
+body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer] #solveError:empty{display:none}
+body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] #finalBack{display:block}
+@media(min-width:861px) and (orientation:landscape){
+ body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] .shell{padding-inline:var(--desktop-edge)}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] .shell > :is(header,nav){margin-inline-end:0}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] .shell > main{
+   grid-template: minmax(0,1fr) / minmax(0,1fr);justify-items:center;align-items:center
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] main > .right{display:none}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] main > .left{
+   justify-self:center;align-self:center;width:min(100%,760px);
+   height:min(100%,680px);min-height:0
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] .left > .deck{justify-items:center}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] .left > .deck > .keys{width:100%}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] main > .left{
+   grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] main > .left > .host-band{grid-row:1}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] main > .left > .stage{grid-row:2}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] #podiums .ai-talk-slot{min-height:42px}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] .wheeldeck:not(:has(#wheelbox[data-wheel-art="results"])){visibility:visible}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-ipad-keyboard="1"] .wheeldeck{visibility:hidden}
+}
+
+/* Los iPad grandes mantienen cabecera y scroll interno también por encima de 1050 px. */
+@media(min-width:1051px){
+ body[data-ipad-landscape="1"]:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]){overflow:hidden}
+ body[data-ipad-landscape="1"]:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]) .app-hub{
+   height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr);overflow:hidden
+ }
+ body[data-ipad-landscape="1"] .app-hub>.app-page:not([hidden]){
+   display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;align-self:stretch
+ }
+ body[data-ipad-landscape="1"] :is(.app-page,#editorDlg,#settingsDlg)[open] .app-section-scroll,
+ body[data-ipad-landscape="1"] .app-hub>.app-page>.app-section-scroll{
+   display:block;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-block:12px
+ }
+ body[data-ipad-landscape="1"][data-app-view="editor"] #editorDlg[open]{
+   height:min(calc(100dvh - 2 * var(--editor-edge,16px)),800px);overflow:hidden;padding-block-end:0
+ }
+ body[data-ipad-landscape="1"][data-app-view="editor"] #editorDlg[open]>form,
+ body[data-ipad-landscape="1"][data-app-view="settings"] #settingsDlg[open]{
+   display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;overflow:hidden
+ }
+ body[data-ipad-landscape="1"][data-app-view="editor"] #editorDlg[open]>form{height:100%}
+ body[data-ipad-landscape="1"][data-app-view="settings"] #settingsDlg[open]{max-height:calc(100dvh - 24px)}
+ body[data-ipad-landscape="1"] :is(#editorDlg,#settingsDlg)[open] .app-section-bar{position:relative;margin-block-end:0}
+ html[data-editor-keyboard="1"] body[data-ipad-landscape="1"][data-app-view="editor"] #editorDlg[open]{
+   top:var(--app-visible-top,0px);bottom:auto;margin-block:0;height:var(--editor-viewport,100dvh);max-height:none
+ }
+ html[data-editor-keyboard="1"] body[data-ipad-landscape="1"][data-app-view="setup"] #setupDlg[data-setup-kind][open]{
+   top:var(--app-visible-top,0px);bottom:auto;margin-block:0;
+   height:var(--editor-viewport,100dvh);max-height:var(--editor-viewport,100dvh)
+ }
+ html[data-editor-keyboard="1"] body[data-ipad-landscape="1"][data-app-view="setup"] #setupDlg[data-setup-kind][open]>#setupForm{
+   max-height:var(--editor-viewport,100dvh)
+ }
+ html[data-editor-keyboard="1"] body[data-ipad-landscape="1"] #editorDlg .app-section-scroll{
+   padding-block:6px max(20px,calc(var(--editor-viewport,100dvh) * .5));overflow-anchor:none
+ }
+ html[data-editor-keyboard="1"] body[data-ipad-landscape="1"] #editorDlg .editor-key-preview{
+   position:sticky;top:0;z-index:2;margin-block-end:var(--editor-field-lead,0px);padding-bottom:4px;background:#17284d
+ }
+ html[data-editor-keyboard="1"] body[data-ipad-landscape="1"] #editorDlg .editor-key-preview .screen{
+   width:min(100%,225px,calc(var(--editor-viewport,100dvh) * .40))
+ }
+ html[data-editor-keyboard="1"] body[data-ipad-landscape="1"] #editorDlg .editor-key-preview :is(.helper,.stage-title){display:none}
+}
 </style>
 </head>
 <!--
@@ -2804,8 +2908,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.36">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.36</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<div id="appHub" class="app-hub" data-release="v2.37">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.37</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -2923,6 +3027,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 </aside></main>
 <p id="appGameNote" role="status" hidden></p><span id="handsAria" class="hands-sr" role="status"></span>
 </div>
+<div id="ipadSolvePreview" aria-label="Panel al abrir Resolver" hidden inert><div class="frame"><div class="screen"></div></div><div class="clue"></div></div>
 <dialog id="appRoundIntro" class="app-pop" aria-labelledby="appIntroTitle"><div class="app-pop-banner"><p class="app-eyebrow" id="appIntroKicker">EN EL PLATÓ</p><h2 id="appIntroTitle"></h2><p id="appIntroText"></p></div><div class="app-actions"><button type="button" class="app-primary" id="appBeginRound">Entrar al plató</button><button type="button" id="appIntroExit">Menú principal</button></div></dialog>
 <dialog id="christmasWelcome" class="app-pop" aria-labelledby="christmasWelcomeTitle" aria-describedby="christmasWelcomeText">
  <h2 id="christmasWelcomeTitle">¡FELIZ NAVIDAD!</h2>
@@ -6317,6 +6422,14 @@ const {contact:prizeContact,release:prizeRelease,intersects:prizePegIntersects,s
 const mobile=matchMedia('(max-width:860px)');
 const touchPlay=matchMedia('(pointer:coarse)');
 const landscapePlay=matchMedia('(min-width:861px) and (orientation:landscape)');
+const tabletLandscape=matchMedia('(min-width:760px) and (orientation:landscape)');
+const isIPad=/iPad/.test(window.navigator?.userAgent??'')||
+ (window.navigator?.platform==='MacIntel'&&window.navigator.maxTouchPoints>1);
+const tabletLandscapePlay=()=>isIPad&&tabletLandscape.matches;
+function syncTabletLandscape(){
+ document.body.dataset.ipadLandscape=tabletLandscapePlay()?'1':'0';
+}
+let tabletSolve=null;
 const solveHome=document.createComment('solve-dialog');
 $('solveDlg').before(solveHome);
 function placeLandscapeSolve(){
@@ -6327,13 +6440,15 @@ function placeLandscapeSolve(){
  dlg.classList.toggle('landscape-inline',landscapePlay.matches);
 }
 function fitLandscapeViewport(){
+ syncTabletLandscape();
  if(landscapePlay.matches){
-   const h=Math.round(window.visualViewport?.height||window.innerHeight);
+   const h=Math.round((tabletLandscapePlay()&&tabletSolve?.rest)||window.visualViewport?.height||window.innerHeight);
    document.documentElement.style.setProperty('--horizontal-viewport',h+'px');
  }else document.documentElement.style.removeProperty('--horizontal-viewport');
 }
 placeLandscapeSolve();fitLandscapeViewport();
 landscapePlay.addEventListener?.('change',()=>{placeLandscapeSolve();fitLandscapeViewport()});
+tabletLandscape.addEventListener?.('change',fitLandscapeViewport);
 window.addEventListener('resize',fitLandscapeViewport);
 window.visualViewport?.addEventListener('resize',fitLandscapeViewport);
 window.visualViewport?.addEventListener('scroll',()=>{if(landscapePlay.matches)draw()},{passive:true});
@@ -6726,7 +6841,6 @@ const hostLines=Object.freeze({
  finalVowel:'Ahora una vocal.',
  finalYour:'Vamos con las tuyas.',
  finalResolve:'Intenta resolverlo',
- closing:'Gracias a todos, que tengáis muy buena tarde.',
  choose:'¿Qué te apetece más?',
  question:'Vamos a jugar un panel con pregunta.',
  translated:'¿Lo conocíais?',
@@ -6976,6 +7090,8 @@ function render(){
  const prizeWheel=S.mode==='final'&&['envelope','spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state);
  if(handsWheelParked&&(handsWheelParked.game!==S||handsWheelParked.turn!==S.turn||handsWheelParked.state!==S.state))handsWheelParked=null;
  const voiceWheel=handsWheelReady();
+ const tabletVoice=tabletLandscapePlay()&&landscapePlay.matches&&handsOn&&appView==='game'&&!appCurtain&&!ceremony&&!pruebaIsMode();
+ document.body.dataset.ipadVoiceWheel=tabletVoice?'1':'0';
  const watchMain=mobile.matches&&aiDriving&&S.mode!=='final'&&!pruebaIsMode();
  const showWheel=voiceWheel||watchMain||reviewingCar||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state)||(!aiDriving&&S.wheelOpen&&canSpin());
  document.body.dataset.aiWheel=watchMain?'1':'0';
@@ -6990,7 +7106,7 @@ function render(){
   $('autoSpin').disabled=!canSpin()||who().ai;
   $('mobileHint').textContent=S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
   document.body.dataset.wheelView=showWheel?'wheel':'letters';
-  syncHandsWheelDock(voiceWheel);
+  syncHandsWheelDock(voiceWheel||tabletVoice);
   syncAISpeedControl();
   $('wheelbox').dataset.holding=S.state==='landshow'?'1':'0';
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
@@ -7085,8 +7201,8 @@ function render(){
     pick.style.setProperty('--lift-time',prizeLiftMs()+'ms');
   }
   $('finalForm').hidden=S.state!=='finalSolve'||who().ai;
-  if($('finalForm').hidden&&document.body.dataset.finalTyping==='1')clearFinalTyping();
-  const nw=S.mode==='final'&&!prizeWheel&&!ceremony&&!S.end;
+  if($('finalForm').hidden&&(document.body.dataset.finalTyping==='1'||tabletSolve?.form===$('finalForm')))clearFinalTyping();
+  const nw=S.mode==='final'&&!prizeWheel&&!ceremony&&!S.end&&!tabletVoice;
   $('nowheel').hidden=!nw;
   $('nowheel').innerHTML=nw?'<span>✦ '+(S.end?'Sobre abierto':'Sobre reservado')+' ✦</span><small>'+(S.end?(S.winner===null?'Premio no ganado: ':'Premio: ')+esc(prizeText(S.envelope??'—')):'El premio se descubre al terminar')+'</small>':'';
   const showPrizeDisc=S.mode==='final'&&!finalResults;
@@ -7171,11 +7287,21 @@ function setPrizeState(state){
  if(state==='prizeClosed')$('openPrize').focus({preventScroll:true});
  if(state==='prizeDone')$('prizeContinue').focus({preventScroll:true});
 }
+const finalSpainHour=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',hourCycle:'h23'});
+function finalFarewell(at=new Date()){
+ const hour=Number(finalSpainHour.formatToParts(at).find(p=>p.type==='hour')?.value);
+ return 'Que paséis '+(hour<12?'un buen día':hour<20?'una buena tarde':'una buena noche')+'.';
+}
+const finalFarewells=new WeakMap();
+function finalCloseLine(){
+ if(!finalFarewells.has(S))finalFarewells.set(S,finalFarewell());
+ return finalFarewells.get(S);
+}
 function finishPrizeCeremony(){
  if(S.state!=='prizeDone')return false;
  S.state='ended';lastPicked='Sobre '+(S.envelopeIndex+1);
- const result='Resultados finales. '+(S.winner===null?'No se suma el premio del sobre.':(who().name==='Tú'?'Te llevas':who().name+' gana')+': '+prizeText(S.envelope)+'.');
- if(playingDaily())hostQuote('closing',result,null,{audio:!appSession});else if(appSession)say(result);else narrate(result);
+ const line=finalCloseLine();
+ if(appSession)say(line);else narrate(line);
  render();$('next').focus({preventScroll:true});return true;
 }
 function prizeCardAngle(i,p){return rot+(p-Math.PI)+(i+.5)*(tau/24)}
@@ -8155,12 +8281,13 @@ function startClock(seconds,final=false){
 }
 function openFinalAnswer(){
  if(S?.state!=='finalSolve'||who().ai||$('finalForm').hidden)return;
+ if(tabletLandscapePlay())beginTabletSolve($('finalForm'));
  if(mobile.matches&&document.body.dataset.finalTyping!=='1'){
    beginSolveEntry($('finalForm'));
    document.body.dataset.finalTyping='1';
    $('finalSolveOpen').setAttribute('aria-expanded','true');
  }
- $('finalAnswer').focus({preventScroll:mobile.matches});
+ $('finalAnswer').focus({preventScroll:mobile.matches||tabletLandscapePlay()});
 }
 function openSolve(){
  if(!canSolve()||who().ai)return;
@@ -8168,7 +8295,7 @@ function openSolve(){
  $('solveDlg').dataset.solveKind=S.state;
  $('solveHelp').textContent=S.state==='question'?S.custom.question:S.mode==='final'?'Introduce todos los elementos. Puedes ponerlos en cualquier orden.':'Escribe la frase. No se envía hasta que la confirmes.';
  $('answers').innerHTML=Array.from({length:S.parts?.length??1},(_,i)=>'<label for="answer'+i+'">'+(S.parts?'Elemento '+(i+1):'Solución')+'</label><input id="answer'+i+'" type="text" autocomplete="off" enterkeyhint="done" maxlength="100">').join('');
- $('solveError').textContent='';$('writingHint').textContent=S.deadline&&opts.writtenHelp?'Al empezar a escribir, tendrás al menos 1 segundo por letra.':'';if(!$('solveDlg').open){const dlg=$('solveDlg');beginSolveEntry(dlg);if(dlg.classList.contains('landscape-inline'))dlg.show();else dlg.showModal();}$('answer0').focus();turnClockSync();
+ $('solveError').textContent='';$('writingHint').textContent=S.deadline&&opts.writtenHelp?'Al empezar a escribir, tendrás al menos 1 segundo por letra.':'';if(!$('solveDlg').open){const dlg=$('solveDlg');beginTabletSolve(dlg);beginSolveEntry(dlg);if(tabletLandscapePlay()||dlg.classList.contains('landscape-inline'))dlg.show();else dlg.showModal();}$('answer0').focus({preventScroll:tabletLandscapePlay()});turnClockSync();
 }
 function evaluateSolve(entries,isAI=false){
  if(!canSolve()||(who().ai&&!isAI))return false;
@@ -9408,7 +9535,7 @@ function handsSuspend(keepStream=false){
  if(handsOn)handsSetBadge('wait');
 }
 function handsStop(message=''){
- handsOn=false;handsWasListening=false;handsWheelParked=null;syncHandsWheelDock(false);handsMeterRelease();
+ handsOn=false;handsWasListening=false;handsWheelParked=null;document.body.dataset.ipadVoiceWheel='0';syncHandsWheelDock(false);handsMeterRelease();
  const interrupted=cronoCancelOpening();handsPending=null;handsNeedTap='';handsRetries=0;clearGameTimer(handsTimer);handsTimer=0;
  handsSuspend();handsSetBadge();
  if(message)pruebaSyncIntroCue();
@@ -10244,6 +10371,7 @@ $('answers').addEventListener('input',e=>{if(e.target.matches('input'))allowWrit
 $('finalAnswer').addEventListener('input',e=>allowWriting(e.target));
 $('solveDlg').addEventListener('close',()=>{
  if($('solveDlg').open)return;
+ if(tabletSolve?.form===$('solveDlg'))clearTabletSolve();
  if(S?.writeWindow&&!S.writeWindow.inline)endWriting(true);
  turnClockSync();
 });
@@ -10265,7 +10393,7 @@ function cancelSolveEntry(form){
  solveStageMotion?.cancel();solveStageMotion=null;
 }
 function beginSolveEntry(form){
- if(!mobile.matches||appView!=='game'||reducedSolveMotion.matches)return;
+ if(tabletLandscapePlay()||!mobile.matches||appView!=='game'||reducedSolveMotion.matches)return;
  cancelSolveExit();cancelSolveEntry();
  const stage=document.querySelector('main > .left > .stage');
  if(!stage)return;
@@ -10381,6 +10509,7 @@ function solveExitCard(form){
  return card;
 }
 function leaveSolveView(form,close,stillOpen){
+ if(tabletSolve?.form===form){close();if(!stillOpen?.())clearTabletSolve();return;}
  if(!mobile.matches||appView!=='game'||reducedSolveMotion.matches){close();return;}
  const stage=document.querySelector('main > .left > .stage');
  if(!stage||typeof stage.animate!=='function'){close();return;}
@@ -10408,6 +10537,7 @@ function solveViewportMetrics(inner,height,offset,rest,ios){
  return {top:Math.max(0,offset),height,accessory:loss>90?(ios?10:6):0};
 }
 function syncSolveViewport(){
+ if(syncTabletSolve())return;
  if(!mobile.matches||appView!=='game')return;
  const root=document.documentElement;
  const d=$('solveDlg').open?$('solveDlg'):$('enigmaDlg').open?$('enigmaDlg'):
@@ -10429,11 +10559,64 @@ function syncSolveViewport(){
    if(root.style.getPropertyValue('--solve-stage-height')!==h)root.style.setProperty('--solve-stage-height',h);
  }
 }
+function beginTabletSolve(form){
+ if(!tabletLandscapePlay()||appView!=='game'||!visual||tabletSolve?.form===form)return;
+ clearTabletSolve();
+ tabletSolve={form,game:S,rest:Math.max(window.innerHeight,visual.height),on:false,closing:0};
+ const view=$('ipadSolvePreview');
+ view.querySelector('.screen').innerHTML=$('board').innerHTML;
+ view.querySelector('.clue').textContent=$('clue').textContent;
+ form.dataset.ipadAnswer='';
+ queueSolveViewport();
+}
+function clearTabletSolve(){
+ if(!tabletSolve)return;
+ const e=tabletSolve;tabletSolve=null;clearTimeout(e.closing);
+ delete document.body.dataset.ipadKeyboard;
+ delete e.form.dataset.ipadAnswer;
+ $('ipadSolvePreview').hidden=true;
+ fitLandscapeViewport();
+}
+function tabletSolveSpace(rest,height,top,dock,width){
+ const keyboard=rest-height>90;
+ const available=Math.max(0,height-dock-46);
+ return {keyboard,top:Math.round(Math.max(0,top)),height:Math.round(height),
+  width:Math.max(0,Math.floor(Math.min(width-24,440,available*2.35)))};
+}
+function syncTabletSolve(){
+ const e=tabletSolve;if(!e)return false;
+ const valid=e.form.id==='finalForm'?!e.form.hidden&&S?.state==='finalSolve':e.form.open;
+ if(e.game!==S||!tabletLandscapePlay()||appView!=='game'||!valid){clearTabletSolve();return false;}
+ if(!visual)return false;
+ const view=$('ipadSolvePreview'),root=document.documentElement;
+ const m=tabletSolveSpace(e.rest,visual.height,visual.offsetTop,e.form.offsetHeight,visual.width||window.innerWidth);
+ if(m.keyboard){
+   clearTimeout(e.closing);e.closing=0;e.on=true;
+   document.body.dataset.ipadKeyboard='1';
+   const set=(key,n)=>{const v=n+'px';if(root.style.getPropertyValue(key)!==v)root.style.setProperty(key,v);};
+   set('--ipad-solve-top',m.top);
+   set('--ipad-solve-height',m.height);
+   const measured=tabletSolveSpace(e.rest,visual.height,visual.offsetTop,e.form.offsetHeight,visual.width||window.innerWidth);
+   set('--ipad-solve-board',measured.width);set('--ipad-solve-dock',e.form.offsetHeight);
+   view.hidden=false;return true;
+ }
+ if(e.on&&!e.closing)e.closing=setTimeout(()=>{
+   if(tabletSolve!==e)return;e.closing=0;
+   if(e.rest-visual.height>90)return;
+   if(e.form.id==='finalForm'){$('finalAnswer').blur();clearFinalTyping();}
+   else {e.form.close();clearTabletSolve();}
+ },90);
+ return true;
+}
 function queueSolveViewport(){
  cancelAnimationFrame(solveDockFrame);
  solveDockFrame=requestAnimationFrame(syncSolveViewport);
 }
 function startSolveViewport(){
+ if(tabletLandscapePlay()){
+   if($('solveDlg').open)beginTabletSolve($('solveDlg'));
+   queueSolveViewport();return;
+ }
  if(!mobile.matches)return;
  if(!solveEntrySettle)solveRestHeight=Math.max(window.innerHeight,visual?.height??0);
  syncSolveViewport();queueSolveViewport();
@@ -10445,7 +10628,7 @@ for(const id of ['solveDlg','enigmaDlg','finalForm']){
  // On touch, keep the input focused until the button click is dispatched: otherwise
  // iOS can move the action when the keyboard collapses between pointerdown and click.
  el.addEventListener('pointerdown',e=>{
-   if(mobile.matches&&e.isPrimary&&e.button===0&&document.activeElement?.matches('input')&&
+   if((mobile.matches||tabletLandscapePlay())&&e.isPrimary&&e.button===0&&document.activeElement?.matches('input')&&
       el.contains(document.activeElement)&&e.target.closest('.actions button'))e.preventDefault();
  });
  const back=el.querySelector('button[data-close]');
@@ -10457,11 +10640,13 @@ for(const id of ['solveDlg','enigmaDlg','finalForm']){
  });
 }
 function clearFinalTyping(){
+ if(tabletSolve?.form===$('finalForm'))clearTabletSolve();
  delete document.body.dataset.finalTyping;
  $('finalSolveOpen').setAttribute('aria-expanded','false');
  cancelSolveEntry($('finalForm'));
 }
 $('finalAnswer').addEventListener('focus',()=>{
+ if(tabletLandscapePlay()){beginTabletSolve($('finalForm'));queueSolveViewport();return;}
  if(!mobile.matches)return;
  cancelAnimationFrame(solveBlurFrame);
  if(document.body.dataset.finalTyping!=='1')beginSolveEntry($('finalForm'));
@@ -10492,6 +10677,7 @@ visual?.addEventListener('resize',queueSolveViewport);
 visual?.addEventListener('scroll',queueSolveViewport);
 
 const editorPhone=matchMedia('(max-width:860px), (pointer:coarse) and (max-width:1050px)');
+const touchFormsLayout=()=>editorPhone.matches||tabletLandscapePlay();
 function editorPullAtTop(dx,dy,stepY,scrollTops){
  return stepY>0&&dy>Math.max(3,Math.abs(dx))&&scrollTops.every(top=>top<=1);
 }
@@ -10500,7 +10686,7 @@ const editorSurface=$('editorDlg');
 const editorScroller=editorSurface.querySelector('.app-section-scroll');
 let editorEdit=null,editorPreviewDock=null,editorFocusFrame=0,editorFocusTimer=0;
 function editorStartTyping(field){
- if(appView!=='editor'||!editorPhone.matches||!visual||!field?.matches?.(editorTextField))return;
+ if(appView!=='editor'||!touchFormsLayout()||!visual||!field?.matches?.(editorTextField))return;
  if(!editorEdit?.opened){
    editorEdit={scrollTop:editorScroller.scrollTop,restHeight:Math.max(window.innerHeight,visual.height),
      width:visual.width,field,opened:false};
@@ -10567,7 +10753,7 @@ function dockKeyboard(){
  // Use the pre-focus height as well: some Android settings resize both viewports.
  const editorLoss=Math.max(loss,(editorEdit?.restHeight??0)-visual.height);
  const keyboard=inEditor
-   ?!!editorEdit&&editorPhone.matches&&editorLoss>90&&
+   ?!!editorEdit&&touchFormsLayout()&&editorLoss>90&&
       Math.abs(visual.width-editorEdit.width)<48&&Math.abs((visual.scale??1)-1)<.05
    :dy>75;
  const px=(key,n)=>{
@@ -10608,7 +10794,7 @@ const setupSurface=$('setupDlg'),setupScroll=setupSurface.querySelector('.app-se
 const setupNameField='#names input[type="text"][data-seat-kind]';
 let setupEdit=null,setupFocusFrame=0,setupFocusTimer=0;
 function setupStartName(field){
- if(appView!=='setup'||!editorPhone.matches||!visual||!field?.matches?.(setupNameField))return;
+ if(appView!=='setup'||!touchFormsLayout()||!visual||!field?.matches?.(setupNameField))return;
  if(setupEdit?.opened){setupEdit.field=field;return;}
  if(setupEdit?.field===field)return;
  setupEdit={field,opened:false,scrollTop:setupScroll.scrollTop,restHeight:Math.max(window.innerHeight,visual.height),width:visual.width};
@@ -10627,7 +10813,7 @@ function setupEndName(){
 function setupKeyboard(){
  if(!visual||!setupEdit)return;
  const e=setupEdit,active=document.activeElement;
- if(appView!=='setup'||!setupSurface.open||!editorPhone.matches||!active?.matches?.(setupNameField)){
+ if(appView!=='setup'||!setupSurface.open||!touchFormsLayout()||!active?.matches?.(setupNameField)){
    setupEndName();return;
  }
  e.field=active;
@@ -10664,7 +10850,7 @@ window.addEventListener('resize',setupKeyboard);
 let editorTouch=null;
 editorSurface.addEventListener('touchstart',event=>{
  editorTouch=null;
- if(appView!=='editor'||!editorPhone.matches||event.touches.length!==1)return;
+ if(appView!=='editor'||!touchFormsLayout()||event.touches.length!==1)return;
  const touch=event.touches[0],scrollNodes=[];
  for(let el=event.target;el&&el!==editorSurface;el=el.parentElement){
    if(el.matches?.('.app-section-scroll,textarea')||
@@ -13749,7 +13935,7 @@ function appRenderEnd(){
  const title=x.programme?'Totales del programa':x.series?'Totales de la serie':'Marcadores';
  const exhausted=x.panelPractice&&!x.canReplay;
  const bonusOutcome=S.questionDone||S.variant?.enigmaAttempted;
- const praise=x.won&&!x.final?(bonusOutcome?resultVisual(S.message):solvedRoundPraise(S)):'';
+ const praise=x.final?finalCloseLine():x.won?(bonusOutcome?resultVisual(S.message):solvedRoundPraise(S)):'';
  if(roundReplayAvailable(x)){
    renderRoundReplay(title,totals,praise);
  }else{

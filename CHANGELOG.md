@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.37 · 2026-12-10
+- Gran Final: despedida breve según la hora peninsular española; los totales quedan en los marcadores.
+- iPad horizontal: panel reducido con las letras visibles al abrir Resolver, barra sobre el teclado y vuelta al plató cuando se cierra.
+- iPad horizontal: ruleta fija y micrófono encima en modo voz, plató centrado en pruebas sin ruleta y ajuste del scroll y teclado en menús de iPad grandes.
+
 ## 2.36 · 2026-12-10
 - Los originales de Ruletras se cargan desde `paneles-ruletras.json`; el HTML conserva solo el catálogo de emisiones. Si el JSON falta o falla, se juega con emisiones. «Mis paneles» se conserva en el navegador.
 - El Panel de la Palabra conserva ahora la referencia a su emisión. Las fichas de Pulsador no se cuentan como emisiones de Triple Velocidad.
