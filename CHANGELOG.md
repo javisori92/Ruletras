@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.43 · 2026-12-10
+- Perfiles locales con avatar personalizable y récords vinculados a una identidad que no cambia al editar el nombre. Invitados, histórico vinculado con confirmación, perfiles distintos por atril y copias de seguridad compatibles.
+- Con locución, las coincidencias se marcan enseguida y se destapan por filas sin esperar a que el presentador termine; su siguiente frase no interrumpe la que ya está leyendo.
+
 ## 2.42 · 2026-12-10
 - IA adaptativa: elige letras a partir de los huecos y las letras visibles, incluso sin historial. Si no reconoce la palabra, usa patrones ortográficos del español. Cerca del cierre prioriza la letra respaldada por el panel y resuelve si ve una única respuesta plausible. Los niveles fijos mantienen su criterio.
 

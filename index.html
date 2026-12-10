@@ -2793,6 +2793,65 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
  }
  html[data-editor-keyboard="1"] body[data-ipad-landscape="1"] #editorDlg .editor-key-preview :is(.helper,.stage-title){display:none}
 }
+/* Local player profiles share the app's blue/wine surfaces, not the atril colours. */
+#appProfilesButton{display:flex;align-items:center;gap:8px;max-inline-size:min(49vw,230px);min-block-size:39px;padding:4px 11px 4px 5px;border-radius:999px;position:relative;z-index:5;letter-spacing:normal;color:#261906;background:linear-gradient(180deg,#fff1ad,#f2c65f);border:1px solid #fff0ad;font-size:.81rem;font-weight:850;box-shadow:0 3px 12px #10091b55}
+#appProfilesButton .profile-button-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-inline-size:0}
+.profile-avatar{display:inline-grid;place-items:center;inline-size:var(--avatar-size,32px);block-size:var(--avatar-size,32px);flex:none;vertical-align:middle;border-radius:50%;overflow:hidden;border:1px solid #ffffff85;background:#997536;color:#fff4ce;box-shadow:0 0 0 1px #130e2350}
+.profile-avatar svg{display:block;width:100%;height:100%}
+.profile-avatar.profile-avatar-icon svg{width:66%;height:66%}
+#profileDialog{--profile-edge:#799df05e;--profile-soft:#92b3f31c;--profile-muted:#c6d6f4;--profile-surface:#162648;--profile-dark:#12213d;color:#fff7e2;background:linear-gradient(145deg,#233a66,#111d36 76%);border:1px solid var(--profile-edge);border-radius:24px;padding:0;width:min(546px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:hidden;box-shadow:0 22px 94px #060b19c7;margin:auto}
+#profileDialog::backdrop{background:#050912b5}
+body[data-season-room="navidad"] #profileDialog{--profile-edge:#efc4806b;--profile-soft:#e2af6c19;--profile-muted:#f1d6c3;--profile-surface:#511d2e;--profile-dark:#35111f;background:linear-gradient(145deg,#6a2538,#361122 76%)}
+#profileForm{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100dvh - 24px)}
+.profile-dialog-header{display:flex;align-items:center;justify-content:space-between;padding:15px 19px 12px;gap:8px;border-bottom:1px solid var(--profile-edge)}
+.profile-dialog-header .app-eyebrow{margin:0 0 4px;color:var(--profile-muted);letter-spacing:.14em}
+.profile-dialog-header h2{margin:0;font-size:clamp(1.25rem,4vw,1.7rem);line-height:1.13}
+#profileClose{inline-size:42px;block-size:42px;padding:0;flex:none;border-radius:50%;font-size:1.35rem}
+#profileContent{min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 19px;scroll-padding-bottom:16px}
+#profileContent p{margin:0 0 12px;color:var(--profile-muted);line-height:1.4}
+#profileDialog button:not(.app-primary){background:var(--profile-surface);border:1px solid var(--profile-edge);color:#fff7e4}
+#profileDialog :focus-visible,#appProfilesButton:focus-visible{outline:2px solid #ffdc7f;outline-offset:3px}
+#profileActions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;border-top:1px solid var(--profile-edge);background:var(--profile-dark);padding:11px 19px max(11px,env(safe-area-inset-bottom))}
+#profileActions button,.profile-row-actions button{min-height:43px;white-space:normal}
+.profile-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--profile-edge);border-radius:14px;background:var(--profile-soft);margin-bottom:8px}
+.profile-row .profile-avatar,.profile-record-band .profile-avatar{--avatar-size:44px}
+.profile-row-copy{display:grid;flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.profile-row-copy small{color:var(--profile-muted)}
+.profile-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.profile-row-actions button{padding-inline:9px;font-size:.8rem}
+.profile-edit-hero{position:sticky;z-index:1;top:-16px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 0;background:var(--profile-dark);box-shadow:0 0 0 8px var(--profile-dark);margin:0 0 12px}
+#profilePortrait .profile-avatar{--avatar-size:78px}
+.profile-edit-name,.profile-pick{display:grid;gap:6px;min-width:0}
+#profileDialog label{color:inherit;font-weight:700}
+#profileDialog input:not([type=checkbox]),#profileDialog select{width:100%;min-height:44px;background:var(--profile-surface);border:1px solid var(--profile-edge);color:inherit;border-radius:10px;padding:8px}
+#profileLook{min-width:0;padding:9px 10px 12px;margin:0 0 13px;border:1px solid var(--profile-edge);border-radius:13px}
+#profileLook summary{cursor:pointer;padding:6px;font-weight:800}
+.profile-look-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.profile-pick>span{font-size:.82rem}
+#profileHistory{min-width:0;border:1px solid var(--profile-edge);border-radius:13px;margin:0;padding:9px 11px}
+#profileHistory legend{padding:0 6px;font-weight:800}
+#profileHistory .profile-legacy{display:flex;align-items:center;gap:8px;padding:7px 0}
+#profileError:not(:empty){color:#ffb6aa;padding-top:8px}
+.profile-seat-field{display:grid;gap:6px}
+.profile-seat-line{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:7px;align-items:center}
+.profile-seat-line select{min-width:0;width:100%;text-overflow:ellipsis}
+.profile-seat-line button{white-space:normal;padding-inline:8px;min-height:42px;font-size:.76rem}
+.profile-record-band{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px;border:1px solid #7899dd70;border-radius:14px;background:#819be819}
+.profile-record-band>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.profile-record-band small{display:block;opacity:.78}
+body[data-season-room="navidad"] .profile-record-band{border-color:#f0c47c6b;background:#ad735c22}
+.profile-standing-avatar{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.profile-standing-avatar .profile-avatar{--avatar-size:22px}
+@media(max-width:600px){
+ #profileDialog{max-height:calc(100dvh - 12px);width:calc(100% - 16px);border-radius:20px}
+ #profileForm{max-height:calc(100dvh - 12px)}
+ .profile-dialog-header,#profileContent,#profileActions{padding-inline:14px}
+ #profileActions button{flex:1 1 124px}
+ .profile-row{flex-wrap:wrap}
+ .profile-row-actions{flex:1 1 100%;justify-content:stretch}
+ .profile-row-actions button{flex:1}
+}
+@media(max-width:360px){.profile-seat-line{grid-template-columns:28px minmax(0,1fr)}.profile-seat-line button{grid-column:2;justify-self:start}}
 </style>
 </head>
 <!--
@@ -2934,8 +2993,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.42">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.42</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<div id="appHub" class="app-hub" data-release="v2.43">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.43</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3063,6 +3122,13 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <dialog id="appPauseDlg" class="app-pop" aria-labelledby="appPauseTitle"><div class="app-pop-banner"><p class="app-eyebrow">PAUSA</p><h2 id="appPauseTitle">Menú de pausa</h2><p id="appPauseHint">Vuelve al mismo turno cuando quieras.</p></div><div class="app-actions"><button id="appKeepPlaying" class="app-primary" type="button">Continuar</button><button id="appSaveExit" type="button">Guardar y salir</button><button id="appDiscardExit" type="button">Salir sin guardar</button><button id="appGameSettings" type="button" hidden>Ajustes</button></div><p id="appPauseError" role="alert" hidden></p></dialog>
 <dialog id="handsConsent" class="app-pop" aria-labelledby="handsTitle"><h2 id="handsTitle">Modo voz</h2><p>Cuando puedas tirar, la ruleta aparecerá sola. Gírala con el dedo o el ratón, o di «gira la ruleta» si tienes esa opción activada. También puedes decir «la ce de casa», «compro la e» o «mi solución es…». En las pruebas rápidas puedes decir «pulso». Para tus gajos, prueba «utilizo el comodín» o «uso doble letra». Si sale Se lo doy, puedes decir «se lo doy a Laura» o «al atril rojo».</p><p>Modo voz se mantiene activado durante la partida. El icono mide localmente la intensidad de la entrada, si el navegador permite acceder a la señal del micrófono. La medición se pausa mientras habla el presentador o juega un rival; el indicador del navegador puede seguir encendido. Al cambiar de pestaña dejamos de usar el micrófono. Ruletras no graba ni guarda audio; el navegador puede enviarlo a su servicio de reconocimiento. Pulsa «Apagar voz» o di «apaga el micrófono» para cerrar el micro y recuperar los controles manuales.</p><div class="app-actions"><button type="button" class="app-primary" id="handsEnable">Activar micrófono</button><button type="button" data-close="handsConsent">Cancelar</button></div></dialog>
 <dialog id="appConfirmDlg" class="app-pop" aria-labelledby="appConfirmTitle"><h2 id="appConfirmTitle"></h2><p id="appConfirmText"></p><div class="app-actions"><button id="appConfirmYes" class="app-primary" type="button">Confirmar</button><button id="appConfirmNo" type="button">Cancelar</button></div></dialog>
+<dialog id="profileDialog" aria-labelledby="profileTitle">
+ <form id="profileForm">
+  <header class="profile-dialog-header"><div><p class="app-eyebrow">JUGADORES DE RULETRAS</p><h2 id="profileTitle">Perfiles</h2></div><button id="profileClose" type="button" aria-label="Cerrar perfiles">×</button></header>
+  <div id="profileContent"></div>
+  <footer id="profileActions"></footer>
+ </form>
+</dialog>
 <dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><div class="check" id="appImportSettingsRow" hidden><input type="checkbox" id="appImportSettings"><label for="appImportSettings">Reemplazar también mis ajustes y nombres</label></div><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
 <dialog id="enigmaDlg"><form id="enigmaForm"><h2>Resolver el enigma</h2><p id="enigmaPrompt"></p><label for="enigmaAnswer">Solución</label><input id="enigmaAnswer" type="text" maxlength="80" autocomplete="off" required><p id="enigmaFeedback" class="helper"></p><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="enigmaDlg">Atrás</button></div></form></dialog><dialog id="gajoDlg" aria-labelledby="gajoTitle"><h2 id="gajoTitle">Gajos</h2><p id="gajoInfo"></p><div id="gajoOptions" class="gajo-extra-row"></div><div class="actions"><button type="button" class="primary" id="gajoBack">Volver</button></div></dialog>
 <dialog id="solveDlg"><form id="solveForm"><h2>Resolver el panel</h2><p id="solveHelp"></p><div class="fields" id="answers"></div><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="solveDlg">Volver</button></div><p class="helper" id="writingHint"></p><p class="helper" id="solveError"></p></form></dialog>
@@ -8059,16 +8125,17 @@ function requestLetter(l,isAI=false){
  const extra=(hidden?' ¡Letra Oculta! Supercomodín provisional.':'')+(earned?' '+tokenDesign[earned.type].name+' conseguido.':S.claim?' Puedes resolver por el Bote; otro giro o comprar una vocal hace que renuncies.':'');
  S.earned=earned;
  S.pending={resume,msg:msg+extra,award,contestantCaption:isAI?aiLetterLine(l,wasVowel):null,lastConsonant:!wasVowel&&!consonantsLeft(),auto:isAI||handsOn,hitAnnounced:isAI||handsOn||S.inside||opts.manual};
- const singleVoiced=n===1&&narrationOn()&&availableNarrationVoices().length>0;
- if(isAI||handsOn||S.inside||singleVoiced&&!opts.manual){
-   S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;S.pending.singleAwait=singleVoiced;
-   const beat=narrate(msg+extra);
-   render();scheduleAIReveal(beat);
+ const voiced=narrationOn()&&availableNarrationVoices().length>0;
+ if(isAI||handsOn||S.inside||voiced&&!opts.manual){
+   S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;S.pending.hitAnnounced=true;
+   // Mark on acceptance; the fixed visual lead runs alongside the presenter.
+   S.pending.visualLead=voiced?spokenLetterLeadMs:0;
+   narrate(msg+extra);
+   render();scheduleAIReveal(null);
  }else if(opts.manual&&!S.inside){
    S.state='reveal';S.hot=new Set(spots.map(c=>c.id));
-   S.pending.singleAwait=singleVoiced;
-   const beat=narrate(msg+extra+' Toca las casillas naranjas.');
-   if(singleVoiced)markManualSingle(beat);
+   if(voiced&&n===1)S.pending.singleReadyAt=gameNow()+narrationPauseMs;
+   narrate(msg+extra+' Toca las casillas naranjas.');
    render();
  }else{
    spots.forEach(c=>S.seen.add(c.id));settleReveal();
@@ -8132,6 +8199,7 @@ function settleReveal(){
  else if(hitAnnounced)say(msg);else narrate(msg);
  render();maybeAI();
 }
+const spokenLetterLeadMs=2000;
 function normalRevealPace(){
  return {lead:Math.round(720*autoPace()),gap:Math.round(410*autoPace()),touch:140};
 }
@@ -8159,6 +8227,7 @@ function scheduleAIReveal(beat=voiceBeat){
  const active=()=>sid===version&&owner===S.turn&&S.state==='reveal'&&S.pending===pending;
  if(!S.hot.size){if(active())settleReveal();return;}
  const single=!!pending?.singleAwait;
+ const visualLead=narrationOn()?pending?.visualLead??0:0;
 
  const {lead,gap,touch}=express?{lead:Math.round(330*autoPace()),gap:Math.round(150*autoPace()),touch:85}:normalRevealPace();
  function step(){
@@ -8172,12 +8241,12 @@ function scheduleAIReveal(beat=voiceBeat){
      if(active())revealTimer=gameTimeout(step,aiDelayMs(gap));
    },single&&narrationOn()?Math.max(narrationPauseMs,aiDelayMs(touch)):aiDelayMs(touch));
  }
- const leadMs=aiDelayMs(express?lead:Math.max(lead,Math.min(1250,readingLeft())));
+ const leadMs=visualLead?Math.max(0,visualLead-aiDelayMs(touch)):aiDelayMs(express?lead:Math.max(lead,Math.min(1250,readingLeft())));
  queueConversation(t=>{revealTimer=t;},()=>{
    if(!active())return;
    if(single){pending.singleAwait=false;render();}
    step();
- },leadMs,{beat});
+ },leadMs,{beat:visualLead?null:beat});
 }
 function cancelReveal(){
  clearGameTimer(revealTimer);revealTimer=0;
@@ -11115,9 +11184,20 @@ function names(){
  const prev=$('names').querySelectorAll('[data-seat-kind]');
  for(const input of prev){
    const i=Number(input.id.slice(1)),kind=input.dataset.seatKind;
-   (seatDraft[i]??={})[kind]={name:input.value,level:$('lvl'+i)?.value??'Intermedio'};
+   (seatDraft[i]??={})[kind]={...(input.dataset.profileSeat?{profile:input.value}:{name:input.value}),level:$('lvl'+i)?.value??'Intermedio'};
  }
+ const humans=profileRead(),useProfiles=appView==='setup'&&!themePreviewMode&&(humans.introSeen||humans.entries.length>0);
+ const uniqueProfiles=new Set();
+ const pickProfile=i=>{
+   const previous=seatDraft[i]?.human?.profile??(i===0?humans.active:conf[i]?.profileId);
+   if(!profileById(previous,humans)||uniqueProfiles.has(previous))return '';
+   uniqueProfiles.add(previous);return previous;
+ };
  if(appView==='setup'&&appSetupSolo()){
+   if(useProfiles){
+     $('names').innerHTML='<div class="entry menu-seat"><header><b>Atril azul</b><small>Persona</small></header>'+profileSeatMarkup(0,pickProfile(0))+'</div>';
+     syncProfileSeats();return;
+   }
    const name=seatDraft[0]?.human?.name??conf[0].name;
    $('names').innerHTML='<div class="entry menu-seat"><header><b>Atril azul</b><small>Persona</small></header><div class="seat-person"><label for="p0">Nombre del jugador</label><input id="p0" data-seat-kind="human" type="text" maxlength="18" value="'+esc(name)+'"></div></div>';return;
  }
@@ -11130,17 +11210,17 @@ function names(){
    const chosen=roster.find(r=>r.id===pick);
    const level=chosen&&!chosen.builtin?adaptiveRivalLevel:selectRivalLevel(past?.level??(opts.learnAI?adaptiveRivalLevel:'Intermedio'));
    const color=['azul','rojo','amarillo'][i];
-   const actor=human?'<input id="p'+i+'" data-seat-kind="human" type="text" maxlength="18" value="'+esc(name)+'">':
+   const actor=human?(useProfiles?profileSeatMarkup(i,pickProfile(i)):'<input id="p'+i+'" data-seat-kind="human" type="text" maxlength="18" value="'+esc(name)+'">'):
      '<select id="p'+i+'" data-seat-kind="ai"><option value="">Aleatorio</option>'+roster.map(r=>'<option value="'+esc(r.id)+'"'+(pick===r.id?' selected':'')+' title="'+rivalChallengeCaption(rivalChallengeStars(profiles[r.id]))+'">'+esc(r.name)+rivalChallengeGlyph(rivalChallengeStars(profiles[r.id]))+(r.builtin?'':' · propio')+'</option>').join('')+'</select>';
-   return '<div class="entry menu-seat"><header><b>Atril '+color+'</b><small>'+(human?'Persona':'IA')+'</small></header><div'+(human?' class="seat-person"':'')+'><label for="p'+i+'">'+(human?'Nombre':'Rival')+'</label>'+actor+'</div>'+(human?'':'<div><label for="lvl'+i+'">Dificultad</label><select id="lvl'+i+'"'+(chosen&&!chosen.builtin?' disabled':'')+'>'+availableRivalLevels().map(l=>'<option value="'+l+'"'+(level===l?' selected':'')+'>'+l+'</option>').join('')+'</select></div>')+'</div>';
+   return '<div class="entry menu-seat"><header><b>Atril '+color+'</b><small>'+(human?'Persona':'IA')+'</small></header><div'+(human?' class="seat-person"':'')+'>'+(human&&useProfiles?'':'<label for="p'+i+'">'+(human?'Nombre':'Rival')+'</label>')+actor+'</div>'+(human?'':'<div><label for="lvl'+i+'">Dificultad</label><select id="lvl'+i+'"'+(chosen&&!chosen.builtin?' disabled':'')+'>'+availableRivalLevels().map(l=>'<option value="'+l+'"'+(level===l?' selected':'')+'>'+l+'</option>').join('')+'</select></div>')+'</div>';
 
 
  }).join('');
- syncRivalSeats();
+ syncProfileSeats();syncRivalSeats();
 }
 function syncRivalSeats(){
  const picks=[...$('names').querySelectorAll('select[data-seat-kind="ai"]')];
- const humanNames=[...$('names').querySelectorAll('input[data-seat-kind="human"]')].map(e=>answer(e.value));
+ const humanNames=[...$('names').querySelectorAll('[data-seat-kind="human"]')].map(e=>answer(e.dataset.profileSeat?profileById(e.value)?.name??'':e.value));
  const roster=rivalEntries();
  for(const picker of picks){
    const here=roster.find(r=>r.id===picker.value);
@@ -11153,7 +11233,7 @@ function syncRivalSeats(){
    if(level.disabled)level.value=adaptiveRivalLevel;
  }
 }
-$('names').addEventListener('change',syncRivalSeats);
+$('names').addEventListener('change',()=>{syncProfileSeats();syncRivalSeats();});
 $('humans').onchange=()=>{
  names();
  if(appView==='setup'){
@@ -11168,7 +11248,14 @@ $('setupForm').addEventListener('submit',e=>{
  const roster=rivalEntries();
  const configured=[];
  const humanCount=solo?1:n;
- for(let i=0;i<humanCount;i++)configured.push({name:$('p'+i).value.trim()||(solo?'Tú':'Atril '+(i+1)),ai:false,level:'Intermedio'});
+ for(let i=0;i<humanCount;i++){
+   const input=$('p'+i);
+   if(input.dataset.profileSeat){
+     const profile=profileById(input.value);
+     configured.push({name:profile?.name??(i===0?'Invitado':'Invitado '+(i+1)),ai:false,level:'Intermedio',...(profile?{profileId:profile.id}:{guest:i+1})});
+   }else configured.push({name:input.value.trim()||(solo?'Tú':'Atril '+(i+1)),ai:false,level:'Intermedio'});
+ }
+ if(!profileValidSeats(configured)){$('setupHelp').textContent='Cada persona debe usar un perfil distinto.';return;}
  const usedNames=new Set(configured.map(p=>answer(p.name))),pickedIds=new Set();
  const pickAt=Array.from({length:solo?0:3-humanCount},(_,j)=>roster.find(r=>r.id===$('p'+(j+humanCount)).value));
  for(const r of pickAt){
@@ -11641,22 +11728,11 @@ function pruebaRequest(l,isAI=false){
  S.pending={auto:true,contestantCaption:isAI?aiLetterLine(l):null,cronoStep:aiDelayMs(Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1)))))};
  S.hot=new Set(matches.map(c=>c.id));
  const hit=handsOn?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
- const beat=narrate(hit,{keepListening:handsOn,answerCue:handsOn});
- S.pending.singleAwait=!!beat&&matches.length===1;
- const round=S,owner=S.turn,pending=S.pending;
- const reveal=()=>{
-   if(S!==round||S.end||S.state!=='cronoReveal'||S.turn!==owner||S.pending!==pending)return;
-   if(gameNow()>=S.deadline){pruebaTick();return;}
-   const single=pending.singleAwait;pending.singleAwait=false;
-   S.prueba.nextAt=gameNow()+(single&&narrationOn()?narrationPauseMs:aiDelayMs(handsOn&&!isAI?85:140));
-   render();scheduleCronoReveal();
- };
- if(beat){
-   // A saved Crono can resume the reveal without replaying the old line.
-   S.prueba.nextAt=gameNow()+140;
-   render();
-   queueConversation(t=>{revealTimer=t;},reveal,0,{beat,gap:0});
- }else reveal();
+ const voiced=narrationOn()&&availableNarrationVoices().length>0;
+ // Preserve the actual round deadline. Visual reveals needn't wait for speech.
+ S.prueba.nextAt=gameNow()+(voiced?spokenLetterLeadMs:aiDelayMs(handsOn&&!isAI?85:140));
+ narrate(hit,{keepListening:handsOn,answerCue:handsOn});
+ render();scheduleCronoReveal();
  return true;
 }
 function scheduleCronoReveal(){
@@ -13193,6 +13269,239 @@ installTokens();
 // Ruletras app shell: finished programmes only. A programme ID must survive
 // saving/reloading that programme and must change when a fresh one starts.
 const appRecordsKey='ruletras:app:records:1';
+// Device-local identities; recorded display names are preserved for old match summaries.
+const appProfilesKey='ruletras:app:profiles:1',profileMax=32,profileAliasMax=48;
+const profileIdOK=id=>typeof id==='string'&&/^u-[a-z0-9-]{8,58}$/.test(id);
+const guestTagOK=tag=>typeof tag==='string'&&/^guest-[123]$/.test(tag);
+const profileHex=(value,fallback)=>typeof value==='string'&&/^#[a-f0-9]{6}$/i.test(value)?value.toLowerCase():fallback;
+const profileName=value=>typeof value==='string'?value.trim().replace(/\s+/gu,' ').slice(0,18):'';
+const profileChoices={
+ hair:['Corto','Rizado','Con raya','Melena','Moño','Rapado'],
+ skin:['Marfil','Melocotón','Miel','Canela','Castaño','Ébano'],
+ style:['Camiseta','Sudadera','Polo','Rayas'],
+ accessory:['Ninguno','Gafas redondas','Gafas rectas','Barba','Pendientes'],
+ hairTone:['Castaño','Negro','Rubio','Cobrizo','Canoso','Violeta'],
+ shirtTone:['Azul','Coral','Verde','Granate','Dorado','Morado']
+};
+const profileDefaultLook=Object.freeze({hair:0,skin:2,style:0,accessory:0,hairTone:0,shirtTone:0,bg:'#427bb2'});
+const profileLook=raw=>Object.fromEntries([
+ ...Object.entries(profileChoices).map(([k,choices])=>[k,Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<choices.length?raw[k]:profileDefaultLook[k]]),
+ ['bg',profileHex(raw?.bg,profileDefaultLook.bg)]
+]);
+function profileRead(){
+ const raw=read(appProfilesKey,null);
+ if(!raw||raw.version!==1||!Array.isArray(raw.entries))return {version:1,active:null,introSeen:false,entries:[]};
+ const entries=raw.entries.filter(p=>profileIdOK(p?.id)&&profileName(p?.name)).slice(0,profileMax);
+ return {version:1,active:entries.some(p=>p.id===raw.active)?raw.active:entries[0]?.id??null,introSeen:raw.introSeen===true,entries};
+}
+function profileById(id,model=profileRead()){return model.entries.find(p=>p.id===id)??null;}
+const profileKeyFor=id=>'profile:'+id;
+function profileLegacyKey(name){return answer(name);}
+function profileIdentity(tag,name,model=profileRead()){
+ if(profileIdOK(tag))return profileKeyFor(tag);
+ if(guestTagOK(tag))return tag;
+ if(tag!==null)return 'ai:'+tag;
+ const key=profileLegacyKey(name),linked=model.entries.find(p=>p.aliases?.includes(key));
+ return linked?profileKeyFor(linked.id):'human:'+key;
+}
+function profileDisplay(tag,name,model=profileRead()){
+ const identity=profileIdentity(tag,name,model);
+ return identity.startsWith('profile:')?profileById(identity.slice(8),model)?.name??name:name;
+}
+function profileValidSeats(players){const ids=players.map(p=>p.profileId).filter(Boolean);return new Set(ids).size===ids.length;}
+function profileHistoricOptions(model=profileRead()){
+ const reserved=new Set(model.entries.flatMap(p=>p.aliases??[])),observed=new Map();
+ function add(seats,kind){
+   const counted=new Set();
+   for(const [tag,name] of seats){
+     if(tag!==null)continue;
+     const key=profileLegacyKey(name);
+     if(!key||key.length>100||counted.has(key)||reserved.has(key))continue;
+     counted.add(key);
+     const data=observed.get(key)??{key,name,programmes:0,quick:0,daily:0};
+     data[kind]++;observed.set(key,data);
+   }
+ }
+ for(const r of appReadRecords().standings??[])add(r[4],'programmes');
+ for(const r of roundRecordsRead())add(r[7],r[2]==='quick'?'quick':'daily');
+ return [...observed.values()].sort((a,b)=>(b.programmes+b.quick)-(a.programmes+a.quick)||b.daily-a.daily||a.name.localeCompare(b.name,'es'));
+}
+function profileAvatar(p){
+ if(!p)return '<span class="profile-avatar profile-avatar-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="10" r="5" fill="currentColor"/><path d="M5 26v-2a11 9 0 0 1 22 0v2Z" fill="currentColor"/></svg></span>';
+ const {hair,skin,style,accessory,hairTone,shirtTone,bg}=profileLook(p.avatar);
+ const complexion=['#f5d2b7','#eab38d','#ce8e60','#a86848','#81492e','#583524'][skin];
+ const shaded=['#d99b81','#cc8661','#af6241','#814830','#603222','#411e17'][skin];
+ const wig=['#442b30','#252531','#d3a054','#a24432','#b4adb7','#663a85'][hairTone];
+ const tee=['#304ec3','#cf514b','#22846b','#802d57','#be7f29','#694fb6'][shirtTone];
+ const long=hair===3?'<path d="M27 67V37a23 24 0 0 1 46 0v30Q68 82 64 79H35Q27 77 27 67Z" fill="'+wig+'"/>':hair===4?'<circle cx="55" cy="18" r="11" fill="'+wig+'"/>':'';
+ const hairLine=[
+  'M29 46Q21 18 46 18Q71 14 73 38L69 49l-4-16q-12 8-29 5l-4 12Z',
+  'M29 49q-8-4-4-14-4-9 4-13 2-10 12-9 6-7 14-1 10-2 14 8 9 2 8 12 4 9-5 15l-6-10q-8 3-13-3-7 6-14 3-3 7-10 12Z',
+  'M29 47q-5-8-2-17 4-14 21-14 21-1 25 14l-2 17-5-11q-15 0-19-9-7 10-14 12l-1 8Z',
+  'M27 49q-5-22 8-29 11-7 23-3 16 4 17 20l-4 15-6-16q-13-1-18-10-6 10-16 13Z',
+  'M29 46q-5-14 4-23 13-12 29-5 12 4 10 24l-4 7-5-16q-14 7-28 4l-3 11Z',
+  'M30 33q4-15 20-15t20 15q-16-9-40 0Z'
+ ][hair];
+ const outfit=[
+  '<path d="M41 78q9 12 18 0" fill="none" stroke="#fff" stroke-opacity=".44" stroke-width="2"/>',
+  '<path d="M24 89q10-12 20-11l6 8 8-8q11 0 19 11M44 85l2 11m9-12-1 12" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>',
+  '<path d="M39 78l11 8-9 4-7-8m28-4-12 8 9 4 8-8m-17 4v11" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2"/>',
+  '<path d="M24 87h52M18 94h64" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>'
+ ][style];
+ const accents=[
+  '', '<g fill="#e1efff" fill-opacity=".29" stroke="#202643" stroke-width="2.1"><circle cx="40" cy="50" r="7"/><circle cx="60" cy="50" r="7"/><path d="M47 50h6m-20 0-4-2m38 2 4-2"/></g>',
+  '<g fill="#edf6ff" fill-opacity=".27" stroke="#202643" stroke-width="2.3"><rect x="33" y="45" width="14" height="10" rx="2"/><rect x="53" y="45" width="14" height="10" rx="2"/><path d="M47 49h6m-20 0-4-2m38 2 4-2"/></g>',
+  '<path d="M31 55q4 13 13 12l2-4h8l2 4q10 1 13-12-1 17-13 21H44Q32 72 31 55Z" fill="'+wig+'"/>',
+  '<g fill="none" stroke="#ffde75" stroke-width="2.5"><circle cx="27" cy="58" r="3.1"/><circle cx="73" cy="58" r="3.1"/></g>'
+ ][accessory];
+ return '<span class="profile-avatar" style="background-color:'+bg+'" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><circle cx="70" cy="23" r="25" fill="#fff" opacity=".11"/><circle cx="20" cy="86" r="22" fill="#000" opacity=".08"/>'
+   +long+'<path d="M12 101q1-21 27-25h22q26 4 27 25Z" fill="'+tee+'"/>'+outfit+'<path d="M42 69h16v10q-8 8-16 0Z" fill="'+shaded+'"/>'
+   +'<ellipse cx="28" cy="49" rx="6" ry="7" fill="'+shaded+'"/><ellipse cx="72" cy="49" rx="6" ry="7" fill="'+shaded+'"/><path d="M30 36q1-15 20-15t20 15v20q-3 19-20 20T30 56Z" fill="'+complexion+'"/>'
+   +'<path d="M50 51l-2 6h4" fill="none" stroke="'+shaded+'" stroke-width="1.5" stroke-linecap="round"/>'
+   +'<path d="M44 63q6 5 12 0" fill="none" stroke="#653643" stroke-width="1.8" stroke-linecap="round"/>'
+   +'<g fill="#2a2230"><circle cx="40" cy="50" r="2"/><circle cx="60" cy="50" r="2"/></g><path d="'+hairLine+'" fill="'+wig+'"/>'+accents+'</svg></span>';
+}
+function profileRenderButton(){
+ const profile=profileById(profileRead().active), button=$('appProfilesButton');
+ button.innerHTML=profileAvatar(profile)+'<span class="profile-button-name">'+esc(profile?.name??'Perfiles')+'</span>';
+ button.setAttribute('aria-label',profile?'Perfiles: '+profile.name:'Perfiles');
+}
+let profileFlow=null,profileReturnFocus=null,profileRecordFocus=null;
+function profileSetDialog(title,body,actions){
+ $('profileTitle').textContent=title;
+ $('profileContent').innerHTML=body;
+ $('profileContent').scrollTop=0;
+ $('profileActions').innerHTML=actions;
+ if(!$('profileDialog').open){
+   profileReturnFocus=document.activeElement;
+   $('profileDialog').showModal();
+ }
+ $('profileClose').focus({preventScroll:true});
+}
+const profileButton=(action,label,primary=false)=>'<button type="button" data-profile-action="'+action+'"'+(primary?' class="app-primary"':'')+'>'+label+'</button>';
+function profileHub(){
+ profileFlow={kind:'hub'};
+ const m=profileRead(),entries=m.entries;
+ profileSetDialog('Perfiles','<p>Tu nombre y avatar pueden cambiar. Tus resultados siguen siendo tuyos.</p>'
+   +(entries.length?entries.map(p=>'<article class="profile-row">'+profileAvatar(p)+'<div class="profile-row-copy"><strong>'+esc(p.name)+'</strong><small>'+(p.id===m.active?'Perfil activo':'Perfil local')+'</small></div><div class="profile-row-actions">'
+     +(p.id!==m.active?'<button type="button" data-profile-action="activate" data-profile-id="'+p.id+'">Activar</button>':'')
+     +'<button type="button" data-profile-action="edit" data-profile-id="'+p.id+'">Editar</button><button type="button" data-profile-action="records" data-profile-id="'+p.id+'">Récords</button></div></article>').join(''):'<p>Aún no hay perfiles. Crea uno para guardar tus récords con tu nombre.</p>'),
+   profileButton('dismiss','Cerrar')+(entries.length<profileMax?profileButton('create','Crear perfil',true):''));
+}
+function profileGate(next){
+ const m=profileRead();
+ if(themePreviewMode||m.entries.length||m.introSeen){next();return;}
+ profileEdit({kind:'onboarding',next});
+}
+function profileEdit(flow){
+ profileFlow=flow;
+ const m=profileRead(),existing=profileById(flow.id,m),suggest=profileHistoricOptions(m),first=!m.entries.length&&!existing;
+ const avatar=profileLook(existing?.avatar);
+ const legacy=suggest.slice(0,profileAliasMax);
+ const fields=Object.entries(profileChoices).map(([k,items])=>'<label class="profile-pick"><span>'+({hair:'Peinado',skin:'Tono de piel',style:'Ropa',accessory:'Accesorios',hairTone:'Color de pelo',shirtTone:'Color de ropa'}[k])+'</span><select data-profile-look="'+k+'">'+items.map((label,i)=>'<option value="'+i+'"'+(i===avatar[k]?' selected':'')+'>'+label+'</option>').join('')+'</select></label>').join('');
+ const hint=flow.kind==='onboarding'?'<p>Usa un perfil para que tus partidas y récords sigan juntos, incluso si cambias de nombre.</p>':'';
+ profileSetDialog(existing?'Editar perfil':flow.kind==='onboarding'?'Crea tu perfil':'Crear perfil',
+  hint+'<div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><label class="profile-edit-name">Nombre<input id="profileName" type="text" maxlength="18" required autocomplete="off" value="'+esc(existing?.name??(first?profileName(legacy[0]?.name):''))+'" placeholder="Tu nombre"></label></div>'
+   +'<details id="profileLook"'+(existing?' open':'')+'><summary>Personalizar avatar</summary><div class="profile-look-grid">'+fields
+   +'<label class="profile-pick"><span>Fondo del círculo</span><input id="profileColor" type="color" value="'+avatar.bg+'"></label></div></details>'
+   +(legacy.length?'<fieldset id="profileHistory"><legend>Vincular resultados anteriores</legend><p>Marca los nombres que usaste tú. No se moverán partidas de otros jugadores.</p>'
+     +legacy.map((r,i)=>'<label class="profile-legacy"><input type="checkbox" name="profileLegacy" value="'+esc(r.key)+'"'+(first&&i===0?' checked':'')+'><span>'+esc(r.name)+' · '+(r.programmes?r.programmes+(r.programmes===1?' programa':' programas'):'')+(r.programmes&&r.quick?' · ':'')+(r.quick?r.quick+' de Juego rápido':'')+(!r.programmes&&!r.quick?r.daily+' paneles de programa':'')+'</span></label>').join('')+'</fieldset>':'')
+   +(existing?.aliases?.length?'<p>Historial ya vinculado: '+existing.aliases.map(esc).join(', ')+'.</p>':'')+'<div id="profileError" aria-live="polite"></div>',
+   profileButton(flow.kind==='onboarding'?'guest':'back',flow.kind==='onboarding'?'Jugar como invitado':'Cancelar')+'<button type="submit" class="app-primary">'+(existing?'Guardar':'Crear perfil')+'</button>');
+}
+function profileEditedLook(){
+ const choices=[...$('profileContent').querySelectorAll('[data-profile-look]')].map(e=>[e.dataset.profileLook,+e.value]);
+ return profileLook({...Object.fromEntries(choices),bg:$('profileColor')?.value});
+}
+function profileSave(flow,name,look,legacyKeys){
+ const m=profileRead(),current=profileById(flow.id,m);
+ if(!name)return {error:'Escribe un nombre para el perfil.'};
+ if(m.entries.some(p=>p.id!==current?.id&&profileLegacyKey(p.name)===profileLegacyKey(name)))return {error:'Ya existe un perfil con ese nombre. Elige otro.'};
+ if(!current&&m.entries.length>=profileMax)return {error:'Has alcanzado el límite de perfiles del dispositivo.'};
+ const eligible=new Set(profileHistoricOptions(m).map(x=>x.key));
+ const aliases=[...new Set([...(current?.aliases??[]),...legacyKeys.filter(k=>eligible.has(k))])];
+ if(aliases.length>profileAliasMax)return {error:'No se pueden vincular más nombres a este perfil.'};
+ const player={id:current?.id??'u-'+appId(),name,avatar:profileLook(look),aliases};
+ m.entries=current?m.entries.map(p=>p.id===current.id?player:p):[...m.entries,player];
+ m.active=m.active??player.id;
+ if(flow.kind==='onboarding')m.active=player.id;
+ m.introSeen=true;
+ if(!save(appProfilesKey,m))return {error:'No se pudo guardar el perfil en este navegador.'};
+ return {player};
+}
+function profileFinish(flow,action){
+ profileFlow=null;$('profileDialog').close();
+ profileRenderButton();
+ if(flow.next)flow.next();
+ else if(action==='records')appGo('records');
+}
+function profileSeatMarkup(i,chosen=''){
+ const m=profileRead(),p=profileById(chosen,m);
+ return '<div class="profile-seat-field"><label for="p'+i+'">Perfil del jugador</label><div class="profile-seat-line"><span data-profile-seat-avatar="'+i+'">'+profileAvatar(p)+'</span>'
+   +'<select id="p'+i+'" data-seat-kind="human" data-profile-seat="1"><option value="">Invitado</option>'+m.entries.map(profile=>'<option value="'+profile.id+'"'+(profile.id===chosen?' selected':'')+'>'+esc(profile.name)+'</option>').join('')+'</select>'
+   +(m.entries.length<profileMax?'<button type="button" data-profile-add-seat="'+i+'">Crear perfil</button>':'')+'</div></div>';
+}
+function syncProfileSeats(){
+ const m=profileRead(),selectors=[...$('names').querySelectorAll('[data-profile-seat]')];
+ for(const row of selectors){
+   const reserved=new Set(selectors.filter(other=>other!==row).map(other=>other.value));
+   for(const opt of row.options){
+     const p=profileById(opt.value,m);
+     opt.disabled=!!p&&opt.value!==row.value&&reserved.has(opt.value);
+     if(p)opt.textContent=p.name+(opt.disabled?' · Ya seleccionado':'');
+   }
+   const avatar=$('names').querySelector('[data-profile-seat-avatar="'+row.id.slice(1)+'"]');
+   if(avatar)avatar.innerHTML=profileAvatar(profileById(row.value,m));
+ }
+}
+function profileInstall(){
+ profileRenderButton();
+ $('appProfilesButton').onclick=profileHub;
+ $('profileClose').onclick=()=>profileFlow?.kind==='hub'||profileFlow?.kind==='onboarding'?$('profileDialog').close():profileFlow?.kind==='seat'?$('profileDialog').close():profileHub();
+ $('profileDialog').addEventListener('close',()=>{if(!$('profileDialog').open){profileFlow=null;profileReturnFocus?.focus?.({preventScroll:true});}});
+ $('profileForm').addEventListener('input',()=>{
+   if($('profilePortrait'))$('profilePortrait').innerHTML=profileAvatar({avatar:profileEditedLook()});
+ });
+ $('profileForm').addEventListener('submit',e=>{
+   e.preventDefault();const flow=profileFlow;if(!flow||flow.kind==='hub')return;
+   const name=profileName($('profileName').value),keys=[...$('profileContent').querySelectorAll('input[name="profileLegacy"]:checked')].map(el=>el.value);
+   const {player,error}=profileSave(flow,name,profileEditedLook(),keys);
+   if(error){$('profileError').textContent=error;return;}
+   if(flow.kind==='seat'){
+     names();
+     const select=$('p'+flow.seat);if(select)select.value=player.id;syncProfileSeats();syncRivalSeats();
+     profileFinish(flow,'seat');
+   }else if(flow.kind==='onboarding')profileFinish(flow,'onboarding');
+   else{profileRenderButton();profileHub();}
+ });
+ $('profileForm').addEventListener('click',e=>{
+   const hit=e.target.closest('button[data-profile-action]');if(!hit)return;
+   const action=hit.dataset.profileAction,id=hit.dataset.profileId,flow=profileFlow,m=profileRead();
+   if(action==='dismiss'){ $('profileDialog').close();return; }
+   if(action==='back'){ if(flow?.kind==='seat')$('profileDialog').close();else profileHub();return;}
+   if(action==='guest'&&flow?.kind==='onboarding'){
+     m.introSeen=true;save(appProfilesKey,m);profileFinish(flow,'guest');return;
+   }
+   if(action==='activate'&&profileById(id,m)){
+     m.active=id;if(save(appProfilesKey,m)){profileRenderButton();profileHub();}return;
+   }
+   if(action==='records'&&profileById(id,m)){
+     profileRecordFocus=id;
+     for(const view of ['daily','quick'])recordViewState[view]={type:'all',group:'all',player:profileKeyFor(id)};
+     recordViewState.view='daily';profileFinish(flow,'records');return;
+   }
+   if(action==='create'||action==='edit'&&profileById(id,m))profileEdit({kind:'edit',id});
+ });
+ $('names').addEventListener('click',e=>{
+   const button=e.target.closest('button[data-profile-add-seat]');
+   if(button)profileEdit({kind:'seat',seat:Number(button.dataset.profileAddSeat)});
+ });
+ $('appHistory').addEventListener('click',e=>{
+   if(!e.target.closest('[data-profiles-all-records]'))return;
+   profileRecordFocus=null;appRenderRecordsView();$('appHistory').querySelector('h3')?.focus?.({preventScroll:true});
+ });
+}
+
 const roundRecordsKey='ruletras:app:round-records:1',roundRecordLimit=3000;
 const roundMetricConfig={
  crono:{label:'Tiempo de resolución',unit:'s',lower:true},
@@ -13217,10 +13526,10 @@ function roundStatType(round=S){
  return roundTypeValid(round.mode)?round.mode:'normal';
 }
 function roundRecordTag(p){
- if(!p.ai)return null;
+ if(!p.ai)return profileIdOK(p.profileId)?p.profileId:Number.isInteger(p.guest)&&p.guest>=1&&p.guest<=3?'guest-'+p.guest:null;
  return p.rivalId??rivalIdentity(p)?.id??('n-'+personaHash(answer(p.name)));
 }
-const roundSeatKey=([tag,name])=>tag===null?'human:'+answer(name):'ai:'+tag;
+const roundSeatKey=([tag,name],model)=>profileIdentity(tag,name,model);
 const roundRecordsRead=()=>{
  const raw=read(roundRecordsKey,[]);
  return Array.isArray(raw)?raw:[];
@@ -13256,11 +13565,11 @@ function roundStatFinish(x){
  const row=[id,Date.now(),playingDaily()?'daily':'quick',type,winner,roundStatMetric(x,type),winner>=0&&x.final&&S.envelope==='Coche',seats];
  S.statRecorded=save(roundRecordsKey,[...old,row].slice(-roundRecordLimit));
 }
-function roundReadStats(rows,key){
+function roundReadStats(rows,key,model=profileRead()){
  let played=0,wins=0,attempts=0,hits=0,streak=0,bestStreak=0,cars=0;
  const marks=[];
  for(const row of rows){
-   const seat=row[7].findIndex(x=>roundSeatKey(x)===key);
+   const seat=row[7].findIndex(x=>roundSeatKey(x,model)===key);
    if(seat<0)continue;
    played++;
    const won=seat===row[4];
@@ -13277,7 +13586,7 @@ const recordViewState={view:'daily',daily:{type:'all',group:'all',player:''},qui
 const roundMetricValue=(n,unit)=>unit==='s'?(n/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+' s':groupScore(n)+' '+(unit==='letras'&&n===1?'letra':unit);
 const recordChoice=(k,label,active)=>'<option value="'+esc(k)+'"'+(active===k?' selected':'')+'>'+esc(label)+'</option>';
 function roundStatsHTML(mode,filtersOpen=false){
- const state=recordViewState[mode],roster=new Map(rivalEntries().map(r=>[r.id,r.name]));
+ const state=recordViewState[mode],roster=new Map(rivalEntries().map(r=>[r.id,r.name])),model=profileRead();
  const data=roundRecordsRead().filter(r=>r[2]===mode);
  const types=[...new Set(data.map(r=>r[3]))].sort((a,b)=>roundTypeTitle(a).localeCompare(roundTypeTitle(b),'es'));
  if(state.type!=='all'&&!types.includes(state.type))state.type='all';
@@ -13285,17 +13594,19 @@ function roundStatsHTML(mode,filtersOpen=false){
    (state.group==='all'||(r[7].length===1)===(state.group==='solo'))).sort((a,b)=>a[1]-b[1]);
  const people=new Map(),peopleType=new Map();
  for(const r of rows)for(const seat of r[7]){
-   const tag=seat[0],key=roundSeatKey(seat);
-   people.set(key,roster.get(tag)??seat[1]);peopleType.set(key,tag===null?'Persona':'IA');
+   const tag=seat[0],key=roundSeatKey(seat,model);
+   people.set(key,roster.get(tag)??profileDisplay(tag,seat[1],model));peopleType.set(key,guestTagOK(tag)?'Invitado':tag===null||profileIdOK(tag)?'Persona':'IA');
  }
+ const pinned=profileById(profileRecordFocus,model),pinnedKey=pinned&&profileKeyFor(pinned.id);
+ if(pinnedKey){state.player=pinnedKey;people.set(pinnedKey,pinned.name);peopleType.set(pinnedKey,'Persona');}
  if(!people.has(state.player))state.player=[...people.keys()].find(id=>peopleType.get(id)==='Persona')??people.keys().next().value??'';
  const playerOptions=[...people].sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([id,name])=>recordChoice(id,name+' · '+peopleType.get(id),state.player)).join('');
  const filters='<div class="round-record-filters"><label>Tipo de panel<select data-round-filter="type">'+recordChoice('all','Todos los tipos',state.type)+types.map(t=>recordChoice(t,roundTypeTitle(t),state.type)).join('')+'</select></label>'
    +'<label>Participantes<select data-round-filter="group">'+[['all','Todas'],['solo','Solo'],['rivals','Con rivales']].map(([k,l])=>recordChoice(k,l,state.group)).join('')+'</select></label>'
-   +'<label>Jugador<select data-round-filter="player"'+(people.size?'':' disabled')+'>'+(playerOptions||'<option>Sin jugadores</option>')+'</select></label></div>';
+   +'<label>Jugador<select data-round-filter="player"'+(people.size&&!pinned?'':' disabled')+'>'+(playerOptions||'<option>Sin jugadores</option>')+'</select></label></div>';
  const start='<section id="roundRecords" aria-labelledby="roundRecordsTitle"><h3 id="roundRecordsTitle">'+(mode==='daily'?'Por tipo de panel':'Estadísticas de Juego rápido')+'</h3><details class="round-record-disclosure"'+(filtersOpen?' open':'')+'><summary>Filtros</summary>'+filters+'</details>';
- if(!rows.length)return start+'<p class="helper">Todavía no hay paneles terminados para estos filtros.</p></section>';
- const key=state.player,name=people.get(key),mine=rows.filter(r=>r[7].some(p=>roundSeatKey(p)===key)),summary=roundReadStats(mine,key);
+ if(!rows.length||pinnedKey&&!rows.some(r=>r[7].some(seat=>roundSeatKey(seat,model)===pinnedKey)))return start+'<p class="helper">Todavía no hay paneles terminados para '+(pinned?esc(pinned.name)+' con ':'')+'estos filtros.</p></section>';
+ const key=state.player,name=people.get(key),mine=rows.filter(r=>r[7].some(p=>roundSeatKey(p,model)===key)),summary=roundReadStats(mine,key,model);
  const pct=summary.attempts?Math.round(summary.hits*100/summary.attempts)+' %':'—';
  const stat=(l,v)=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>';
  let html=start+'<p class="helper">Resultados de '+esc(name)+'. Solo se cuentan los paneles terminados.</p><dl class="app-record-stats">'
@@ -13311,14 +13622,14 @@ function roundStatsHTML(mode,filtersOpen=false){
  }
  const opponents=new Map();
  for(const round of mine)for(const seat of round[7]){
-   const rival=roundSeatKey(seat);
+   const rival=roundSeatKey(seat,model);
    if(rival===key)continue;
    if(!opponents.has(rival))opponents.set(rival,[]);
    opponents.get(rival).push(round);
  }
  if(opponents.size){
    html+='<h4>Comparación en paneles compartidos</h4><ul class="app-record-history">'+[...opponents].map(([rival,shared])=>{
-     const a=roundReadStats(shared,key),b=roundReadStats(shared,rival);
+     const a=roundReadStats(shared,key,model),b=roundReadStats(shared,rival,model);
      const accuracy=s=>s.attempts?Math.round(s.hits/s.attempts*100)+' %':'—';
      const compareMarks=s=>{
        if(state.type==='all'||!s.marks.length)return '';
@@ -13338,7 +13649,9 @@ function appRenderRecordsView(refocus=null){
    const active=b.dataset.recordView===view;
    b.setAttribute('aria-pressed',String(active));b.classList.toggle('app-primary',active);
  }
- $('appHistory').innerHTML=(view==='daily'?appRecordsHTML():'')+roundStatsHTML(view,!!refocus);
+ const profile=profileById(profileRecordFocus);
+ const header=profile?'<div class="profile-record-band">'+profileAvatar(profile)+'<div><strong>'+esc(profile.name)+'</strong><small>Récords del perfil</small></div><button type="button" data-profiles-all-records>Ver todos</button></div>':'';
+ $('appHistory').innerHTML=header+(view==='daily'?(profile?profileProgrammeRecords(profile):appRecordsHTML()):'')+roundStatsHTML(view,!!refocus);
  if(refocus)$('appHistory').querySelector('[data-round-filter="'+refocus+'"]')?.focus({preventScroll:true});
 }
 function installRoundRecords(){
@@ -13362,7 +13675,7 @@ function appReadRecords(){
 }
 function appRecordsTotal(){return appReadRecords().ids.length;}
 function appRanking(records){
- const roster=rivalEntries(),players=new Map();
+ const roster=rivalEntries(),players=new Map(),model=profileRead();
  const get=(key,name,ai)=>{
    if(!players.has(key))players.set(key,{key,name,ai,played:0,wins:0,finals:0,cars:0,best:0});
    return players.get(key);
@@ -13373,9 +13686,10 @@ function appRanking(records){
    const [,champ,won,car,seats]=item;
    const counted=new Set();
    seats.forEach(([tag,name,score],i)=>{
-     const ai=tag!==null,key=ai?'ai:'+tag:'human:'+answer(name);
-     const row=get(key,name,ai);
-     if(!ai||!roster.some(r=>r.id===tag))row.name=name;
+     if(guestTagOK(tag))return;
+     const ai=tag!==null&&!profileIdOK(tag),key=profileIdentity(tag,name,model);
+     const row=get(key,profileDisplay(tag,name,model),ai);
+     if(!ai||!roster.some(r=>r.id===tag))row.name=profileDisplay(tag,name,model);
      if(!counted.has(key)){row.played++;counted.add(key);}
      row.best=Math.max(score,row.best);
      if(i===champ){row.wins++;if(won)row.finals++;if(car)row.cars++;}
@@ -13395,7 +13709,7 @@ function appRankingHTML(records){
  const people=appRanking(records),ranked=people.filter(p=>p.played),other=people.filter(p=>!p.played);
  const card=p=>'<li class="app-standing'+(p.place?'':' app-standing-unranked')+'">'
    +(p.place?'<span class="app-standing-position">#'+p.place+'</span>':'')
-   +'<div class="app-standing-main"><strong class="app-standing-name" title="'+esc(p.name)+'">'+esc(p.name)+'</strong>'
+   +'<div class="app-standing-main"><strong class="app-standing-name profile-standing-avatar" title="'+esc(p.name)+'">'+(p.key.startsWith('profile:')?profileAvatar(profileById(p.key.slice(8))):'')+esc(p.name)+'</strong>'
    +'<span class="app-standing-kind">'+(p.ai?'IA':'Persona')+'</span>'
    +'<small class="app-standing-line">'+p.wins+' de '+p.played+' programas ganados</small>'
    +'<small class="app-standing-line">Coches ganados: '+p.cars+'</small></div></li>';
@@ -13405,10 +13719,9 @@ function appRankingHTML(records){
    +(records.ids.length>(records.standings?.length??0)?'<p class="helper">Los programas antiguos sin ficha de participantes no se incluyen en el ranking.</p>':'')+'</section>';
 }
 function appProgrammeStanding(uniqueId,summary){
- const roster=rivalEntries();
  const [list,champ]=[summary.entrants,summary.championSeat];
  if(!Array.isArray(list)||list.length<1||list.length>3||!list[champ])return null;
- const seats=list.map(p=>[p.ai?(rivalIdentity(p,roster)?.id??('n-'+personaHash(answer(p.name)))):null,p.name,p.score]);
+ const seats=list.map(p=>[roundRecordTag(p),p.name,p.score]);
  const won=summary.finalWon===true;
  return [uniqueId,champ,won,won&&summary.prize==='Coche',seats];
 }
@@ -13440,6 +13753,16 @@ function appRememberProgramme(uniqueId,summary){
    records.best={champion:row.champion,total:row.total};
  records.recent=[row,...records.recent].slice(0,8);
  return save(appRecordsKey,records);
+}
+function profileProgrammeRecords(profile){
+ const records=appReadRecords(),model=profileRead(),key=profileKeyFor(profile.id);
+ const rows=(records.standings??[]).map(([id,champ,won,car,seats])=>({id,champ,won,car,seats,index:seats.findIndex(([tag,name])=>profileIdentity(tag,name,model)===key)})).filter(r=>r.index>=0);
+ const finals=rows.filter(r=>r.champ===r.index&&r.won),cars=finals.filter(r=>r.car).length;
+ const best=rows.length?Math.max(...rows.map(r=>r.seats[r.index][2])):null;
+ const stat=(l,v)=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>';
+ return '<dl class="app-record-stats program-record-summary">'+stat('Mejor bote',best===null?'Sin récord':esc(groupScore(best))+' €')
+   +stat('Programas completados',rows.length)+stat('Finales ganadas',finals.length)+stat('Coches ganados',cars)+'</dl>'
+   +(records.ids.length>(records.standings?.length??0)?'<p class="helper">Los programas antiguos sin ficha de participantes siguen en «Ver todos».</p>':'');
 }
 function appRecordsHTML(){
  const records=appReadRecords(),best=records.best;
@@ -13584,7 +13907,7 @@ function appBackupScores(raw){
    const seats=appBackupArray(rawSeats,3,'Participantes del ranking').map(value=>{
      if(!Array.isArray(value)||value.length!==3)appBackupFail('Participante del ranking no válido.');
      const [tag,name,score]=value;
-     if(tag!==null&&(typeof tag!=='string'||(!rivalRosterNames.includes(tag)&&!/^(?:r-[a-z0-9-]{8,48}|n-[a-z0-9]{1,8})$/.test(tag))))appBackupFail('Identificador de rival no válido.');
+     if(tag!==null&&!profileIdOK(tag)&&!guestTagOK(tag)&&(typeof tag!=='string'||(!rivalRosterNames.includes(tag)&&!/^(?:r-[a-z0-9-]{8,48}|n-[a-z0-9]{1,8})$/.test(tag))))appBackupFail('Identificador de jugador no válido.');
      return [tag,appBackupString(name,100,'Nombre de participante'),appBackupNumber(score,'Saldo de participante')];
    });
    if(!Number.isInteger(champ)||!seats[champ]||typeof won!=='boolean'||typeof car!=='boolean'||car&&!won||
@@ -13605,13 +13928,15 @@ function appBackupSettings(raw){
  }
  const players=appBackupArray(v.players,3,'Atriles').map((p,i)=>{
    const label='Atril '+(i+1);
-   appBackupFields(p,['name','ai','level','rivalId'],label,['name','ai','level']);
+   appBackupFields(p,['name','ai','level','rivalId','profileId','guest'],label,['name','ai','level']);
    if(![...availableRivalLevels(),legacyRivalLevel].includes(p.level))appBackupFail(label+': dificultad desconocida.');
    const id=p.rivalId;
    if(id!=null&&(!p.ai||typeof id!=='string'||!rivalRosterNames.includes(id)&&!/^r-[a-z0-9-]{8,48}$/.test(id)))appBackupFail(label+': identificador de rival no válido.');
-   return {name:appBackupString(p.name,18,label+': nombre'),ai:appBackupBoolean(p.ai,label+': IA'),level:p.ai?selectRivalLevel(p.level):p.level,...(id?{rivalId:id}:{})};
+   if(p.profileId!=null&&(!profileIdOK(p.profileId)||p.ai||p.guest!=null))appBackupFail(label+': perfil no válido.');
+   if(p.guest!=null&&(p.ai||!Number.isInteger(p.guest)||p.guest!==i+1))appBackupFail(label+': invitado no válido.');
+   return {name:appBackupString(p.name,18,label+': nombre'),ai:appBackupBoolean(p.ai,label+': IA'),level:p.ai?selectRivalLevel(p.level):p.level,...(id?{rivalId:id}:{}),...(p.profileId?{profileId:p.profileId}:{}),...(p.guest?{guest:p.guest}:{})};
  });
- if(players.length!==3||players[0].ai||players.some((p,i)=>i>0&&players[i-1].ai&&!p.ai))
+ if(!profileValidSeats(players)||players.length!==3||players[0].ai||players.some((p,i)=>i>0&&players[i-1].ai&&!p.ai))
    appBackupFail('Configura tres jugadores, con las personas antes que la IA.');
  return {options,players};
 }
@@ -13626,7 +13951,7 @@ function appBackupRoundStats(raw){
    const seats=appBackupArray(actors,3,'Participantes del panel').map(value=>{
      if(!Array.isArray(value)||value.length!==4)appBackupFail('Participante de panel no válido.');
      const [tag,name,a,h]=value;
-     if(tag!==null&&(typeof tag!=='string'||(!rivalRosterNames.includes(tag)&&!/^(?:r-[a-z0-9-]{8,48}|n-[a-z0-9]{1,8})$/.test(tag))))appBackupFail('Identificador de rival no válido.');
+     if(tag!==null&&!profileIdOK(tag)&&!guestTagOK(tag)&&(typeof tag!=='string'||(!rivalRosterNames.includes(tag)&&!/^(?:r-[a-z0-9-]{8,48}|n-[a-z0-9]{1,8})$/.test(tag))))appBackupFail('Identificador de jugador no válido.');
      const attempts=appBackupNumber(a,'Intentos de resolver',100000);
      return [tag,appBackupString(name,100,'Nombre de participante'),attempts,appBackupNumber(h,'Aciertos al resolver',attempts)];
    });
@@ -13635,8 +13960,44 @@ function appBackupRoundStats(raw){
    return [id,appBackupNumber(date,'Fecha del panel',8640000000000000),mode,type,winner,metric===null?null:appBackupNumber(metric,'Marca del panel'),car,seats];
  });
 }
+function appBackupProfiles(raw){
+ const m=appBackupFields(raw,['version','active','introSeen','entries'],'Perfiles',['version','active','introSeen','entries']);
+ if(m.version!==1)appBackupFail('La versión de perfiles no es compatible.');
+ const introSeen=appBackupBoolean(m.introSeen,'Primera configuración'),used=new Set(),aliasOwners=new Set();
+ const entries=appBackupArray(m.entries,profileMax,'Perfiles').map(entry=>{
+   const p=appBackupFields(entry,['id','name','avatar','aliases'],'Perfil',['id','name','avatar','aliases']);
+   if(!profileIdOK(p.id)||used.has(p.id))appBackupFail('La copia contiene un perfil no válido o repetido.');
+   used.add(p.id);
+   const name=appBackupString(p.name,18,'Nombre de perfil');
+   const avatar=appBackupFields(p.avatar,[...Object.keys(profileChoices),'bg'],'Avatar',[...Object.keys(profileChoices),'bg']);
+   const look=profileLook(avatar);
+   if(Object.keys(look).some(k=>look[k]!==avatar[k]))appBackupFail('El aspecto del avatar no es válido.');
+   const aliases=appBackupArray(p.aliases,profileAliasMax,'Nombres vinculados').map(a=>{
+     const key=appBackupString(a,100,'Nombre anterior');
+     if(profileLegacyKey(key)!==key||aliasOwners.has(key))appBackupFail('Un nombre anterior no puede pertenecer a varios perfiles.');
+     aliasOwners.add(key);return key;
+   });
+   return {id:p.id,name,avatar:look,aliases};
+ });
+ if(m.active!==null&&!used.has(m.active))appBackupFail('El perfil activo no se encuentra en la copia.');
+ return {version:1,active:m.active,introSeen,entries};
+}
+function appBackupMergeProfiles(local,incoming){
+ const entries=local.entries.map(p=>({...p,aliases:[...(p.aliases??[])]}));
+ const known=new Map(entries.map(p=>[p.id,p]));
+ const used=new Set(entries.flatMap(p=>p.aliases));
+ for(const p of incoming.entries){
+   const existing=known.get(p.id);
+   const aliases=p.aliases.filter(a=>!used.has(a)).slice(0,profileAliasMax-(existing?.aliases.length??0));
+   for(const a of aliases)used.add(a);
+   if(existing)existing.aliases.push(...aliases);
+   else entries.push({...p,aliases});
+ }
+ if(entries.length>profileMax)appBackupFail('La unión superaría el máximo de perfiles.');
+ return {version:1,active:local.active??incoming.active??entries[0]?.id??null,introSeen:local.introSeen||incoming.introSeen||entries.length>0,entries};
+}
 function appBackupPrepare(value){
- const keys=['format','version','createdAt','panels','scores','settings','roundStats'];
+ const keys=['format','version','createdAt','panels','scores','settings','roundStats','profiles'];
  const v=appBackupFields(value,keys,'La copia',['format','version','createdAt']);
  if(v.format!==appBackupFormat||v.version!==1)appBackupFail('No es una copia de Ruletras versión 1.');
  if(typeof v.createdAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(v.createdAt)||
@@ -13646,7 +14007,8 @@ function appBackupPrepare(value){
  if(Object.hasOwn(v,'scores'))result.scores=appBackupScores(v.scores);
  if(Object.hasOwn(v,'settings'))result.settings=appBackupSettings(v.settings);
  if(Object.hasOwn(v,'roundStats'))result.roundStats=appBackupRoundStats(v.roundStats);
- if(!['panels','scores','settings','roundStats'].some(k=>Object.hasOwn(result,k)))appBackupFail('La copia no contiene paneles, récords ni ajustes.');
+ if(Object.hasOwn(v,'profiles'))result.profiles=appBackupProfiles(v.profiles);
+ if(!['panels','scores','settings','roundStats','profiles'].some(k=>Object.hasOwn(result,k)))appBackupFail('La copia no contiene paneles, récords ni ajustes.');
  result.counts={panels:result.panels?.length??0,scores:result.scores?.ids.length??0,settings:!!result.settings};
  return result;
 }
@@ -13664,6 +14026,10 @@ function appExportBackup(scope='all'){
  if(scope==='all'||scope==='settings'){
    const allowed=[...appBackupBool,...Object.keys(appBackupChoices),...mixerKeys];
    data.settings={options:Object.fromEntries(allowed.map(k=>[k,opts[k]]).filter(([,v])=>v!==undefined)),players:conf};
+ }
+ if(scope!=='panels'){
+   const profiles=profileRead();
+   if(profiles.entries.length)data.profiles=profiles;
  }
  const {counts,...prepared}=appBackupPrepare(data);
  const result=JSON.stringify(prepared);
@@ -13722,6 +14088,12 @@ function appApplyBackup(data,{withSettings=false}={}){
      updates.push([roundRecordsKey,[...current,...next].sort((a,b)=>a[1]-b[1]).slice(-roundRecordLimit)]);
    }
  }
+ const currentProfiles=profileRead();
+ if(v.profiles){
+   const merged=appBackupMergeProfiles(currentProfiles,v.profiles);
+   counts.profilesAdded=merged.entries.length-currentProfiles.entries.length;
+   updates.push([appProfilesKey,merged]);
+ }
  if(v.settings&&withSettings===true){
    updates.push([appBackupKeys.options,{...read(appBackupKeys.options,{}),...v.settings.options}],[appBackupKeys.players,v.settings.players]);
    counts.settingsApplied=true;
@@ -13737,6 +14109,7 @@ function appApplyBackup(data,{withSettings=false}={}){
    appBackupFail('No se pudo guardar la copia en este navegador. Comprueba el espacio disponible.');
  }
  if(counts.settingsApplied){Object.assign(opts,v.settings.options);conf=v.settings.players;syncMixerControls();refreshAudioMix();}
+ if(v.profiles)profileRenderButton();
  return counts;
 }
 
@@ -13877,8 +14250,10 @@ function installMenuPolish(){
  $('appPracticeCatalogue').onclick=e=>{
    const key=e.target.closest('button[data-practice-key]')?.dataset.practiceKey;
    if(!practiceCards.has(key))return;
-   if(['normal','pulsador','crono','decreciente','final'].includes(key))appSetup(false,key);
-   else appStartSpecial(key);
+   profileGate(()=>{
+     if(['normal','pulsador','crono','decreciente','final'].includes(key))appSetup(false,key);
+     else appStartSpecial(key);
+   });
  };
  for(const x of document.querySelectorAll('[data-editor-view]'))x.onclick=()=>editorView(x.dataset.editorView);
  $('appData').onclick=()=>menuOpenData('settings');
@@ -14367,6 +14742,7 @@ async function appImportSelected(){
    if(x.scores)items.push(c.scores+' resultados de programa');
    if(x.roundStats?.length)items.push(x.roundStats.length+' estadísticas de panel');
    if(c.settings)items.push('ajustes y jugadores');
+   if(x.profiles?.entries.length)items.push(x.profiles.entries.length+' perfiles con avatar');
    $('appImportSummary').textContent='Esta copia incluye '+items.join(', ')+'. Se fusionarán los datos sin borrar los que ya tienes.';
    $('appImportSettingsRow').hidden=!c.settings;$('appImportSettings').checked=false;
    $('appImportError').textContent='';$('appImportDlg').showModal();
@@ -14377,7 +14753,7 @@ function appApplySelected(){
    const x=appApplyBackup(appPreparedImport,{withSettings:$('appImportSettings').checked});
    if(x.settingsApplied){for(const k of Object.keys(opts)){const el=$(k);if(el?.type==='checkbox')el.checked=!!opts[k];}applyAccessSettings();updateNarrationVoice();}
    $('appImportDlg').close();
-   $('appDataStatus').textContent='Importados: '+x.panelsAdded+' paneles y '+x.scoresAdded+' resultados de programa y '+x.roundsAdded+' estadísticas de panel. Omitidos por duplicado: '+(x.panelsSkipped+x.scoresSkipped)+'. '+(x.settingsApplied?'Ajustes actualizados.':'Ajustes sin cambios.');
+   $('appDataStatus').textContent='Importados: '+x.panelsAdded+' paneles y '+x.scoresAdded+' resultados de programa y '+x.roundsAdded+' estadísticas de panel. '+(x.profilesAdded?'Perfiles nuevos: '+x.profilesAdded+'. ':'')+'Omitidos por duplicado: '+(x.panelsSkipped+x.scoresSkipped)+'. '+(x.settingsApplied?'Ajustes actualizados.':'Ajustes sin cambios.');
  }catch(e){$('appImportError').textContent=e.message;}
 }
 function initPanelRotation(){
@@ -15173,10 +15549,10 @@ function installApp(){
    personaRound={};if(S)S.personaMoves=[];$('rivalResetDialog').close();rivalRenderSettings();$('rivalTransferStatus').textContent='Aprendizaje borrado. Los rivales vuelven al comportamiento base.';
  };
  const openSettings=$('settings').onclick,settings=()=>{openSettings();updateNarrationVoice();},editor=$('editor').onclick,playNext=$('next').onclick,resume=$('resumeProgramme').onclick;
- $('appBrand').onclick=()=>appGo('home');$('appProgramme').onclick=()=>appSetup(true);
- $('appPanels').onclick=()=>appGo('panels');$('appCustomGame').onclick=()=>appSetup(false);
- $('appRecords').onclick=()=>appGo('records');
- installRoundRecords();
+ $('appBrand').onclick=()=>appGo('home');$('appProgramme').onclick=()=>profileGate(()=>appSetup(true));
+ $('appPanels').onclick=()=>getPanelSave()?appGo('panels'):profileGate(()=>appGo('panels'));$('appCustomGame').onclick=()=>profileGate(()=>appSetup(false));
+ $('appRecords').onclick=()=>{profileRecordFocus=profileRead().active;appGo('records');};
+ profileInstall();installRoundRecords();
  $('appEditor').onclick=()=>{appGo('editor',false);editor();$('editorHeading').focus();};
  $('appSettings').onclick=()=>{appGo('settings',false);settings();$('settingsHeading').focus();};
  $('appGameSettings').onclick=()=>settings();
