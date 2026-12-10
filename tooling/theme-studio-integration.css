@@ -1,0 +1,12 @@
+
+#themeDecorLayer{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden}
+#themeDecorLayer[hidden]{display:none}
+body[data-theme-custom-decor][data-season-room="navidad"]{
+ --winter-garland:none;--winter-forest:none;--winter-host-sprig:none;
+ --winter-controls-left:none;--winter-controls-right:none;
+}
+body[data-theme-custom-decor][data-season-room="navidad"] :is(.season-frame,.app-hero .hero-festive-art,.app-hero .hero-santa-hat,.app-hero .hero-holiday-figure,.app-hero .hero-snowbank,.app-hero .hero-snowflakes){display:none}
+body[data-theme-custom-decor][data-season-room="navidad"] .app-hero::before{background:none}
+#themeSettings #themeTransfer{margin-top:12px;padding:8px 10px 11px;border:1px solid var(--theme-stroke,#b8859280);border-radius:11px}
+#themeSettings #themeStudioLink{display:inline-block;margin-top:8px;color:#ffe0a3;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+#themeSettings .theme-christmas-note{margin-top:10px}

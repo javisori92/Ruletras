@@ -1,5 +1,13 @@
 # Cambios de Ruletras
 
+## 2.34 · 2026-12-10
+- Tema navideño para toda la aplicación, calendario anual del 9 de diciembre al 7 de enero, aviso «FELIZ NAVIDAD» una sola vez por navegador y adornos centrados sin cambiar su altura. Panel, atriles y ruletas conservan su diseño.
+- Selector de temas, calendario editable, importación/exportación, colores independientes y editor avanzado de escritorio con capas, PNG originales y recorte dentro del banner.
+- Inicio de partidas simplificado; Nuevo programa separado de Continuar. Menú de pausa compacto, con guardar y salir o salir sin guardar. Los nombres permanecen visibles sobre el teclado móvil.
+- Rivales seleccionables, perfiles editables y memoria individual en los dos modos, solo para concursantes que disputan la prueba. Adaptativo tiene en cuenta la fase, el marcador y cómo juegan las personas; se mantienen los tres niveles fijos. Estrellas de reto estimado.
+- Ranking local de Programa Completo, coches ganados y estadísticas por tipo de panel en ambos modos. Comparación de participantes sobre paneles compartidos, fichas sin nombres cortados y filtros plegables.
+- Nueve paneles diurnos verificados adicionales: ocho normales y uno de Letra Oculta. Fuentes por emisión en el archivo JSONL; el periodo histórico sigue parcial.
+
 ## 2.33 · 2026-12-10
 - Primera tanda del archivo diurno del 1 de enero al 9 de septiembre: 146 fichas nuevas de 104 fechas. Registro de cobertura en `content/`; las emisiones históricas siguen parciales.
 - Esta versión solo amplía el catálogo. Conserva la portada habitual y todas las reglas de juego.

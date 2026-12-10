@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruletras · Editor avanzado de temas</title>
+<style>
+:root{color-scheme:dark;--bg:#181421;--surface:#241d2d;--well:#302639;--text:#fff8f1;--muted:#d0bfce;--line:#665267;--gold:#ffda8b;font-family:system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 68% 0,#45273c,transparent 58%),var(--bg);color:var(--text);min-height:100vh}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:18px clamp(14px,3vw,34px);border-bottom:1px solid var(--line);background:#201725}
+h1,h2,p{margin:0}h1{font-size:clamp(1.35rem,3vw,1.9rem);letter-spacing:-.03em}h2{font-size:1.04rem;margin-bottom:8px}.kicker{color:var(--gold);font-size:.72rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+a{color:var(--gold)}button,input,select{font:inherit;color:inherit}button,select,input:not([type=range],[type=color]){min-height:41px;border-radius:8px;border:1px solid var(--line);background:#362a40;padding:7px 10px}
+button{cursor:pointer;font-weight:700}button:hover{background:#52384e;border-color:#bc8196}button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,.composition:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button.primary{color:#2c1a20;background:linear-gradient(#ffe8a6,#ffc972);border-color:#ffe7ab}button[aria-pressed=true]{border-color:#ffcf86;background:#684554} .danger{color:#ffc2cb}
+header nav,.toolbar,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.layout{max-width:1760px;margin:auto;padding:16px clamp(11px,2.4vw,25px);display:grid;grid-template-columns:235px minmax(0,1fr) 248px;gap:12px;align-items:start}
+.card,.workspace{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}.workspace{padding:10px}
+.card+.card{margin-top:10px}.field{display:grid;gap:4px;margin:6px 0 9px}.note{font-size:.82rem;line-height:1.42;color:var(--muted);margin:7px 0}.note.error{color:#ffb5ad}
+#notice{min-height:1.2em;margin-top:8px}.toolbar{margin-bottom:10px;justify-content:space-between}.toolbar .row{gap:4px}.palette{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.asset{display:grid;gap:2px;justify-items:center;min-height:72px;padding:4px;font-size:.73rem;text-align:center}.asset svg{width:37px;height:37px;pointer-events:none}
+.count{font-size:.8rem;color:var(--muted)}#layers{display:grid;gap:5px;margin:8px 0}.layer-btn{display:flex;justify-content:space-between;gap:4px;width:100%;text-align:left;overflow-wrap:anywhere}
+#placement{display:grid;gap:4px}#placement label{display:grid;grid-template-columns:1fr 70px;gap:6px;align-items:center}#placement output{font-size:.83rem;color:var(--muted);text-align:right}#placement input{grid-column:1/-1;width:100%;accent-color:#e4a77d;margin:0 0 5px}
+#placement .row{margin-top:4px}.canvas-wrap{display:grid;place-items:center;min-height:450px;overflow:auto;background:repeating-linear-gradient(45deg,#211927 0 8px,#211b2b 8px 16px);border:1px solid #67516a;border-radius:9px;padding:8px}
+.composition{isolation:isolate;position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border:1px solid #705168;border-radius:12px;background:radial-gradient(ellipse at 80% 6%,var(--scene-light,#3f5480),transparent 80%),var(--scene-dark,#172236);touch-action:none}
+.composition{width:min(100%,976px);aspect-ratio:1280/800}
+.composition.compact{width:min(100%,281.8px);aspect-ratio:390/844}
+#liveLook{position:absolute;inset:0;pointer-events:none}
+#objects{position:absolute;inset:0;z-index:3;pointer-events:none}#objects .ornament{position:absolute;display:block;min-height:0;box-sizing:border-box;padding:0;transform:translate(-50%,-50%);pointer-events:auto;background:none;border:1px solid transparent;border-radius:4px;cursor:grab}
+#objects .ornament[aria-pressed=true]{border:1px dashed #ffe3a2;box-shadow:0 0 0 1px #201324a0}#objects .ornament:active{cursor:grabbing}#objects .ornament svg{display:block;width:100%;height:100%;pointer-events:none;visibility:hidden}
+#objects .ornament:hover{border-color:#f6cb9880}
+.footer-note{font-size:.77rem;color:var(--muted);margin:8px 0 0}
+details{margin-top:8px}summary{cursor:pointer;color:var(--gold);font-weight:750}.colors{display:grid;grid-template-columns:1fr 1fr;gap:6px}.colors input{height:39px;width:100%;background:#302638;border:1px solid var(--line);border-radius:6px}
+#resizeOrnament{position:absolute;z-index:4;width:24px;height:24px;min-height:0;padding:0;transform:translate(-50%,-50%);border:1px solid #fff3d4;border-radius:6px;color:#271c26;background:#ffdd91;box-shadow:0 1px 5px #130a1a99;cursor:nwse-resize;touch-action:none;font-size:16px;line-height:1}
+#resizeOrnament[hidden]{display:none}
+#resizeOrnament:hover{background:#ffedbe}
+#layers{max-height:min(43vh,380px);overflow:auto;padding:2px;overscroll-behavior:contain}
+#layers .layer-btn{position:relative;cursor:grab;user-select:none;display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;text-align:left}
+#layers .layer-grip{color:#e0afc8;line-height:1}
+#layers .layer-btn[data-dragging]{opacity:.47;cursor:grabbing}
+#layers .layer-btn[data-drop]::after{content:"";position:absolute;left:1px;right:1px;height:2px;border-radius:6px;background:#ffe19b;box-shadow:0 0 5px #ffe19b80;pointer-events:none}
+#layers .layer-btn[data-drop="before"]::after{top:-3px}
+#layers .layer-btn[data-drop="after"]::after{bottom:-3px}
+#layers .layer-section-title{font-size:.77rem;letter-spacing:.04em;text-transform:uppercase;color:#f5d69c;margin:5px 1px 0}
+#layers .layer-fixed{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 7px;border:1px dashed #716074;border-radius:6px;color:#e3c9dc;font-size:.73rem}
+#layers .layer-fixed small{color:#d6b7cd;white-space:nowrap}
+#layers .layer-empty{margin:0 2px;color:#bda9bd;font-size:.73rem}
+.png-import{margin-top:8px;width:100%}.library-group{grid-column:1/-1;color:var(--gold);font-size:.77rem;font-weight:800;margin:3px 0 0}.asset img{display:block;width:40px;height:40px;object-fit:contain;pointer-events:none}.png-item{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:3px}
+.png-item .asset{min-width:0;overflow-wrap:anywhere;line-height:1.13}
+.png-item .asset img{display:block;width:37px;height:37px;object-fit:contain;background:repeating-conic-gradient(#4e4352 0 25%,#352f3f 0 50%) 0 0/10px 10px}
+.png-item .clear-png{align-self:start;padding:2px;min-height:31px;color:#ffc2cb}
+#placement label.studio-area{display:grid;grid-template-columns:1fr;gap:4px}
+#viewBg{width:100%;height:43px;background:#302638;border:1px solid var(--line);border-radius:8px}
+#viewBg:disabled{opacity:.42}
+@media(max-width:1050px){.layout{grid-template-columns:195px minmax(0,1fr)}aside:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}aside:last-child .card{margin:0}.canvas-wrap{min-height:350px}}
+@media(max-width:650px){.layout{display:flex;flex-direction:column}.layout>*{width:100%}.workspace{order:-1}.canvas-wrap{min-height:310px}aside:last-child{display:block}aside:last-child .card+.card{margin-top:10px}.palette{grid-template-columns:repeat(4,1fr)}}
+</style>
+<body>
+<header><div><div class="kicker">Ruletras · Estudio privado</div><h1>Editor avanzado de temas</h1></div>
+<nav><button type="button" id="openFile">Importar tema</button><button type="button" id="saveFile" class="primary">Exportar tema</button><input type="file" id="file" accept=".json,application/json" hidden></nav></header>
+<div class="layout">
+<aside>
+ <section class="card"><h2>Tema</h2><label class="field">Nombre<input id="name" maxlength="32" type="text"></label>
+ <label class="field">Base<select id="base"><option value="standard">Estándar</option><option value="christmas">Navideña</option></select></label>
+ <p class="note">Una copia editable. Exportar no cambia el juego ni publica nada.</p>
+ <details id="colorControls"><summary>Paleta base</summary><div class="colors"><label class="field">Fondos y menús<input type="color" id="main"></label><label class="field">Bordes y foco<input type="color" id="accent"></label><label class="field">Botones secundarios<input type="color" id="control"></label><label class="field">Fondo de la ruleta<input type="color" id="wheel"></label></div></details>
+ </section>
+ <section class="card"><h2>Biblioteca de adornos</h2><p class="note">Pulsa para añadir o arrastra al lienzo. Puedes cambiarlos de sitio después.</p><div id="library" class="palette"></div>
+ <button type="button" class="png-import" id="openPng">Importar PNG</button><input id="pngFile" type="file" accept=".png,image/png" hidden>
+ <p class="note">Se respeta la transparencia. Las imágenes se guardan en el archivo del tema.</p></section>
+</aside>
+<section class="workspace" aria-label="Lienzo">
+ <div class="toolbar">
+  <label>Pantalla <select id="scene"></select></label>
+  <div class="row" aria-label="Formato"><button type="button" id="desktop" aria-pressed="true">PC</button><button type="button" id="mobile" aria-pressed="false">Móvil</button></div>
+ </div>
+ <div class="canvas-wrap"><div class="composition" id="composition" tabindex="0" aria-label="Lienzo de composición"><div id="liveLook"></div><div id="objects"></div><button type="button" id="resizeOrnament" aria-label="Redimensionar el elemento seleccionado" title="Arrastra para redimensionar" hidden>↘</button></div></div>
+ <p class="footer-note">Vista real de Ruletras, sin modificar tus partidas. El recorte de los adornos protege los controles y las piezas del juego. Arrastra el tirador de la esquina para cambiar el tamaño. Pulsa Borrar para quitar el elemento seleccionado.</p>
+ <p class="note" role="status" id="notice"></p>
+</section>
+<aside>
+ <section class="card"><h2>Fondo de esta vista</h2>
+  <label class="field"><span><input type="checkbox" id="viewBgOn"> Usar un color propio</span></label>
+  <label class="field">Color de fondo<input type="color" id="viewBg" value="#314e78" disabled></label>
+  <p class="note">Solo cambia la pantalla y el formato que estás editando.</p>
+ </section>
+ <section class="card"><h2>Capas <span id="count" class="count"></span></h2><p class="note">Arrastra para reordenar dentro de cada plano. Las capas de arriba se dibujan delante.</p>
+  <div id="layers"></div><button type="button" id="restore">Restaurar esta pantalla</button>
+ </section>
+ <section class="card"><h2>Adorno seleccionado</h2><p class="note" id="empty">Selecciona un adorno para ajustarlo.</p>
+ <div id="placement" hidden>
+  <label class="studio-area" id="areaRow" for="assetArea" hidden>Colocar en <select id="assetArea"><option value="screen">Fondo de la pantalla</option><option value="banner">Dentro del banner · entre fondo y texto</option></select></label>
+  <label for="x">Posición horizontal <output id="out-x"></output><input type="range" id="x" min="0" max="100" step="1"></label>
+  <label for="y">Posición vertical <output id="out-y"></output><input type="range" id="y" min="0" max="100" step="1"></label>
+  <label for="size">Tamaño <output id="out-size"></output><input type="range" id="size" min="2" max="70" step="1"></label>
+  <label for="opacity">Opacidad <output id="out-opacity"></output><input type="range" id="opacity" min="0" max="100" step="1"></label>
+  <label for="angle">Giro <output id="out-angle"></output><input type="range" id="angle" min="-180" max="180" step="1"></label>
+  <div class="row"><button id="duplicate" type="button">Duplicar</button><button id="remove" class="danger" type="button">Quitar</button></div>
+  <div class="row"><button id="forward" type="button">Subir capa</button><button id="backward" type="button">Bajar capa</button></div>
+ </div></section>
+</aside>
+</div>
+<script>/* __CHRISTMAS_PNG__ */
+/* __STUDIO_CORE__ */
+/* __LIVE_CONTROLS__ */</script>
+<script type="application/octet-stream" id="embeddedRuletras">__REAL_APP_BASE64__</script>
+<script>
+/* An independent document: it works with a downloaded HTML file, offline. */
+(() => {
+ 'use strict';
+ const T=RuletrasThemeStudio, $=id=>document.getElementById(id);
+ const storeKey='ruletras:theme-studio-draft:v1';
+ let t,calendar;
+ try{const p=T.unpack(JSON.parse(localStorage.getItem(storeKey)));t=p.theme;calendar=p.calendar;}
+ catch{
+   t=T.normalizeTheme(T.christmasTheme);
+   for(const scene of Object.keys(T.screens))t.scenes[scene]=Object.fromEntries(T.devices.map(d=>[d,T.preset(scene,d)]));
+   calendar={start:'12-09',end:'01-07',on:false};
+ }
+ let scene='home', device='wide', selected=-1, drag=null, hasMove=false,geometry=null,layerDrag=null;
+ const report=(msg,error=false)=>{$('notice').textContent=msg;$('notice').classList.toggle('error',error);};
+ function store(){try{localStorage.setItem(storeKey,JSON.stringify(T.pack(t,calendar)));}catch{}}
+ const assetName=id=>T.labels[id]??t.assets[id]?.name??'Adorno';
+ function stock(){return [];}
+ function current(){return t.scenes[scene]?.[device]??stock();}
+ function editable(){return (t.scenes[scene]??={})[device]??=[];}
+ const fields=['x','y','size','opacity','angle'];
+ const pct=(n,min,max)=>Math.max(min,Math.min(max,Math.round(n)));
+ const live=createRuletrasLook($('liveLook'),()=>{
+   const binary=atob($('embeddedRuletras').textContent.trim());
+   const html=new TextDecoder().decode(Uint8Array.from(binary,ch=>ch.charCodeAt(0)));
+   return {srcdoc:html.replace(/<head>/i,'<head><meta name="ruletras-live-preview" content="1">')};
+ });
+ let paintTicket=0;
+ function previewMock(){
+   $('composition').classList.toggle('compact',device==='compact');
+   if(paintTicket)return;
+   paintTicket=requestAnimationFrame(()=>{
+     paintTicket=0;live.update({...t,name:t.name.trim()||'Vista previa'},scene,device);
+   });
+ }
+ window.addEventListener('message',e=>{
+   const d=e.data;
+   if(e.source!==live.frame.contentWindow||d?.type!=='ruletras-look-layout'||d.scene!==scene)return;
+   if(!Number.isFinite(d.width)||!Number.isFinite(d.height)||d.width<1||d.height<1)return;
+   geometry=d;renderObjects();
+ });
+ function anchor(area){
+   const b=$('objects').getBoundingClientRect();
+   const g=geometry;
+   const desktop=device==='wide',w=desktop?1280:390;
+   if(area!=='banner'||scene!=='home'||!g?.banner||g.width!==w)return {x:b.left,y:b.top,width:b.width,height:b.height};
+   const k=b.width/g.width, r=g.banner;
+   return {x:b.left+r.x*k,y:b.top+r.y*k,width:r.width*k,height:r.height*k};
+ }
+ function paintObject(el,p){
+   const b=$('objects').getBoundingClientRect(),r=anchor(p.area),size=Math.min(r.width,r.height)*p.size/100;
+   el.style.left=(r.x-b.left+r.width*p.x/100)+'px';el.style.top=(r.y-b.top+r.height*p.y/100)+'px';
+   el.style.width=size+'px';el.style.height=size+'px';
+   el.style.transform='translate(-50%,-50%) rotate('+p.angle+'deg)';
+ }
+ function sizeCeiling(p){return t.assets[p.asset]||T.stockPng[p.asset]?400:70;}
+ function resizeBasis(deg){
+   const angle=deg*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+   return [c-s,s+c];
+ }
+ function computeDraggedSize(initial,dx,dy,angle,unit,limit){
+   const [ax,ay]=resizeBasis(angle);
+   return pct(initial+(dx*ax+dy*ay)*100/Math.max(1,unit),2,limit);
+ }
+ function layerPlane(p){return scene==='home'&&p?.area==='banner'?'banner':'screen';}
+ function layerNeighbour(i,dir){
+   const a=current();for(let j=i+dir;j>=0&&j<a.length;j+=dir)if(layerPlane(a[i])===layerPlane(a[j]))return j;
+   return -1;
+ }
+ function layerOrder(entries,from,to,after){
+   const slots=entries.map((_,i)=>i),plane=layerPlane(entries[from]);
+   const allowed=slots.filter(i=>layerPlane(entries[i])===plane);
+   if(from===to||!allowed.includes(to)||!allowed.includes(from))return slots;
+   const visual=[...allowed].reverse();visual.splice(visual.indexOf(from),1);
+   visual.splice(visual.indexOf(to)+(after?1:0),0,from);
+   visual.reverse().forEach((value,i)=>{slots[allowed[i]]=value;});
+   return slots;
+ }
+ function drawResizeOrnament(){
+   const button=$('resizeOrnament'),p=current()[selected];button.hidden=!p;
+   if(!p)return;
+   const box=$('objects').getBoundingClientRect(),r=anchor(p.area),size=Math.min(r.width,r.height)*p.size/100;
+   const [dx,dy]=resizeBasis(p.angle);
+   button.style.left=Math.max(12,Math.min(box.width-12,r.x-box.left+r.width*p.x/100+dx*size/2))+'px';
+   button.style.top=Math.max(12,Math.min(box.height-12,r.y-box.top+r.height*p.y/100+dy*size/2))+'px';
+ }
+ function renderObjects(){
+   const box=$('objects');box.replaceChildren();
+   const a=current();
+   a.forEach((p,i)=>{
+     const n=document.createElement('button');n.type='button';n.className='ornament';n.dataset.index=i;n.setAttribute('aria-label',assetName(p.asset)+' '+(i+1));n.setAttribute('aria-pressed',String(i===selected));
+     if(Object.hasOwn(T.art,p.asset))n.innerHTML=T.svg(p.asset);paintObject(n,p);box.append(n);
+   });
+   drawResizeOrnament();
+ }
+ function renderControls(){
+   const a=current(),p=a[selected];
+   $('count').textContent=a.length+' / '+T.maxLayers;
+   $('empty').hidden=!!p;$('placement').hidden=!p;
+   $('placement').style.display=p?'grid':'none';
+   $('remove').disabled=!p;$('duplicate').disabled=a.length>=T.maxLayers;
+   $('forward').disabled=!p||layerNeighbour(selected,1)<0;$('backward').disabled=!p||layerNeighbour(selected,-1)<0;
+   $('areaRow').hidden=!p||scene!=='home';$('areaRow').style.display=p&&scene==='home'?'grid':'none';
+   if(p)$('assetArea').value=p.area==='banner'?'banner':'screen';
+   $('size').max=p?sizeCeiling(p):70;
+   if(p)for(const k of fields){$(k).value=p[k];$('out-'+k).value=p[k]+(k==='angle'?'°':' %');}
+ }
+ function renderLayers(){
+   const list=$('layers');list.replaceChildren();
+   const entries=current().map((p,i)=>[p,i]).reverse();
+   function row([p,i]){
+     const b=document.createElement('button');b.type='button';b.className='layer-btn';b.dataset.select=i;b.dataset.layerPlane=layerPlane(p);b.setAttribute('aria-pressed',String(i===selected));
+     const grip=document.createElement('span');grip.className='layer-grip';grip.textContent='⠿';grip.setAttribute('aria-hidden','true');
+     const text=document.createElement('span');text.textContent=assetName(p.asset);
+     const order=document.createElement('small');order.textContent='#'+(i+1);
+     b.append(grip,text,order);list.append(b);
+   }
+   function line(text,cls){
+     const n=document.createElement('p');n.className=cls;n.textContent=text;list.append(n);return n;
+   }
+   function fixed(text){const n=line(text,'layer-fixed'),tag=document.createElement('small');tag.textContent='Fijo';n.append(tag);}
+   if(scene!=='home'){entries.forEach(row);return;}
+   const banner=entries.filter(([p])=>layerPlane(p)==='banner'), backdrop=entries.filter(([p])=>layerPlane(p)==='screen');
+   line('Banner','layer-section-title');
+   fixed('Texto y botones');
+   if(banner.length)banner.forEach(row);
+   else line('Aquí van los PNG y adornos del banner.','layer-empty');
+   fixed('Fondo del banner');
+   line('Adornos de pantalla','layer-section-title');
+   backdrop.forEach(row);
+ }
+ function sync(){renderObjects();renderLayers();renderControls();previewMock();}
+ function select(i,keep=false){
+   selected=i;
+   const mark=(selector,k)=>document.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset[k]===i)));
+   mark('#objects [data-index]','index');mark('#layers [data-select]','select');
+   renderControls();drawResizeOrnament();if(keep)document.querySelector('#objects [data-index="'+i+'"]')?.focus({preventScroll:true});
+ }
+ function loadViewBg(){
+   const bg=t.backgrounds[scene]?.[device];$('viewBgOn').checked=!!bg;
+   $('viewBg').disabled=!bg;$('viewBg').value=bg??t.main;
+ }
+ function rerender(){loadViewBg();previewMock();sync();window.requestAnimationFrame(renderObjects);}
+ function chooseDevice(d){if(d===device)return;device=d;selected=-1;$('desktop').setAttribute('aria-pressed',String(d==='wide'));$('mobile').setAttribute('aria-pressed',String(d==='compact'));rerender();}
+ function put(asset,x=50,y=50,area='screen'){
+   if(!Object.hasOwn(T.art,asset)&&!t.assets[asset]&&!T.stockPng[asset])return;
+   const a=editable();if(a.length>=T.maxLayers){report('Esta composición ya tiene 24 adornos.',true);return;}
+   const imported=!!(t.assets[asset]||T.stockPng[asset]);
+   a.push({asset,area,x,y,size:imported?30:12,opacity:imported?100:70,angle:0});selected=a.length-1;sync();store();report(assetName(asset)+' añadido.');
+ }
+ function position(e,area='screen'){
+   const r=anchor(area);
+   return [pct((e.clientX-r.x)*100/r.width,0,100),pct((e.clientY-r.y)*100/r.height,0,100)];
+ }
+ for(const [k,v] of Object.entries(T.screens))$('scene').add(new Option(v,k));
+ function libraryRender(){
+   const root=$('library');root.replaceChildren();
+   const group=label=>{const title=document.createElement('p');title.className='library-group';title.textContent=label;root.append(title);};
+   group('Navidad original · PNG');
+   for(const [id,asset] of Object.entries(T.stockPng)){
+     const b=document.createElement('button'),im=document.createElement('img'),label=document.createElement('span');
+     b.type='button';b.className='asset';b.draggable=true;b.dataset.asset=id;
+     im.alt='';im.src=T.imageHref(asset);im.draggable=false;label.textContent=asset.name;b.append(im,label);root.append(b);
+   }
+   group('Otros adornos');
+   for(const k of ['sun','waves','confetti']){
+     const bt=document.createElement('button');bt.type='button';bt.className='asset';bt.draggable=true;bt.dataset.asset=k;bt.innerHTML=T.svg(k)+'<span>'+T.labels[k]+'</span>';root.append(bt);
+   }
+   if(Object.keys(t.assets).length)group('Mis PNG');
+   for(const [id,p] of Object.entries(t.assets)){
+     const row=document.createElement('div'),b=document.createElement('button'),x=document.createElement('button');
+     const im=document.createElement('img'),label=document.createElement('span');
+     row.className='png-item';b.type=x.type='button';b.className='asset';b.draggable=true;b.dataset.asset=id;
+     im.alt='';im.src=T.imageHref(p);im.draggable=false;label.textContent=p.name;b.append(im,label);
+     x.className='clear-png';x.dataset.removeAsset=id;x.setAttribute('aria-label','Quitar '+p.name+' de la biblioteca');x.textContent='×';
+     row.append(b,x);root.append(row);
+   }
+ }
+ $('openPng').onclick=()=>$('pngFile').click();
+ $('pngFile').onchange=async e=>{
+   const file=e.target.files?.[0];e.target.value='';if(!file)return;
+   const add=$('openPng');add.disabled=true;
+   try{
+     if(Object.keys(t.assets).length>=T.maxPng)throw Error('Puedes importar hasta 8 PNG por tema.');
+     const image=await T.preparePng(file);
+     if(Object.values(t.assets).reduce((sum,p)=>sum+p.data.length,0)+image.data.length>T.pngTotalLimit)throw Error('La biblioteca ha alcanzado su límite. Quita una imagen o importa una más pequeña.');
+     const id='png-'+(window.crypto?.randomUUID?.()??Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+     t.assets={...t.assets,[id]:image};libraryRender();store();put(id);
+   }catch(err){report(err.message,true);}
+   finally{add.disabled=false;}
+ };
+ $('library').addEventListener('click',e=>{
+   const b=e.target.closest('[data-remove-asset]');if(!b)return;
+   const id=b.dataset.removeAsset;if(!t.assets[id])return;
+   if(!confirm('¿Quitar este PNG y todas sus apariciones en este tema?'))return;
+   for(const variants of Object.values(t.scenes))for(const d of T.devices){
+     if(variants[d])variants[d]=variants[d].filter(x=>x.asset!==id);
+   }
+   delete t.assets[id];selected=-1;libraryRender();sync();store();report('PNG retirado de la biblioteca.');
+ });
+ $('library').addEventListener('click',e=>{const b=e.target.closest('[data-asset]');if(b)put(b.dataset.asset);});
+ $('library').addEventListener('dragstart',e=>{const b=e.target.closest('[data-asset]');if(b)e.dataTransfer.setData('text/plain',b.dataset.asset);});
+ $('composition').addEventListener('dragover',e=>e.preventDefault());
+ $('composition').addEventListener('drop',e=>{
+   e.preventDefault();let area='screen';
+   if(scene==='home'&&geometry?.banner){const r=anchor('banner');if(e.clientX>=r.x&&e.clientX<=r.x+r.width&&e.clientY>=r.y&&e.clientY<=r.y+r.height)area='banner';}
+   const [x,y]=position(e,area);put(e.dataTransfer.getData('text/plain'),x,y,area);
+ });
+ $('objects').addEventListener('pointerdown',e=>{
+   const b=e.target.closest('[data-index]');if(!b||e.button!==0)return;
+   const i=+b.dataset.index;select(i,true);
+   const p=current()[i], [x,y]=position(e,p.area);drag={mode:'move',id:e.pointerId,i,area:p.area,dx:p.x-x,dy:p.y-y,x,y};hasMove=false;
+   $('composition').setPointerCapture(e.pointerId);
+ });
+ function adjustLayerSize(p,size){
+   p.size=size;
+   paintObject($('objects').children[selected],p);
+   drawResizeOrnament();renderControls();previewMock();
+ }
+ $('resizeOrnament').addEventListener('pointerdown',e=>{
+   const p=current()[selected];if(!p||e.button!==0)return;
+   e.preventDefault();e.stopPropagation();
+   const r=anchor(p.area);
+   drag={mode:'resize',id:e.pointerId,i:selected,startX:e.clientX,startY:e.clientY,size:p.size,angle:p.angle,unit:Math.min(r.width,r.height)};
+   hasMove=false;$('composition').setPointerCapture(e.pointerId);
+ });
+ $('resizeOrnament').addEventListener('keydown',e=>{
+   if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||selected<0)return;
+   e.preventDefault();const p=editable()[selected],sign=['ArrowUp','ArrowRight'].includes(e.key)?1:-1;
+   adjustLayerSize(p,pct(p.size+sign*(e.shiftKey?5:1),2,sizeCeiling(p)));store();
+ });
+ $('composition').addEventListener('pointermove',e=>{
+   if(drag?.id!==e.pointerId)return;
+   if(drag.mode==='resize'){
+     const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+     if(!hasMove&&Math.hypot(dx,dy)<2)return;
+     hasMove=true;
+     const p=editable()[drag.i];
+     adjustLayerSize(p,computeDraggedSize(drag.size,dx,dy,drag.angle,drag.unit,sizeCeiling(p)));return;
+   }
+   const [x,y]=position(e,drag.area);if(!hasMove&&Math.abs(x-drag.x)+Math.abs(y-drag.y)<1)return;
+   hasMove=true;
+   const p=editable()[drag.i];p.x=pct(x+drag.dx,0,100);p.y=pct(y+drag.dy,0,100);
+   const b=$('objects').children[drag.i];if(b)paintObject(b,p);drawResizeOrnament();renderControls();previewMock();
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])$('composition').addEventListener(event,e=>{if(drag?.id===e.pointerId){if(hasMove)store();drag=null;}});
+ $('objects').onclick=e=>{const b=e.target.closest('[data-index]');if(b)select(+b.dataset.index);};
+ $('objects').onkeydown=e=>{
+   const b=e.target.closest('[data-index]'),keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+   if(!b||!Object.hasOwn(keys,e.key))return;
+   e.preventDefault();const p=editable()[+b.dataset.index], [x,y]=keys[e.key], n=e.shiftKey?5:1;
+   p.x=pct(p.x+x*n,0,100);p.y=pct(p.y+y*n,0,100);paintObject(b,p);select(+b.dataset.index);previewMock();store();
+ };
+ $('layers').onclick=e=>{const b=e.target.closest('[data-select]');if(b)select(+b.dataset.select);};
+ function clearLayerDrop(){
+   for(const e of $('layers').querySelectorAll('[data-drop]'))e.removeAttribute('data-drop');
+ }
+ function layerDestination(x,y){
+   const list=$('layers'),r=list.getBoundingClientRect();
+   if(x<r.left-10||x>r.right+10||y<r.top-12||y>r.bottom+12)return null;
+   const rows=Array.from(list.querySelectorAll('[data-select]'));
+   const target=rows.find(row=>{const b=row.getBoundingClientRect();return b.top<=y&&y<=b.bottom+5;});
+   const row=target??(y<r.top+12?rows[0]:rows.at(-1));if(!row)return null;
+   const b=row.getBoundingClientRect();
+   return {row,index:+row.dataset.select,after:y>b.top+b.height/2};
+ }
+ $('layers').addEventListener('pointerdown',e=>{
+   if(e.button!==0||e.pointerType==='touch'||layerDrag)return;
+   const row=e.target.closest('[data-select]');if(!row)return;
+   const index=+row.dataset.select;
+   layerDrag={id:e.pointerId,index,x:e.clientX,y:e.clientY,row,moved:false};select(index);
+   $('layers').setPointerCapture(e.pointerId);
+ });
+ $('layers').addEventListener('pointermove',e=>{
+   if(layerDrag?.id!==e.pointerId)return;
+   if(!layerDrag.moved&&Math.hypot(e.clientX-layerDrag.x,e.clientY-layerDrag.y)<5)return;
+   layerDrag.moved=true;layerDrag.row.setAttribute('data-dragging','');
+   const r=$('layers').getBoundingClientRect();
+   if(e.clientY>=r.top&&e.clientY<r.top+19)$('layers').scrollTop-=10;
+   if(e.clientY<=r.bottom&&e.clientY>r.bottom-19)$('layers').scrollTop+=10;
+   clearLayerDrop();const target=layerDestination(e.clientX,e.clientY);
+   if(target&&target.index!==layerDrag.index&&target.row.dataset.layerPlane===layerDrag.row.dataset.layerPlane)target.row.dataset.drop=target.after?'after':'before';
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])$('layers').addEventListener(event,e=>{
+   if(layerDrag?.id!==e.pointerId)return;
+   const drag=layerDrag;layerDrag=null;clearLayerDrop();drag.row.removeAttribute('data-dragging');
+   if(event!=='pointerup'||!drag.moved)return;
+   const target=layerDestination(e.clientX,e.clientY);
+   if(!target||target.index===drag.index||target.row.dataset.layerPlane!==drag.row.dataset.layerPlane)return;
+   const a=editable(),order=layerOrder(a,drag.index,target.index,target.after);
+   const next=order.map(i=>a[i]);a.splice(0,a.length,...next);
+   selected=order.indexOf(drag.index);sync();store();
+   $('layers').querySelector('[data-select="'+selected+'"]')?.focus({preventScroll:true});
+   report('Capa reordenada.');
+ });
+ for(const k of fields)$(k).oninput=()=>{
+   if(selected<0)return;const p=editable()[selected];p[k]=+$(k).value;
+   paintObject($('objects').children[selected],p);drawResizeOrnament();$('out-'+k).value=p[k]+(k==='angle'?'°':' %');previewMock();store();
+ };
+ $('assetArea').onchange=()=>{
+   if(selected<0||scene!=='home')return;
+   editable()[selected].area=$('assetArea').value;sync();store();report($('assetArea').value==='banner'?'El elemento queda entre el fondo y el texto del banner.':'Elemento trasladado a los adornos de pantalla.');
+ };
+ $('viewBgOn').onchange=()=>{
+   const fills=t.backgrounds[scene]??={};
+   if($('viewBgOn').checked)fills[device]=$('viewBg').value;else delete fills[device];
+   loadViewBg();previewMock();store();
+ };
+ $('viewBg').oninput=()=>{
+   (t.backgrounds[scene]??={})[device]=$('viewBg').value;previewMock();store();
+ };
+ $('duplicate').onclick=()=>{
+   const p=current()[selected];if(!p||current().length>=T.maxLayers)return;
+   const a=editable();a.push({...p,x:pct(p.x+5,0,100),y:pct(p.y+5,0,100)});selected=a.length-1;sync();store();report('Adorno duplicado.');
+ };
+ function removeSelectedLayer(){
+   if(selected<0||!current()[selected])return;
+   editable().splice(selected,1);selected=-1;sync();store();report('Elemento eliminado.');
+ }
+ $('remove').onclick=removeSelectedLayer;
+ document.addEventListener('keydown',e=>{
+   if(!['Delete','Backspace'].includes(e.key)||e.repeat||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||selected<0)return;
+   if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select,[contenteditable="true"]')))return;
+   e.preventDefault();removeSelectedLayer();$('composition').focus({preventScroll:true});
+ });
+ function reorder(dir){if(selected<0)return;const next=layerNeighbour(selected,dir);if(next<0)return;const a=editable();[a[selected],a[next]]=[a[next],a[selected]];selected=next;sync();store();}
+ $('forward').onclick=()=>reorder(1);$('backward').onclick=()=>reorder(-1);
+ $('restore').onclick=()=>{
+   const layers=t.scenes[scene], fills=t.backgrounds[scene];
+   if(!layers?.[device]&&!fills?.[device])return;
+   if(!confirm('¿Restaurar el fondo y los adornos originales de esta vista y formato?'))return;
+   if(layers)delete layers[device];if(fills)delete fills[device];
+   selected=-1;rerender();store();report('Fondo y adornos originales restaurados.');
+ };
+ $('scene').onchange=()=>{scene=$('scene').value;selected=-1;rerender();};
+ $('desktop').onclick=()=>chooseDevice('wide');$('mobile').onclick=()=>chooseDevice('compact');
+ function fill(){
+   for(const k of ['name','base','main','accent','control','wheel'])$(k).value=t[k];
+   $('colorControls').hidden=t.base==='christmas';selected=-1;libraryRender();rerender();
+ }
+ $('base').onchange=()=>{
+   t.base=$('base').value;
+   if(t.base==='christmas'&&!calendar)calendar={start:'12-09',end:'01-07',on:false};
+   fill();store();
+ };
+ $('name').oninput=()=>{t.name=$('name').value;if(t.name.trim())store();};
+ for(const k of ['main','accent','control','wheel'])$(k).oninput=()=>{t[k]=$(k).value;previewMock();if(t.name.trim())store();};
+ $('openFile').onclick=()=>$('file').click();
+ $('file').onchange=async e=>{
+   const f=e.target.files?.[0];e.target.value='';if(!f)return;
+   try{const data=await T.load(f);t=data.theme;calendar=data.calendar;fill();store();report('Tema abierto como borrador.');}
+   catch(err){report(err instanceof SyntaxError?'No parece un archivo JSON de tema.':err.message,true);}
+ };
+ $('saveFile').onclick=()=>{
+   try{T.download(T.pack(t,calendar));report('Tema exportado. En Ruletras: Ajustes → Temas → Importar tema.');}
+   catch(err){report(err.message,true);$('name').focus();}
+ };
+ if(typeof ResizeObserver==='function')new ResizeObserver(renderObjects).observe($('composition'));
+ fill();
+})();
+</script>
+</body></html>
