@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.50 · 2026-12-10
+- En el modo voz del iPad horizontal, el panel queda arriba, el presentador debajo y los atriles conservan más espacio para los bocadillos de la IA.
+- El micrófono aparece solo, fijo entre el panel y la ruleta; los avisos de giro ya no tapan el disco. Los controles de voz y locución permanecen en la cabecera.
+
 ## 2.49 · 2026-12-10
 - En móviles y tablets, Ruletras bloquea el gesto de zoom con dos dedos sin interferir con el scroll ni con el giro de un dedo.
 - La ruleta principal aprovecha más espacio hacia abajo en iPad horizontal, sin recortes verticales ni cambios en la rueda de la Gran Final.

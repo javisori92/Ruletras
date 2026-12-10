@@ -2741,11 +2741,28 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
  body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] .left > .deck{justify-items:center}
  body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="1"] .left > .deck > .keys{width:100%}
  body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] main > .left{
-   grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch
+   grid-template-rows:minmax(0,1fr) auto auto;
+   align-content:stretch;padding-block-end:clamp(16px,4dvh,42px)
  }
- body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] main > .left > .host-band{grid-row:1}
- body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] main > .left > .stage{grid-row:2}
- body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] #podiums .ai-talk-slot{min-height:42px}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] #podiums .ai-talk-slot{
+   min-block-size:clamp(48px,7dvh,64px);padding-block-start:7px
+ }
+ /* The iPad microphone uses the tapered upper space beside the disc,
+    independent of the wheel toolbar, rotation state and narration. */
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] .mobile-wheel-tools{display:none}
+ #ipadVoiceDock:not([hidden]){
+   position:absolute;z-index:3;inset-block-start:clamp(26px,6.1dvh,56px);
+   inset-inline-start:clamp(45px,18%,78px);
+   transform:translateX(-50%);pointer-events:none;
+ }
+ #ipadVoiceDock #handsMeter{
+   display:grid;place-items:center;min-block-size:0;min-inline-size:0;margin:0;padding:0;gap:0;pointer-events:none
+ }
+ #ipadVoiceDock .hands-meter-orb{inline-size:42px;block-size:42px}
+ #ipadVoiceDock .hands-meter-orb svg{inline-size:22px;block-size:22px}
+ #ipadVoiceDock :is(#handsMeterLabel,#handsMeterHint){display:none}
+ body[data-ipad-voice-wheel="1"][data-hands-drag="1"] #ipadVoiceDock{visibility:hidden}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] .shell>nav>#handsVoice{min-inline-size:116px}
  body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"] .wheeldeck:not(:has(#wheelbox[data-wheel-art="results"])){visibility:visible}
  body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-ipad-keyboard="1"] .wheeldeck{visibility:hidden}
 }
@@ -2767,21 +2784,6 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
    position:static;inset:auto;transform:none;margin:0;
  }
  body[data-app-view="game"][data-ipad-landscape="1"] .shell>main{grid-area:2/1}
- /* Voice kept the presenter above the letters. Reserve its inset in
-    the enlarged stage so neither the panel's base nor the atriles move. */
- body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-hands-play="1"] main>.left{
-   --ipad-stage-inset:clamp(6px,1.2dvh,16px);
-   --ipad-host-slot:clamp(59px,8.5dvh,76px);
-   grid-template-rows:minmax(0,1fr) auto;
- }
- body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-hands-play="1"] main>.left>.stage{
-   grid-row:1;grid-column:1;padding-block-start:calc(var(--ipad-stage-inset) + var(--ipad-host-slot));
- }
- body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-hands-play="1"] main>.left>.host-band{
-   grid-row:1;grid-column:1;align-self:start;justify-self:center;z-index:2;
-   inline-size:calc(100% - 2 * var(--ipad-stage-inset));margin-block-start:var(--ipad-stage-inset);
- }
- body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-hands-play="1"] main>.left>#podiums{grid-row:2}
  body[data-app-view="game"][data-ipad-landscape="1"]:not([data-solo-prueba="1"]) main>.right{
    display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch;
    position:relative;z-index:0;
@@ -3053,8 +3055,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.49">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.49</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.50">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.50</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3167,7 +3169,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <section class="deck" id="gameControls"><div id="mobileResult"></div><p class="status" id="status" hidden></p><div class="actions">
 <button class="primary" id="spin">Girar</button><button id="buy">Vocal · 50 €</button><button id="solve">Resolver</button><button id="reveal" type="button" hidden>Destapar todas</button><button id="accept">Aceptar Exprés</button><button id="reject">Seguir normal</button><button id="next" type="button" class="primary">Siguiente ronda</button><button id="postRecords" type="button" hidden>Récords</button><button id="postPanels" type="button" hidden>Volver a Paneles</button><button id="postHome" type="button" hidden>Menú principal</button>
 </div><div class="keys" id="keys" aria-label="Teclado de letras"></div><button id="finalSolveOpen" type="button" class="primary" aria-controls="finalForm" aria-expanded="false">Resolver</button><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe el panel tal como aparece"><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" id="finalBack">Volver</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
-</div><aside class="right"><div class="app-round-progress" id="appRoundProgress" hidden aria-label="Progreso del programa"><small id="appRoundStep"></small><strong id="appRoundName"></strong></div><div class="quicktools"><label for="scenario">Ir a una prueba</label><select id="scenario"><option value="">Elegir panel</option><option value="normal">Panel normal</option><option value="oculta">Letra Oculta</option><option value="expres">Exprés · entrada directa</option><option value="bote">Bote · entrada directa</option><option value="final">Gran Final</option><optgroup label="Probar Ayuda Final"><option value="final-c">Gran Final · Consonante extra</option><option value="final-v">Gran Final · Vocal extra</option><option value="final-cv">Gran Final · Ambas ayudas</option></optgroup></select></div>
+</div><aside class="right"><div id="ipadVoiceDock" hidden></div><div class="app-round-progress" id="appRoundProgress" hidden aria-label="Progreso del programa"><small id="appRoundStep"></small><strong id="appRoundName"></strong></div><div class="quicktools"><label for="scenario">Ir a una prueba</label><select id="scenario"><option value="">Elegir panel</option><option value="normal">Panel normal</option><option value="oculta">Letra Oculta</option><option value="expres">Exprés · entrada directa</option><option value="bote">Bote · entrada directa</option><option value="final">Gran Final</option><optgroup label="Probar Ayuda Final"><option value="final-c">Gran Final · Consonante extra</option><option value="final-v">Gran Final · Vocal extra</option><option value="final-cv">Gran Final · Ambas ayudas</option></optgroup></select></div>
 <section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><div id="handsWheelDock" hidden></div><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button><button id="aiSpeedToggle" hidden type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
 </aside></main>
 <p id="appGameNote" role="status" hidden></p><span id="handsAria" class="hands-sr" role="status"></span>
@@ -6600,8 +6602,8 @@ function fitLandscapeViewport(){
  }else document.documentElement.style.removeProperty('--horizontal-viewport');
 }
 placeLandscapeSolve();fitLandscapeViewport();
-landscapePlay.addEventListener?.('change',()=>{placeLandscapeSolve();fitLandscapeViewport()});
-tabletLandscape.addEventListener?.('change',fitLandscapeViewport);
+landscapePlay.addEventListener?.('change',()=>{placeLandscapeSolve();fitLandscapeViewport();if(S)render()});
+tabletLandscape.addEventListener?.('change',()=>{fitLandscapeViewport();if(S)render()});
 window.addEventListener('resize',fitLandscapeViewport);
 window.visualViewport?.addEventListener('resize',fitLandscapeViewport);
 window.visualViewport?.addEventListener('scroll',()=>{if(landscapePlay.matches)draw()},{passive:true});
@@ -7158,13 +7160,15 @@ function handsWheelReady(){
 function syncHandsWheelDrag(){
  document.body.dataset.handsDrag=handsOn&&drag?'1':'0';
 }
-function syncHandsWheelDock(on){
- const meter=$('handsMeter'),dock=$('handsWheelDock');
- document.body.dataset.handsWheel=on?'1':'0';
- dock.hidden=!on;
- const location=on?'wheel':'controls';
+function syncHandsWheelDock(on,tablet=false){
+ const meter=$('handsMeter'),dock=$('handsWheelDock'),tabletDock=$('ipadVoiceDock');
+ document.body.dataset.handsWheel=on||tablet?'1':'0';
+ dock.hidden=!on||tablet;
+ tabletDock.hidden=!tablet;
+ const location=tablet?'ipad':on?'wheel':'controls';
  if(meter.dataset.dock!==location){
-   if(on)dock.append(meter);
+   if(tablet)tabletDock.append(meter);
+   else if(on)dock.append(meter);
    else $('gameControls').before(meter);
    meter.dataset.dock=location;
  }
@@ -7250,7 +7254,7 @@ function render(){
  const watchMain=mobile.matches&&aiDriving&&S.mode!=='final'&&!pruebaIsMode();
  const showWheel=voiceWheel||watchMain||reviewingCar||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state)||(!aiDriving&&S.wheelOpen&&canSpin());
  document.body.dataset.aiWheel=watchMain?'1':'0';
- $('mobileHint').hidden=voiceWheel||(watchMain&&!['spinning','landshow','braking'].includes(S.state));
+ $('mobileHint').hidden=tabletVoice||voiceWheel||(watchMain&&!['spinning','landshow','braking'].includes(S.state));
   document.body.dataset.dockState=S.state;
   document.body.dataset.landscapeDock=showsKeys()?'keys':'actions';
   const vowelPicking=S.state==='vowel';
@@ -7261,7 +7265,7 @@ function render(){
   $('autoSpin').disabled=!canSpin()||who().ai;
   $('mobileHint').textContent=S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
   document.body.dataset.wheelView=showWheel?'wheel':'letters';
-  syncHandsWheelDock(voiceWheel||tabletVoice);
+  syncHandsWheelDock(voiceWheel,tabletVoice);
   syncAISpeedControl();
   $('wheelbox').dataset.holding=S.state==='landshow'?'1':'0';
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
@@ -9926,7 +9930,8 @@ function handsSetBadge(state='off'){
  if(state!=='live')handsMeterResetSignal();
  handsMeterSync(state==='live');
  if($('handsMeterLabel').textContent!==label)$('handsMeterLabel').textContent=label;
- if($('handsLabel').textContent!==label)$('handsLabel').textContent=label;
+ const buttonLabel=document.body.dataset.ipadVoiceWheel==='1'&&state!=='tap'?'Modo voz':label;
+ if($('handsLabel').textContent!==buttonLabel)$('handsLabel').textContent=buttonLabel;
  if($('handsAria').textContent!==b.title)$('handsAria').textContent=b.title;
 }
 function handsCloseStream(stream=handsStream){
