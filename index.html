@@ -1880,6 +1880,24 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  }
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button[type="submit"]{grid-column:2;grid-row:1}
  body[data-app-view="game"] :is(#solveDlg[open],#enigmaDlg[open],[data-final-typing="1"] #finalForm) .actions button[type="button"]{grid-column:1;grid-row:1}
+ /* The final answer is an inline form, not a full-width solve dialog.
+    Keep it compact above the keyboard without shrinking the touch targets. */
+ body[data-app-view="game"][data-final-typing="1"] #finalForm:not([hidden]){
+   width:min(calc(100% - 28px),87vw,330px);padding:8px 10px;
+   gap:6px;grid-template-rows:auto auto auto;align-content:start;
+   font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ }
+ body[data-app-view="game"][data-final-typing="1"] #finalAnswer{
+   block-size:44px;min-block-size:44px;min-inline-size:0;
+   padding:7px 10px;font-size:16px;line-height:1.2;
+ }
+ body[data-app-view="game"][data-final-typing="1"] #finalForm > .actions{
+   width:100%;gap:8px;align-items:start;
+ }
+ body[data-app-view="game"][data-final-typing="1"] #finalForm > .actions > button{
+   min-inline-size:0;min-block-size:44px;padding:4px 5px;
+   font-size:.78rem;line-height:1.12;align-self:start;
+ }
  body[data-app-view="game"][data-final-typing="1"] #finalBack{display:block}
  @media(prefers-reduced-motion:no-preference){
    body[data-app-view="game"][data-solve-enter] :is(#solveDlg[open],#enigmaDlg[open],#finalForm[data-solve-pending]){
@@ -2010,8 +2028,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.23">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.23</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.24">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.24</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>

@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.24 · 2026-12-10
+- El campo de respuesta y los botones de la Gran Final ocupan menos espacio con el teclado móvil abierto. Los botones siguen en una fila con espacio para tocarlos, y el tablero y el crono se mantienen visibles. Los demás paneles y la vista de PC no cambian.
+
 ## 2.23 · 2026-12-09
 - La primera apertura de Resolver en un turno de iPhone conserva el plató mientras aparece el teclado y evita mostrar el cuadro en una posición intermedia. Las reaperturas del mismo turno y la animación de salida conservan su ritmo.
 
