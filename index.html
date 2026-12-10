@@ -2934,8 +2934,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.41">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.41</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<div id="appHub" class="app-hub" data-release="v2.42">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.42</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -9127,14 +9127,14 @@ function phrasePairWeight(a,b,memory){
  if(a==='DE'&&rivalArticles.has(b)&&b!=='EL')prior+=.13;
  return prior+Math.min(.62,Math.log1p(memory?.links?.[personaHash(a+' '+b)]??0)*.17);
 }
-function matchingWords(mask,partial,late=false,memory=null){
+function matchingWords(mask,partial,late=false,memory=null,limit=7){
  if(!mask.includes('·'))return [mask];
  const invisible=!/[A-ZÑ0-9]/.test(mask);
  if(invisible&&(!late||mask.length>3))return [];
  const lexicon=rivalLexicon.get(mask.length)??[],learned=Object.keys(memory?.words??{}).filter(w=>w.length===mask.length);
  const valid=(learned.length?[...new Set([...learned,...lexicon])]:lexicon).filter(w=>(!invisible||rivalSmallWords.has(w))&&[...mask].every((v,i)=>v==='·'?(partial||!S.used.has(w[i])):v===w[i]));
  if(memory)valid.sort((a,b)=>learnedWordWeight(b,memory)-learnedWordWeight(a,memory));
- return valid.slice(0,7);
+ return valid.slice(0,limit);
 }
 function publicWordMasks(afterRound=false){
  return aiPublicBoard(afterRound).map(row=>row.join('')).join(' ').split(/[^A-ZÑ0-9·]+/).filter(Boolean);
@@ -9183,6 +9183,8 @@ function aiClosing(candidates,urgent=false){
  const progress=aiProgress(),p=aiProfile();
  if(progress.ratio>=1)return aiPublicBoard().map(row=>row.join('').trim()).filter(Boolean).join(' ');
  if(!candidates.length)return null;
+ if(who().level===adaptiveRivalLevel&&candidates.length===1&&progress.total-progress.shown<=3&&progress.ratio>=.72)
+   return candidates[0];
  const habit=rivalSolveHabit(p.ratio,progress.ratio);
  const bonus=(who().round>=350?.10:0)+(S.claim?.13:0)+(urgent?.17:0)+rivalRisk().bonus;
  const base=aiSolveChance(p,progress,candidates.length,habit,bonus);
@@ -9193,8 +9195,97 @@ function rivalChoosePhrase(options,seat=S.turn){
  if(!rivalLanguage(seat))return shuffle(options)[0];
  return sampleRivalLetters(options,(_,i)=>1/(1+i*.36));
 }
+// Read only the visible spelling and the letters already called. The
+// fixed lexicon works on the first game; personal memory is just a prior.
+const adaptiveGuessOrder='SRNTLDCMPBGVYQHFZJXKÑWEAOIU';
+let adaptiveSpellingIndex;
+function adaptiveSpelling(){
+ if(adaptiveSpellingIndex)return adaptiveSpellingIndex;
+ const index=new Map(),alphabet=/^[A-ZÑ]+$/;
+ const words=[...new Set(rivalWords.map(clean).filter(w=>alphabet.test(w)))];
+ for(const word of words){
+   const marked='^'+word+'$';
+   for(let i=1;i<marked.length-1;i++){
+     for(let l=0;l<=Math.min(i,3);l++)for(let r=0;r<=Math.min(marked.length-i-1,3-l);r++){
+       if(!l&&!r)continue;
+       const key=marked.slice(i-l,i)+'·'+marked.slice(i+1,i+1+r);
+       let counts=index.get(key);
+       if(!counts)index.set(key,counts=Object.create(null));
+       counts[marked[i]]=(counts[marked[i]]??0)+1;
+     }
+   }
+ }
+ return adaptiveSpellingIndex=index;
+}
+function adaptiveSpellingVotes(mask,i,partial){
+ const marked='^'+mask+'$', pos=i+1,index=adaptiveSpelling();
+ const votes=Object.create(null);
+ for(let l=0;l<=Math.min(pos,3);l++)for(let r=0;r<=Math.min(marked.length-pos-1,3-l);r++){
+   if(!l&&!r)continue;
+   const key=marked.slice(pos-l,pos)+'·'+marked.slice(pos+1,pos+1+r);
+   const counts=index.get(key);
+   if(!counts)continue;
+   const allowed=Object.entries(counts).filter(([letter])=>partial||!S.used.has(letter));
+   const n=allowed.reduce((sum,[,count])=>sum+count,0);
+   if(!n)continue;
+   const weight=(l+r)**3*(l&&r?1.5:1)*n/(n+3);
+   for(const [letter,count] of allowed)votes[letter]=(votes[letter]??0)+weight*count/n;
+ }
+ const sum=Object.values(votes).reduce((a,b)=>a+b,0);
+ return sum?Object.fromEntries(Object.entries(votes).map(([l,v])=>[l,v/sum])):votes;
+}
+function adaptiveLetterEvidence(seat=S.turn){
+ const masks=publicWordMasks(), partial=pruebaIsMode()&&S.mode!=='crono';
+ const memory=rivalLanguage(seat),hidden=masks.reduce((n,w)=>n+[...w].filter(c=>c==='·').length,0);
+ const score=Object.create(null);
+ const combine=(hits,weight)=>{
+   for(const [l,p] of Object.entries(hits))score[l]=1-(1-(score[l]??0))*(1-p*weight);
+ };
+ const knownWord=/[A-ZÑ0-9]/;
+ const late=hidden<=3||aiProgress().ratio>=.82;
+ for(let k=0;k<masks.length;k++){
+   const mask=masks[k];if(!mask.includes('·'))continue;
+   const prev=masks[k-1],next=masks[k+1];
+   const options=matchingWords(mask,partial,late,memory,28);
+   if(options.length){
+     const votes=Object.create(null);
+     let total=0;
+     for(const word of options){
+       const weight=Math.exp(learnedWordWeight(word,memory)+
+         (prev&&!prev.includes('·')?phrasePairWeight(prev,word,memory):0)+
+         (next&&!next.includes('·')?phrasePairWeight(word,next,memory):0));
+       total+=weight;
+       const missing=new Set([...mask].map((c,i)=>c==='·'?word[i]:null).filter(Boolean));
+       for(const l of missing)votes[l]=(votes[l]??0)+weight;
+     }
+     combine(Object.fromEntries(Object.entries(votes).map(([l,v])=>[l,v/total])),knownWord.test(mask)?1:.70);
+   }else if(knownWord.test(mask)){
+     for(let i=0;i<mask.length;i++)if(mask[i]==='·')combine(adaptiveSpellingVotes(mask,i,partial),.52);
+   }
+ }
+ return {score,hidden};
+}
+function adaptiveGuess(legal,evidence=adaptiveLetterEvidence()){
+ if(!legal.length)return null;
+ const rank=letter=>adaptiveGuessOrder.indexOf(letter);
+ const choices=legal.filter(l=>(evidence.score[l]??0)>0)
+   .sort((a,b)=>evidence.score[b]-evidence.score[a]||rank(a)-rank(b));
+ if(choices.length){
+   // Once the board gives useful evidence, don't throw it away to explore.
+   if(evidence.hidden<=3||aiProgress().ratio>=.72)return choices[0];
+   const high=evidence.score[choices[0]];
+   const near=choices.filter(l=>evidence.score[l]>=high*.76);
+   return rivalChooseFromBase(near,l=>evidence.score[l]**2);
+ }
+ const vowelsAllowed=legal.filter(l=>vowels.includes(l));
+ const consonants=legal.filter(l=>!vowels.includes(l));
+ const pool=consonants.length?consonants:vowelsAllowed;
+ return rivalChooseFromBase(pool.slice(0,evidence.hidden<=3?2:5),(_,i)=>1/(1+i*.7));
+}
 function aiGuess(candidates=choicesFromPublic()){
  const rank=[...'SRNTLDCMPBGVYQHFZJXKÑWAEIOU'];
+ if(who().level===adaptiveRivalLevel&&S.state!=='finalPick')
+   return adaptiveGuess([...adaptiveGuessOrder].filter(keyOK));
  const legal=rank.filter(keyOK);
  if(!legal.length)return null;
  const broad=legal.filter(l=>vowels.includes(l));
@@ -9390,7 +9481,12 @@ function maybeAI(){
    }
    const {ratio}=aiProgress(),tone=rivalTemperament();
    const buyBias=-rivalRisk().spin+(tone.prudence-50)/400-(tone.ambition-50)/550;
-   if(canBuy()&&(!canSpin()||Math.random()<aiProfile().buy+buyBias+personaBuyShift(activePersona())+(ratio>.40?.12:0)-(who().round===50?.16:0))){
+   const reading=who().level===adaptiveRivalLevel&&canBuy()&&ratio>=.72?adaptiveLetterEvidence():null;
+   const vowelConfidence=reading?Math.max(0,...[...vowels].filter(l=>!S.used.has(l)).map(l=>reading.score[l]??0)):0;
+   const consonantConfidence=reading?Math.max(0,...[...adaptiveGuessOrder].filter(l=>!vowels.includes(l)&&!S.used.has(l)).map(l=>reading.score[l]??0)):0;
+   const buyWithClue=!!reading&&vowelConfidence>=.56&&vowelConfidence>consonantConfidence;
+   const buyWithoutClue=!reading||!consonantConfidence||vowelConfidence>=consonantConfidence*.72;
+   if(canBuy()&&(!canSpin()||buyWithClue||buyWithoutClue&&Math.random()<aiProfile().buy+buyBias+personaBuyShift(activePersona())+(ratio>.40?.12:0)-(who().round===50?.16:0))){
      contestantSays('Compro vocal.',()=>{
        if(S.claim)S.claim=false;S.letterValue=0;S.state='vowel';
        narrate(hostBuyVowel());render();maybeAI();

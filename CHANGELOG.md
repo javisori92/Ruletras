@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.42 · 2026-12-10
+- IA adaptativa: elige letras a partir de los huecos y las letras visibles, incluso sin historial. Si no reconoce la palabra, usa patrones ortográficos del español. Cerca del cierre prioriza la letra respaldada por el panel y resuelve si ve una única respuesta plausible. Los niveles fijos mantienen su criterio.
+
 ## 2.41 · 2026-12-10
 - Locución: las transiciones automáticas esperan a que termine el audio y dejan un segundo de pausa. Se conserva el ritmo entre letras y, si hay una sola coincidencia, se marca al menos un segundo antes de destaparla.
 
