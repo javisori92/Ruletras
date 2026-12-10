@@ -2922,8 +2922,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.38">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.38</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<div id="appHub" class="app-hub" data-release="v2.39">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.39</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8187,10 +8187,10 @@ function resolveLoss(index=null){
    }}
  render();maybeAI();return true;
 }
-function expressFail(msg){
+function expressFail(msg,allowProtection=true){
  endWriting();clearGameTimer(tickTimer);S.deadline=0;S.inside=false;
  if($('solveDlg').open)$('solveDlg').close();
- who().round=0;lose(msg+' Exprés terminado: saldo de la ronda a cero.',true,true);
+ who().round=0;lose(msg+' Exprés terminado: saldo de la ronda a cero.',allowProtection,true);
 }
 function endWriting(restore=false){
  if(!S?.writeWindow)return;
@@ -9417,9 +9417,32 @@ function handsLetterAllowed(act,spoken){
  if(bareVowel&&!['vowel','finalPick','cronoPick','express','consonant','double'].includes(S.state))return false;
  return keyOK(act.letter)||(vowels.includes(act.letter)&&canBuy()&&S.state==='action');
 }
+const explicitVoiceLetter=spoken=>/^(?:LA |EL |PIDO |DIGO |VOY CON |CON |COMPRO |COMPRAR |VOY A COMPRAR |QUIERO COMPRAR )| (?:DE|COMO EN) /.test(answer(spoken));
+function handsRepeatKind(act,spoken){
+ if(!handsOn||!S||S.end||who().ai||!act||!['letter','buyLetter'].includes(act.cmd))return null;
+ const l=act.letter,st=S.state,vowel=vowels.includes(l);
+ if(st==='finalPick'&&act.cmd==='letter'&&(S.used.has(l)||finalGivenLetters.includes(l)))return 'final';
+ if(!S.used.has(l))return null;
+ if(st==='cronoPick'&&act.cmd==='letter')return 'crono';
+ if(st==='express')return 'express';
+ if(['consonant','double'].includes(st)&&act.cmd==='letter'&&!vowel)return 'turn';
+ if(vowel&&(st==='vowel'||st==='action'&&(act.cmd==='buyLetter'||explicitVoiceLetter(spoken))))return 'turn';
+ return null;
+}
+function applyHandsRepeat(kind){
+ const msg='Esa letra ya se ha dicho.';
+ if(kind==='final'){narrate(msg+' Elige otra.');render();return true;}
+ if(kind==='crono'&&!beforeDeadline()){pruebaTick();return true;}
+ if(kind==='express'&&!beforeDeadline()){expressFail('Tiempo agotado.');return true;}
+ const cue=msg+(S.players.length>1&&!S.variant?.solo?' Pasamos el turno.':'');
+ if(kind==='crono')pruebaTurn(cue,cue);
+ else if(kind==='express')expressFail(cue,false);
+ else lose(cue,false);
+ return true;
+}
 function voiceBestLine(lines,allowAlternatives=true){
  const primary=lines[0]??'',act=interpret(primary);
- if(!allowAlternatives||lines.length<2||handsLetterAllowed(act,primary))return primary;
+ if(!allowAlternatives||lines.length<2||handsLetterAllowed(act,primary)||handsRepeatKind(act,primary))return primary;
  // Only recover an explicit letter when the top transcription is unusable.
  // Never substitute a reply, transfer, solve, or other action from a lower-ranked guess.
  if(act&&!['letter','buyLetter','mnemonic'].includes(act.cmd))return primary;
@@ -9470,7 +9493,6 @@ function dispatchHandsAction(act){
  }
  if(act.cmd==='letter'||act.cmd==='buyLetter'){
    const letter=act.letter,isVowel=vowels.includes(letter);
-   if(S.state==='express'&&S.used.has(letter)){expressFail('La '+letter+' ya estaba usada.');return true;}
    if(act.cmd==='buyLetter'&&(!canBuy()||S.used.has(letter))){
      voiceMessage(S.used.has(letter)?'La '+letter+' ya está usada. No se ha cobrado nada.':'Ahora no puedes comprar una vocal.');return true;
    }
@@ -9725,7 +9747,7 @@ function handsUnstampedAllowed(spoken,act){
  if($('gajoDlg').open||$('enigmaDlg').open)return false;
  const pending=handsCurrentAnswer();
  if(pending)return true;
- if(handsLetterAllowed(act,spoken))return /^(?:LA |EL |PIDO |DIGO |VOY CON |CON |COMPRO )| (?:DE|COMO EN) /.test(t);
+ if(handsLetterAllowed(act,spoken)||handsRepeatKind(act,spoken))return explicitVoiceLetter(spoken);
  if(act?.cmd==='buy')return canBuy();
  return act?.cmd==='solve'&&canSolve();
 }
@@ -10250,7 +10272,9 @@ function handsCommand(raw){
  }
  if(!act||act.cmd==='mnemonic')return false;
  if(act.cmd==='cancel'&&st!=='vowel')return false;
- if(act.cmd==='letter'&&!handsLetterAllowed(act,raw)&&!(st==='express'&&S.used.has(act.letter)))return false;
+ const repeat=handsRepeatKind(act,raw);
+ if(repeat)return applyHandsRepeat(repeat);
+ if(act.cmd==='letter'&&!handsLetterAllowed(act,raw))return false;
  return dispatchHandsAction(act);
 }
 function pauseBackgroundVoice(){

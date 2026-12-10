@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.39 · 2026-12-10
+- Si el jugador pide por voz una consonante o vocal que ya se ha dicho, el presentador lo avisa y pasa el turno. En Gran Final, al no haber otro concursante, pide otra letra. Los controles manuales no cambian.
+
 ## 2.38 · 2026-12-10
 - El logotipo y la etiqueta «Edición diaria» quedan delante de los adornos navideños en la cabecera del menú principal.
 - En iPad, el formulario conserva su ancho al editar un nombre; «Jugar panel normal» queda centrado.
