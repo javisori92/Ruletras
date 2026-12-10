@@ -1869,7 +1869,7 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open]::backdrop{background:transparent;backdrop-filter:none}
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] h2,
  body[data-app-view="game"] #solveDlg:not([data-solve-kind="question"]) #solveHelp,
- body[data-app-view="game"] #solveDlg:not([data-writing-budget="1"]) #writingHint{display:none}
+ body[data-app-view="game"] #solveDlg #writingHint{display:none}
  body[data-app-view="game"][data-final-typing="1"] #finalForm:not([hidden]),
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form{display:grid;grid-template-columns:1fr;gap:10px}
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form .fields{display:grid;grid-template-columns:1fr;gap:6px;margin:0}
@@ -2037,8 +2037,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.25">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.25</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.26">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.26</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -8338,9 +8338,7 @@ function allowWriting(input){
  S.writeUsed=S.writeScope;
  S.writeWindow={original,scope:S.writeScope,turn:S.turn,inline};
  S.deadline=Math.max(original,now+offered*1000);
- const info='Tiempo de escritura: '+Math.ceil((S.deadline-now)/1000)+' s. No se reinicia al corregir.';
- if(inline)$('finalSpeech').textContent=info;
- else{$('writingHint').textContent=info;$('solveDlg').dataset.writingBudget='1';}
+ if(!inline)$('writingHint').textContent='';
  timeDisplay();
  if(inline)programmeSnapshot();
 }
@@ -8434,7 +8432,6 @@ function openFinalAnswer(){
 function openSolve(){
  if(!canSolve()||who().ai)return;
  if(S.state==='finalSolve'){openFinalAnswer();return;}
- if(!$('solveDlg').open)delete $('solveDlg').dataset.writingBudget;
  $('solveDlg').dataset.solveKind=S.state;
  $('solveHelp').textContent=S.state==='question'?S.custom.question:S.mode==='final'?'Introduce todos los elementos. Puedes ponerlos en cualquier orden.':'Escribe la frase. No se envía hasta que la confirmes.';
  $('answers').innerHTML=Array.from({length:S.parts?.length??1},(_,i)=>'<label for="answer'+i+'">'+(S.parts?'Elemento '+(i+1):'Solución')+'</label><input id="answer'+i+'" type="text" autocomplete="off" enterkeyhint="done" maxlength="100">').join('');

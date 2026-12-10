@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.26 · 2026-12-10
+- Al escribir una solución ya no aparece «Tiempo de escritura». La ayuda y el cronómetro conservan su funcionamiento.
+
 ## 2.25 · 2026-12-10
 - En móvil, la Gran Final muestra «Resolver» en lugar del campo en reposo. El botón abre la escritura con el teclado; «Volver» devuelve al panel sin detener el crono. PC y modo voz conservan su flujo.
 - La tarjeta del premio y la del coche tienen espacio para salir del sobre sin tapar su título.
