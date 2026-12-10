@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.30 · 2026-12-10
+- El botón «Jugar programa completo» se queda visible en la parte inferior de la configuración. Las opciones se desplazan por encima; si hay una partida guardada, los dos botones de inicio y continuación se quedan en la misma zona fija.
+
 ## 2.29 · 2026-12-10
 - Los botones «Jugar…» de Paneles, incluidas las series y las pruebas especiales, usan el mismo tamaño de letra que «Jugar Programa Completo».
 

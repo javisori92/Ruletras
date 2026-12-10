@@ -1241,9 +1241,9 @@ body[data-app-view="game"] .shell>nav>#appPause{padding-inline:10px}}
 }
 /* Centred desktop forms scroll inside the window when their contents are taller. */
 @media (min-width:861px) and (hover:hover) and (pointer:fine), (min-width:1051px){
- body[data-app-view="setup"]:has(#setupDlg[data-setup-kind="panels"][open]),
+ body[data-app-view="setup"]:has(#setupDlg[data-setup-kind][open]),
  body[data-app-view="editor"]{overflow:hidden}
- body[data-app-view="setup"] #setupDlg[data-setup-kind="panels"][open]{
+ body[data-app-view="setup"] #setupDlg[data-setup-kind][open]{
    --setup-v-edge:clamp(12px,2.1dvh,26px);
    position:fixed;inset:var(--setup-v-edge) 0;margin:auto;
    height:max-content;max-height:calc(100dvh - 2 * var(--setup-v-edge));
@@ -1612,41 +1612,41 @@ body[data-app-view="home"] .app-hub{grid-template-rows:auto minmax(0,1fr)}
 #setupForm .setup-origin label{margin-top:0}
 #setupForm .setup-origin .helper{margin-bottom:0}
 #setupForm #names{margin-block-start:12px}
-/* Panel setup: the header and play action sit outside the scrolling options. */
-body[data-app-view="setup"] #setupDlg[data-setup-kind="panels"][open]{
+/* Both setup screens keep the header and play actions outside the scrolling options. */
+body[data-app-view="setup"] #setupDlg[data-setup-kind][open]{
   display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden;
   padding-block-end:0;
 }
-body[data-app-view="setup"] #setupDlg[data-setup-kind="panels"][open]>#setupForm{
+body[data-app-view="setup"] #setupDlg[data-setup-kind][open]>#setupForm{
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-block-size:0;
 }
-#setupDlg[data-setup-kind="panels"][open] #setupForm>.app-section-scroll{
+#setupDlg[data-setup-kind][open] #setupForm>.app-section-scroll{
   display:block;min-block-size:0;min-inline-size:0;overflow-y:auto;
   overscroll-behavior-y:contain;padding-block:12px;
   scroll-padding-block:12px;-webkit-overflow-scrolling:touch;
 }
-#setupDlg[data-setup-kind="panels"][open] #setupForm>.app-section-bar{margin-block-end:0}
-#setupDlg[data-setup-kind="panels"][open] #setupForm>#setupPlayActions{
+#setupDlg[data-setup-kind][open] #setupForm>.app-section-bar{margin-block-end:0}
+#setupDlg[data-setup-kind][open] #setupForm>#setupPlayActions{
   position:relative;bottom:auto;margin:0;z-index:3;box-shadow:none;
   padding:10px 0;background:transparent;
 }
 #setupDlg #setupPlayActions>button[hidden]{display:none}
 /* La acción Jugar comparte tipografía en la portada y en todos los tipos de partida. */
 :is(#appProgramme,#startGame){font-size:1rem}
-#setupDlg[data-setup-kind="panels"] #setupPlayActions>button{min-height:44px;min-width:0;white-space:normal}
+#setupDlg[data-setup-kind] #setupPlayActions>button{min-height:44px;min-width:0;white-space:normal}
 @media (max-width:860px), (pointer:coarse) and (max-width:1050px){
   body[data-app-view="panels"] .app-hub{padding-block-end:0}
   #appPlayPage>.app-section-scroll{
     padding-block-end:calc(12px + env(safe-area-inset-bottom,0px));
     scroll-padding-block-end:calc(12px + env(safe-area-inset-bottom,0px));
   }
-  #setupDlg[data-setup-kind="panels"][open] #setupForm>#setupPlayActions{
+  #setupDlg[data-setup-kind][open] #setupForm>#setupPlayActions{
     padding-block-end:max(10px,env(safe-area-inset-bottom));justify-content:center;
   }
-  #setupDlg[data-setup-kind="panels"][open] #setupForm>#setupPlayActions>button{flex:1}
+  #setupDlg[data-setup-kind][open] #setupForm>#setupPlayActions>button{flex:1}
 }
 @media (min-width:861px) and (hover:hover) and (pointer:fine), (min-width:1051px){
-  body[data-app-view="setup"] #setupDlg[data-setup-kind="panels"][open]>#setupForm{
+  body[data-app-view="setup"] #setupDlg[data-setup-kind][open]>#setupForm{
     max-block-size:calc(100dvh - 2 * var(--setup-v-edge,16px) - 2px);
   }
 }
@@ -2047,8 +2047,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.29">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.29</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.30">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.30</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -10717,12 +10717,9 @@ editorSurface.addEventListener('touchmove',event=>{
 for(const event of ['touchend','touchcancel'])editorSurface.addEventListener(event,()=>{editorTouch=null;},{passive:true});
 document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>$(x.dataset.close).close());
 function openSetup(programme){
- const dialog=$('setupDlg'),form=$('setupForm'),scroll=form.querySelector('.app-section-scroll');
+ const dialog=$('setupDlg'),form=$('setupForm'),actions=$('setupPlayActions');
  dialog.dataset.setupKind=programme?'programme':'panels';
- if(scroll){
-   const actions=$('setupPlayActions'),parent=programme?scroll:form;
-   if(actions.parentElement!==parent)parent.append(actions);
- }
+ if(actions.parentElement!==form)form.append(actions);
  seatDraft=[];seatDeal=dealRivalNames(conf.filter(p=>!p.ai).map(p=>p.name));$('names').innerHTML='';
  isSetupProgramme=programme;$('setupHelp').textContent=programme?'Once fases: apertura, paneles con rueda, pruebas rápidas, Bote, clasificación y Gran Final. La IA ocupa las plazas libres.':'Tres jugadores; la IA ocupa las plazas libres.';$('startGame').textContent=programme?'Jugar programa completo':'Jugar panel normal';
  $('panelSeries').hidden=programme;$('seriesError').textContent='';
