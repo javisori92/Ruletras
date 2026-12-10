@@ -3052,8 +3052,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.47">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.47</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.48">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.48</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8285,9 +8285,11 @@ function resumeLetterCue(lead=narrationPauseMs){
    clearGameTimer(revealTimer);
    delete pending.letterCue;
    pending.syncedLetter=true;
-   pending.singleMarked=S.hot.size===1;
+   pending.markedBatch=S.hot.size;
    if(cue.crono){
-     S.prueba.nextAt=gameNow()+(pending.singleMarked&&narrationOn()?narrationPauseMs:aiDelayMs(cue.keepListening&&!cue.isAI?85:140));
+     const hold=letterMarkHold(pending);
+     const touch=aiDelayMs(hold?normalRevealPace().touch:cue.keepListening&&!cue.isAI?85:140);
+     S.prueba.nextAt=gameNow()+hold+touch;
      render();scheduleCronoReveal();
    }else{render();scheduleAIReveal(null);}
  };
@@ -8300,6 +8302,12 @@ function resumeLetterCue(lead=narrationPauseMs){
    if(!beat)start();
    else if(active())revealTimer=gameTimeout(start,200);
  },narrationOn()&&!cue.isAI?lead:0);
+}
+function letterMarkHold(pending){
+ // All matches are highlighted at once. Hold the batch until the first
+ // flip, then keep the usual interval between individual flips.
+ const count=pending?.markedBatch??(pending?.singleMarked?1:0);
+ return narrationOn()&&count>0&&S.hot.size===count?narrationPauseMs:0;
 }
 function normalRevealPace(){
  return {lead:Math.round(720*autoPace()),gap:Math.round(410*autoPace()),touch:140};
@@ -8340,9 +8348,13 @@ function scheduleAIReveal(beat=voiceBeat){
      if(!active())return;
      showTile(id,true);
      if(active())revealTimer=gameTimeout(step,aiDelayMs(gap));
-   },(single||pending?.singleMarked)&&narrationOn()?Math.max(narrationPauseMs,aiDelayMs(touch)):aiDelayMs(touch));
+   },single&&narrationOn()?Math.max(narrationPauseMs,aiDelayMs(touch)):aiDelayMs(touch));
  }
- if(pending?.syncedLetter){step();return;}
+ if(pending?.syncedLetter){
+   const hold=letterMarkHold(pending);
+   if(hold)revealTimer=gameTimeout(step,hold);else step();
+   return;
+ }
  const leadMs=visualLead?Math.max(0,visualLead-aiDelayMs(touch)):aiDelayMs(express?lead:Math.max(lead,Math.min(1250,readingLeft())));
  queueConversation(t=>{revealTimer=t;},()=>{
    if(!active())return;

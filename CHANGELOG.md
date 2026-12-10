@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.48 · 2026-12-10
+- Con locución y destape automático, todas las coincidencias permanecen marcadas al menos un segundo antes del primer destape. Se conserva el ritmo entre letras.
+
 ## 2.47 · 2026-12-10
 - Locución: un segundo después de pedir una letra acertada, el presentador y la animación de destape automático arrancan juntos, también con rivales de IA. La casilla única sigue marcada al menos un segundo y el Crono conserva su cuenta atrás.
 
