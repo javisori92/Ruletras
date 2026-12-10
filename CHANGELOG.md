@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.55 · 2026-12-10
+- Al resolver un panel, el presentador felicita y anuncia cuánto se suma al marcador, sin recitar el acumulado ni anunciar 0 €. La Gran Final conserva la revelación del sobre.
+- El Panel con Bote muestra la cifra amarilla a la izquierda de la pista, debajo de las letras, como en la emisión diurna.
+
 ## 2.54 · 2026-12-10
 - El botón amarillo Jugar queda centrado en la barra inferior de todos los paneles, pruebas y series de Juego rápido, en móvil, tablet y ordenador.
 

@@ -386,7 +386,20 @@ body[data-dock-state="carSpot"] .envelope-pick::after{outline-color:#fff;box-sha
  100%{transform:translate(calc(-50% + var(--pull-x,46px)),calc(-50% - 51px)) rotate(.13rad) scale(1.35);opacity:0}
 }
 .wheelvis.fullfinal{background:radial-gradient(ellipse at 50% 80%,#253aff,#1935ad 60%,#0b1858);border-color:#6273ab}
-/* Grafismo de la final: consonantes en amarillo y vocal separada en azul oscuro. */
+/* En el Panel con Bote, la cifra va en amarillo a la izquierda de
+   la banda inferior. Dos columnas iguales mantienen centrada la pista. */
+ #clueStrip[data-bote]{
+   --bote-side:clamp(56px,12%,105px);
+   display:grid;grid-template-columns:var(--bote-side) minmax(0,1fr) var(--bote-side);
+   gap:clamp(3px,.8vw,10px);align-items:center
+ }
+ #clueStrip[data-bote] #clue{grid-column:2;min-inline-size:0;overflow-wrap:anywhere}
+ #roundBote:not([hidden]){
+   grid-column:1;grid-row:1;justify-self:start;white-space:nowrap;letter-spacing:0;
+   color:#ffe86c;font-size:clamp(.78rem,1.8vw,1.26rem);font-weight:950;
+   font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #092454;
+ }
+ /* Grafismo de la final: consonantes en amarillo y vocal separada en azul oscuro. */
 #clueStrip[data-letters]:not([data-letters=""]){
  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:clamp(7px,2.2vw,24px);align-items:center;
  text-align:left;padding-block:5px;padding-inline:clamp(6px,1.3vw,16px)
@@ -3060,8 +3073,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.54">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.54</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.55">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.55</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3161,7 +3174,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div></header>
 <nav aria-label="Partida"><button id="appPause" type="button">Pausa</button><button id="handsVoice" type="button" aria-pressed="false" aria-labelledby="handsLabel"><span id="handsLabel">Modo voz</span></button><button id="matchNarration" type="button" aria-label="Locución" aria-pressed="false">Locución: OFF</button><button id="handsOff" type="button" hidden>Apagar voz</button><button id="programme" hidden>Programa Completo</button><button id="panels" hidden>Paneles</button><button id="editor" hidden>Editor de Paneles</button><button id="settings" hidden>Ajustes</button></nav>
 <main><div class="left">
-<section class="stage" aria-label="Panel de letras"><div class="stage-title"><span id="phase">Panel normal</span><div class="stage-counts"><strong id="counter"></strong><strong id="turnClock" class="clock urgent" role="timer" aria-label="Tiempo de turno" hidden></strong></div></div><div class="frame answer-frame"><div class="screen" id="board"></div><div class="board-answer" id="boardAnswer" role="status" hidden><span id="boardAnswerText"></span></div></div><div class="clue" id="clueStrip"><span id="clue"></span><div class="final-letters" id="finalLettersStrip" hidden>
+<section class="stage" aria-label="Panel de letras"><div class="stage-title"><span id="phase">Panel normal</span><div class="stage-counts"><strong id="counter"></strong><strong id="turnClock" class="clock urgent" role="timer" aria-label="Tiempo de turno" hidden></strong></div></div><div class="frame answer-frame"><div class="screen" id="board"></div><div class="board-answer" id="boardAnswer" role="status" hidden><span id="boardAnswerText"></span></div></div><div class="clue" id="clueStrip"><strong id="roundBote" hidden><span class="hands-sr">Bote: </span><span id="roundBoteAmount"></span></strong><span id="clue"></span><div class="final-letters" id="finalLettersStrip" hidden>
  <div class="final-set" data-set="chosen" id="finalChosen" role="group" aria-label="Letras elegidas" hidden></div>
  <div class="final-set" data-set="given" id="finalGiven" role="group" aria-label="Letras de oficio"></div>
  </div></div></section>
@@ -7287,7 +7300,10 @@ function render(){
   $('tryEnigma').hidden=!canAttemptEnigma(S.winner);
   const old=$('clock');
   if(S.deadline){if(!old)$('counter').innerHTML='<span id="clock" class="clock"></span>';timeDisplay()}
-  else $('counter').textContent=S.mode==='bote'?'Bote · '+fmt(S.bank)+' €':'';
+  else $('counter').textContent='';
+  const isBote=S.mode==='bote';
+  $('clueStrip').toggleAttribute('data-bote',isBote);$('roundBote').hidden=!isBote;
+  if(isBote)$('roundBoteAmount').textContent=groupScore(S.bank)+'\u00a0€';
   $('clue').textContent=recap?'Recuento antes de la Gran Final':prizeWheel?'Gran Final · Rueda de premios':S.clue;renderFinalLetters();
   $('board').innerHTML=tileRows((prizeWheel||recap)?blankPreview:S.rows);S.justShown=null;
   const bonusAnswer=S.end?S.bonusAnswer??'':'';
@@ -8638,7 +8654,8 @@ function finish(win,msg){
  else if(!S.tie&&win&&S.mode!=='final'&&!pruebaIsMode()&&!S.custom?.question)hostQuote(wonExpress?'expressSolved':'wheelSolved',S.message,null,{audio:!appSession});
  if(win&&S.custom?.question&&!S.questionDone){
    S.end=false;S.state='question';cells().forEach(c=>{if(isLetter(c.ch))S.seen.add(c.id);});
-   narrate('Panel resuelto. Por 200 € más: '+S.custom.question);render();
+   const credited=roundPayoutLine(roundMoneyGain(who(),S.turn));
+   narrate('Panel resuelto. '+(credited?credited+' ':'')+'Por 200 € más: '+S.custom.question);render();
    if(who().ai){const id=version;aiTimer=gameTimeout(()=>{if(id===version&&S.state==='question')resolveQuestion(null);},1600);}
    return;
  }
@@ -14875,10 +14892,12 @@ function appBackFromIntro(){
  const scroll=dialog.querySelector('.app-section-scroll');if(scroll)scroll.scrollTop=draft.scroll;
  $('startGame').focus({preventScroll:true});
 }
+const roundMoneyGain=(player,i)=>Math.max(0,player.score-(S.scoreAtStart?.[i]??player.score));
+const roundPayoutLine=gain=>gain>0?'Sumas '+groupScore(gain)+'\u00a0€ a tu marcador.':'';
 function appRoundOutcome(){
  if(!S.end||prizeCeremony())return null;
  const final=S.mode==='final',programme=final&&playingDaily(),series=!!S.variant?.series&&S.variant.step>=S.variant.entries.length-1;
- const order=S.players.map((p,i)=>({name:p.name,score:p.score,i,gain:Math.max(0,p.score-(S.scoreAtStart?.[i]??p.score))})).filter(p=>!S.variant?.solo||p.i===0);
+ const order=S.players.map((p,i)=>({name:p.name,score:p.score,i,gain:roundMoneyGain(p,i)})).filter(p=>!S.variant?.solo||p.i===0);
  if(final||series)order.sort((a,b)=>b.score-a.score||(a.i===S.turn?-1:b.i===S.turn?1:a.i-b.i));
  let nextLabel=null;
  if(playingDaily()&&!final){
@@ -14914,7 +14933,7 @@ function solvedRoundPraise(round){
 const roundReplayReply=t=>voiceAnswerYes(t)||/^(?:SI SIGAMOS|SI QUIERO SEGUIR(?: JUGANDO)?|QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'yes':
  voiceAnswerNo(t)||/^(?:NO QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'no':null;
 const resultVisual=text=>text.replace(/(\d(?:[.,]\d+)*)\s*(?:euros\b|€)/gi,'$1\u00a0€');
-const resultSpoken=text=>text.replace(/\s*€/g,' euros');
+const resultSpoken=text=>text.replace(/(\d{1,3}(?:\.\d{3})+)\s*€/g,(_,n)=>n.replace(/\./g,'')+' euros').replace(/\s*€/g,' euros');
 const roundResultsVisible=()=>appSession&&appView==='game'&&!appCurtain&&!document.hidden&&!document.querySelector('dialog[open]');
 function roundReplayAvailable(outcome){
  return S?.state==='ended'&&!playingDaily()&&outcome.canReplay&&!outcome.series&&!outcome.nextLabel&&
@@ -14980,7 +14999,9 @@ function appRenderEnd(){
  const title=x.programme?'Totales del programa':x.series?'Totales de la serie':'Marcadores';
  const exhausted=x.panelPractice&&!x.canReplay;
  const bonusOutcome=S.questionDone||S.variant?.enigmaAttempted;
- const praise=x.final?finalCloseLine():x.won?(bonusOutcome?resultVisual(S.message):solvedRoundPraise(S)):'';
+ const amount=roundPayoutLine(x.order.find(p=>p.i===S.winner)?.gain??0);
+ const praise=x.final?finalCloseLine():x.won?(bonusOutcome?resultVisual(S.message):
+   [solvedRoundPraise(S),amount].filter(Boolean).join(' ')):'';
  if(roundReplayAvailable(x)){
    renderRoundReplay(title,totals,praise);
  }else{
