@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.60 · 2026-12-10
+- Los invitados pueden escribir un nombre provisional para la partida. No se guarda en Ajustes, Récords, copias ni partidas guardadas.
+- Perfiles permite exportar una copia individual del avatar y del historial identificable, e importar partidas nuevas de otro dispositivo sin duplicarlas.
+- Los pulsadores son del color de cada atril y solo aparecen para personas: uno centrado, dos a los lados o tres distribuidos de izquierda a derecha.
+
 ## 2.59 · 2026-12-10
 - Los récords antiguos identificables se integran en Programa Completo y Juego rápido del perfil al vincular su nombre. Se muestran las marcas y los programas recientes en la vista del perfil; el Ranking local tiene su propia pestaña.
 
