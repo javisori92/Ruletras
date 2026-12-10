@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.35 · 2026-12-10
+- El aviso de Navidad se titula «¡FELIZ NAVIDAD!». No cambia cuándo aparece.
+
 ## 2.34 · 2026-12-10
 - Tema navideño para toda la aplicación, calendario anual del 9 de diciembre al 7 de enero, aviso «FELIZ NAVIDAD» una sola vez por navegador y adornos centrados sin cambiar su altura. Panel, atriles y ruletas conservan su diseño.
 - Selector de temas, calendario editable, importación/exportación, colores independientes y editor avanzado de escritorio con capas, PNG originales y recorte dentro del banner.
