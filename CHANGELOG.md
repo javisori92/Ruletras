@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.27 · 2026-12-10
+- Pausa, Modo voz y Locución comparten altura, tamaño y peso del texto en el plató. Conservan sus posiciones y la señal visual de cada estado.
+
 ## 2.26 · 2026-12-10
 - Al escribir una solución ya no aparece «Tiempo de escritura». La ayuda y el cronómetro conservan su funcionamiento.
 

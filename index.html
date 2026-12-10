@@ -1214,7 +1214,7 @@ body[data-app-input="spin"] #spin:not(:disabled),body[data-app-input="solve"] #s
 
 /* ── Modo voz y formularios de escritorio ── */
 body[data-app-view="game"] .shell>nav{justify-content:flex-start;column-gap:8px}
-#handsVoice{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;font-size:.81rem;white-space:nowrap;padding-inline:10px}
+#handsVoice{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding-inline:10px}
 @media (max-width:860px){body[data-app-view="game"] .shell>nav{display:flex;flex-wrap:wrap;align-items:center}
 body[data-app-view="game"] .shell>nav>#handsVoice{flex:0 0 112px;min-width:0;padding-inline:5px}
 body[data-app-view="game"] .shell>nav>#appPause{padding-inline:10px}}
@@ -1223,7 +1223,7 @@ body[data-app-view="game"] .shell>nav>#appPause{padding-inline:10px}}
 #handsVoice[aria-pressed="true"]::before{background:#ffcf65}
 #handsVoice[data-listen="live"]::before{background:#76f6bf;box-shadow:0 0 9px #76f6bf80}
 .hands-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (max-width:380px){#handsVoice{padding-inline:7px;font-size:.73rem}}
+@media (max-width:380px){#handsVoice{padding-inline:7px}}
 @media (min-width:861px) and (hover:hover) and (pointer:fine){
  body:is([data-app-view="setup"],[data-app-view="editor"],[data-app-view="settings"]) :is(#setupDlg,#editorDlg,#settingsDlg)[open]{
    max-height:calc(100dvh - 30px);overflow:auto;overscroll-behavior:contain;
@@ -1658,9 +1658,15 @@ body[data-app-view="editor"] #editorDlg[open] .app-section-bar{
 #editorDlg .app-section-bar .app-form-bar{margin:0;padding:0;border:0}
 #editorDlg .app-section-bar .editor-tabs{grid-column:1/-1;margin:0;padding:0;border:0}
 /* Interruptor de locución del plató. Su borde sigue el borde del panel. */
-body[data-app-view="game"] .shell>nav{position:relative}
+body[data-app-view="game"] .shell>nav{
+ position:relative;--match-button-height:39px;--match-button-font:.88rem;
+}
+body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarration){
+ block-size:var(--match-button-height);min-block-size:var(--match-button-height);
+ padding-block:0;white-space:nowrap;font-size:var(--match-button-font);font-weight:750;line-height:1.08;
+}
 #matchNarration{
- min-block-size:36px;padding:4px 10px;white-space:nowrap;font-size:.81rem;
+ padding-inline:10px;white-space:nowrap;
  font-variant-numeric:tabular-nums;color:#c5d6f5
 }
 #matchNarration[aria-pressed="true"]{color:#ffdf88;border-color:#e4ba65;background:#283048}
@@ -1668,8 +1674,11 @@ body[data-app-view="game"] .shell>nav{position:relative}
  #matchNarration{position:absolute;inset-inline-end:var(--narration-end,0px);inset-block-start:50%;transform:translateY(-50%)}
 }
 @media(max-width:860px){
+ body[data-app-view="game"] .shell>nav{
+   --match-button-height:36px;--match-button-font:clamp(.65rem,2.55vw,.84rem);
+ }
  body[data-app-view="game"] .shell>nav>#handsVoice{flex-basis:auto;padding-inline:8px}
- #matchNarration{margin-inline-start:auto;padding-inline:7px;min-block-size:36px}
+ #matchNarration{margin-inline-start:auto;padding-inline:7px}
 }
 /* Al escribir, solo se desplaza el formulario y el panel queda a la vista. */
 @media(max-width:860px),(pointer:coarse) and (max-width:1050px){
@@ -2037,8 +2046,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.26">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.26</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.27">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.27</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
