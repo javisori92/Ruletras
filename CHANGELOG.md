@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.40 · 2026-12-10
+- En iPad, el campo del nombre de la persona en edición se ancla justo encima del teclado conservando su ancho y el foco. Al cerrar el teclado vuelve a su sitio.
+
 ## 2.39 · 2026-12-10
 - Si el jugador pide por voz una consonante o vocal que ya se ha dicho, el presentador lo avisa y pasa el turno. En Gran Final, al no haber otro concursante, pide otra letra. Los controles manuales no cambian.
 

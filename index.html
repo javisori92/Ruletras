@@ -1636,7 +1636,19 @@ html[data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg #setupForm{
   grid-template-rows:auto minmax(0,1fr);max-block-size:none;
 }
 html[data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg #setupPlayActions{display:none}
-/* On iPad the keyboard moves the existing form; it never stretches it. */
+/* iPad: pin the original focused field to the visual viewport, not to the setup scrollport. */
+html[data-ruletras-ipad="1"][data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg[data-setup-kind][open]{
+ transform:none;animation:none;
+}
+html[data-ruletras-ipad="1"][data-setup-keyboard="1"] #setupDlg .seat-person:has(> input[data-name-docked]){
+ padding-bottom:calc(var(--name-dock-height,44px) + 3px);
+}
+html[data-ruletras-ipad="1"][data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg #names input[data-name-docked]{
+ position:fixed;z-index:20;inset:calc(var(--setup-keyboard-top,0px) + var(--setup-keyboard-height,100dvh) - 6px) auto auto var(--name-dock-x);
+ transform:translateY(-100%);box-sizing:border-box;width:var(--name-dock-width);max-width:100%;
+ height:var(--name-dock-height);margin:0;
+}
+/* Do not stretch the form during the keyboard transition. */
 html[data-ruletras-ipad="1"][data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg[data-setup-kind][open]{
  width:min(100%,var(--setup-keyboard-width,100%));margin-inline:auto;
 }
@@ -2922,8 +2934,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.39">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.39</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<div id="appHub" class="app-hub" data-release="v2.40">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.40</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -10831,17 +10843,48 @@ editorSurface.addEventListener('input',event=>{
 editorSurface.addEventListener('close',()=>{editorReleaseKeyboard();dockKeyboard();});
 const setupSurface=$('setupDlg'),setupScroll=setupSurface.querySelector('.app-section-scroll');
 const setupNameField='#names input[type="text"][data-seat-kind]';
-let setupEdit=null,setupFocusFrame=0,setupFocusTimer=0;
+let setupEdit=null,setupFocusFrame=0,setupFocusTimer=0,setupWatchFrame=0;
+function setupClearNameDock(session){
+ const docked=session?.docked;
+ if(!docked)return;
+ delete docked.dataset.nameDocked;
+ session.docked=null;
+ const root=document.documentElement;
+ for(const key of ['--name-dock-x','--name-dock-width','--name-dock-height'])root.style.removeProperty(key);
+}
+function setupNameDockGeometry(rect,offset,width){
+ const w=Math.min(rect.width,Math.max(1,width-12));
+ const x=Math.min(Math.max(rect.left,offset+6),offset+width-w-6);
+ return {x,width:w,height:rect.height};
+}
+function setupSelectName(session,field){
+ if(session.field===field)return;
+ setupClearNameDock(session);
+ session.field=field;session.fieldRect=isIPad?field.getBoundingClientRect():null;
+}
+function setupWatchKeyboard(session){
+ if(!isIPad||setupEdit!==session)return;
+ cancelAnimationFrame(setupWatchFrame);
+ const until=performance.now()+1200;
+ const watch=()=>{
+   if(setupEdit!==session||performance.now()>=until)return;
+   if(document.activeElement===session.field)setupKeyboard();
+   if(setupEdit===session)setupWatchFrame=requestAnimationFrame(watch);
+ };
+ setupWatchFrame=requestAnimationFrame(watch);
+}
 function setupStartName(field){
- if(appView!=='setup'||!touchFormsLayout()||!visual||!field?.matches?.(setupNameField))return;
- if(setupEdit?.opened){setupEdit.field=field;return;}
+ if(appView!=='setup'||(!isIPad&&!touchFormsLayout())||!visual||!field?.matches?.(setupNameField))return;
+ if(setupEdit?.opened){setupSelectName(setupEdit,field);setupWatchKeyboard(setupEdit);return;}
  if(setupEdit?.field===field)return;
  setupEdit={field,opened:false,scrollTop:setupScroll.scrollTop,restHeight:Math.max(window.innerHeight,visual.height),width:visual.width,
-   dockWidth:isIPad?setupSurface.getBoundingClientRect().width:null};
+   dockWidth:isIPad?setupSurface.getBoundingClientRect().width:null,fieldRect:isIPad?field.getBoundingClientRect():null,docked:null};
+ setupWatchKeyboard(setupEdit);
 }
 function setupEndName(){
  const session=setupEdit;
- setupEdit=null;cancelAnimationFrame(setupFocusFrame);clearTimeout(setupFocusTimer);
+ setupEdit=null;cancelAnimationFrame(setupFocusFrame);cancelAnimationFrame(setupWatchFrame);clearTimeout(setupFocusTimer);
+ setupClearNameDock(session);
  const root=document.documentElement;
  delete root.dataset.setupKeyboard;
  root.style.removeProperty('--setup-keyboard-top');root.style.removeProperty('--setup-keyboard-height');root.style.removeProperty('--setup-keyboard-width');
@@ -10853,10 +10896,10 @@ function setupEndName(){
 function setupKeyboard(){
  if(!visual||!setupEdit)return;
  const e=setupEdit,active=document.activeElement;
- if(appView!=='setup'||!setupSurface.open||!touchFormsLayout()||!active?.matches?.(setupNameField)){
+ if(appView!=='setup'||!setupSurface.open||(!isIPad&&!touchFormsLayout())||!active?.matches?.(setupNameField)){
    setupEndName();return;
  }
- e.field=active;
+ setupSelectName(e,active);
  const visibleHeight=visual.height,offset=Math.max(0,visual.offsetTop);
  const loss=Math.max(window.innerHeight,e.restHeight)-visibleHeight;
  if(loss<=85||Math.abs(visual.width-e.width)>45||Math.abs((visual.scale??1)-1)>.05){
@@ -10870,6 +10913,15 @@ function setupKeyboard(){
  root.style.setProperty('--setup-keyboard-height',Math.round(visibleHeight)+'px');
  if(e.dockWidth>0)root.style.setProperty('--setup-keyboard-width',e.dockWidth+'px');
  root.dataset.setupKeyboard='1';
+ if(isIPad&&e.fieldRect?.width>0){
+   const dock=setupNameDockGeometry(e.fieldRect,Math.max(0,visual.offsetLeft??0),visual.width);
+   for(const [key,n] of Object.entries(dock)){
+     const name='--name-dock-'+key,value=n+'px';
+     if(root.style.getPropertyValue(name)!==value)root.style.setProperty(name,value);
+   }
+   e.docked=e.field;e.field.dataset.nameDocked='';
+   return;
+ }
  const center=()=>{
    if(setupEdit!==e||document.activeElement!==e.field||!e.field.isConnected)return;
    const box=setupScroll.getBoundingClientRect(),field=e.field.getBoundingClientRect();
