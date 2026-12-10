@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.25 · 2026-12-10
+- En móvil, la Gran Final muestra «Resolver» en lugar del campo en reposo. El botón abre la escritura con el teclado; «Volver» devuelve al panel sin detener el crono. PC y modo voz conservan su flujo.
+- La tarjeta del premio y la del coche tienen espacio para salir del sobre sin tapar su título.
+
 ## 2.24 · 2026-12-10
 - El campo de respuesta y los botones de la Gran Final ocupan menos espacio con el teclado móvil abierto. Los botones siguen en una fila con espacio para tocarlos, y el tablero y el crono se mantienen visibles. Los demás paneles y la vista de PC no cambian.
 

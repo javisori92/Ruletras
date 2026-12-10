@@ -724,8 +724,8 @@ body[data-prize-show="wheel"] .mobile-wheel-tools{justify-content:center}
 body[data-prize-show]:not([data-prize-show=""]) .left > .deck{visibility:hidden}
 body[data-dock-state="finalIntro"] .wheeldeck{visibility:hidden}
 #prizeReveal h2{margin:0;color:#ffde79;font-size:clamp(.97rem,2.4vw,1.22rem);text-align:center}
-.prize-sleeve{--env-light:#264afa;--env-dark:#102398;--env-paper:linear-gradient(145deg,var(--env-light),var(--env-dark));display:block;position:relative;isolation:isolate;overflow:visible;
- width:clamp(146px,31vw,220px);height:clamp(86px,16vw,126px);margin:0;min-height:44px;
+.prize-sleeve{--prize-sleeve-h:clamp(86px,16vw,126px);--env-light:#264afa;--env-dark:#102398;--env-paper:linear-gradient(145deg,var(--env-light),var(--env-dark));display:block;position:relative;isolation:isolate;overflow:visible;
+ width:clamp(146px,31vw,220px);height:var(--prize-sleeve-h);margin:0;min-height:44px;
  border:0;padding:0;border-radius:8px;background:var(--env-paper);color:#fff;
  box-shadow:0 10px 23px #070d29a6;cursor:pointer;touch-action:manipulation}
 .prize-sleeve:not(:disabled):hover{background:var(--env-paper)}
@@ -739,6 +739,11 @@ body[data-dock-state="finalIntro"] .wheeldeck{visibility:hidden}
 .prize-sleeve::before{background:#ffffff48;clip-path:polygon(0 0,100% 0,50% 62%);z-index:3;transform-origin:top;backface-visibility:hidden}
 .prize-sleeve::after{background:linear-gradient(150deg,var(--env-light) 55%,var(--env-dark));clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);box-shadow:inset 0 0 0 1px #ffffff57;z-index:2}
 .prize-sleeve[data-open="1"],.prize-sleeve[data-open="2"]{margin-top:clamp(32px,8vw,60px)}
+/* From the sleeve's top the paper rises .6012h and the flap extends .611h.
+   Leave both beneath the heading throughout the real and reduced-motion reveal. */
+#prizeReveal #openPrize:is([data-open="1"],[data-open="2"]){
+ margin-block-start:calc(var(--prize-sleeve-h) * .63)
+}
 .prize-sleeve[data-open="1"]::before{animation:prizeFlap var(--card-time,1800ms) ease-out both}
 .prize-sleeve[data-open="2"]::before{transform:rotateX(170deg)}
 .prize-card-paper{display:grid;place-items:center;position:absolute;z-index:1;inset:6% 6% 7%;border-radius:5px;border:1px solid #dae7f8;
@@ -1811,8 +1816,12 @@ body[data-panel-pause="1"] #appPauseDlg>.app-actions{grid-template-columns:1fr}
 #appPauseError,#appPanelSaveError{color:#ffd39e}
 /* Answer screens keep only their own controls, including when inline. */
 body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{visibility:hidden}
-#finalBack{display:none}
+#finalBack,#finalSolveOpen{display:none}
 @media(max-width:860px){
+ body[data-app-view="game"]:not([data-final-typing="1"]) #finalForm:not([hidden]){display:none}
+ body[data-app-view="game"][data-dock-state="finalSolve"]:not([data-final-typing="1"]) #gameControls:has(#finalForm:not([hidden])) > #finalSolveOpen{
+   display:block;width:min(50vw,260px);margin-inline:auto;min-height:44px;
+ }
  body[data-app-view="game"]:is(:has(#solveDlg[open],#enigmaDlg[open]),[data-final-typing="1"]:has(#finalForm:not([hidden]))){
    --solve-pad:clamp(8px,2.4vw,16px);
    --solve-header:34px;
@@ -2028,8 +2037,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.24">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.24</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.25">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.25</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
@@ -2079,7 +2088,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <div id="handsMeter" aria-hidden="true" data-speaking="0"><span class="hands-meter-orb"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="11.5" y="3" width="9" height="16" rx="4.5"/><path d="M7.5 14.5v1a8.5 8.5 0 0 0 17 0v-1M16 24v5m-4.5 0h9"/></svg></span><span id="handsMeterLabel">Modo voz</span><span id="handsMeterHint" hidden></span></div>
 <section class="deck" id="gameControls"><div id="mobileResult"></div><p class="status" id="status" hidden></p><div class="actions">
 <button class="primary" id="spin">Girar</button><button id="buy">Vocal · 50 €</button><button id="solve">Resolver</button><button id="reveal" type="button" hidden>Destapar todas</button><button id="accept">Aceptar Exprés</button><button id="reject">Seguir normal</button><button id="next" type="button" class="primary">Siguiente ronda</button><button id="postRecords" type="button" hidden>Récords</button><button id="postPanels" type="button" hidden>Volver a Paneles</button><button id="postHome" type="button" hidden>Menú principal</button>
-</div><div class="keys" id="keys" aria-label="Teclado de letras"></div><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe el panel tal como aparece"><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" id="finalBack">Volver</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
+</div><div class="keys" id="keys" aria-label="Teclado de letras"></div><button id="finalSolveOpen" type="button" class="primary" aria-controls="finalForm" aria-expanded="false">Resolver</button><form id="finalForm" class="final-form" hidden><label for="finalAnswer">Solución final</label><input id="finalAnswer" type="text" maxlength="160" autocomplete="off" enterkeyhint="done" placeholder="Escribe el panel tal como aparece"><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" id="finalBack">Volver</button></div><p class="helper" id="finalSpeech" role="status"></p></form><p class="helper" id="tip"></p></section>
 </div><aside class="right"><div class="app-round-progress" id="appRoundProgress" hidden aria-label="Progreso del programa"><small id="appRoundStep"></small><strong id="appRoundName"></strong></div><div class="quicktools"><label for="scenario">Ir a una prueba</label><select id="scenario"><option value="">Elegir panel</option><option value="normal">Panel normal</option><option value="oculta">Letra Oculta</option><option value="expres">Exprés · entrada directa</option><option value="bote">Bote · entrada directa</option><option value="final">Gran Final</option><optgroup label="Probar Ayuda Final"><option value="final-c">Gran Final · Consonante extra</option><option value="final-v">Gran Final · Vocal extra</option><option value="final-cv">Gran Final · Ambas ayudas</option></optgroup></select></div>
 <section class="wheeldeck"><div class="wheelhead"><span id="wtitle">Rueda principal</span><strong id="wmode">24 gajos</strong></div><div class="mobile-wheel-tools"><div id="handsWheelDock" hidden></div><button id="leaveWheel">Volver</button><span id="mobileHint">Desliza para girar</span><button id="autoSpin">Giro automático</button><button id="aiSpeedToggle" hidden type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div><div class="wheelvis" id="wheelbox"><canvas id="wheel" role="img" aria-label="Rueda, arrastra desde el borde o usa Girar"></canvas><svg id="pickedMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><svg id="carMarker" class="prize-marker" viewBox="0 0 32 19" aria-hidden="true" hidden><path d="M1 9.5 13 1v5h17v7H13v5z"/></svg><div id="prizeLegend" hidden><span><i aria-hidden="true"></i>Sobre elegido</span><span><i aria-hidden="true"></i>Sobre del coche</span></div><button id="takeEnvelope" class="envelope-pick" type="button" aria-label="Coger el sobre" hidden><strong>Coger sobre</strong></button><div class="nowheel" id="nowheel" hidden></div></div><section id="prizeReveal" aria-labelledby="prizeHeading" hidden><h2 id="prizeHeading">Sobre elegido</h2><button class="prize-sleeve" id="openPrize" aria-label="Abrir el sobre elegido" type="button"><span id="prizeCard" class="prize-card-paper" aria-hidden="true" hidden></span></button><p id="prizeHint"></p><button class="primary" id="prizeContinue" type="button" hidden>Ver marcadores</button></section><output id="result" class="wheelres"></output></section>
 </aside></main>
@@ -7344,6 +7353,7 @@ function render(){
     pick.style.setProperty('--lift-time',prizeLiftMs()+'ms');
   }
   $('finalForm').hidden=S.state!=='finalSolve'||who().ai;
+  if($('finalForm').hidden&&document.body.dataset.finalTyping==='1')clearFinalTyping();
   const nw=S.mode==='final'&&!prizeWheel&&!ceremony&&!S.end;
   $('nowheel').hidden=!nw;
   $('nowheel').innerHTML=nw?'<span>✦ '+(S.end?'Sobre abierto':'Sobre reservado')+' ✦</span><small>'+(S.end?(S.winner===null?'Premio no ganado: ':'Premio: ')+esc(prizeText(S.envelope??'—')):'El premio se descubre al terminar')+'</small>':'';
@@ -8412,9 +8422,18 @@ function startClock(seconds,final=false){
  if(final&&!who().ai)$('finalAnswer').value='';
  maybeAI();
 }
+function openFinalAnswer(){
+ if(S?.state!=='finalSolve'||who().ai||$('finalForm').hidden)return;
+ if(mobile.matches&&document.body.dataset.finalTyping!=='1'){
+   beginSolveEntry($('finalForm'));
+   document.body.dataset.finalTyping='1';
+   $('finalSolveOpen').setAttribute('aria-expanded','true');
+ }
+ $('finalAnswer').focus({preventScroll:mobile.matches});
+}
 function openSolve(){
  if(!canSolve()||who().ai)return;
- if(S.state==='finalSolve'){$('finalAnswer').focus();return;}
+ if(S.state==='finalSolve'){openFinalAnswer();return;}
  if(!$('solveDlg').open)delete $('solveDlg').dataset.writingBudget;
  $('solveDlg').dataset.solveKind=S.state;
  $('solveHelp').textContent=S.state==='question'?S.custom.question:S.mode==='final'?'Introduce todos los elementos. Puedes ponerlos en cualquier orden.':'Escribe la frase. No se envía hasta que la confirmes.';
@@ -10296,7 +10315,7 @@ $('leaveWheel').onclick=()=>{
  if(['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state))return;
  S.wheelOpen=false;narrate(S.state==='envelope'?'Gira la ruleta pequeña para reservar el premio.':(S.claim?'Puedes resolver por el Bote o volver a girar.':'Elige qué hacer en este turno.'));render();
 };
-$('buy').onclick=()=>buyVowel();$('solve').onclick=()=>{stopSpeech();openSolve()};
+$('buy').onclick=()=>buyVowel();$('solve').onclick=()=>{stopSpeech();openSolve()};$('finalSolveOpen').onclick=openFinalAnswer;
 $('reveal').onclick=()=>{S.hot.forEach(i=>S.seen.add(i));settleReveal()};
 $('accept').onclick=()=>{if(S.state==='offer'&&!who().ai)startClock(45)};
 $('reject').onclick=()=>{if(S.state==='offer'&&!who().ai){S.state='action';if(!consonantsLeft())announceRevealCompletion();else narrate('Sigues con el turno normal.');render()}};
@@ -10519,25 +10538,31 @@ for(const id of ['solveDlg','enigmaDlg','finalForm']){
    leaveSolveView(el,()=>el.close());
  });
 }
+function clearFinalTyping(){
+ delete document.body.dataset.finalTyping;
+ $('finalSolveOpen').setAttribute('aria-expanded','false');
+ cancelSolveEntry($('finalForm'));
+}
 $('finalAnswer').addEventListener('focus',()=>{
  if(!mobile.matches)return;
  cancelAnimationFrame(solveBlurFrame);
  if(document.body.dataset.finalTyping!=='1')beginSolveEntry($('finalForm'));
- document.body.dataset.finalTyping='1';startSolveViewport();
+ document.body.dataset.finalTyping='1';$('finalSolveOpen').setAttribute('aria-expanded','true');startSolveViewport();
 });
 $('finalAnswer').addEventListener('blur',()=>{
  // Keep the dock in place while a button tap moves focus out of the input.
  cancelAnimationFrame(solveBlurFrame);
- solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement)){delete document.body.dataset.finalTyping;cancelSolveEntry($('finalForm'));}});
+ solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement))clearFinalTyping()});
 });
 $('finalForm').addEventListener('focusout',e=>{
  if(e.relatedTarget&&$('finalForm').contains(e.relatedTarget))return;
  cancelAnimationFrame(solveBlurFrame);
- solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement)){delete document.body.dataset.finalTyping;cancelSolveEntry($('finalForm'));}});
+ solveBlurFrame=requestAnimationFrame(()=>{if(!$('finalForm').contains(document.activeElement))clearFinalTyping()});
 });
 $('finalBack').onclick=()=>{
  leaveSolveView($('finalForm'),()=>{
-   $('finalAnswer').blur();$('finalBack').blur();delete document.body.dataset.finalTyping;
+   $('finalAnswer').blur();$('finalBack').blur();clearFinalTyping();
+   $('finalSolveOpen').focus({preventScroll:true});
  });
 };
 if(typeof ResizeObserver==='function'){
