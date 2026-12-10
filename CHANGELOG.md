@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.49 · 2026-12-10
+- En móviles y tablets, Ruletras bloquea el gesto de zoom con dos dedos sin interferir con el scroll ni con el giro de un dedo.
+- La ruleta principal aprovecha más espacio hacia abajo en iPad horizontal, sin recortes verticales ni cambios en la rueda de la Gran Final.
+- Con locución, el presentador nombra al jugador real al darle el turno aunque solo haya una persona jugando.
+
 ## 2.48 · 2026-12-10
 - Con locución y destape automático, todas las coincidencias permanecen marcadas al menos un segundo antes del primer destape. Se conserva el ritmo entre letras.
 

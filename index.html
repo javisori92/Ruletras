@@ -13,6 +13,7 @@
 /* ── Base, plató y pantallas de la aplicación ── */
 :root{color-scheme:dark;--ink:#f7fbff;--muted:#aec3ee;--bg:#060b26;--panel:#101d4b;--stroke:#4166a4;--gold:#ffda60;--cyan:#68e4ff;--red:#e83756;--blue:#1788f1;--yellow:#f6bf29;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
+html[data-ruletras-no-pinch],html[data-ruletras-no-pinch] body{touch-action:pan-x pan-y}
 body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 63% 0%,#1d4182 0%,#10194a 30%,#060b26 70%);min-height:100vh;min-height:100dvh}
 button,input,select{font:inherit}
 button{cursor:pointer;min-height:42px;border:1px solid #5175b3;border-radius:12px;padding:.55rem .8rem;background:#1a3068;color:var(--ink);font-weight:750}
@@ -3052,8 +3053,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.48">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.48</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.49">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.49</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -6936,9 +6937,9 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   }else if(!tie&&(playingDaily()||quickGajoRules())&&offerStarterDecision()){
     // Let the offer settle before announcing a starter or a direct-entry test.
   }else if(direct&&mode==='expres'){
-    S.state='offer';hostQuote('expressOffer');
+    S.state='offer';hostQuote('expressOffer',namedHumanTurn()?turnCue():'',null,{before:true});
   }else if(direct&&mode==='bote'){
-    S.state='consonant';S.stake='bote';lastPicked='Bote';narrate(hostSpecialWedge('bote','Bote'));
+    S.state='consonant';S.stake='bote';lastPicked='Bote';narrate((namedHumanTurn()?turnCue()+' ':'')+hostSpecialWedge('bote','Bote'));
   }else if(mode==='bote'||variant?.title==='Panel con pregunta')say(turnCue()+' '+wheelOpeningCue());
   else announceTurn({opening:true,after:wheelOpeningCue()});
   if(mode==='oculta'){const alphabet=unique(rows.flat().filter(c=>c.ch&&isLetter(c.ch)&&!vowels.includes(c.key)).map(c=>c.key));S.secret=(custom?.secret??internal?.secret)&&alphabet.includes(custom?.secret??internal?.secret)?(custom?.secret??internal?.secret):alphabet[Math.random()*alphabet.length|0]}
@@ -7093,11 +7094,12 @@ function seatAddress(p){
  const name=p.name?.trim();
  return name&&name!=='Tú'?name:'Jugador '+(['azul','rojo','amarillo'][S.players.indexOf(p)]??'activo');
 }
+const namedHumanTurn=(p=who())=>!p.ai&&narrationOn();
 function turnCue(p=who()){
- return isSoleHuman(p)?'Ahora es tu turno.':'Turno de '+seatAddress(p)+'.';
+ return isSoleHuman(p)&&!namedHumanTurn(p)?'Ahora es tu turno.':'Turno de '+seatAddress(p)+'.';
 }
 function announceTurn({opening=false,before='',after=''}={}){
- const solo=isSoleHuman(who()), name=solo?null:seatAddress(who());
+ const solo=isSoleHuman(who()), name=solo&&!namedHumanTurn()?null:seatAddress(who());
  const kind=opening?'opening':'handoff';
  const keys=opening?['opensYou',solo?'turn':'opensWith']:['turn','turnVenga','turnWith'];
  const key=keys[turnVariants[kind]++%keys.length];
@@ -7556,8 +7558,10 @@ function wheelMetrics(){
     const midpoint=(viewport?.offsetTop??0)+(viewport?.height??window.innerHeight)/2;
     y=Math.min(h-36,Math.max(36,midpoint-bounds.top));
     if(tabletLandscapePlay()&&appView==='game'){
-      // Keep the side-on studio viewpoint and fit the top and bottom.
+      // Keep the side-on studio viewpoint. The main wheel may use the
+      // spare room below the old centre, without cropping either end.
       const clear=Math.min(12,h*.031);
+      if(!showPrizeDisc&&y<h/2&&r>y-clear)y=Math.min(h/2,y+Math.min(28,h*.055),r+clear);
       r=Math.max(0,Math.min(r,y-clear,h-y-clear));
     }
   }
@@ -8658,12 +8662,12 @@ function openFinalStage(){
 function runFinalRecap(){
  if(S.state!=='finalIntro')return;
  const finalist=seatAddress(who());
- const lead=isSoleHuman(who())?'Vas a jugar la Gran Final con '+groupScore(who().score)+' €.'
+ const lead=isSoleHuman(who())&&!namedHumanTurn()?'Vas a jugar la Gran Final con '+groupScore(who().score)+' €.'
    :finalist+' jugará la Gran Final con '+groupScore(who().score)+' €.';
  const recap=S.players.map(p=>(isSoleHuman(p)?'Tú':seatAddress(p))+': '+groupScore(p.score)+' €').join(' · ');
  say(recap+'. '+lead);render();
  const aloud=S.players.map(p=>(isSoleHuman(p)?'Tú':seatAddress(p))+': '+p.score+' euros.').join(' ')+
-   (isSoleHuman(who())?' Vas a jugar':' '+finalist+' jugará')+' la Gran Final con '+who().score+' euros.';
+   (isSoleHuman(who())&&!namedHumanTurn()?' Vas a jugar':' '+finalist+' jugará')+' la Gran Final con '+who().score+' euros.';
  const voice=speakLine(aloud,'score');
  queueConversation(t=>{envelopeTimer=t;},()=>{
    if(S.state!=='finalIntro')return;
@@ -11668,7 +11672,7 @@ document.addEventListener('keydown',e=>{
 const wheel=$('wheel');
 function angular(e){const b=wheel.getBoundingClientRect();const dx=e.clientX-b.left-geometry.x,dy=e.clientY-b.top-geometry.y;return {angle:Math.atan2(dy,dx),r:Math.hypot(dx,dy)}}
 wheel.addEventListener('pointerdown',e=>{
- if(!canSpin()||who().ai||e.button!==0||drag||(handsOn&&!handsWheelReady()))return;
+ if(!canSpin()||who().ai||e.button!==0||(e.pointerType==='touch'&&e.isPrimary===false)||drag||(handsOn&&!handsWheelReady()))return;
  const a=angular(e);if(a.r<geometry.r*.28||a.r>geometry.r*1.12)return;
  unlock();handsQuiet();wheel.setPointerCapture(e.pointerId);e.preventDefault();
  drag={id:e.pointerId,a:a.angle,offset:0,travel:0,dir:0,validDir:spinSign(),segment:0,segmentStart:e.timeStamp,samples:[[e.timeStamp,0]],start:rot};syncHandsWheelDrag();turnClockSync();
@@ -14485,6 +14489,9 @@ function toggleMatchNarration(){
  lastSpoken='';
  if(on){
    primeMatchNarration();updateNarrationVoice();
+   if(namedHumanTurn()&&!S.hostSeatName&&['turn','turnVenga','turnWith','opensYou','opensWith'].includes(S.hostKey)){
+     S.hostSeatName=seatAddress(who());setStatus(S.message);
+   }
    const flow=roundResultsFlow.get(S);
    const words=flow?(flow.asked?roundReplayQuestion:flow.pages[flow.i]):$('hostLine').textContent;
    if(!S.deadline||S.deadline-gameNow()>1200){
@@ -15844,6 +15851,24 @@ function installScreenAwake(){
  void start();
 }
 
+function installTouchZoomGuard(){
+ const nav=window.navigator;
+ const onTouchDevice=isIPad||/Android|iPhone|iPod/i.test(nav?.userAgent??'')||nav?.userAgentData?.mobile===true||
+   ((nav?.maxTouchPoints??0)>1&&touchPlay.matches);
+ if(!onTouchDevice)return false;
+ document.documentElement.dataset.ruletrasNoPinch='1';
+ const stop=e=>{if(e.cancelable)e.preventDefault();};
+ const touch=e=>{
+   // Do not cancel a single-finger scroll, button tap, or wheel drag.
+   if((e.touches?.length??0)<2)return;
+   stop(e);cancelWheelDrag();
+ };
+ const options={capture:true,passive:false};
+ for(const type of ['touchstart','touchmove'])document.addEventListener(type,touch,options);
+ for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,stop,options);
+ return true;
+}
+if(!themePreviewMode)installTouchZoomGuard();
 function bootRuletras(){
  if(themePreviewMode){opts.sfx=false;opts.tts=false;}
  installProgramme();
