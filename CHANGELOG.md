@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.36 · 2026-12-10
+- Los originales de Ruletras se cargan desde `paneles-ruletras.json`; el HTML conserva solo el catálogo de emisiones. Si el JSON falta o falla, se juega con emisiones. «Mis paneles» se conserva en el navegador.
+- El Panel de la Palabra conserva ahora la referencia a su emisión. Las fichas de Pulsador no se cuentan como emisiones de Triple Velocidad.
+
 ## 2.35 · 2026-12-10
 - El aviso de Navidad se titula «¡FELIZ NAVIDAD!». No cambia cuándo aparece.
 
