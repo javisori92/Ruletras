@@ -2798,13 +2798,7 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
    z-index:1;min-block-size:0;background:none;border:0;box-shadow:none;
  }
  body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelvis .nowheel{background:none}
- body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelres{
-   position:absolute;z-index:4;inset:auto auto max(14px,env(safe-area-inset-bottom)) 8px;
-   margin:0;padding:4px 8px;border-radius:6px;max-inline-size:min(54%,180px);
-   color:inherit;background:#172040bf;pointer-events:none;text-align:left;
- }
- body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelres:empty{display:none}
- body[data-app-view="game"][data-ipad-landscape="1"][data-season-room="navidad"] .right .wheelres{background:#542633d9}
+ body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelres{display:none}
  /* The room gradient is shared. Only transparent artwork sits behind the disc. */
  body[data-app-view="game"][data-ipad-landscape="1"][data-season-room="navidad"]:not([data-theme-custom-decor]) .right .wheeldeck::before{
    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
@@ -3058,8 +3052,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.44">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.44</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.45">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.45</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7369,7 +7363,7 @@ function render(){
   $('wheelbox').classList.toggle('fullfinal',showPrizeDisc);
   $('wtitle').textContent=showPrizeDisc?'Rueda de premios':'Rueda principal';
   $('wmode').textContent=showPrizeDisc?'24 sobres':'24 gajos';
-  $('result').textContent=finalResults?'':tabletLandscapePlay()&&landscapePlay.matches?(lastPicked??''):lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
+  $('result').textContent=finalResults||tabletLandscapePlay()&&landscapePlay.matches?'':lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
   appRenderStageLabels();if(typeof ResizeObserver!=='function')alignMatchNarration();renderPrizeCeremony();pruebaRender();if(!appRenderEnd())setStatus(S.message);draw();queueDecisions();handsRefresh();turnClockSync();programmeSnapshot();
 }
 function curve(a){return (a%tau+tau)%tau}

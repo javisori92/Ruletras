@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.45 · 2026-12-10
+- En iPad horizontal no se repite el resultado debajo de la ruleta: el gajo señalado sigue visible en el disco.
+
 ## 2.44 · 2026-12-10
 - Solo en iPad horizontal: Pausa, Modo voz y Locución en la cabecera; el panel se amplía hacia arriba. La ruleta conserva el recorte lateral del plató, sin recortes verticales, comparte el fondo de la escena y prescinde de la etiqueta «Puntero».
 
