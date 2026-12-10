@@ -1950,6 +1950,47 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
 #rivalSliders input{width:100%;margin:5px 0;accent-color:var(--theme-stroke,#eec775)}
 #rivalSliders .helper{margin:0 0 10px}
 @media(max-width:420px){#rivalStudio .rival-studio-select{grid-template-columns:minmax(0,1fr)}}
+/* iPad vertical: atriles legibles; la ruleta principal sale de la base de la pantalla. */
+@media (orientation:portrait){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums[data-seats="3"]{gap:clamp(7px,1vw,12px)}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums[data-seats="3"]::before{top:26px;height:7px}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums[data-seats="3"] .player-ribbon{height:30px}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums[data-seats="3"] .player-ribbon .name{font-size:.84rem;padding:2px 6px}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums[data-seats="3"] .podium-front{max-height:clamp(63px,8.5dvh,88px)}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums[data-seats="3"] .seatmeta{font-size:.74rem}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) .shell{
+   --ipad-portrait-edge:clamp(12px,2.1vw,20px);
+   display:flex;flex-direction:column;min-height:100dvh;padding-inline:var(--ipad-portrait-edge);padding-bottom:0
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) .shell > :is(header,nav){margin-inline-end:0}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) .shell > main{
+   flex:1 0 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:6px
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) main > :is(.left,.right){display:contents;container-type:normal}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) main .stage{order:2}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) main .host-band{order:3}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) main #podiums{order:4}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) main #handsMeter{order:5}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):not(:has(#wheelbox[data-wheel-art="prizes"])) main .deck{order:6}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) main .deck{display:none}
+
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] .wheeldeck:has(#wheelbox:is([data-wheel-art="main"],[data-wheel-art="results"])){
+   order:7;align-self:stretch;margin:auto calc(-1 * var(--ipad-portrait-edge)) 0;
+   padding:0;border:0;border-radius:0;visibility:visible
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] .wheeldeck:has(#wheelbox:is([data-wheel-art="main"],[data-wheel-art="results"])) :is(.wheelhead,.wheelres){display:none}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck:has(#wheelbox[data-wheel-art="main"]) .mobile-wheel-tools{
+   position:relative;inset:auto;display:flex;justify-content:center;align-items:center;gap:10px;min-height:38px;pointer-events:auto
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] .wheeldeck:has(#wheelbox[data-wheel-art="results"]) .mobile-wheel-tools{display:none}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] .wheeldeck #wheelbox:is([data-wheel-art="main"],[data-wheel-art="results"]){
+   block-size:min(49vw,39dvh,var(--ipad-portrait-wheel-room,39dvh));max-height:none;min-height:0;border:0;border-radius:0
+ }
+}
+
+@media (orientation:portrait) and (max-width:860px){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="letters"] .wheeldeck:has(#wheelbox[data-wheel-art="main"]){display:none}
+}
 </style>
 
 <style>
@@ -2899,15 +2940,56 @@ body[data-season-room="navidad"] #profileDialog{--profile-edge:#efc4806b;--profi
 .profile-row-copy small{color:var(--profile-muted)}
 .profile-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .profile-row-actions button{padding-inline:9px;font-size:.8rem}
-.profile-edit-hero{position:sticky;z-index:1;top:-16px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 0;background:var(--profile-dark);box-shadow:0 0 0 8px var(--profile-dark);margin:0 0 12px}
-#profilePortrait .profile-avatar{--avatar-size:78px}
-.profile-edit-name,.profile-pick{display:grid;gap:6px;min-width:0}
+/* A compact character studio: portrait on the left, visual catalogue on the right. */
+#profileDialog[data-profile-editor]{width:min(820px,calc(100% - 24px))}
+.profile-studio{display:grid;grid-template-columns:minmax(145px,195px) minmax(0,1fr);align-items:start;gap:14px;margin:0 0 14px}
+.profile-edit-hero{position:sticky;z-index:2;top:0;display:grid;justify-items:stretch;gap:12px;padding:14px;
+ margin:0;border:1px solid var(--profile-edge);border-radius:16px;background:var(--profile-dark)}
+#profilePortrait{display:grid;place-items:center;min-width:0}
+#profilePortrait .profile-avatar{--avatar-size:122px}
+.profile-edit-name{display:grid;gap:6px;min-width:0}
 #profileDialog label{color:inherit;font-weight:700}
 #profileDialog input:not([type=checkbox]),#profileDialog select{width:100%;min-height:44px;background:var(--profile-surface);border:1px solid var(--profile-edge);color:inherit;border-radius:10px;padding:8px}
-#profileLook{min-width:0;padding:9px 10px 12px;margin:0 0 13px;border:1px solid var(--profile-edge);border-radius:13px}
-#profileLook summary{cursor:pointer;padding:6px;font-weight:800}
-.profile-look-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
-.profile-pick>span{font-size:.82rem}
+#profileLook{min-width:0;padding:13px;border:1px solid var(--profile-edge);border-radius:16px;background:var(--profile-soft)}
+.avatar-picker-head h3{margin:0 0 10px;font-size:1.04rem;letter-spacing:-.02em}
+.avatar-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:12px}
+#profileDialog .avatar-tab{font-weight:770;min-height:40px;padding:4px 2px;font-size:clamp(.65rem,2.7vw,.85rem);white-space:nowrap;border-radius:8px}
+#profileDialog :is(.avatar-tab,.avatar-tile,.avatar-skin)[aria-pressed="true"]{
+ border-color:var(--winter-gold,#f3cf78);box-shadow:inset 0 0 0 1px var(--winter-gold,#f3cf78)
+}
+#profileDialog .avatar-tab[aria-pressed="true"]{background:linear-gradient(180deg,#f9df97,#eabf56);color:#281c13}
+.avatar-choice-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#profileDialog .avatar-tile{min-width:0;aspect-ratio:1;display:grid;grid-template-rows:minmax(0,1fr) auto;align-content:stretch;
+  gap:2px;position:relative;padding:3px;border-radius:9px;white-space:normal;overflow:hidden;text-align:center}
+.avatar-art{display:block;min-width:0;min-height:0;overflow:hidden;border-radius:6px;background:var(--profile-soft)}
+.avatar-art .profile-avatar{width:100%;height:100%;border:0;border-radius:0;box-shadow:none;background:transparent}
+.avatar-tile-label{display:block;font-size:clamp(.54rem,.75vw,.67rem);font-weight:760;line-height:1.08;overflow-wrap:anywhere;min-height:1.12em}
+#profileDialog :is(.avatar-tile,.avatar-skin)[aria-pressed="true"]::after{
+ content:"✓";position:absolute;inset:4px 4px auto auto;display:grid;place-items:center;width:16px;height:16px;
+ font-size:11px;font-weight:900;color:#231704;background:#ffdd86;border-radius:99px;pointer-events:none
+}
+.avatar-colors{display:grid;gap:15px}
+.avatar-colors h4{margin:0 0 7px;font-size:.86rem}
+.avatar-skin-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#profileDialog .avatar-skin{position:relative;display:grid;aspect-ratio:1;min-height:36px;border-radius:8px;padding:3px}
+.avatar-skin>span{display:block;border-radius:5px}
+.avatar-color-pickers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.avatar-color{display:grid;min-width:0;grid-template-rows:auto 1fr auto;gap:4px;font-size:.78rem}
+#profileDialog .avatar-color input{padding:3px;cursor:pointer}
+#profileDialog .avatar-color input::-webkit-color-swatch-wrapper{padding:0}
+#profileDialog .avatar-color input::-webkit-color-swatch{border:0;border-radius:6px}
+#profileDialog .avatar-color input::-moz-color-swatch{border:0;border-radius:6px}
+.avatar-color output{font-size:.68rem;color:var(--profile-muted);font-variant-numeric:tabular-nums}
+@media(max-width:670px){
+ .profile-studio{grid-template-columns:minmax(0,1fr);gap:10px}
+ .profile-edit-hero{grid-template-columns:auto minmax(0,1fr);align-items:center;top:-16px;padding:6px 10px;box-shadow:0 0 0 4px var(--profile-dark)}
+ #profilePortrait .profile-avatar{--avatar-size:62px}
+ #profileDialog[data-profile-editor]{width:calc(100% - 16px)}
+ #profileLook{padding:9px}
+ .avatar-choice-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .avatar-tile-label{font-size:clamp(.58rem,2.5vw,.72rem)}
+}
+@media(max-width:360px){.avatar-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #profileHistory{min-width:0;border:1px solid var(--profile-edge);border-radius:13px;margin:0;padding:9px 11px}
 #profileHistory legend{padding:0 6px;font-weight:800}
 #profileHistory .profile-legacy{display:flex;align-items:center;gap:8px;padding:7px 0}
@@ -3073,8 +3155,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.55">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.55</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.56">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.56</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3192,7 +3274,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <p id="appGameNote" role="status" hidden></p><span id="handsAria" class="hands-sr" role="status"></span>
 </div>
 <div id="ipadSolvePreview" aria-label="Panel al abrir Resolver" hidden inert><div class="frame"><div class="screen"></div></div><div class="clue"></div></div>
-<dialog id="appRoundIntro" class="app-pop" aria-labelledby="appIntroTitle"><div class="app-pop-banner"><p class="app-eyebrow" id="appIntroKicker">EN EL PLATÓ</p><h2 id="appIntroTitle"></h2><p id="appIntroText"></p></div><div class="app-actions"><button type="button" class="app-primary" id="appBeginRound">Entrar al plató</button><button type="button" id="appIntroExit">Menú principal</button></div></dialog>
+<dialog id="appRoundIntro" class="app-pop" aria-labelledby="appIntroTitle"><div class="app-pop-banner"><p class="app-eyebrow" id="appIntroKicker">Juego rápido</p><h2 id="appIntroTitle"></h2><p id="appIntroText"></p></div><div class="app-actions"><button type="button" class="app-primary" id="appBeginRound">Comenzar</button><button type="button" id="appIntroExit">Menú principal</button></div></dialog>
 <dialog id="christmasWelcome" class="app-pop" aria-labelledby="christmasWelcomeTitle" aria-describedby="christmasWelcomeText">
  <h2 id="christmasWelcomeTitle">¡FELIZ NAVIDAD!</h2>
  <p id="christmasWelcomeText">Hemos hecho muchos cambios internos y adaptado el tema con temática navideña. Disfruta en solitario o con familia y amigos. Espero que te diviertas jugando y pases unas felices fiestas.</p>
@@ -6598,6 +6680,9 @@ const isIPad=/iPad/.test(window.navigator?.userAgent??'')||
  (window.navigator?.platform==='MacIntel'&&window.navigator.maxTouchPoints>1);
  if(isIPad)document.documentElement.dataset.ruletrasIpad='1';
 const tabletLandscapePlay=()=>isIPad&&tabletLandscape.matches;
+const tabletPortrait=matchMedia('(orientation:portrait)');
+const tabletPortraitPlay=()=>isIPad&&tabletPortrait.matches;
+const tabletPortraitWheel=(prizes=false)=>tabletPortraitPlay()&&appView==='game'&&!prizes;
 function syncTabletLandscape(){
  document.body.dataset.ipadLandscape=tabletLandscapePlay()?'1':'0';
 }
@@ -6621,6 +6706,7 @@ function fitLandscapeViewport(){
 placeLandscapeSolve();fitLandscapeViewport();
 landscapePlay.addEventListener?.('change',()=>{placeLandscapeSolve();fitLandscapeViewport();if(S)render()});
 tabletLandscape.addEventListener?.('change',()=>{fitLandscapeViewport();if(S)render()});
+tabletPortrait.addEventListener?.('change',()=>{if(isIPad&&S)render()});
 window.addEventListener('resize',fitLandscapeViewport);
 window.visualViewport?.addEventListener('resize',fitLandscapeViewport);
 window.visualViewport?.addEventListener('scroll',()=>{if(landscapePlay.matches)draw()},{passive:true});
@@ -7196,7 +7282,8 @@ function handsMeterVisible(){
  return body.handsWheel==='1'?!drag:body.wheelView==='letters';
 }
 function fitMobileWheel(){
- if(!mobile.matches||document.body.dataset.wheelView!=='wheel')return;
+ const portrait=tabletPortraitWheel(S?.mode==='final'&&!finalResultsView());
+ if((!mobile.matches&&!portrait)||(document.body.dataset.wheelView!=='wheel'&&!portrait))return;
  const deck=document.querySelector('.wheeldeck'), rail=$('podiums').hidden?document.querySelector('.host-band'):$('podiums');
  const railBottom=rail.getBoundingClientRect().bottom;
  const top=railBottom+window.scrollY
@@ -7205,9 +7292,17 @@ function fitMobileWheel(){
  const speedRow=$('aiPaceRow');
  const controls=deck.querySelector('.mobile-wheel-tools').getBoundingClientRect().height+
    (speedRow.hidden?0:speedRow.getBoundingClientRect().height+(parseFloat(getComputedStyle(deck.closest('main')).rowGap)||0));
- const room=(document.documentElement.clientHeight||window.innerHeight)-top-controls
+ const gameControls=$('gameControls');
+ const portraitControls=portrait?[gameControls,$('handsMeter')].reduce((height,element)=>{
+   if(deck.contains(element)||element.hidden||!element.getClientRects().length)return height;
+   const css=getComputedStyle(element);
+   return height+element.getBoundingClientRect().height+(parseFloat(css.marginTop)||0)+(parseFloat(css.marginBottom)||0)
+      +(parseFloat(getComputedStyle(deck.closest('main')).rowGap)||0);
+ },0):0;
+ const room=(document.documentElement.clientHeight||window.innerHeight)-top-controls-portraitControls
    -(parseFloat(getComputedStyle(deck).paddingBottom)||0)-deck.clientTop;
- deck.style.setProperty('--wheel-room',Math.max(80,Math.floor(room))+'px');
+ if(portrait)deck.style.setProperty('--ipad-portrait-wheel-room',Math.max(72,Math.floor(room-2))+'px');
+ else deck.style.setProperty('--wheel-room',Math.max(80,Math.floor(room))+'px');
 }
 function queueDecisions(){
  cancelAnimationFrame(decisionFrame);
@@ -7268,7 +7363,7 @@ function render(){
  const voiceWheel=handsWheelReady();
  const tabletVoice=tabletLandscapePlay()&&landscapePlay.matches&&handsOn&&appView==='game'&&!appCurtain&&!ceremony&&!pruebaIsMode();
  document.body.dataset.ipadVoiceWheel=tabletVoice?'1':'0';
- const watchMain=mobile.matches&&aiDriving&&S.mode!=='final'&&!pruebaIsMode();
+ const watchMain=(mobile.matches||tabletPortraitWheel())&&aiDriving&&S.mode!=='final'&&!pruebaIsMode();
  const showWheel=voiceWheel||watchMain||reviewingCar||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state)||(!aiDriving&&S.wheelOpen&&canSpin());
  document.body.dataset.aiWheel=watchMain?'1':'0';
  $('mobileHint').hidden=tabletVoice||voiceWheel||(watchMain&&!['spinning','landshow','braking'].includes(S.state));
@@ -7589,7 +7684,7 @@ function wheelMetrics(){
       r=Math.max(0,Math.min(r,y-clear,h-y-clear));
     }
   }
-  geometry=showCarWheel()?prizeOverview(w,h):{x:wide?w:w/2,y,r,p:wide?Math.PI:-Math.PI/2};
+  geometry=showCarWheel()?prizeOverview(w,h):tabletPortraitWheel(showPrizeDisc)?{x:w/2,y:h,r:Math.max(0,Math.min(w/2-2,(h-9)/1.08)),p:-Math.PI/2}:{x:wide?w:w/2,y,r,p:wide?Math.PI:-Math.PI/2};
   if(showCarWheel()){
     if(Number.isInteger(S.envelopeIndex))placePrizeMarker('pickedMarker',S.envelopeIndex,geometry);
     if(Number.isInteger(S.carEnvelopeIndex))placePrizeMarker('carMarker',S.carEnvelopeIndex,geometry);
@@ -10018,7 +10113,7 @@ function voiceLetter(text){
 }
 const voiceSpinOrder=/^(?:(?:(?:QUIERO|VOY A|VAMOS A|PUEDO|ME TOCA) (?:GIRAR|TIRAR)|GIRO|GIRA|GIRAR|TIRO|TIRA|TIRAR)(?:(?: (?:LA |A LA )?RULETA)(?: DE PREMIOS)?| (?:OTRA VEZ|DE NUEVO))?|(?:MUESTRA|ABRE|VER|ABRIR|MOSTRAR)(?: LA)? RULETA(?: DE PREMIOS)?)$/;
 const voicePassOrder=/^(?:PASO|PASAR|PASO TURNO|PASO EL TURNO|QUIERO PASAR|CEDO EL TURNO|QUE PASE EL SIGUIENTE|NO LO SE|ME RINDO)$/;
-const voiceReadyOrder=/^(?:EMPEZAR(?: (?:LA )?(?:RONDA|PRUEBA))?|ENTRAMOS|EMPEZAMOS|LISTO|LISTA|ESTOY LIST[OA]|ADELANTE|VAMOS ALLA|VAMOS A EMPEZAR|CUANDO QUIERAS)$/;
+const voiceReadyOrder=/^(?:(?:EMPEZAR|COMENZAR)(?: (?:LA )?(?:RONDA|PRUEBA))?|ENTRAMOS|EMPEZAMOS|LISTO|LISTA|ESTOY LIST[OA]|ADELANTE|VAMOS ALLA|VAMOS A EMPEZAR|CUANDO QUIERAS)$/;
 const voiceEnterOrder=t=>t==='ENTRAR AL PLATO'||voiceReadyOrder.test(t);
 const voiceNextOrder=/^(?:SIGUIENTE(?: RONDA| PRUEBA| PANEL| MINIPANEL)?|CONTINUAR|IR A LA GRAN FINAL|IR AL DESEMPATE|NUEVO PROGRAMA|JUGAR OTRO PANEL|OTRO PANEL|OTRA RONDA|VAMOS A LA FINAL|VAMOS CON EL SIGUIENTE|SEGUIMOS)$/;
 const voiceAnswerYes=t=>/^(?:SI|VALE|DE ACUERDO|CLARO|ADELANTE|CONFIRMO|CONFIRMAR|CONFIRMA|SI (?:CLARO|POR FAVOR|QUIERO)|VALE (?:VENGA|ADELANTE))$/.test(t);
@@ -13730,19 +13825,78 @@ const profileIdOK=id=>typeof id==='string'&&/^u-[a-z0-9-]{8,58}$/.test(id);
 const guestTagOK=tag=>typeof tag==='string'&&/^guest-[123]$/.test(tag);
 const profileHex=(value,fallback)=>typeof value==='string'&&/^#[a-f0-9]{6}$/i.test(value)?value.toLowerCase():fallback;
 const profileName=value=>typeof value==='string'?value.trim().replace(/\s+/gu,' ').slice(0,18):'';
+const avatarMoreHair=[
+ ['Flequillo recto','M26 48V33q0-17 24-18 25 0 25 20v15l-6-3V34l-4 4-5-4-5 4-5-4-5 4-5-4-4 4-4-4-1 13Z'],
+ ['Flequillo lateral','M26 50q-7-19 6-30 17-11 38 1 11 8 4 28l-6-7-4-11Q53 45 34 47l-3 5Z'],
+ ['Ondulado','M27 51q-10-10-2-26 7-14 18-10 8-7 16 0 14-1 18 16 5 13-7 22l-5-17q-7-5-14-2-10 7-19 2l-1 12Z'],
+ ['Afro','M26 49C11 46 12 28 20 24 16 15 26 9 34 11 37 2 47 3 52 7 61 2 72 8 73 14 84 15 88 26 83 31 88 41 79 48 72 49l-6-17q-18 8-32 0Z'],
+ ['Bob recto','M25 67V37q0-23 23-23 28 0 28 25v29H66V34l-5 5H35l-1 28Z','<path d="M25 69V38q0-24 25-24t26 24v31Z" fill="{H}"/>'],
+ ['Melena ondulada','M27 53q-13-25 5-35 15-10 30 0 18 3 17 21l-7 14-5-19q-14 3-23-8-4 11-13 13Z','<path d="M22 76q7-15 0-25-10-18 6-30 13-12 30-7 20 2 20 30-7 13 3 33-11 11-20 1-10 9-22 0-11 9-17-2Z" fill="{H}"/>'],
+ ['Coleta alta','M27 50q-6-22 6-31 13-11 30 0 13 8 10 29l-5-1-6-18Q50 40 34 37l-3 12Z','<path d="M62 17q17-13 25 3 5 9-1 18-3-15-17-11Z" fill="{H}"/><path d="M69 17l-3 8" stroke="#f6bf66" stroke-width="3"/>'],
+ ['Coleta baja','M29 48q-7-16 5-29 12-10 26-2 17 8 13 31l-5-5-7-14Q45 40 34 37l-2 10Z','<path d="M64 54q13-8 17 5 4 15 12 21-11 5-19-4Z" fill="{H}"/>'],
+ ['Dos coletas','M29 49q-8-20 7-31 14-10 28 0 15 11 8 31l-5-9Q58 40 50 29q-7 11-16 11Z','<path d="M29 34q-18-3-18 15 0 12-5 17 16 2 21-13l9-12Zm42 0q18-3 18 15 0 12 5 17-16 2-21-13l-9-12Z" fill="{H}"/>'],
+ ['Trenzas','M27 48q-6-20 9-30 14-9 28 0 15 10 10 30l-7-4-3-10q-8 6-14-6-4 10-15 8l-3 12Z','<path d="M30 43q-15 8-9 16-8 6-3 13-5 5-1 10 9 5 12-4 8-7 3-15 10-9 5-17Zm40 0q15 8 9 16 8 6 3 13 5 5 1 10-9 5-12-4-8-7-3-15-10-9-5-17Z" fill="{H}"/><path d="M17 76l9 3m57-3-9 3" stroke="#e8aa55" stroke-width="2.5"/>'],
+ ['Trenza lateral','M28 52Q20 29 34 18q18-10 34 3 11 11 4 29l-4-4-4-12q-19 7-25 1l-5 14Z','<path d="M71 45q17 5 10 16 9 7 3 15 6 11-4 15-10-3-10-14-8-7-4-16-5-8 5-16Z" fill="{H}"/>'],
+ ['Dos moños','M28 47q-8-24 12-29 8-2 10-1 16-6 23 10l-1 20-6-10Q57 37 50 28q-6 9-15 9l-3 11Z','<g fill="{H}"><circle cx="29" cy="19" r="13"/><circle cx="72" cy="19" r="13"/></g>'],
+ ['Corte pixie','M27 49q-5-13 0-25l11-12 3 7 12-8-2 6q14-5 24 10l-3 15-8-10-16 8 1-6-12 8-3-6Z'],
+ ['Degradado','M28 40q0-17 10-21 7-5 16-3 16-3 19 14l-2 11-4-10q-19 5-34 2Z','', '<path d="M29 35l2 11m38-11-1 10" stroke="{H}" stroke-opacity=".44" stroke-width="4" stroke-linecap="round"/>'],
+ ['Tupé','M29 48Q24 29 32 22 22 14 38 11l10 3Q67 7 74 20l-3 29-8-18q-15 8-28 3Z'],
+ ['Cresta','M37 34 36 22l9-15 4 9 10-10 3 10 7-4-7 19q-13-4-25 3Z','', '<path d="M29 36v8m42-8v8" stroke="{H}" stroke-opacity=".6" stroke-width="3"/>'],
+ ['Pelo hacia atrás','M28 46q-8-19 8-29 12-9 33-4-2 6 5 13l-2 21-6-5q0-10-6-15-8 8-24 9l-4 12Z'],
+ ['Sin pelo','']
+];
+const avatarMoreClothes=[
+ ['Cuello alto','<path d="M40 77v-3h20v7H40Z" fill="{T}" stroke="#fff" stroke-opacity=".34" stroke-width="1.5"/><path d="M42 77h16" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>'],
+ ['Camiseta en pico','<path d="M39 77l11 12 11-12" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.6"/>'],
+ ['Camiseta gráfica','<path d="m49 83 2 5 5 .4-4 3 1 5-4-3-4 3 1-5-4-3 5-.4Z" fill="#ffd470"/>'],
+ ['Chaqueta vaquera','<path d="M33 78l6 9 11-5 10 5 7-9m-17 5v17m-23-9h13v6H28m33-6h13l-1 6H61" fill="none" stroke="#e5eeff" stroke-opacity=".72" stroke-width="1.6"/><path d="M53 88v1m0 4v1m0 4v1" stroke="#fff" stroke-width="2"/>'],
+ ['Chaqueta deportiva','<path d="M43 76l7 7 7-7 5 5-7 7v12H45V88l-7-7Z" fill="#17283c" fill-opacity=".72"/><path d="M50 86v14M24 86l-9 15m61-15 9 15" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>'],
+ ['Americana','<path d="M38 77l12 23 12-23Z" fill="#eef2f8"/><path d="M35 78l-6 10 10 1-2 4 13 7Zm30 0 6 10-10 1 2 4-13 7Z" fill="#13192c" fill-opacity=".35"/>'],
+ ['Traje con corbata','<path d="M36 77l14 23 14-23Z" fill="#fbf8ef"/><path d="m47 83 3-3 3 3-1 3 2 10-4 4-4-4 2-10Z" fill="#834256"/><path d="M33 79l-6 10 10 2-2 3 15 6m17-21 6 10-10 2 2 3-15 6" fill="none" stroke="#13192c" stroke-opacity=".55" stroke-width="1.5"/>'],
+ ['Esmoquin','<path d="M39 77l11 22 11-22Z" fill="#fff"/><path d="M45 80l5 2 6-2v7l-6-2-5 2Z" fill="#302b45"/><path d="M50 89v10" stroke="#302b45" stroke-width="1.8" stroke-dasharray="1 3"/>'],
+ ['Camisa abierta','<path d="M41 78l9 7 9-7 4 22H37Z" fill="#f3e8d8"/><path d="M37 77l-8 7 8 7 4-13m22-1 8 7-8 7-4-13" fill="#fff" fill-opacity=".35"/>'],
+ ['Camisa de cuadros','<path d="M25 85h50M19 93h62M31 81v19m12-21v21m14-21v21m12-19v19" stroke="#fff" stroke-opacity=".28" stroke-width="3"/><path d="m40 77 10 9 10-9m-10 9v14" fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="1.9"/>'],
+ ['Chaleco','<path d="M27 83q3 14 13 17h20q10-3 13-17l10 7 5 11H12l5-11Z" fill="#f4eadb"/><path d="m41 77 9 10 9-10m-9 10v13" fill="none" stroke="#172136" stroke-opacity=".68" stroke-width="1.6"/>'],
+ ['Peto','<path d="M26 81l9-3 3 11h24l3-11 9 3-5 19H31Z" fill="#172136" fill-opacity=".64"/><g fill="#ffc76d"><circle cx="36" cy="88" r="2"/><circle cx="64" cy="88" r="2"/></g>'],
+ ['Con bufanda','<path d="M36 77q14 6 28 0l-2 9H53l8 13-10 1-4-14h-9Z" fill="#f2bc62"/><path d="m37 80 20 5m-6 12 8-2" stroke="#9e5537" stroke-width="1.7"/>'],
+ ['Deportivo con dorsal','<path d="M34 79l9 4m23-4-9 4" stroke="#fff" stroke-opacity=".76" stroke-width="3"/><path d="M47 88l4-3v13m-4 0h8" stroke="#fff" stroke-width="2.2" fill="none"/>']
+];
+const avatarMoreAccessories=[
+ ['Gafas de sol','<path d="M32 46h15q2 0 3 4 1-4 4-4h14l-2 10q-8 4-13-2l-3-3-3 3q-5 6-13 2Z" fill="#29283d" stroke="#161827" stroke-width="2"/><path d="M35 48h8m12 0h8" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>'],
+ ['Gafas de aviador','<path d="M29 47q9-5 19 2l-3 11q-9 2-14-5Zm42 0q-9-5-19 2l3 11q9 2 14-5Zm-22 3h3" stroke="#f6ca7b" stroke-width="1.8" fill="#343347" fill-opacity=".83"/>'],
+ ['Gafas de pasta','<path d="M32 44h16v13H32zm20 0h16v13H52zm-4 5h4" stroke="#5b2b58" stroke-width="3" stroke-linejoin="round" fill="none"/>'],
+ ['Bigote','<path d="M50 63q-5-6-10-3l-5 3q4 6 15 1 11 5 15-1l-5-3q-5-3-10 3Z" fill="{H}"/>'],
+ ['Perilla','<path d="M43 66q7 2 14 0l1 7q-8 7-16 0Z" fill="{H}"/>'],
+ ['Barba corta','<path d="M31 57q3 14 19 14t19-14l-4 13q-6 9-15 9t-15-9Z" fill="{H}" fill-opacity=".78"/>'],
+ ['Pendientes de estrella','<path d="m25 54 1.8 4 4.2.4-3.1 3 .8 4.2-3.7-2.1-3.7 2.1.8-4.2-3.1-3 4.2-.4Zm50 0 1.8 4 4.2.4-3.1 3 .8 4.2-3.7-2.1-3.7 2.1.8-4.2-3.1-3 4.2-.4Z" fill="#ffd675"/>'],
+ ['Piercing','<circle cx="52" cy="58" r="2.3" fill="none" stroke="#6b4050" stroke-width="1.8"/><circle cx="72" cy="51" r="1.6" fill="#ffe593"/>'],
+ ['Pecas','<g fill="#804a41" opacity=".77"><circle cx="34" cy="56" r="1.25"/><circle cx="39" cy="58" r="1.15"/><circle cx="44" cy="56" r="1"/><circle cx="56" cy="56" r="1"/><circle cx="61" cy="58" r="1.15"/><circle cx="66" cy="56" r="1.25"/></g>'],
+ ['Gorra','<path d="M25 35q-2-20 22-25 23-2 30 21l-4 8-44 1Z" fill="#4766c8"/><path d="M48 33q25-4 40 1l1 5q-15 3-41 0Z" fill="#263e9b"/><path d="M28 30q12-12 23-13" stroke="#a9c5ff" stroke-width="2.5" fill="none"/>'],
+ ['Gorro de lana','<path d="M25 33Q26 10 49 9t27 24Z" fill="#ba4e6b"/><rect x="24" y="28" width="53" height="10" rx="3" fill="#863651"/><circle cx="49" cy="8" r="6" fill="#ee8599"/><path d="M31 31v4m9-4v4m10-4v4m10-4v4m10-4v4" stroke="#ea9bad" stroke-width="1.4"/>'],
+ ['Boina','<path d="M22 31q0-13 19-17 19-5 38 8 2 8-4 11l-39-1-9 5Z" fill="#8d426a"/><path d="m56 15 1-4" stroke="#6f3453" stroke-width="3" stroke-linecap="round"/>'],
+ ['Sombrero','<path d="M32 29l3-17q8-5 15 0 8-5 16 0l4 17" fill="#704536"/><path d="M33 26h36v6H33Z" fill="#e1a95e"/><ellipse cx="50" cy="31" rx="37" ry="5.1" fill="#875842"/>'],
+ ['Auriculares','<path d="M22 48V37q0-26 28-26t28 26v11" fill="none" stroke="#30354e" stroke-width="5"/><rect x="18" y="39" width="10" height="19" rx="4" fill="#6278bd"/><rect x="72" y="39" width="10" height="19" rx="4" fill="#6278bd"/>'],
+ ['Diadema','<path d="M23 39q6-17 27-21 21 4 27 21" fill="none" stroke="#f1bc64" stroke-width="4"/><path d="M62 20l7-9 3 10 9 4-9 5Z" fill="#eb83a0"/>']
+];
+const avatarSkin=['#f5d2b7','#eab38d','#ce8e60','#a86848','#81492e','#583524'];
+const avatarHairPalette=['#442b30','#252531','#d3a054','#a24432','#b4adb7','#663a85'];
+const avatarShirtPalette=['#304ec3','#cf514b','#22846b','#802d57','#be7f29','#694fb6'];
 const profileChoices={
- hair:['Corto','Rizado','Con raya','Melena','Moño','Rapado'],
+ hair:['Corto','Rizado','Con raya','Melena','Moño','Rapado',...avatarMoreHair.map(x=>x[0])],
  skin:['Marfil','Melocotón','Miel','Canela','Castaño','Ébano'],
- style:['Camiseta','Sudadera','Polo','Rayas'],
- accessory:['Ninguno','Gafas redondas','Gafas rectas','Barba','Pendientes'],
+ style:['Camiseta','Sudadera','Polo','Rayas',...avatarMoreClothes.map(x=>x[0])],
+ accessory:['Ninguno','Gafas redondas','Gafas rectas','Barba','Pendientes',...avatarMoreAccessories.map(x=>x[0])],
  hairTone:['Castaño','Negro','Rubio','Cobrizo','Canoso','Violeta'],
  shirtTone:['Azul','Coral','Verde','Granate','Dorado','Morado']
 };
 const profileDefaultLook=Object.freeze({hair:0,skin:2,style:0,accessory:0,hairTone:0,shirtTone:0,bg:'#427bb2'});
-const profileLook=raw=>Object.fromEntries([
- ...Object.entries(profileChoices).map(([k,choices])=>[k,Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<choices.length?raw[k]:profileDefaultLook[k]]),
- ['bg',profileHex(raw?.bg,profileDefaultLook.bg)]
-]);
+const profileLook=raw=>{
+ const fields=Object.fromEntries(Object.entries(profileChoices).map(([k,choices])=>
+   [k,Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<choices.length?raw[k]:profileDefaultLook[k]]));
+ return {...fields,bg:profileHex(raw?.bg,profileDefaultLook.bg),
+   hairColor:profileHex(raw?.hairColor,avatarHairPalette[fields.hairTone]),
+   shirtColor:profileHex(raw?.shirtColor,avatarShirtPalette[fields.shirtTone])};
+};
 function profileRead(){
  const raw=read(appProfilesKey,null);
  if(!raw||raw.version!==1||!Array.isArray(raw.entries))return {version:1,active:null,introSeen:false,entries:[]};
@@ -13781,14 +13935,14 @@ function profileHistoricOptions(model=profileRead()){
  for(const r of roundRecordsRead())add(r[7],r[2]==='quick'?'quick':'daily');
  return [...observed.values()].sort((a,b)=>(b.programmes+b.quick)-(a.programmes+a.quick)||b.daily-a.daily||a.name.localeCompare(b.name,'es'));
 }
-function profileAvatar(p){
+function profileAvatar(p,part=null){
  if(!p)return '<span class="profile-avatar profile-avatar-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="10" r="5" fill="currentColor"/><path d="M5 26v-2a11 9 0 0 1 22 0v2Z" fill="currentColor"/></svg></span>';
- const {hair,skin,style,accessory,hairTone,shirtTone,bg}=profileLook(p.avatar);
- const complexion=['#f5d2b7','#eab38d','#ce8e60','#a86848','#81492e','#583524'][skin];
+ const {hair,skin,style,accessory,hairColor:wig,shirtColor:tee,bg}=profileLook(p.avatar);
+ const complexion=avatarSkin[skin];
  const shaded=['#d99b81','#cc8661','#af6241','#814830','#603222','#411e17'][skin];
- const wig=['#442b30','#252531','#d3a054','#a24432','#b4adb7','#663a85'][hairTone];
- const tee=['#304ec3','#cf514b','#22846b','#802d57','#be7f29','#694fb6'][shirtTone];
- const long=hair===3?'<path d="M27 67V37a23 24 0 0 1 46 0v30Q68 82 64 79H35Q27 77 27 67Z" fill="'+wig+'"/>':hair===4?'<circle cx="55" cy="18" r="11" fill="'+wig+'"/>':'';
+ const colorize=shape=>(shape??'').replaceAll('{H}',wig).replaceAll('{T}',tee);
+ const extraHair=avatarMoreHair[hair-6];
+ const long=extraHair?colorize(extraHair[2]):hair===3?'<path d="M27 67V37a23 24 0 0 1 46 0v30Q68 82 64 79H35Q27 77 27 67Z" fill="'+wig+'"/>':hair===4?'<circle cx="55" cy="18" r="11" fill="'+wig+'"/>':'';
  const hairLine=[
   'M29 46Q21 18 46 18Q71 14 73 38L69 49l-4-16q-12 8-29 5l-4 12Z',
   'M29 49q-8-4-4-14-4-9 4-13 2-10 12-9 6-7 14-1 10-2 14 8 9 2 8 12 4 9-5 15l-6-10q-8 3-13-3-7 6-14 3-3 7-10 12Z',
@@ -13796,25 +13950,29 @@ function profileAvatar(p){
   'M27 49q-5-22 8-29 11-7 23-3 16 4 17 20l-4 15-6-16q-13-1-18-10-6 10-16 13Z',
   'M29 46q-5-14 4-23 13-12 29-5 12 4 10 24l-4 7-5-16q-14 7-28 4l-3 11Z',
   'M30 33q4-15 20-15t20 15q-16-9-40 0Z'
- ][hair];
+ ][hair]??extraHair?.[1]??'';
  const outfit=[
   '<path d="M41 78q9 12 18 0" fill="none" stroke="#fff" stroke-opacity=".44" stroke-width="2"/>',
   '<path d="M24 89q10-12 20-11l6 8 8-8q11 0 19 11M44 85l2 11m9-12-1 12" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>',
   '<path d="M39 78l11 8-9 4-7-8m28-4-12 8 9 4 8-8m-17 4v11" fill="none" stroke="#fff" stroke-opacity=".58" stroke-width="2"/>',
   '<path d="M24 87h52M18 94h64" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>'
- ][style];
+ ][style]??colorize(avatarMoreClothes[style-4]?.[1]);
  const accents=[
   '', '<g fill="#e1efff" fill-opacity=".29" stroke="#202643" stroke-width="2.1"><circle cx="40" cy="50" r="7"/><circle cx="60" cy="50" r="7"/><path d="M47 50h6m-20 0-4-2m38 2 4-2"/></g>',
   '<g fill="#edf6ff" fill-opacity=".27" stroke="#202643" stroke-width="2.3"><rect x="33" y="45" width="14" height="10" rx="2"/><rect x="53" y="45" width="14" height="10" rx="2"/><path d="M47 49h6m-20 0-4-2m38 2 4-2"/></g>',
   '<path d="M31 55q4 13 13 12l2-4h8l2 4q10 1 13-12-1 17-13 21H44Q32 72 31 55Z" fill="'+wig+'"/>',
   '<g fill="none" stroke="#ffde75" stroke-width="2.5"><circle cx="27" cy="58" r="3.1"/><circle cx="73" cy="58" r="3.1"/></g>'
- ][accessory];
- return '<span class="profile-avatar" style="background-color:'+bg+'" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><circle cx="70" cy="23" r="25" fill="#fff" opacity=".11"/><circle cx="20" cy="86" r="22" fill="#000" opacity=".08"/>'
-   +long+'<path d="M12 101q1-21 27-25h22q26 4 27 25Z" fill="'+tee+'"/>'+outfit+'<path d="M42 69h16v10q-8 8-16 0Z" fill="'+shaded+'"/>'
+ ][accessory]??colorize(avatarMoreAccessories[accessory-5]?.[1]);
+ const torso='<path d="M12 101q1-21 27-25h22q26 4 27 25Z" fill="'+tee+'"/>'+outfit;
+ if(part==='style')return '<span class="profile-avatar" aria-hidden="true"><svg viewBox="11 66 78 39" focusable="false">'+torso+'</svg></span>';
+ const view=part==='hair'?'7 3 86 76':part==='accessory'?'5 0 90 91':'0 0 100 100';
+ return '<span class="profile-avatar"'+(part?'':' style="background-color:'+bg+'"')+' aria-hidden="true"><svg viewBox="'+view+'" focusable="false"><circle cx="70" cy="23" r="25" fill="#fff" opacity=".11"/><circle cx="20" cy="86" r="22" fill="#000" opacity=".08"/>'
+   +long+torso+'<path d="M42 69h16v10q-8 8-16 0Z" fill="'+shaded+'"/>'
    +'<ellipse cx="28" cy="49" rx="6" ry="7" fill="'+shaded+'"/><ellipse cx="72" cy="49" rx="6" ry="7" fill="'+shaded+'"/><path d="M30 36q1-15 20-15t20 15v20q-3 19-20 20T30 56Z" fill="'+complexion+'"/>'
    +'<path d="M50 51l-2 6h4" fill="none" stroke="'+shaded+'" stroke-width="1.5" stroke-linecap="round"/>'
    +'<path d="M44 63q6 5 12 0" fill="none" stroke="#653643" stroke-width="1.8" stroke-linecap="round"/>'
-   +'<g fill="#2a2230"><circle cx="40" cy="50" r="2"/><circle cx="60" cy="50" r="2"/></g><path d="'+hairLine+'" fill="'+wig+'"/>'+accents+'</svg></span>';
+   +'<g fill="#2a2230"><circle cx="40" cy="50" r="2"/><circle cx="60" cy="50" r="2"/></g>'
+   +(hairLine?'<path d="'+hairLine+'" fill="'+wig+'"/>':'')+colorize(extraHair?.[3])+accents+'</svg></span>';
 }
 function profileRenderButton(){
  const profile=profileById(profileRead().active), button=$('appProfilesButton');
@@ -13823,6 +13981,7 @@ function profileRenderButton(){
 }
 let profileFlow=null,profileReturnFocus=null,profileRecordFocus=null;
 function profileSetDialog(title,body,actions){
+ $('profileDialog').toggleAttribute('data-profile-editor',profileFlow?.kind!=='hub');
  $('profileTitle').textContent=title;
  $('profileContent').innerHTML=body;
  $('profileContent').scrollTop=0;
@@ -13848,26 +14007,61 @@ function profileGate(next){
  if(themePreviewMode||m.entries.length||m.introSeen){next();return;}
  profileEdit({kind:'onboarding',next});
 }
+let profileAvatarDraft=null;
+const avatarSections=[['hair','Peinados'],['style','Ropa'],['accessory','Accesorios'],['colors','Colores']];
+const avatarColorFields=[['hairColor','Color de pelo'],['shirtColor','Color de ropa'],['bg','Fondo del círculo']];
+function avatarPickerMarkup(){
+ const tabs=avatarSections.map(([k,label])=>'<button type="button" class="avatar-tab" data-avatar-section="'+k+'" aria-pressed="false" aria-controls="avatarPickerItems">'+label+'</button>').join('');
+ return '<section id="profileLook" aria-label="Personalizar avatar"><div class="avatar-picker-head"><h3>Personalizar avatar</h3></div>'
+   +'<div class="avatar-tabs" role="group" aria-label="Categorías de personalización">'+tabs+'</div><div id="avatarPickerItems"></div></section>';
+}
+function avatarTileArt(k,i){
+ const look={...profileAvatarDraft,[k]:i};
+ if(k==='hair')return profileAvatar({avatar:{...look,accessory:0}},'hair');
+ return profileAvatar({avatar:look},k==='style'?'style':'accessory');
+}
+function avatarSection(key,focus=false){
+ if(!profileAvatarDraft||!avatarSections.some(([k])=>k===key))return;
+ const picker=$('avatarPickerItems');if(!picker)return;
+ for(const btn of $('profileLook').querySelectorAll('[data-avatar-section]'))btn.setAttribute('aria-pressed',String(btn.dataset.avatarSection===key));
+ if(key==='colors'){
+   picker.innerHTML='<div class="avatar-colors"><div><h4>Tono de piel</h4><div class="avatar-skin-grid" role="group" aria-label="Tonos de piel">'+avatarSkin.map((color,i)=>
+     '<button type="button" class="avatar-skin" data-avatar-choice="skin" data-avatar-index="'+i+'" aria-label="Tono de piel '+(i+1)+' de '+avatarSkin.length+'" aria-pressed="'+(i===profileAvatarDraft.skin)+'"><span style="background:'+color+'"></span></button>').join('')
+     +'</div></div><div class="avatar-color-pickers">'+avatarColorFields.map(([k,label])=>'<label class="avatar-color"><span>'+label+'</span><input type="color" data-avatar-color="'+k+'" value="'+profileAvatarDraft[k]+'"><output data-avatar-value="'+k+'">'+profileAvatarDraft[k].toUpperCase()+'</output></label>').join('')+'</div></div>';
+ }else{
+   picker.innerHTML='<div class="avatar-choice-grid" role="group" aria-label="'+avatarSections.find(([k])=>k===key)[1]+'">'+profileChoices[key].map((label,i)=>
+     '<button type="button" class="avatar-tile" data-avatar-choice="'+key+'" data-avatar-index="'+i+'" title="'+esc(label)+'" aria-label="'+esc(label)+'" aria-pressed="'+(i===profileAvatarDraft[key])+'"><span class="avatar-art">'+avatarTileArt(key,i)+'</span><span class="avatar-tile-label">'+esc(label)+'</span></button>').join('')+'</div>';
+ }
+ if(focus)picker.querySelector('button[aria-pressed="true"],input')?.focus?.({preventScroll:true});
+}
+function avatarChoose(key,i){
+ if(!profileAvatarDraft||!['hair','style','accessory','skin'].includes(key)||!Number.isInteger(i)||i<0||i>=profileChoices[key].length)return false;
+ profileAvatarDraft[key]=i;
+ const picker=$('avatarPickerItems');
+ for(const b of picker?.querySelectorAll('[data-avatar-choice="'+key+'"]')??[])b.setAttribute('aria-pressed',String(Number(b.dataset.avatarIndex)===i));
+ profilePaintAvatar();return true;
+}
+function profilePaintAvatar(){
+ if($('profilePortrait')&&profileAvatarDraft)$('profilePortrait').innerHTML=profileAvatar({avatar:profileAvatarDraft});
+}
+
 function profileEdit(flow){
  profileFlow=flow;
  const m=profileRead(),existing=profileById(flow.id,m),suggest=profileHistoricOptions(m),first=!m.entries.length&&!existing;
  const avatar=profileLook(existing?.avatar);
  const legacy=suggest.slice(0,profileAliasMax);
- const fields=Object.entries(profileChoices).map(([k,items])=>'<label class="profile-pick"><span>'+({hair:'Peinado',skin:'Tono de piel',style:'Ropa',accessory:'Accesorios',hairTone:'Color de pelo',shirtTone:'Color de ropa'}[k])+'</span><select data-profile-look="'+k+'">'+items.map((label,i)=>'<option value="'+i+'"'+(i===avatar[k]?' selected':'')+'>'+label+'</option>').join('')+'</select></label>').join('');
+ profileAvatarDraft={...avatar};
  const hint=flow.kind==='onboarding'?'<p>Usa un perfil para que tus partidas y récords sigan juntos, incluso si cambias de nombre.</p>':'';
  profileSetDialog(existing?'Editar perfil':flow.kind==='onboarding'?'Crea tu perfil':'Crear perfil',
-  hint+'<div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><label class="profile-edit-name">Nombre<input id="profileName" type="text" maxlength="18" required autocomplete="off" value="'+esc(existing?.name??(first?profileName(legacy[0]?.name):''))+'" placeholder="Tu nombre"></label></div>'
-   +'<details id="profileLook"'+(existing?' open':'')+'><summary>Personalizar avatar</summary><div class="profile-look-grid">'+fields
-   +'<label class="profile-pick"><span>Fondo del círculo</span><input id="profileColor" type="color" value="'+avatar.bg+'"></label></div></details>'
+  hint+'<div class="profile-studio"><div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><label class="profile-edit-name">Nombre<input id="profileName" type="text" maxlength="18" required autocomplete="off" value="'+esc(existing?.name??(first?profileName(legacy[0]?.name):''))+'" placeholder="Tu nombre"></label></div>'
+   +avatarPickerMarkup()+'</div>'
    +(legacy.length?'<fieldset id="profileHistory"><legend>Vincular resultados anteriores</legend><p>Marca los nombres que usaste tú. No se moverán partidas de otros jugadores.</p>'
      +legacy.map((r,i)=>'<label class="profile-legacy"><input type="checkbox" name="profileLegacy" value="'+esc(r.key)+'"'+(first&&i===0?' checked':'')+'><span>'+esc(r.name)+' · '+(r.programmes?r.programmes+(r.programmes===1?' programa':' programas'):'')+(r.programmes&&r.quick?' · ':'')+(r.quick?r.quick+' de Juego rápido':'')+(!r.programmes&&!r.quick?r.daily+' paneles de programa':'')+'</span></label>').join('')+'</fieldset>':'')
    +(existing?.aliases?.length?'<p>Historial ya vinculado: '+existing.aliases.map(esc).join(', ')+'.</p>':'')+'<div id="profileError" aria-live="polite"></div>',
    profileButton(flow.kind==='onboarding'?'guest':'back',flow.kind==='onboarding'?'Jugar como invitado':'Cancelar')+'<button type="submit" class="app-primary">'+(existing?'Guardar':'Crear perfil')+'</button>');
+ avatarSection('hair');
 }
-function profileEditedLook(){
- const choices=[...$('profileContent').querySelectorAll('[data-profile-look]')].map(e=>[e.dataset.profileLook,+e.value]);
- return profileLook({...Object.fromEntries(choices),bg:$('profileColor')?.value});
-}
+function profileEditedLook(){return profileLook(profileAvatarDraft);}
 function profileSave(flow,name,look,legacyKeys){
  const m=profileRead(),current=profileById(flow.id,m);
  if(!name)return {error:'Escribe un nombre para el perfil.'};
@@ -13914,9 +14108,18 @@ function profileInstall(){
  $('appProfilesButton').onclick=profileHub;
  $('profileClose').onclick=()=>profileFlow?.kind==='hub'||profileFlow?.kind==='onboarding'?$('profileDialog').close():profileFlow?.kind==='seat'?$('profileDialog').close():profileHub();
  $('profileDialog').addEventListener('close',()=>{if(!$('profileDialog').open){profileFlow=null;profileReturnFocus?.focus?.({preventScroll:true});}});
- $('profileForm').addEventListener('input',()=>{
-   if($('profilePortrait'))$('profilePortrait').innerHTML=profileAvatar({avatar:profileEditedLook()});
- });
+ const updateColor=e=>{
+   const k=e.target.dataset?.avatarColor;
+   if(!profileAvatarDraft||!avatarColorFields.some(([key])=>key===k))return;
+   const hex=profileHex(e.target.value,null);
+   if(!hex||profileAvatarDraft[k]===hex)return;
+   profileAvatarDraft[k]=hex;
+   const output=$('avatarPickerItems')?.querySelector('[data-avatar-value="'+k+'"]');
+   if(output)output.textContent=hex.toUpperCase();
+   profilePaintAvatar();
+ };
+ $('profileForm').addEventListener('input',updateColor);
+ $('profileForm').addEventListener('change',updateColor);
  $('profileForm').addEventListener('submit',e=>{
    e.preventDefault();const flow=profileFlow;if(!flow||flow.kind==='hub')return;
    const name=profileName($('profileName').value),keys=[...$('profileContent').querySelectorAll('input[name="profileLegacy"]:checked')].map(el=>el.value);
@@ -13930,6 +14133,10 @@ function profileInstall(){
    else{profileRenderButton();profileHub();}
  });
  $('profileForm').addEventListener('click',e=>{
+   const category=e.target.closest('button[data-avatar-section]');
+   if(category){avatarSection(category.dataset.avatarSection);return;}
+   const opt=e.target.closest('button[data-avatar-choice]');
+   if(opt){avatarChoose(opt.dataset.avatarChoice,Number(opt.dataset.avatarIndex));return;}
    const hit=e.target.closest('button[data-profile-action]');if(!hit)return;
    const action=hit.dataset.profileAction,id=hit.dataset.profileId,flow=profileFlow,m=profileRead();
    if(action==='dismiss'){ $('profileDialog').close();return; }
@@ -14424,9 +14631,10 @@ function appBackupProfiles(raw){
    if(!profileIdOK(p.id)||used.has(p.id))appBackupFail('La copia contiene un perfil no válido o repetido.');
    used.add(p.id);
    const name=appBackupString(p.name,18,'Nombre de perfil');
-   const avatar=appBackupFields(p.avatar,[...Object.keys(profileChoices),'bg'],'Avatar',[...Object.keys(profileChoices),'bg']);
+   const baseAvatarKeys=[...Object.keys(profileChoices),'bg'];
+   const avatar=appBackupFields(p.avatar,[...baseAvatarKeys,'hairColor','shirtColor'],'Avatar',baseAvatarKeys);
    const look=profileLook(avatar);
-   if(Object.keys(look).some(k=>look[k]!==avatar[k]))appBackupFail('El aspecto del avatar no es válido.');
+   if(Object.keys(avatar).some(k=>look[k]!==avatar[k]))appBackupFail('El aspecto del avatar no es válido.');
    const aliases=appBackupArray(p.aliases,profileAliasMax,'Nombres vinculados').map(a=>{
      const key=appBackupString(a,100,'Nombre anterior');
      if(profileLegacyKey(key)!==key||aliasOwners.has(key))appBackupFail('Un nombre anterior no puede pertenecer a varios perfiles.');
@@ -14861,12 +15069,12 @@ function appPrepareRound(mode,tokenTrial){
 }
 function appShowIntro(){
  if(appCurtain!=='intro'||!appSession||appView!=='game')return;
- const daily=playingDaily(),normalQuick=!daily&&seriesSingle==='normal'&&S.mode==='normal';
+ const daily=playingDaily();
  const title=S.variant?.title??phaseNames[S.mode]??'Nuevo panel';
- $('appIntroKicker').textContent=daily?'PROGRAMA COMPLETO · '+(index+1)+'/'+demo.length:normalQuick?'Juego rápido':'EN EL PLATÓ';
- $('appBeginRound').textContent=daily||normalQuick?'Comenzar':'Entrar al plató';
+ $('appIntroKicker').textContent=daily?'PROGRAMA COMPLETO · '+(index+1)+'/'+demo.length:'Juego rápido';
+ $('appBeginRound').textContent='Comenzar';
  $('appIntroTitle').textContent=daily&&!S.tie?dailyTitles[index]:title;
- $('appIntroText').textContent=pruebaIsMode()?'El panel está listo. Entra y empieza la prueba cuando estés preparado.':S.starterOffer?'Antes de la primera tirada se decide si se usa Empiezo yo.':'Primera tirada: '+(normalQuick?seatAddress(who()):(isSoleHuman(who())?'tú':seatAddress(who()))+'.');
+ $('appIntroText').textContent=pruebaIsMode()?'El panel está listo. Pulsa Comenzar cuando estés preparado.':S.starterOffer?'Antes de la primera tirada se decide si se usa Empiezo yo.':'Primera tirada: '+seatAddress(who())+'.';
  $('appIntroExit').textContent=appIntroSetup?'Atrás':'Menú principal';
  $('pause-appRoundIntro').hidden=!!appIntroSetup||!panelPauseAvailable();
  $('appRoundIntro').showModal();$('appBeginRound').focus();
@@ -15448,7 +15656,7 @@ function showThemeStillWheel(){
  appGo('game',false);
  Object.assign(document.body.dataset,{wheelView:'wheel',dockState:'idle',aiDriving:'0',prizeShow:'',themeShot:'game'});
  $('phase').textContent='Panel de ejemplo';
- $('clue').textContent='En el plató';
+ $('clue').textContent='Juego rápido';
  $('counter').textContent='';$('turnClock').hidden=true;$('finalLettersStrip').hidden=true;
  $('board').innerHTML=tileRows(layout('VAMOS A JUGAR'),{preview:true});
  const hint=new Set(['A','J','R']);
@@ -15470,7 +15678,7 @@ const themePreviewMode=window.parent!==window&&(new URLSearchParams(location.sea
 let themePreviewOverride=null,themeDemoTimer=0,themeDemoRound=0,themeDemoFinishedAt=0;
 const themeDemoPlayers=[{name:'Laura',ai:true,level:'Intermedio'},{name:'Mario',ai:true,level:'Intermedio'},{name:'Clara',ai:true,level:'Intermedio'}];
 const themeDemoPanels=[
- ['En el plató','QUE GIRE LA RULETA'],
+ ['Juego rápido','QUE GIRE LA RULETA'],
  ['Una tarde de juegos','ESTAMOS LISTOS PARA JUGAR'],
  ['Compartiendo afición','UN CONCURSO DE LETRAS']
 ];

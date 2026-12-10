@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.56 · 2026-12-10
+- Editor visual de avatares: 24 peinados, 18 prendas, 20 opciones de accesorios y 6 tonos de piel. Los colores de pelo, ropa y fondo tienen selectores independientes y vista previa en directo. Se conservan los perfiles y las copias anteriores.
+- Juego rápido usa «Comenzar» y «Juego rápido» en sus pantallas previas; el aviso de primera tirada dice el nombre de quien empieza. También se reconoce «Comenzar» por voz.
+- En iPad vertical, los tres atriles ganan tamaño y el eje de la ruleta principal queda a ras del borde inferior de la pantalla.
+
 ## 2.55 · 2026-12-10
 - Al resolver un panel, el presentador felicita y anuncia cuánto se suma al marcador, sin recitar el acumulado ni anunciar 0 €. La Gran Final conserva la revelación del sobre.
 - El Panel con Bote muestra la cifra amarilla a la izquierda de la pista, debajo de las letras, como en la emisión diurna.
