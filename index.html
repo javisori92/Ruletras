@@ -1636,6 +1636,16 @@ html[data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg #setupForm{
   grid-template-rows:auto minmax(0,1fr);max-block-size:none;
 }
 html[data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg #setupPlayActions{display:none}
+/* On iPad the keyboard moves the existing form; it never stretches it. */
+html[data-ruletras-ipad="1"][data-setup-keyboard="1"] body[data-app-view="setup"] #setupDlg[data-setup-kind][open]{
+ width:min(100%,var(--setup-keyboard-width,100%));margin-inline:auto;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="setup"] #setupDlg[data-setup-panel="normal"][open] #setupForm>#setupPlayActions{
+ justify-content:center;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="setup"] #setupDlg[data-setup-panel="normal"][open] #setupForm>#setupPlayActions>#startGame{
+ flex:0 1 270px;
+}
 #setupDlg #names input[data-seat-kind]{font-size:max(16px,1rem)}
 #setupDlg #setupPlayActions>button[hidden]{display:none}
 /* La acción Jugar comparte tipografía en la portada y en todos los tipos de partida. */
@@ -2101,6 +2111,10 @@ body[data-season-room="navidad"] .season-frame{
 body[data-season-room="navidad"]:has(:is(#solveDlg,#enigmaDlg)[open],#finalAnswer:focus) .season-frame{display:none}
 body[data-season-room="navidad"] .app-hub>.app-top{
  border-color:var(--winter-stroke);
+}
+/* Keep both sides of the home masthead above stock and custom ornaments. */
+body[data-season-room="navidad"][data-app-view="home"] .app-hub>.app-top{
+ position:relative;z-index:4;
 }
 body[data-season-room="navidad"] :is(.app-page-head,.app-section-bar){border-color:var(--winter-stroke)}
 body[data-season-room="navidad"] .app-edition{
@@ -2908,8 +2922,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.37">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.37</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<div id="appHub" class="app-hub" data-release="v2.38">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.38</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -6425,6 +6439,7 @@ const landscapePlay=matchMedia('(min-width:861px) and (orientation:landscape)');
 const tabletLandscape=matchMedia('(min-width:760px) and (orientation:landscape)');
 const isIPad=/iPad/.test(window.navigator?.userAgent??'')||
  (window.navigator?.platform==='MacIntel'&&window.navigator.maxTouchPoints>1);
+ if(isIPad)document.documentElement.dataset.ruletrasIpad='1';
 const tabletLandscapePlay=()=>isIPad&&tabletLandscape.matches;
 function syncTabletLandscape(){
  document.body.dataset.ipadLandscape=tabletLandscapePlay()?'1':'0';
@@ -10797,14 +10812,15 @@ function setupStartName(field){
  if(appView!=='setup'||!touchFormsLayout()||!visual||!field?.matches?.(setupNameField))return;
  if(setupEdit?.opened){setupEdit.field=field;return;}
  if(setupEdit?.field===field)return;
- setupEdit={field,opened:false,scrollTop:setupScroll.scrollTop,restHeight:Math.max(window.innerHeight,visual.height),width:visual.width};
+ setupEdit={field,opened:false,scrollTop:setupScroll.scrollTop,restHeight:Math.max(window.innerHeight,visual.height),width:visual.width,
+   dockWidth:isIPad?setupSurface.getBoundingClientRect().width:null};
 }
 function setupEndName(){
  const session=setupEdit;
  setupEdit=null;cancelAnimationFrame(setupFocusFrame);clearTimeout(setupFocusTimer);
  const root=document.documentElement;
  delete root.dataset.setupKeyboard;
- root.style.removeProperty('--setup-keyboard-top');root.style.removeProperty('--setup-keyboard-height');
+ root.style.removeProperty('--setup-keyboard-top');root.style.removeProperty('--setup-keyboard-height');root.style.removeProperty('--setup-keyboard-width');
  if(session?.opened&&appView==='setup'&&setupSurface.open){
    setupScroll.scrollTop=session.scrollTop;
    requestAnimationFrame(()=>{if(!setupEdit&&appView==='setup'&&setupSurface.open)setupScroll.scrollTop=session.scrollTop;});
@@ -10828,6 +10844,7 @@ function setupKeyboard(){
  const root=document.documentElement;
  root.style.setProperty('--setup-keyboard-top',Math.round(offset)+'px');
  root.style.setProperty('--setup-keyboard-height',Math.round(visibleHeight)+'px');
+ if(e.dockWidth>0)root.style.setProperty('--setup-keyboard-width',e.dockWidth+'px');
  root.dataset.setupKeyboard='1';
  const center=()=>{
    if(setupEdit!==e||document.activeElement!==e.field||!e.field.isConnected)return;
@@ -13739,6 +13756,7 @@ function appCanResume(){
 }
 function appSetup(programme,mode=null,special=null){
  $('setupDlg').dataset.setupKind=programme?'programme':'panels';
+ $('setupDlg').dataset.setupPanel=!programme&&!special&&mode==='normal'?'normal':'';
  appSetupSpecial=special;appSetupBack=programme?'home':'panels';appGo('setup',false);
  seriesSingle=mode;
  const mixed=!programme&&!mode&&!special;

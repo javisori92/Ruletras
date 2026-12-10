@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.38 · 2026-12-10
+- El logotipo y la etiqueta «Edición diaria» quedan delante de los adornos navideños en la cabecera del menú principal.
+- En iPad, el formulario conserva su ancho al editar un nombre; «Jugar panel normal» queda centrado.
+
 ## 2.37 · 2026-12-10
 - Gran Final: despedida breve según la hora peninsular española; los totales quedan en los marcadores.
 - iPad horizontal: panel reducido con las letras visibles al abrir Resolver, barra sobre el teclado y vuelta al plató cuando se cierra.
