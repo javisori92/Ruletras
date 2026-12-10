@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.33 · 2026-12-10
+- Primera tanda del archivo diurno del 1 de enero al 9 de septiembre: 146 fichas nuevas de 104 fechas. Registro de cobertura en `content/`; las emisiones históricas siguen parciales.
+- Esta versión solo amplía el catálogo. Conserva la portada habitual y todas las reglas de juego.
+
 ## 2.32 · 2026-12-10
 - Añadidas 63 fichas diurnas verificadas, sin duplicados: 55 del 9 de septiembre al 8 de octubre, siete para ampliar el tramo del 9 de octubre al 8 de noviembre y la ronda «Una bonita tradición» que faltaba del 9 de diciembre.
 - Quedan los registros de cobertura por fecha en `content/`. Los dos tramos históricos siguen parciales; no se da por completa ninguna de esas emisiones.
