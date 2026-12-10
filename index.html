@@ -1631,6 +1631,8 @@ body[data-app-view="setup"] #setupDlg[data-setup-kind="panels"][open]>#setupForm
   padding:10px 0;background:transparent;
 }
 #setupDlg #setupPlayActions>button[hidden]{display:none}
+/* La acción Jugar comparte tipografía en la portada y en todos los tipos de partida. */
+:is(#appProgramme,#startGame){font-size:1rem}
 #setupDlg[data-setup-kind="panels"] #setupPlayActions>button{min-height:44px;min-width:0;white-space:normal}
 @media (max-width:860px), (pointer:coarse) and (max-width:1050px){
   body[data-app-view="panels"] .app-hub{padding-block-end:0}
@@ -2045,8 +2047,8 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.28">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.28</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<body data-app-view="home"><div id="appHub" class="app-hub" data-release="v2.29">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.29</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" aria-labelledby="appHomeTitle">
    <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>

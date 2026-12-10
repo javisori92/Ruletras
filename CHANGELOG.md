@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.29 · 2026-12-10
+- Los botones «Jugar…» de Paneles, incluidas las series y las pruebas especiales, usan el mismo tamaño de letra que «Jugar Programa Completo».
+
 ## 2.28 · 2026-12-10
 - Los títulos Paneles, Editor de Paneles, Récords y Ajustes usan el mismo tamaño de texto que los nombres de las pruebas de Paneles. Las descripciones conservan su tamaño.
 
