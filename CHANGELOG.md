@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.53 · 2026-12-10
+- El aprendizaje de gajos distingue el efecto inmediato de una jugada del resultado final de la ronda. Una Quiebra posterior no borra el valor de una Doble letra acertada.
+- La experiencia directa pesa más que el resultado final, preserva el estilo de cada rival y se conserva en las copias sin perder el historial anterior.
+- Activar el aprendizaje ya no cambia la base lingüística del rival; una palabra poco común recién aprendida puede orientar letras, pero requiere más evidencia para comprometer una solución.
+
 ## 2.52 · 2026-12-10
 - La IA Adaptativa usa o guarda gajos según la situación del panel, el marcador y la fase, sin tiradas de azar para decidir.
 - Cada rival aprende del uso y la reserva de gajos por personas y otras IA en las rondas que juega, con el resultado y el premio consolidado de cada ronda. Distingue Programa Completo, Juego rápido y modo de panel; la memoria se conserva en las copias de análisis.
