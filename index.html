@@ -830,7 +830,7 @@ button#appBrand{display:flex;align-items:center;gap:0;min-height:44px;background
 .app-hub .app-home{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(16px,2.4vw,36px);align-items:stretch}
 .app-hero{position:relative;min-width:0;min-height:440px;display:grid;align-items:end;isolation:isolate;overflow:hidden;border:1px solid #819dff7a;border-radius:30px;background:radial-gradient(ellipse at 68% 28%,#5346b6 0%,#254390 48%,#112352 76%);box-shadow:0 20px 70px #0007}
 .app-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(130deg,#a8d7ff13 0 1px,transparent 1px 42px),repeating-linear-gradient(40deg,#abdfff1b 0 1px,transparent 1px 42px)}
-.app-hero-art{position:absolute;inset:0;z-index:-1;overflow:hidden;mask-image:linear-gradient(to bottom,#000 38%,#0007 70%,transparent)}
+.app-hero-art{container-type:size;position:absolute;inset:0;z-index:-1;overflow:hidden;mask-image:linear-gradient(to bottom,#000 38%,#0007 70%,transparent)}
 #homeWheel{width:100%;height:100%;display:block}
 .app-hero-glass{
  --glass-depth:clamp(16px,9%,26px);position:absolute;inset-inline:0;height:var(--glass-depth);
@@ -857,7 +857,8 @@ button#appBrand{display:flex;align-items:center;gap:0;min-height:44px;background
 
 .app-hero .app-hero-tiles{
  position:absolute;left:var(--home-wheel-x,76%);top:var(--home-wheel-y,50%);
- width:clamp(170px,30%,342px);transform:translate(-50%,-50%) rotate(-8deg);
+ --hero-board-w:clamp(170px,30cqw,342px);
+ width:var(--hero-board-w);transform:translate(-50%,-50%) rotate(-8deg);
  filter:drop-shadow(0 6px 12px #081646b0)
 }
 .app-hero-copy{padding:clamp(22px,4vw,48px);--hero-copy-film:linear-gradient(0deg,#101936 7%,#152344e0 55%,transparent)}
@@ -1419,7 +1420,7 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
  .app-home .app-hero-copy .app-eyebrow{margin:0 0 6px;font-size:.57rem;letter-spacing:.105em}
  @media(max-width:365px){.app-home .app-hero-copy{padding-bottom:7px}.app-home .app-hero-copy>p:not(.app-eyebrow){margin-bottom:7px}}
  .app-home .app-hero-copy h1{font-size:clamp(1rem,6.35vw,3rem);line-height:1.04;white-space:nowrap;letter-spacing:-.055em}
- .app-home .app-hero .app-hero-tiles{width:clamp(106px,41%,250px);left:var(--home-wheel-x,75%);top:var(--home-wheel-y,25%)}
+ .app-home .app-hero .app-hero-tiles{--hero-board-w:clamp(106px,41cqw,250px);left:var(--home-wheel-x,75%);top:var(--home-wheel-y,25%)}
 
  .app-home .app-hero-copy>p:not(.app-eyebrow){margin:7px 0 9px}
  .app-home .app-hero-copy>p:not(.app-eyebrow,.app-resume-note){max-width:41ch;line-height:1.28}
@@ -1875,12 +1876,13 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
 }
 
 .app-hero .hero-santa-hat,.app-hero .hero-holiday-figure,.app-hero .hero-snowbank,.app-hero .hero-snowflakes{display:none;pointer-events:none}
-.app-hero[data-season="navidad"]{--hero-holly-board-w:clamp(170px,30%,342px)}
+/* El gorro comparte la inclinación del tablero y apoya el borde inferior
+   de su dibujo en la parte superior del marco, no sobre las casillas. */
 .app-hero[data-season="navidad"] .hero-santa-hat{
- display:block;position:absolute;z-index:1;inline-size:calc(var(--hero-holly-board-w) * .33);
- left:calc(var(--home-wheel-x,76%) + var(--hero-holly-board-w) * .27);
- top:calc(var(--home-wheel-y,50%) - var(--hero-holly-board-w) * .24);
- transform:translate(-45%,-83%) rotate(-12deg);filter:drop-shadow(0 3px 4px #39122792)
+ --hat-room:calc(var(--hero-board-mid,50cqh) - var(--hero-board-w) * .234 - 3px);
+ display:block;position:absolute;inset:auto 12% 100% auto;
+ inline-size:min(33%,clamp(22px,calc(var(--hat-room) * 1.65),106px));
+ block-size:auto;transform:translateY(7%);filter:drop-shadow(0 1px 2px #39122780)
 }
 .app-hero[data-season="navidad"] .hero-holiday-figure{
  display:block;position:absolute;z-index:1;bottom:2.5%;height:43%;width:auto;
@@ -1895,7 +1897,7 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
  display:block;position:absolute;z-index:1;inset:2% 8% auto auto;width:62%;height:24%;
 }
 @media(max-width:860px){
- .app-hero[data-season="navidad"]{--hero-holly-board-w:clamp(106px,41%,250px)}
+ .app-hero[data-season="navidad"]{--hero-board-mid:25cqh}
  .app-hero[data-season="navidad"] .hero-holiday-figure{height:25%;bottom:auto;top:17%}
  .app-hero .hero-fir-tree{left:45%;max-width:14%}
  .app-hero .hero-snowman{right:1%;max-width:12%}
@@ -2189,6 +2191,9 @@ body[data-season-room="navidad"] :is(.app-page .app-actions,.app-pop>.app-action
 }
 body[data-season-room="navidad"] .shell>header{
  border-color:#dda28175;
+}
+body[data-season-room="navidad"][data-app-view="game"] .shell>header .brand{
+ position:relative;z-index:4;
 }
 body[data-season-room="navidad"] .shell>nav :is(#appPause,#handsVoice,#matchNarration):not([aria-pressed="true"]){
  border-color:#bc7e8890;background:linear-gradient(#73364a,#53283c);color:#fff3ec;
@@ -3055,13 +3060,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.50">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.50</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.51">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.51</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
    <svg id="themeBannerArt" aria-hidden="true" focusable="false" hidden></svg>
-   <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="screen app-hero-tiles" id="heroTiles"></div></div>
+   <div class="app-hero-art" aria-hidden="true"><canvas id="homeWheel"></canvas><div class="app-hero-tiles"><div class="screen" id="heroTiles"></div><svg class="hero-santa-hat" viewBox="0 0 112 72" focusable="false" aria-hidden="true">
+ <path d="M12 52C13 20 38 1 61 5c21 3 28 17 42 21l-10 15C76 39 68 29 60 32c5 7 11 14 14 24Z" fill="#ec4c51" stroke="#962d43" stroke-width="2"/>
+ <path d="M19 48c4-17 16-34 34-36-16 9-22 20-23 36Z" fill="#ff9388" opacity=".8"/><path d="M60 32q-13-7-21 1 9-3 15 0l11 18 10 5Z" fill="#a82d49"/>
+ <path d="M14 48c8-1 48 0 57 1s10 14 0 16H13c-10-1-9-15 1-17Z" fill="#fff9ed" stroke="#efdfdf" stroke-width="2"/>
+ <path d="M17 60q28 4 51-1" fill="none" stroke="#d4d8e6" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="101" cy="33" r="10" fill="#fff9ed" stroke="#efdfdf" stroke-width="2"/>
+</svg></div></div>
    <svg class="hero-festive-art" width="510" height="132" viewBox="0 0 510 132" focusable="false" aria-hidden="true">
  <defs>
   <linearGradient id="heroChristmasWire"><stop stop-color="#f8cc6b" stop-opacity="0"/><stop offset=".35" stop-color="#f8cc6b"/><stop offset="1" stop-color="#bf9144"/></linearGradient>
@@ -3088,13 +3099,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  <g fill="#f17471"><circle cx="489" cy="14" r="3.1"/><circle cx="497" cy="22" r="2.8"/><circle cx="483" cy="21" r="2.6"/></g>
 </svg>
    <span class="app-hero-glass top" aria-hidden="true"></span><span class="app-hero-glass bottom" aria-hidden="true"></span>
-   <svg class="hero-santa-hat" viewBox="0 0 112 72" focusable="false" aria-hidden="true">
- <path d="M12 52C13 20 38 1 61 5c21 3 28 17 42 21l-10 15C76 39 68 29 60 32c5 7 11 14 14 24Z" fill="#ec4c51" stroke="#962d43" stroke-width="2"/>
- <path d="M19 48c4-17 16-34 34-36-16 9-22 20-23 36Z" fill="#ff9388" opacity=".8"/><path d="M60 32q-13-7-21 1 9-3 15 0l11 18 10 5Z" fill="#a82d49"/>
- <path d="M14 48c8-1 48 0 57 1s10 14 0 16H13c-10-1-9-15 1-17Z" fill="#fff9ed" stroke="#efdfdf" stroke-width="2"/>
- <path d="M17 60q28 4 51-1" fill="none" stroke="#d4d8e6" stroke-width="2" stroke-linecap="round"/>
- <circle cx="101" cy="33" r="10" fill="#fff9ed" stroke="#efdfdf" stroke-width="2"/>
-</svg>
 <svg class="hero-holiday-figure hero-fir-tree" viewBox="0 0 96 128" focusable="false" aria-hidden="true">
  <path fill="#72403b" d="M41 100h14v22H41z"/>
  <path d="M48 14 69 47h-9l22 28H70l23 32c-25 7-65 8-90 0l22-32H14l21-28H27Z" fill="#20664f" stroke="#173c36" stroke-width="1.7" stroke-linejoin="round"/>

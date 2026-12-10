@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.51 · 2026-12-10
+- En el tema navideño, el logo y la palabra Ruletras del plató se muestran delante de las ramas.
+- El gorro del banner se apoya en el borde del tablero inclinado sin cubrir las letras y se adapta al espacio disponible.
+
 ## 2.50 · 2026-12-10
 - En el modo voz del iPad horizontal, el panel queda arriba, el presentador debajo y los atriles conservan más espacio para los bocadillos de la IA.
 - El micrófono aparece solo, fijo entre el panel y la ruleta; los avisos de giro ya no tapan el disco. Los controles de voz y locución permanecen en la cabecera.
