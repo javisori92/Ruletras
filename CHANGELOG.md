@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.32 · 2026-12-10
+- Añadidas 63 fichas diurnas verificadas, sin duplicados: 55 del 9 de septiembre al 8 de octubre, siete para ampliar el tramo del 9 de octubre al 8 de noviembre y la ronda «Una bonita tradición» que faltaba del 9 de diciembre.
+- Quedan los registros de cobertura por fecha en `content/`. Los dos tramos históricos siguen parciales; no se da por completa ninguna de esas emisiones.
+- El importador admite una Velocidad Enigmática con los tres minipaneles verificados y filas manuales verificadas en pruebas normales.
+
 ## 2.31 · 2026-12-10
 - «Resolver» acepta las dos representaciones de la ñ que se ven iguales en el teclado y el panel, sin aceptar una n en su lugar. No cambian las soluciones ni las reglas de puntuación.
 
