@@ -3060,8 +3060,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.51">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.51</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.52">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.52</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8041,6 +8041,7 @@ function spin(velocity,isAI=false,automatic=false){
  const plan=wheelCoastPlan(automatic||isAI?Math.max(Math.sqrt(32*tau)+.35,Math.abs(velocity)):velocity,small);
  if(!plan){narrate('Giro no válido: no ha dado una vuelta completa. Dale algo más de impulso.');draw();return false;}
  if(canSolve())rivalDecision(false);
+ if(!small)gajoRecord(null);
  personaLog('G');
  if(S.claim)S.claim=false;
  S.letterValue=0;
@@ -8170,6 +8171,7 @@ function requestLetter(l,isAI=false){
  }
  if(canSolve())rivalDecision(false);
  const source=S.state, wasVowel=vowels.includes(l),p=who();
+ if(source==='vowel'&&S.vowelFrom==='action')gajoRecord(null,'action');
  const offer=S.tileOffer;S.tileOffer=null;S.letterValue=0;
  S.used.add(l);if(wasVowel){personaLog('B');p.round-=50;if(source==='vowel'&&S.claim)S.claim=false;}
  if(source==='vowel')S.vowelFrom=null;
@@ -8416,6 +8418,7 @@ function resolveLoss(index=null){
  const p=who(),{msg,bankrupt,quote,announced}=S.loss;
  const keep=Number.isInteger(index);
  if(keep&&!['guard','super'].includes(p.tokens[index]))return false;
+ if(S.state==='guard')gajoRecord(keep?p.tokens[index]:null);
  const name=keep?tokenDesign[p.tokens.splice(index,1)[0]].name:'';
  if(bankrupt)discardRoundPrizes(p,true);
  S.loss=null;S.state='action';
@@ -8529,6 +8532,7 @@ function timeDisplay(){
  $('clock').textContent=left+' s';$('clock').classList.toggle('urgent',left<=5);$('clock').classList.toggle('writing',!!S.writeWindow);
 }
 function startClock(seconds,final=false){
+ if(!final&&S.state==='offer')gajoRecord('offer');
  clearGameTimer(tickTimer);endWriting();S.writeScope++;S.deadline=gameNow()+seconds*1000;S.state=final?'finalSolve':'express';S.inside=!final;
  if(final)hostQuote('finalResolve');
  else narrate('¡Exprés! Tienes 45 segundos, sin volver a girar.');
@@ -8560,6 +8564,7 @@ function evaluateSolve(entries,isAI=false){
  if(S.state==='question')return resolveQuestion(entries[0]);
  if(pruebaIsMode())return pruebaSolve(entries,isAI);
  if(!beforeDeadline()){if(S.mode==='final')finish(false,'Se acabó el tiempo.');else expressFail('Tiempo agotado.');return false}
+ if(S.state==='action')gajoRecord(null);
  const valid=S.parts?[...entries.map(answer)].sort().join('|')===S.parts.map(answer).sort().join('|'):answer(entries[0])===answer(S.phrase);
  rivalObserve('solve',null,valid);
  if(S.state!=='buzzSolve')rivalDecision(true);
@@ -8743,7 +8748,7 @@ function rivalEstimated(p){
 const adaptiveRivalLevel='Adaptativo';
 const rivalPersonaKey='ruletras:rivals:personas:2', rivalArchiveKey='ruletras:rivals:personas:1';
 const rivalPersonaMax=1_000_000;
-const personaBlank=()=>({rounds:0,wins:0,roundBest:0,matchBest:0,programmes:0,programmeWins:0,finalsWon:0,families:{},recent:[],words:{},links:{},wordProof:{}});
+const personaBlank=()=>({rounds:0,wins:0,roundBest:0,matchBest:0,programmes:0,programmeWins:0,finalsWon:0,families:{},recent:[],words:{},links:{},wordProof:{},gajos:{}});
 const personaGroup=()=>({own:{},human:{}});
 const personaHash=text=>[...text].reduce((n,c)=>Math.imul(n^c.codePointAt(0),16777619)>>>0,2166136261).toString(36);
 function personaClean(raw,directory=rivalDirectory()){
@@ -8767,6 +8772,7 @@ function personaClean(raw,directory=rivalDirectory()){
    o.words=personaTokens(src.words,/^[A-ZÑ]{2,18}$/,200);
    o.links=personaTokens(src.links,/^[0-9a-z]{1,8}$/,140);
    o.wordProof=personaCleanWordProof(src.wordProof);
+   o.gajos=gajoLearnClean(src.gajos);
    out[name]=o;
  }
  return out;
@@ -8953,6 +8959,134 @@ function personaLog(key,hit=false,seat=S?.turn){
  const trace=S.personaMoves??=[];
  if(trace.length<160)trace.push([seat,key,!!hit]);
 }
+// Learn only from actual opportunities in rounds the named contestant played.
+// State used here is public: visible progress, standings, gajos and wheel value.
+const gajoLearnKey=/^[PQ]:(?:normal|oculta|expres|bote):(?:V|D|M|C|S|X|E):[0-2][01][01][0-2]$/;
+function gajoLearnClean(raw){
+ const rows=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+ return Object.fromEntries(Object.entries(rows).filter(([k,v])=>gajoLearnKey.test(k)&&Array.isArray(v)&&v.length===3)
+   .slice(0,200).map(([k,v])=>[k,v.map(row=>{
+     if(!Array.isArray(row)||row.length!==4)return [0,0,0,0];
+     const used=rivalCount(row[0],10000),kept=rivalCount(row[2],10000);
+     return [used,rivalCount(row[1],used*10),kept,rivalCount(row[3],kept*10)];
+   })]).filter(([,groups])=>groups.some(g=>g[0]+g[2])));
+}
+const gajoTypes={allVowels:'V',double:'D',steal:'M',guard:'C',super:'S',exchange:'X',offer:'E'};
+function gajoTargetValue(seat,ctx=rivalMatchContext()){
+ const p=S.players[seat];
+ const tokens=p.tokens.filter(k=>transferable(k)&&quickCanReceive(who(),k,{transfer:true}));
+ const useful=tokens.reduce((v,k)=>v+({reward:130,guard:110,allVowels:125,steal:100,super:165,double:85,starter:75,halfA:60,halfB:60,help:hasFinalAhead()?125:0}[k]??0),0);
+ const doublesAsDefence=ctx.stage==='closing'||ctx.stage==='last';
+ return p.round+useful+(doublesAsDefence&&p.score===Math.max(...S.players.map(x=>x.score))?Math.min(90,p.round*.25):0);
+}
+function gajoBestTarget(ctx){
+ return gajoTargets('steal').reduce((best,i)=>best===null||gajoTargetValue(i,ctx)>gajoTargetValue(best,ctx)?i:best,null);
+}
+function gajoSituation(kind,ctx,state,target){
+ const p=who(),cash=p.round,ratio=ctx.ratio,stake=S.letterValue==='x2'?cash:Number(S.letterValue)||0;
+ const left=[...vowels].filter(l=>!S.used.has(l)).length;
+ const strength=kind==='allVowels'?left:
+   kind==='double'||kind==='exchange'?stake:
+   kind==='steal'?target==null?0:gajoTargetValue(target,ctx):
+   kind==='offer'?cash:(S.loss?.bankrupt?0:cash);
+ const band=kind==='allVowels'?strength>=4?2:strength>=2?1:0:strength>=300?2:strength>=100?1:0;
+ const key=(playingDaily()?'P':'Q')+':'+S.mode+':'+gajoTypes[kind]+':'+
+   (ratio>=.72?2:ratio>=.34?1:0)+Number(['closing','last'].includes(ctx.stage))+Number(ctx.ahead)+band;
+ return {key,stake,cash,ratio,left,strength};
+}
+function gajoOpportunity(kind,state=S.state){
+ const p=who();
+ if(kind==='offer')return state==='offer';
+ if(kind==='guard'||kind==='super')return state==='guard'&&p.tokens.includes(kind);
+ if(kind==='exchange')return state==='action'&&p.tokens.includes('super')&&
+   ['guard','double',...(hasFinalAhead()?['help']:[])].some(k=>quickCanReceive(p,k));
+ return p.tokens.includes(kind)&&tokenAvailableIn(kind,state);
+}
+function gajoRecord(chosen,state=S?.state,target=null){
+ if(!opts.learnAI||!S||S.end||!rivalObserveSession()||!recordsParticipants().includes(S.turn))return;
+ const ctx=rivalMatchContext(), trace=S.gajoMoves??=[];
+ const kinds=chosen?[chosen]:state==='guard'?['guard','super']:state==='offer'?['offer']:['allVowels','double','steal','exchange'];
+ for(const kind of kinds){
+   if(trace.length>=160||!gajoOpportunity(kind,state))continue;
+   // For "save", only log alternatives a player could legally have taken.
+   const {key}=gajoSituation(kind,ctx,state,kind==='steal'?target??gajoBestTarget(ctx):null);
+   if(gajoLearnKey.test(key))trace.push([S.turn,key,!!chosen]);
+ }
+}
+function gajoLearnRound(profile,seat,eligible,outcome){
+ const rows=profile.gajos??={}, trace=Array.isArray(S.gajoMoves)?S.gajoMoves:[];
+ const gains=new Map(outcome.order.map(r=>[r.i,r.gain])), seen=new Map();
+ for(const event of trace.slice(0,160)){
+   if(!Array.isArray(event))continue;
+   const [i,key,used]=event;
+   if(!eligible.has(i)||!gajoLearnKey.test(key)||typeof used!=='boolean')continue;
+   const signature=[i,key,used].join('|'),n=seen.get(signature)??0;
+   if(n>=2)continue;
+   seen.set(signature,n+1);
+   const from=S.players[i].ai?(i===seat?1:2):0;
+   const g=rows[key]??=[[0,0,0,0],[0,0,0,0],[0,0,0,0]], r=g[from], pos=used?0:2;
+   if(r[pos]>=10000){r[pos]=Math.floor(r[pos]/2);r[pos+1]=Math.floor(r[pos+1]/2);}
+   // A winning decision is judged with the actual prize banked, not the
+   // tempting provisional scoreboard. Observations aren't causal proof.
+   const quality=outcome.won&&S.winner===i?7+Math.min(3,Math.floor((gains.get(i)??0)/350)):0;
+   r[pos]++;r[pos+1]+=quality;
+ }
+ profile.gajos=Object.fromEntries(Object.entries(rows).sort((a,b)=>{
+   const count=v=>v.reduce((n,r)=>n+r[0]+r[2],0);
+   return count(b[1])-count(a[1]);
+ }).slice(0,200));
+}
+function gajoExperience(key){
+ if(!opts.learnAI)return 0;
+ const p=who(), history=personaRound[p.rivalId??rivalIdentity(p)?.id]?.gajos;
+ if(!history)return 0;
+ const [session,mode,kind,ctx]=key.split(':'), sum=Array.from({length:3},()=>[0,0,0,0]);
+ for(const [k,groups] of Object.entries(history)){
+   const [q,m,g,c]=k.split(':');
+   if(q!==session||m!==mode||g!==kind)continue;
+   const d=[...ctx].reduce((n,x,i)=>n+(x===c[i]?0:i===3?2:1),0);
+   const weight=[1,.52,.25,.10][d]??0;
+   groups.forEach((r,i)=>r.forEach((x,j)=>{sum[i][j]+=x*weight;}));
+ }
+ const human=sum[0], habit=(human[0]-human[2])/(human[0]+human[2]+12);
+ // Rival evidence is weighted by the comparison of outcomes, not by how
+ // often rivals already chose it; otherwise they teach each other a loop.
+ const result=(r)=>{
+   const [u,ug,s,sg]=r;if(!u||!s)return 0;
+   return ((ug/10+1.6)/(u+5)-(sg/10+1.6)/(s+5))*Math.min(1,Math.min(u,s)/5);
+ };
+ return rivalClamp(.13*habit+.26*result(human)+.14*result(sum[1])+.19*result(sum[2]),-.30,.30);
+}
+function adaptiveGajoScore(kind,ctx=rivalMatchContext(),target=null){
+ const {key,stake,cash,ratio,left,strength}=gajoSituation(kind,ctx,S.state,target);
+ const p=who(),tone=rivalTemperament(),risk=(tone.ambition-tone.prudence)/500;
+ const final=hasFinalAhead(),close=['closing','last'].includes(ctx.stage);
+ let base;
+ if(kind==='allVowels')base=.16+Math.min(1,cash/500)*.15+ratio*.23+left*.08+
+   (S.used.size>=3?.04:0)+(!consonantsLeft()?.22:0)+(!canBuy()?.06:0)+risk*.35;
+ else if(kind==='double')base=.22+Math.min(1,stake/300)*.49+(1-ratio)*.08+
+   (cash>=200?.055:0)+risk*.55;
+ else if(kind==='steal')base=.20+Math.min(1,strength/450)*.56+(close&&!ctx.ahead?.065:0)+risk*.4;
+ else if(kind==='exchange')base=.15+Math.min(1,stake/280)*.51+(ctx.gap>cash?.055:0)+risk*.5-(final?.12:0);
+ else if(kind==='offer')base=.29+ratio*.52-Math.min(1,cash/450)*.22+risk*.65+(close&&!ctx.ahead?.08:0);
+ else base=.33+Math.min(1,cash/400)*.27+ratio*.31+
+   (close&&!ctx.ahead?.11:0)-(S.loss?.bankrupt?.095:0)+risk*.40-(kind==='super'&&final?.18:0);
+ return base+gajoExperience(key);
+}
+function adaptiveGajoChoice(){
+ if(who().level!==adaptiveRivalLevel||S.state!=='action')return null;
+ const ctx=rivalMatchContext(), options=[];
+ for(const kind of ['allVowels','double','steal','exchange']){
+   if(!gajoOpportunity(kind))continue;
+   const target=kind==='steal'?gajoBestTarget(ctx):null;
+   if(kind==='exchange'&&(!tokenAvailable('double')||!quickCanReceive(who(),'double')||who().tokens.includes('double')))continue;
+   const index=who().tokens.indexOf(kind==='exchange'?'super':kind);
+   const value=adaptiveGajoScore(kind,ctx,target);
+   if(value>=.56)options.push({kind,target,index,value});
+ }
+ return options.sort((a,b)=>b.value-a.value)[0]??null;
+}
+
 function personaFinish(x){
  if(!opts.learnAI||!rivalObserveSession()||S.personaStored)return;
  const eligible=new Set(recordsParticipants());
@@ -8972,6 +9106,7 @@ function personaFinish(x){
      if(!actor||!eligible.has(i))continue;const stats=g[actor][key]??=[0,0];stats[0]++;if(hit)stats[1]++;
      moves.push([actor,key,hit]);
    }
+   gajoLearnRound(o,row.i,eligible,x);
    if(S.end)personaLearnBoard(o,S.personaWords?.[row.i],x.won&&S.winner===row.i);
    o.rounds++;if(S.winner===row.i)o.wins++;
    if(x.programme){o.programmes++;if(S.turn===row.i){o.programmeWins++;if(x.won)o.finalsWon++;}}
@@ -8982,7 +9117,7 @@ function personaFinish(x){
 }
 function personaRecordsHTML(){
  const profiles=personaLoad(),rank=appRanking(appReadRecords()),families={wheel:'Ruleta',crono:'Crono',buzz:'Velocidad',word:'Palabra',final:'Gran Final'};
- return '<details><summary>Concursantes de IA · '+rivalEntries().length+' perfiles</summary><p class="helper">En Adaptativo, los rivales ajustan sus decisiones con la experiencia. Solo aprenden en las pruebas que disputan, tanto en Programa Completo como en Juego rápido.</p><ul class="app-record-history">'+rivalEntries().map(({id:name,name:display})=>{
+ return '<details><summary>Concursantes de IA · '+rivalEntries().length+' perfiles</summary><p class="helper">En Adaptativo, los rivales ajustan sus decisiones con la experiencia. Solo aprenden en las pruebas que disputan. En los gajos comparan el contexto y el resultado de usarlos o guardarlos, separando Programa Completo y Juego rápido.</p><ul class="app-record-history">'+rivalEntries().map(({id:name,name:display})=>{
    const p=profiles[name]??personaBlank(),g=p.recent[0],stars=rivalChallengeStars(p),cars=rank.find(r=>r.key==='ai:'+name)?.cars??0;
    const form=(actor,kind)=>{
      let n=0,h=0;for(const f of Object.values(p.families)){const [a,b]=personaRatio(f[actor],kind);n+=a;h+=b;}return h+'/'+n;
@@ -9705,6 +9840,12 @@ function maybeAI(){
    const state=S.state;S.aiHandoff=false;
    if(state==='guard'){
      const p=who(),g=p.tokens.indexOf('guard'),x=g<0?p.tokens.indexOf('super'):g;
+     if(p.level===adaptiveRivalLevel){
+       const best=['guard','super'].filter(k=>p.tokens.includes(k))
+         .map(k=>[k,adaptiveGajoScore(k)-(k==='super'&&g>=0?.10:0)]).sort((a,b)=>b[1]-a[1])[0];
+       const use=best&&best[1]>=.53, chosen=use?p.tokens.indexOf(best[0]):null;
+       contestantSays(use?'Uso el '+tokenDesign[best[0]].name+'.':'Paso.',()=>resolveLoss(chosen));return;
+     }
      const ctx=rivalMatchContext(),saveIt=rivalRisk().bonus;
      const use=x>=0&&(S.seen.size>2||p.round>=100||Math.random()<rivalClamp(.78+saveIt+(ctx.stage==='last'?.12:0),.40,.98));
      contestantSays(use?'Uso el '+tokenDesign[p.tokens[x]].name+'.':'Paso.',()=>resolveLoss(use?x:null));return;
@@ -9716,8 +9857,9 @@ function maybeAI(){
    if(state==='offer'){
      const {ratio}=aiProgress();
      const tone=rivalTemperament();
-     if(Math.random()<rivalClamp(.30+ratio*.47+(who().round<100?.11:0)+(tone.ambition-tone.prudence)/500,.10,.9))contestantSays('Acepto el Exprés.',()=>startClock(45));
-     else contestantSays('Prefiero seguir tirando.',()=>{S.state='action';narrate('El Exprés no se juega.');render();maybeAI()});
+     const accept=who().level===adaptiveRivalLevel?adaptiveGajoScore('offer')>=.52:Math.random()<rivalClamp(.30+ratio*.47+(who().round<100?.11:0)+(tone.ambition-tone.prudence)/500,.10,.9);
+     if(accept)contestantSays('Acepto el Exprés.',()=>startClock(45));
+     else contestantSays('Prefiero seguir tirando.',()=>{gajoRecord(null);S.state='action';narrate('El Exprés no se juega.');render();maybeAI()});
      return;
    }
    if(state==='finalSolve'){const f=aiFinalAnswer();if(f)contestantSays(f.join(', ')+'.',()=>evaluateSolve(f,true));return}
@@ -9729,16 +9871,24 @@ function maybeAI(){
      if(state==='express')expressFail('Se atasca en el Exprés.');else lose('Se queda sin letras válidas.');return;
    }
    const f=canSolve()?aiClosing(candidates):null;if(f){contestantSays('Resuelvo: '+f.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([f],true));return}
-   const ds=who().tokens.indexOf('double'), ms=who().tokens.indexOf('steal'), av=who().tokens.indexOf('allVowels');
-   if(av>=0&&tokenAvailable('allVowels')&&S.used.size>=4){contestantSays('Uso Todas las vocales.',()=>useAllVowels(av,true));return;}
-   if(ds>=0&&tokenAvailable('double')&&Math.random()<.65){contestantSays('Uso Doble letra.',()=>activateToken(S.turn,ds,true));return;}
-   if(ms>=0&&tokenAvailable('steal')){
-     const targets=gajoTargets('steal');
-     const t=who().level===adaptiveRivalLevel?targets.slice().sort((a,b)=>{
-       const context=rivalMatchContext(),priority=context.stage==='last'?.45:context.stage==='closing'?.26:.08;
-       return (S.players[b].round+priority*S.players[b].score)-(S.players[a].round+priority*S.players[a].score);
-     })[0]:targets[0];
-     if(t!=null&&(S.players[t].round>=200||S.players[t].tokens.length>=2)){contestantSays('Me lo quedo, a '+S.players[t].name+'.',()=>transferGajos('steal',t,ms,true));return;}
+   if(who().level===adaptiveRivalLevel){
+     const choice=adaptiveGajoChoice();
+     if(choice){
+       const {kind,index,target}=choice;
+       if(kind==='allVowels'){contestantSays('Uso Todas las vocales.',()=>useAllVowels(index,true));return;}
+       if(kind==='double'){contestantSays('Uso Doble letra.',()=>activateToken(S.turn,index,true));return;}
+       if(kind==='steal'){contestantSays('Me lo quedo, a '+S.players[target].name+'.',()=>transferGajos('steal',target,index,true));return;}
+       if(kind==='exchange'){contestantSays('Cambio el Supercomodín por Doble letra.',()=>exchangeSuper(index,'double',true));return;}
+     }
+   }else{
+     const ds=who().tokens.indexOf('double'), ms=who().tokens.indexOf('steal'), av=who().tokens.indexOf('allVowels');
+     if(av>=0&&tokenAvailable('allVowels')&&S.used.size>=4){contestantSays('Uso Todas las vocales.',()=>useAllVowels(av,true));return;}
+     if(ds>=0&&tokenAvailable('double')&&Math.random()<.65){contestantSays('Uso Doble letra.',()=>activateToken(S.turn,ds,true));return;}
+     if(ms>=0&&tokenAvailable('steal')){
+       const targets=gajoTargets('steal');
+       const t=targets[0];
+       if(t!=null&&(S.players[t].round>=200||S.players[t].tokens.length>=2)){contestantSays('Me lo quedo, a '+S.players[t].name+'.',()=>transferGajos('steal',t,ms,true));return;}
+     }
    }
    const {ratio}=aiProgress(),tone=rivalTemperament();
    const buyBias=-rivalRisk().spin+(tone.prudence-50)/400-(tone.ambition-50)/550;
@@ -9749,12 +9899,13 @@ function maybeAI(){
    const buyWithoutClue=!reading||!consonantConfidence||vowelConfidence>=consonantConfidence*.72;
    if(canBuy()&&(!canSpin()||buyWithClue||buyWithoutClue&&Math.random()<aiProfile().buy+buyBias+personaBuyShift(activePersona())+(ratio>.40?.12:0)-(who().round===50?.16:0))){
      contestantSays('Compro vocal.',()=>{
+       gajoRecord(null);
        if(S.claim)S.claim=false;S.letterValue=0;S.state='vowel';
        narrate(hostBuyVowel());render();maybeAI();
      });return;
    }
    if(canSpin()){contestantSays('Tiro.',()=>automaticSpin(14.6+Math.random()*12,true));return}
-   contestantSays('Paso.',()=>{personaLog('P');lose('Pasa el turno.');});
+   contestantSays('Paso.',()=>{gajoRecord(null);personaLog('P');lose('Pasa el turno.');});
  },contestantReplyDelay(think,handoff),{rival:true,margin:950,gap:contestantReplyGap});
 }
 let voiceFinish=null,enforceVoiceArrival=false;
@@ -10808,7 +10959,7 @@ $('leaveWheel').onclick=()=>{
 $('buy').onclick=()=>buyVowel();$('solve').onclick=()=>{stopSpeech();openSolve()};$('finalSolveOpen').onclick=openFinalAnswer;
 $('reveal').onclick=()=>{S.hot.forEach(i=>S.seen.add(i));settleReveal()};
 $('accept').onclick=()=>{if(S.state==='offer'&&!who().ai)startClock(45)};
-$('reject').onclick=()=>{if(S.state==='offer'&&!who().ai){S.state='action';if(!consonantsLeft())announceRevealCompletion();else narrate('Sigues con el turno normal.');render()}};
+$('reject').onclick=()=>{if(S.state==='offer'&&!who().ai){gajoRecord(null);S.state='action';if(!consonantsLeft())announceRevealCompletion();else narrate('Sigues con el turno normal.');render()}};
 $('next').onclick=()=>{if(S.end&&S.mode==='final'&&playingDaily()&&!prizeCeremony())openSetup(true);else next();};
 $('postPanels').onclick=()=>openSetup(false);
 $('solveForm').addEventListener('submit',e=>{e.preventDefault();const inputs=[...$('answers').querySelectorAll('input')];const entry=inputs.map(x=>x.value.trim());if(entry.some(x=>!x)){$('solveError').textContent='Completa todos los campos antes de confirmar.';return}const dlg=$('solveDlg');leaveSolveView(dlg,()=>evaluateSolve(entry),()=>dlg.open);});
@@ -12175,13 +12326,14 @@ function landAtType(type,showLanding=false){
  const id=version;
  settleTimer=gameTimeout(()=>{if(id===version&&S.state==='landshow')land({label,type,i});},3100);
 }
-function tokenAvailable(k){
+function tokenAvailable(k){return tokenAvailableIn(k,S?.state);}
+function tokenAvailableIn(k,state){
  if(!S||S.end||S.mode==='final'||pruebaIsMode())return false;
- if(k==='guard'||(k==='super'&&S.state==='guard'))return S.state==='guard';
- if(k==='double')return S.state==='action'&&(S.letterValue>0||S.letterValue==='x2')&&consonantsLeft();
- if(k==='steal')return S.state==='action'&&gajoTargets('steal').length>0;
- if(k==='allVowels')return S.state==='action'&&[...vowels].some(l=>!S.used.has(l));
- return k==='super'&&S.state==='action';
+ if(k==='guard'||(k==='super'&&state==='guard'))return state==='guard';
+ if(k==='double')return state==='action'&&(S.letterValue>0||S.letterValue==='x2')&&consonantsLeft();
+ if(k==='steal')return state==='action'&&gajoTargets('steal').length>0;
+ if(k==='allVowels')return state==='action'&&[...vowels].some(l=>!S.used.has(l));
+ return k==='super'&&state==='action';
 }
 function tokenIcon(k){
  const d=tokenDesign[k];
@@ -12229,7 +12381,7 @@ function transferGajos(kind,i,j,isAI=false){
  const actor=who(),peer=S.players[i],give=kind==='give';
  if(!give&&kind!=='steal')return false;
  if(give?S.state!=='give':!(actor.tokens[j]==='steal'&&(isAI?tokenAvailable('steal'):S.state==='stealTarget'&&S.stealToken===j)))return false;
- if(!give)actor.tokens.splice(j,1);
+ if(!give){gajoRecord('steal','action',i);actor.tokens.splice(j,1);}
  const [from,to]=give?[actor,peer]:[peer,actor];
  const amount=from.round;
  to.round+=amount;from.round=0;
@@ -12268,6 +12420,7 @@ function activateToken(i,j,isAI=false){
    return resolveLoss(j);
  }
  if(k==='double'){
+   gajoRecord('double');
    S.stake=S.letterValue;S.letterValue=0;S.state='double';S.wheelOpen=false;p.tokens.splice(j,1);
    if($('gajoDlg').open)$('gajoDlg').close();
    narrate(S.stake==='x2'?'Doble letra. Si aciertas otra consonante, vuelves a doblar el saldo.':'Doble letra. Pide otra consonante por '+fmt(S.stake)+' € cada vez que aparezca.');render();maybeAI();return true;
@@ -12356,6 +12509,17 @@ function pickHelp(i,isAI=false){
  S.helpReveal={i,phase:'focus'};S.state='helpReveal';
  helpRevealView();render();helpRevealMotion();return true;
 }
+function exchangeSuper(j,k,isAI=false){
+ const p=who();
+ if(p.ai!==isAI||!tokenAvailable('super')||p.tokens[j]!=='super'||
+    !['guard','double',...(hasFinalAhead()?['help']:[])].includes(k)||!quickCanReceive(p,k))return false;
+ gajoRecord('exchange');
+ p.tokens[j]=k;markQuickFull(p);
+ if($('gajoDlg').open)$('gajoDlg').close();
+ narrate('Supercomodín cambiado por '+tokenDesign[k].name+'.');render();
+ if(isAI)maybeAI();
+ return true;
+}
 function installTokens(){
  $('scenario').insertAdjacentHTML('beforeend','<optgroup label="Probar gajos"><option value="gajo-double">Doble letra · Recoger</option><option value="gajo-double-use">Doble letra · Usar tras acertar</option><option value="gajo-guard">Comodines · Salvar turno</option><option value="gajo-steal">Me lo quedo · Recoger y usar</option><option value="gajo-give">Se lo doy · Entregar</option><option value="gajo-help-wheel">Ayuda final · Ver y recoger</option><option value="gajo-help">Ayuda final · Abrir sobre</option></optgroup>');
  document.querySelector('.deck > .actions').insertAdjacentHTML('beforeend','<button id="passGajo" type="button" hidden>Pasar turno</button><button id="helpOffer" type="button" class="primary" hidden>Elegir sobre de ayuda</button>');
@@ -12384,7 +12548,7 @@ function installTokens(){
        if(!quickCanReceive(who(),b.dataset.exchange)){
          $('gajoInfo').textContent='Ya tienes dos gajos de '+tokenDesign[b.dataset.exchange].name+'. El Supercomodín se conserva.';return;
        }
-       who().tokens[i]=b.dataset.exchange;markQuickFull(who());$('gajoDlg').close();narrate('Supercomodín cambiado por '+tokenDesign[b.dataset.exchange].name+'.');render();
+       exchangeSuper(i,b.dataset.exchange);
      }
    }
  };
@@ -12567,6 +12731,7 @@ function startWheelRound(i=null,isAI=false){
 }
 function useAllVowels(j,isAI=false){
  if(!tokenAvailable('allVowels')||who().ai!==isAI||who().tokens[j]!=='allVowels')return false;
+ gajoRecord('allVowels');
  who().tokens.splice(j,1);S.letterValue=0;
  if($('gajoDlg').open)$('gajoDlg').close();
  for(const l of vowels)S.used.add(l);
@@ -15751,7 +15916,7 @@ function installApp(){
  };
  $('rivalResetYes').onclick=()=>{
    if(!save(rivalLearningKey,rivalEmpty())||!save(rivalPersonaKey,{})){$('rivalResetError').textContent='No se pudieron borrar los datos en este navegador.';return;}
-   personaRound={};if(S){S.personaMoves=[];S.personaWords={};}$('rivalResetDialog').close();rivalRenderSettings();$('rivalTransferStatus').textContent='Aprendizaje borrado. Los rivales vuelven al comportamiento base.';
+   personaRound={};if(S){S.personaMoves=[];S.personaWords={};S.gajoMoves=[];}$('rivalResetDialog').close();rivalRenderSettings();$('rivalTransferStatus').textContent='Aprendizaje borrado. Los rivales vuelven al comportamiento base.';
  };
  const openSettings=$('settings').onclick,settings=()=>{openSettings();updateNarrationVoice();},editor=$('editor').onclick,playNext=$('next').onclick,resume=$('resumeProgramme').onclick;
  $('appBrand').onclick=()=>appGo('home');$('appProgramme').onclick=()=>profileGate(()=>appSetup(true));

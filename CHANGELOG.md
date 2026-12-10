@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.52 · 2026-12-10
+- La IA Adaptativa usa o guarda gajos según la situación del panel, el marcador y la fase, sin tiradas de azar para decidir.
+- Cada rival aprende del uso y la reserva de gajos por personas y otras IA en las rondas que juega, con el resultado y el premio consolidado de cada ronda. Distingue Programa Completo, Juego rápido y modo de panel; la memoria se conserva en las copias de análisis.
+
 ## 2.51 · 2026-12-10
 - En el tema navideño, el logo y la palabra Ruletras del plató se muestran delante de las ramas.
 - El gorro del banner se apoya en el borde del tablero inclinado sin cubrir las letras y se adapta al espacio disponible.
