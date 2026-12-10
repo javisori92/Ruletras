@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.59 · 2026-12-10
+- Los récords antiguos identificables se integran en Programa Completo y Juego rápido del perfil al vincular su nombre. Se muestran las marcas y los programas recientes en la vista del perfil; el Ranking local tiene su propia pestaña.
+
 ## 2.58 · 2026-12-10
 - «Generar avatar aleatorio» combina rasgos, tamaños, peinado, ropa, accesorios y colores en perfiles y rivales, dando prioridad a combinaciones distintas de las guardadas. Se conserva el historial y solo se aplica al guardar.
 - Cinco paneles diurnos verificados del 2, 5 y 12 de enero: dos con Bote, uno Normal, uno de Gran Final y uno Musical.

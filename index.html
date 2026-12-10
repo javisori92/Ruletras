@@ -3176,8 +3176,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.58">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.58</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.59">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.59</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3267,7 +3267,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="app-series-callout"><div><strong>Tu propia serie</strong><small>Combina hasta diez paneles y elige su orden.</small></div><button id="appCustomGame" type="button">＋ Crear una serie</button></div>
   <div id="appPracticeCatalogue"></div>
  </div></section>
- <section class="app-page" id="appRecordsPage" hidden><header class="app-page-head"><button class="app-back" data-app-home type="button">‹ Menú principal</button><div class="app-page-heading"><p class="app-eyebrow">SALÓN DE LA FAMA</p><h1 tabindex="-1">Récords</h1></div></header><div class="app-section-scroll"><nav id="appRecordScopes" aria-label="Modo de récords"><button type="button" class="app-primary" data-record-view="daily" aria-pressed="true">Programa Completo</button><button type="button" data-record-view="quick" aria-pressed="false">Juego rápido</button></nav><div id="appHistory"></div></div></section>
+ <section class="app-page" id="appRecordsPage" hidden><header class="app-page-head"><button class="app-back" data-app-home type="button">‹ Menú principal</button><div class="app-page-heading"><p class="app-eyebrow">SALÓN DE LA FAMA</p><h1 tabindex="-1">Récords</h1></div></header><div class="app-section-scroll"><nav id="appRecordScopes" aria-label="Modo de récords"><button type="button" class="app-primary" data-record-view="daily" aria-pressed="true">Programa Completo</button><button type="button" data-record-view="quick" aria-pressed="false">Juego rápido</button><button type="button" data-record-view="ranking" aria-pressed="false">Ranking local</button></nav><div id="appHistory"></div></div></section>
  <section class="app-page" id="appDataPage" hidden><header class="app-page-head"><button class="app-back" id="appDataBack" type="button">‹ Volver</button><div class="app-page-heading"><p class="app-eyebrow">TUS DATOS</p><h1 tabindex="-1">Copias de seguridad</h1></div></header><div class="app-section-scroll"><p>Llévate tus paneles propios, récords o ajustes a otro dispositivo. El archivo no incluye los cambios del catálogo interno ni una partida en curso.</p>
   <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
   <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
@@ -14133,6 +14133,33 @@ function profileDisplay(tag,name,model=profileRead()){
  return identity.startsWith('profile:')?profileById(identity.slice(8),model)?.name??name:name;
 }
 function profileValidSeats(players){const ids=players.map(p=>p.profileId).filter(Boolean);return new Set(ids).size===ids.length;}
+function legacyProgrammeHistory(records){
+ const excluded=new Set([...rivalEntries().map(r=>profileLegacyKey(r.name)),...rivalRosterNames.map(profileLegacyKey)]);
+ const block=name=>{const key=profileLegacyKey(name);if(key)excluded.add(key);};
+ for(const row of records.standings??[])for(const [tag,name] of row[4])if(tag!==null&&!profileIdOK(tag))block(name);
+ for(const row of roundRecordsRead())for(const [tag,name] of row[7])if(tag!==null&&!profileIdOK(tag))block(name);
+ const eligible=name=>{const key=profileLegacyKey(name??'');return key&&key.length<=100&&!excluded.has(key)&&!/^INVITAD[OA]( |$)/.test(key);};
+ const known=new Set((records.standings??[]).map(r=>r[0])),ids=new Set(records.ids),seen=new Set(),rows=[];
+ for(const row of records.recent){
+   if(!ids.has(row.id)||known.has(row.id)||seen.has(row.id))continue;
+   seen.add(row.id);
+   const champion=profileLegacyKey(row.champion??'');
+   const seats=new Map();
+   for(const {name,score} of row.leaderboard??[])if(eligible(name)&&Number.isSafeInteger(score)&&score>=0){
+     const key=profileLegacyKey(name);
+     if(!seats.has(key))seats.set(key,{name,score});
+     else if(key!==champion)seats.set(key,null);
+   }
+   if(eligible(row.champion)&&Number.isSafeInteger(row.total)&&row.total>=0)seats.set(champion,{name:row.champion,score:row.total});
+   rows.push({...row,championKey:champion,seats});
+ }
+ const best=records.best;
+ const identifiedBest=best&&(records.standings??[]).some(row=>{
+   const winner=row[4][row[1]];
+   return winner&&winner[2]===best.total&&profileLegacyKey(winner[1])===profileLegacyKey(best.champion);
+ });
+ return {rows,best:best&&!identifiedBest&&eligible(best.champion)&&Number.isSafeInteger(best.total)&&best.total>=0?best:null};
+}
 function profileHistoricOptions(model=profileRead()){
  const reserved=new Set(model.entries.flatMap(p=>p.aliases??[])),observed=new Map();
  function add(seats,kind){
@@ -14146,7 +14173,13 @@ function profileHistoricOptions(model=profileRead()){
      data[kind]++;observed.set(key,data);
    }
  }
- for(const r of appReadRecords().standings??[])add(r[4],'programmes');
+ const records=appReadRecords(),legacy=legacyProgrammeHistory(records);
+ for(const r of records.standings??[])add(r[4],'programmes');
+ for(const r of legacy.rows)add([...r.seats.values()].filter(Boolean).map(seat=>[null,seat.name]),'programmes');
+ if(legacy.best){
+   const name=legacy.best.champion,key=profileLegacyKey(name);
+   if(!reserved.has(key)){const data=observed.get(key)??{key,name,programmes:0,quick:0,daily:0};data.best=true;observed.set(key,data);}
+ }
  for(const r of roundRecordsRead())add(r[7],r[2]==='quick'?'quick':'daily');
  return [...observed.values()].sort((a,b)=>(b.programmes+b.quick)-(a.programmes+a.quick)||b.daily-a.daily||a.name.localeCompare(b.name,'es'));
 }
@@ -14359,8 +14392,8 @@ function profileEdit(flow){
  profileSetDialog(existing?'Editar perfil':flow.kind==='onboarding'?'Crea tu perfil':'Crear perfil',
   hint+'<div class="profile-studio"><div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><label class="profile-edit-name">Nombre<input id="profileName" type="text" maxlength="18" required autocomplete="off" value="'+esc(existing?.name??(first?profileName(legacy[0]?.name):''))+'" placeholder="Tu nombre"></label>'+profileRandomButton()+'</div>'
    +avatarPickerMarkup()+'</div>'
-   +(legacy.length?'<fieldset id="profileHistory"><legend>Vincular resultados anteriores</legend><p>Marca los nombres que usaste tú. No se moverán partidas de otros jugadores.</p>'
-     +legacy.map((r,i)=>'<label class="profile-legacy"><input type="checkbox" name="profileLegacy" value="'+esc(r.key)+'"'+(first&&i===0?' checked':'')+'><span>'+esc(r.name)+' · '+(r.programmes?r.programmes+(r.programmes===1?' programa':' programas'):'')+(r.programmes&&r.quick?' · ':'')+(r.quick?r.quick+' de Juego rápido':'')+(!r.programmes&&!r.quick?r.daily+' paneles de programa':'')+'</span></label>').join('')+'</fieldset>':'')
+   +(legacy.length?'<fieldset id="profileHistory"><legend>Vincular resultados anteriores</legend><p>Marca los nombres que usaste tú. Al guardar, esos resultados aparecerán en los récords de este perfil.</p>'
+     +legacy.map((r,i)=>'<label class="profile-legacy"><input type="checkbox" name="profileLegacy" value="'+esc(r.key)+'"'+(first&&i===0?' checked':'')+'><span>'+esc(r.name)+' · '+(r.programmes?r.programmes+(r.programmes===1?' programa':' programas'):'')+(r.programmes&&r.quick?' · ':'')+(r.quick?r.quick+' de Juego rápido':'')+(!r.programmes&&!r.quick?(r.daily?r.daily+' paneles de programa':'Mejor bote guardado'):'')+'</span></label>').join('')+'</fieldset>':'')
    +(existing?.aliases?.length?'<p>Historial ya vinculado: '+existing.aliases.map(esc).join(', ')+'.</p>':'')+'<div id="profileError" aria-live="polite"></div>',
    profileButton(flow.kind==='onboarding'?'guest':'back',flow.kind==='onboarding'?'Jugar como invitado':'Cancelar')+'<button type="submit" class="app-primary">'+(existing?'Guardar':'Crear perfil')+'</button>');
  avatarSection('face');
@@ -14479,8 +14512,6 @@ function profileInstall(){
  $('appHistory').addEventListener('click',e=>{
    const rivalButton=e.target.closest('button[data-rival-avatar-edit]');
    if(rivalButton){profileRivalEdit(rivalButton.dataset.rivalAvatarEdit);return;}
-   if(!e.target.closest('[data-profiles-all-records]'))return;
-   profileRecordFocus=null;appRenderRecordsView();$('appHistory').querySelector('h3')?.focus?.({preventScroll:true});
  });
 }
 
@@ -14632,14 +14663,15 @@ function appRenderRecordsView(refocus=null){
    b.setAttribute('aria-pressed',String(active));b.classList.toggle('app-primary',active);
  }
  const profile=profileById(profileRecordFocus);
- const header=profile?'<div class="profile-record-band">'+profileAvatar(profile)+'<div><strong>'+esc(profile.name)+'</strong><small>Récords del perfil</small></div><button type="button" data-profiles-all-records>Ver todos</button></div>':'';
+ const header=profile?'<div class="profile-record-band">'+profileAvatar(profile)+'<div><strong>'+esc(profile.name)+'</strong><small>Récords del perfil</small></div></div>':'';
+ if(view==='ranking'){$('appHistory').innerHTML=appRankingHTML(appReadRecords())+personaRecordsHTML();return;}
  $('appHistory').innerHTML=header+(view==='daily'?(profile?profileProgrammeRecords(profile):appRecordsHTML()):'')+roundStatsHTML(view,!!refocus);
  if(refocus)$('appHistory').querySelector('[data-round-filter="'+refocus+'"]')?.focus({preventScroll:true});
 }
 function installRoundRecords(){
  $('appRecordScopes').addEventListener('click',e=>{
    const view=e.target.closest('button')?.dataset.recordView;
-   if(view!=='daily'&&view!=='quick')return;
+   if(!['daily','quick','ranking'].includes(view))return;
    recordViewState.view=view;appRenderRecordsView();
  });
  $('appHistory').addEventListener('change',e=>{
@@ -14739,12 +14771,35 @@ function appRememberProgramme(uniqueId,summary){
 function profileProgrammeRecords(profile){
  const records=appReadRecords(),model=profileRead(),key=profileKeyFor(profile.id);
  const rows=(records.standings??[]).map(([id,champ,won,car,seats])=>({id,champ,won,car,seats,index:seats.findIndex(([tag,name])=>profileIdentity(tag,name,model)===key)})).filter(r=>r.index>=0);
- const finals=rows.filter(r=>r.champ===r.index&&r.won),cars=finals.filter(r=>r.car).length;
- const best=rows.length?Math.max(...rows.map(r=>r.seats[r.index][2])):null;
+ const aliases=new Set(profile.aliases??[]),legacy=legacyProgrammeHistory(records);
+ const old=legacy.rows.flatMap(row=>{
+   const linked=[...row.seats].filter(([key,seat])=>seat&&aliases.has(key));
+   if(!linked.length)return [];
+   const champion=linked.some(([key])=>key===row.championKey),won=champion&&row.finalWon===true;
+   return [{...row,score:Math.max(...linked.map(([,seat])=>seat.score)),won,car:won&&row.prize==='Coche'}];
+ });
+ const finals=rows.filter(r=>r.champ===r.index&&r.won).length+old.filter(r=>r.won).length;
+ const cars=rows.filter(r=>r.champ===r.index&&r.won&&r.car).length+old.filter(r=>r.car).length;
+ const marks=[...rows.map(r=>r.seats[r.index][2]),...old.map(r=>r.score)];
+ if(legacy.best&&aliases.has(profileLegacyKey(legacy.best.champion)))marks.push(legacy.best.total);
+ const best=marks.length?Math.max(...marks):null;
+ const modern=new Map(rows.map(r=>[r.id,r]));
+ const historical=new Map(old.map(r=>[r.id,r]));
+ const recent=records.recent.flatMap(row=>{
+   const linked=modern.get(row.id), prior=historical.get(row.id);
+   if(!linked&&!prior)return [];
+   const finalist=linked?linked.champ===linked.index:aliases.has(prior.championKey);
+   const won=linked?finalist&&linked.won:prior.won;
+   const score=linked?linked.seats[linked.index][2]:prior.score;
+   const date=new Date(row.playedAt);
+   const time=Number.isFinite(date.getTime())?'<time datetime="'+date.toISOString()+'">'+esc(date.toLocaleDateString('es-ES'))+'</time>':'';
+   return ['<li><div><strong>'+esc(profile.name)+'</strong><span class="app-record-score">'+esc(groupScore(score))+' €</span></div><small>'
+     +(won?'Final ganada':finalist?'Final no ganada':'Programa completado')+(won&&row.prize?' · Premio: '+esc(row.prize):'')+'</small>'+time+'</li>'];
+ });
  const stat=(l,v)=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>';
  return '<dl class="app-record-stats program-record-summary">'+stat('Mejor bote',best===null?'Sin récord':esc(groupScore(best))+' €')
-   +stat('Programas completados',rows.length)+stat('Finales ganadas',finals.length)+stat('Coches ganados',cars)+'</dl>'
-   +(records.ids.length>(records.standings?.length??0)?'<p class="helper">Los programas antiguos sin ficha de participantes siguen en «Ver todos».</p>':'');
+   +stat('Programas completados',rows.length+old.length)+stat('Finales ganadas',finals)+stat('Coches ganados',cars)+'</dl>'
+   +(recent.length?'<h3>Últimos programas del perfil</h3><ol class="app-record-history">'+recent.join('')+'</ol>':'');
 }
 function appRecordsHTML(){
  const records=appReadRecords(),best=records.best;
@@ -16540,7 +16595,11 @@ function installApp(){
  const openSettings=$('settings').onclick,settings=()=>{openSettings();updateNarrationVoice();},editor=$('editor').onclick,playNext=$('next').onclick,resume=$('resumeProgramme').onclick;
  $('appBrand').onclick=()=>appGo('home');$('appProgramme').onclick=()=>profileGate(()=>appSetup(true));
  $('appPanels').onclick=()=>getPanelSave()?appGo('panels'):profileGate(()=>appGo('panels'));$('appCustomGame').onclick=()=>profileGate(()=>appSetup(false));
- $('appRecords').onclick=()=>{profileRecordFocus=profileRead().active;appGo('records');};
+ $('appRecords').onclick=()=>{
+   profileRecordFocus=profileRead().active;recordViewState.view='daily';
+   for(const view of ['daily','quick'])recordViewState[view]={type:'all',group:'all',player:profileRecordFocus?profileKeyFor(profileRecordFocus):''};
+   appGo('records');
+ };
  profileInstall();installRoundRecords();
  $('appEditor').onclick=()=>{appGo('editor',false);editor();$('editorHeading').focus();};
  $('appSettings').onclick=()=>{appGo('settings',false);settings();$('settingsHeading').focus();};
