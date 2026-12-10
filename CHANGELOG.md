@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.44 · 2026-12-10
+- Solo en iPad horizontal: Pausa, Modo voz y Locución en la cabecera; el panel se amplía hacia arriba. La ruleta conserva el recorte lateral del plató, sin recortes verticales, comparte el fondo de la escena y prescinde de la etiqueta «Puntero».
+
 ## 2.43 · 2026-12-10
 - Perfiles locales con avatar personalizable y récords vinculados a una identidad que no cambia al editar el nombre. Invitados, histórico vinculado con confirmación, perfiles distintos por atril y copias de seguridad compatibles.
 - Con locución, las coincidencias se marcan enseguida y se destapan por filas sin esperar a que el presentador termine; su siguiente frase no interrumpe la que ya está leyendo.

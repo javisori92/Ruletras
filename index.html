@@ -2749,6 +2749,71 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
  body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-ipad-keyboard="1"] .wheeldeck{visibility:hidden}
 }
 
+/* Only the wide, landscape iPad stage: keep the lower grid tracks anchored. */
+@media(min-width:861px) and (orientation:landscape){
+ body[data-app-view="game"][data-ipad-landscape="1"] .shell{
+   grid-template-rows:auto minmax(0,1fr);
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] .shell>header{
+   grid-area:1/1;min-block-size:45px;padding-block:4px;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] .shell>nav{
+   grid-area:1/1;align-self:center;justify-self:end;justify-content:flex-end;
+   z-index:4;width:max-content;max-width:100%;margin-block:0;gap:7px;
+   --match-button-height:39px;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] .shell>nav>#matchNarration{
+   position:static;inset:auto;transform:none;margin:0;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] .shell>main{grid-area:2/1}
+ /* Voice kept the presenter above the letters. Reserve its inset in
+    the enlarged stage so neither the panel's base nor the atriles move. */
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-hands-play="1"] main>.left{
+   --ipad-stage-inset:clamp(6px,1.2dvh,16px);
+   --ipad-host-slot:clamp(59px,8.5dvh,76px);
+   grid-template-rows:minmax(0,1fr) auto;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-hands-play="1"] main>.left>.stage{
+   grid-row:1;grid-column:1;padding-block-start:calc(var(--ipad-stage-inset) + var(--ipad-host-slot));
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-hands-play="1"] main>.left>.host-band{
+   grid-row:1;grid-column:1;align-self:start;justify-self:center;z-index:2;
+   inline-size:calc(100% - 2 * var(--ipad-stage-inset));margin-block-start:var(--ipad-stage-inset);
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"][data-ipad-voice-wheel="1"][data-hands-play="1"] main>.left>#podiums{grid-row:2}
+ body[data-app-view="game"][data-ipad-landscape="1"]:not([data-solo-prueba="1"]) main>.right{
+   display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch;
+   position:relative;z-index:0;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] main>.right>#appRoundProgress{
+   grid-row:1;margin:0 var(--desktop-edge) 3px 4px;position:relative;z-index:1;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] main>.right>.wheeldeck{
+   grid-row:2;position:relative;min-block-size:0;background:none;border:0;box-shadow:none;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"]:not([data-prize-show="card"]) .right .wheeldeck{
+   grid-template-rows:minmax(0,1fr);
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelvis{
+   z-index:1;min-block-size:0;background:none;border:0;box-shadow:none;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelvis .nowheel{background:none}
+ body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelres{
+   position:absolute;z-index:4;inset:auto auto max(14px,env(safe-area-inset-bottom)) 8px;
+   margin:0;padding:4px 8px;border-radius:6px;max-inline-size:min(54%,180px);
+   color:inherit;background:#172040bf;pointer-events:none;text-align:left;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelres:empty{display:none}
+ body[data-app-view="game"][data-ipad-landscape="1"][data-season-room="navidad"] .right .wheelres{background:#542633d9}
+ /* The room gradient is shared. Only transparent artwork sits behind the disc. */
+ body[data-app-view="game"][data-ipad-landscape="1"][data-season-room="navidad"]:not([data-theme-custom-decor]) .right .wheeldeck::before{
+   content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+   background:var(--winter-garland) right top/min(92%,390px) auto no-repeat,
+              var(--winter-forest) center bottom / 100% auto no-repeat;
+ }
+ body[data-app-view="game"][data-ipad-landscape="1"] .season-frame .season-ground{z-index:1}
+}
+
 /* Los iPad grandes mantienen cabecera y scroll interno también por encima de 1050 px. */
 @media(min-width:1051px){
  body[data-ipad-landscape="1"]:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]){overflow:hidden}
@@ -2993,8 +3058,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.43">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.43</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.44">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.44</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7304,7 +7369,7 @@ function render(){
   $('wheelbox').classList.toggle('fullfinal',showPrizeDisc);
   $('wtitle').textContent=showPrizeDisc?'Rueda de premios':'Rueda principal';
   $('wmode').textContent=showPrizeDisc?'24 sobres':'24 gajos';
-  $('result').textContent=finalResults?'':lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
+  $('result').textContent=finalResults?'':tabletLandscapePlay()&&landscapePlay.matches?(lastPicked??''):lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
   appRenderStageLabels();if(typeof ResizeObserver!=='function')alignMatchNarration();renderPrizeCeremony();pruebaRender();if(!appRenderEnd())setStatus(S.message);draw();queueDecisions();handsRefresh();turnClockSync();programmeSnapshot();
 }
 function curve(a){return (a%tau+tau)%tau}
@@ -7490,12 +7555,17 @@ function wheelMetrics(){
   const crop=wide&&landscapePlay.matches&&w>30&&h>30;
   // The cut never crosses the selector. Larger viewports get a wider radius;
   // the tablet crop is capped so the disc does not crowd the board.
-  const r=crop?Math.min((w-12)/1.07,h*(w<405?.65:.80)):wide?Math.min((w-8)/(showPrizeDisc?1.035:1),h/2):w/2-2;
+  let r=crop?Math.min((w-12)/1.07,h*(w<405?.65:.80)):wide?Math.min((w-8)/(showPrizeDisc?1.035:1),h/2):w/2-2;
   let y=low?r+(showPrizeDisc?Math.max(5,r*.033):15):r;
   if(crop){
     const viewport=window.visualViewport;
     const midpoint=(viewport?.offsetTop??0)+(viewport?.height??window.innerHeight)/2;
     y=Math.min(h-36,Math.max(36,midpoint-bounds.top));
+    if(tabletLandscapePlay()&&appView==='game'){
+      // Keep the side-on studio viewpoint and fit the top and bottom.
+      const clear=Math.min(12,h*.031);
+      r=Math.max(0,Math.min(r,y-clear,h-y-clear));
+    }
   }
   geometry=showCarWheel()?prizeOverview(w,h):{x:wide?w:w/2,y,r,p:wide?Math.PI:-Math.PI/2};
   if(showCarWheel()){
