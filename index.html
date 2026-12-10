@@ -1991,6 +1991,10 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
 @media (orientation:portrait) and (max-width:860px){
  html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="letters"] .wheeldeck:has(#wheelbox[data-wheel-art="main"]){display:none}
 }
+.rival-avatar-badge{display:inline-flex;vertical-align:middle;margin-inline-end:.42rem}
+.rival-avatar-badge .profile-avatar{width:32px;height:32px;aspect-ratio:1}
+.rival-avatar-settings:not([hidden]){display:flex;align-items:center;gap:6px;margin-block:8px}
+
 </style>
 
 <style>
@@ -2990,6 +2994,21 @@ body[data-season-room="navidad"] #profileDialog{--profile-edge:#efc4806b;--profi
  .avatar-tile-label{font-size:clamp(.58rem,2.5vw,.72rem)}
 }
 @media(max-width:360px){.avatar-choice-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.avatar-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.avatar-subnav{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+#profileDialog .avatar-subnav button{flex:1 0 auto;min-height:36px;padding:4px 7px;border-radius:8px;font-size:.73rem;font-weight:780}
+#profileDialog .avatar-subnav button[aria-pressed="true"]{border-color:var(--winter-gold,#f3cf78);background:var(--profile-dark);box-shadow:inset 0 0 0 1px var(--winter-gold,#f3cf78)}
+.avatar-face-size{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 8px;align-items:end;margin-top:12px}
+.avatar-size-label{grid-column:1;display:grid;grid-template-columns:1fr max-content;gap:2px 6px;font-size:.77rem}
+.avatar-size-label output{font-size:.72rem;color:var(--profile-muted)}
+#profileDialog .avatar-size-label input[type="range"]{grid-column:1/-1;min-height:36px;padding:0;accent-color:var(--winter-gold,#f4c968);background:none;border:0}
+#profileDialog .avatar-size-reset{min-height:36px;padding:4px 8px;border-radius:8px;font-size:.74rem;white-space:nowrap}
+.avatar-color-pickers{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:410px){
+ #profileDialog .avatar-tab{font-size:.61rem;white-space:normal;overflow-wrap:normal}
+ #profileDialog .avatar-subnav button{min-height:34px}
+}
+
 #profileHistory{min-width:0;border:1px solid var(--profile-edge);border-radius:13px;margin:0;padding:9px 11px}
 #profileHistory legend{padding:0 6px;font-weight:800}
 #profileHistory .profile-legacy{display:flex;align-items:center;gap:8px;padding:7px 0}
@@ -3155,8 +3174,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.56">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.56</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.57">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.57</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3313,7 +3332,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <p class="helper" id="rivalStudioStatus" role="status"></p>
 <form id="rivalStudioForm" hidden>
 <label for="rivalEditName">Nombre del rival</label><input id="rivalEditName" type="text" maxlength="18" required autocomplete="off">
-<div id="rivalSliders"></div>
+<div class="rival-avatar-settings" id="rivalAvatarSettings" hidden><span id="rivalAvatarSlot"></span><button type="button" id="rivalAvatarEdit">Editar avatar</button></div><div id="rivalSliders"></div>
 <p class="helper">Dificultad inicial estimada: <strong id="rivalEstimate"></strong>. No es un nivel fijo.</p>
 <div class="actions"><button id="rivalSave" class="app-primary" type="submit">Guardar jugador</button><button id="rivalCancelEdit" type="button">Cancelar</button></div>
 </form>
@@ -7164,8 +7183,15 @@ function hostLetterAward(amount){
  lastLetterAward=pool[Math.floor(Math.random()*pool.length)];
  return lines[lastLetterAward];
 }
+let lastMoneyPhrase=-1;
 function hostMoneyWedge(n){
- return hostVariant('money',[fmt(n)+' euros. Dime una consonante.','Han salido '+fmt(n)+' euros. ¿Qué consonante quieres?','Dime una consonante por '+fmt(n)+' euros.']);
+ const amount=fmt(n),euros=amount+(n===1?' euro':' euros');
+ const lines=['Has caído en '+euros+'. Dime una consonante.',
+   'Ha salido '+amount+'. ¿Qué consonante quieres?',
+   'Por '+euros+', dime una consonante.'];
+ const pool=lines.map((_,i)=>i).filter(i=>i!==lastMoneyPhrase);
+ lastMoneyPhrase=pool[Math.floor(Math.random()*pool.length)];
+ return lines[lastMoneyPhrase];
 }
 // Instrucciones de juego redactadas para Ruletras, no citas atribuidas al programa.
 const specialPickupCue=Object.freeze({
@@ -8854,12 +8880,44 @@ function rivalDirectoryClean(raw){
    if(!name||[...rivalTraits].some(([key])=>!Number.isInteger(p[key])||p[key]<0||p[key]>100))continue;
    // Default names remain reserved for identity migration from older builds.
    if(taken.has(answer(name))&&!(built&&answer(name)===answer(id)))continue;
-   out[id]={name,...Object.fromEntries(rivalTraits.map(([key])=>[key,p[key]]))};
+   if(Object.hasOwn(p,'avatar')&&(!p.avatar||typeof p.avatar!=='object'||Array.isArray(p.avatar)))continue;
+   out[id]={name,...Object.fromEntries(rivalTraits.map(([key])=>[key,p[key]])),...(p.avatar?{avatar:profileLook(p.avatar)}:{})};
    taken.add(answer(name));if(!built)added++;
  }
  return out;
 }
 function rivalDirectory(){return rivalDirectoryClean(read(rivalDirectoryKey,{}));}
+const rivalAvatarPresentation={
+ long:new Set([...rivalRoster.chicas,'Ana','Carmen','Isabel','María','Pilar','Cristina','Julia','Sofía','Mónica','Rocío','Inés','Alicia','Teresa'].map(answer)),
+ short:new Set([...rivalRoster.chicos,'Daniel','Manuel','Carlos','Javier','José','Antonio','Miguel','Juan','Alberto','Marcos','Francisco','Raúl','Víctor','Rubén'].map(answer))
+};
+function rivalAvatarLook(rival){
+ if(rival?.avatar)return profileLook(rival.avatar);
+ let seed=parseInt(personaHash('rival-avatar:v1:'+rival.id),36)>>>0;
+ const choose=list=>{
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   return list[Math.floor(seed/4294967296*list.length)];
+ };
+ // Initial styling only. The available editor choices are the same for everyone.
+ const first=answer((rivalRosterNames.includes(rival.id)?rival.id:rival.name??'').trim().split(/[\s-]/u)[0]);
+ const hint=rivalAvatarPresentation.long.has(first)?'long':rivalAvatarPresentation.short.has(first)?'short':'any';
+ const styles=hint==='long'?['Melena','Moño','Bob recto','Melena ondulada','Coleta alta','Coleta baja','Trenzas','Trenza lateral','Flequillo recto','Corte pixie','Ondulado','Afro']:
+   hint==='short'?['Corto','Rizado','Con raya','Rapado','Degradado','Tupé','Pelo hacia atrás','Sin pelo','Cresta','Afro','Corte pixie','Moño']:
+   profileChoices.hair;
+ const extras=hint==='long'?['Ninguno','Ninguno','Gafas redondas','Gafas de pasta','Pendientes','Pendientes de estrella','Diadema','Pecas','Piercing']:
+   hint==='short'?['Ninguno','Ninguno','Gafas redondas','Gafas de pasta','Barba','Barba corta','Bigote','Gorra','Piercing']:
+   ['Ninguno','Ninguno','Gafas redondas','Gafas rectas','Gorra','Boina','Pecas','Piercing'];
+ const pickIndex=(key,names=profileChoices[key])=>choose(names.map(name=>profileChoices[key].indexOf(name)).filter(i=>i>=0))??0;
+ const shade=['#5877a0','#8c5782','#a7555a','#46908c','#7b625c','#5971a7','#556f71','#af7945','#4f7055','#795da0','#593f6b'];
+ const look={hair:pickIndex('hair',styles),skin:pickIndex('skin'),style:pickIndex('style'),accessory:pickIndex('accessory',extras),
+   hairTone:pickIndex('hairTone'),shirtTone:pickIndex('shirtTone'),bg:choose(shade)};
+ for(const key of ['face','eyes','nose','mouth','ears'])if(profileChoices[key]){look[key]=pickIndex(key);look[key+'Size']=choose([90,100,100,110]);}
+ look.eyeColor=choose(['#29242d','#4b3533','#744730','#4f6956','#385b77','#6e7667','#65503c']);
+ return profileLook(look);
+}
+function rivalAvatarBadge(rival){
+ return '<span class="rival-avatar-badge" data-rival-avatar="'+esc(rival.id)+'" aria-hidden="true">'+profileAvatar({avatar:rivalAvatarLook(rival)})+'</span>';
+}
 function rivalEntries(dir=rivalDirectory()){
  return rivalRosterNames.map((id,i)=>({id,name:id,...rivalInitial[i%3],...dir[id],builtin:true}))
    .concat(Object.entries(dir).filter(([id])=>!rivalRosterNames.includes(id)).map(([id,p])=>({id,...p,builtin:false})));
@@ -9280,13 +9338,14 @@ function personaFinish(x){
 }
 function personaRecordsHTML(){
  const profiles=personaLoad(),rank=appRanking(appReadRecords()),families={wheel:'Ruleta',crono:'Crono',buzz:'Velocidad',word:'Palabra',final:'Gran Final'};
- return '<details><summary>Concursantes de IA · '+rivalEntries().length+' perfiles</summary><p class="helper">En Adaptativo, los rivales ajustan sus decisiones con la experiencia. Solo aprenden en las pruebas que disputan. En los gajos valoran primero el efecto de la jugada y después el resultado de la ronda, separando Programa Completo y Juego rápido.</p><ul class="app-record-history">'+rivalEntries().map(({id:name,name:display})=>{
+ return '<details><summary>Concursantes de IA · '+rivalEntries().length+' perfiles</summary><p class="helper">En Adaptativo, los rivales ajustan sus decisiones con la experiencia. Solo aprenden en las pruebas que disputan. En los gajos valoran primero el efecto de la jugada y después el resultado de la ronda, separando Programa Completo y Juego rápido.</p><ul class="app-record-history">'+rivalEntries().map(rival=>{
+   const {id:name,name:display}=rival;
    const p=profiles[name]??personaBlank(),g=p.recent[0],stars=rivalChallengeStars(p),cars=rank.find(r=>r.key==='ai:'+name)?.cars??0;
    const form=(actor,kind)=>{
      let n=0,h=0;for(const f of Object.values(p.families)){const [a,b]=personaRatio(f[actor],kind);n+=a;h+=b;}return h+'/'+n;
    };
    const log=p.recent.slice(0,5).map(r=>esc(r.quick?roundTypeTitle(r.quick):r.phase==='tiebreak'?'Desempate':dailyTitles[dailyMounts.indexOf(r.phase)]??families[r.family])+' · '+esc(groupScore(r.gain))+' € · '+({own:'resuelto por el rival',human:'resuelto por una persona',other:'resuelto por otro rival',none:'sin resolver'}[r.result]));
-   return '<li><details><summary>'+esc(display)+rivalChallengeGlyph(stars)+'</summary><p class="helper">'+rivalChallengeCaption(stars)+' · Programas completados con aprendizaje: '+p.programmes+' · Coches ganados: '+cars+'</p><small>'+p.rounds+' paneles · '+p.wins+' resueltos · mejor ronda: '+esc(groupScore(p.roundBest))+' € · récord de partida: '+esc(groupScore(p.matchBest))+' € · '+p.programmeWins+' programas ganados · '+p.finalsWon+' finales ganadas</small>'
+   return '<li><details><summary>'+rivalAvatarBadge(rival)+esc(display)+rivalChallengeGlyph(stars)+'</summary><button type="button" data-rival-avatar-edit="'+esc(name)+'">Editar avatar</button><p class="helper">'+rivalChallengeCaption(stars)+' · Programas completados con aprendizaje: '+p.programmes+' · Coches ganados: '+cars+'</p><small>'+p.rounds+' paneles · '+p.wins+' resueltos · mejor ronda: '+esc(groupScore(p.roundBest))+' € · récord de partida: '+esc(groupScore(p.matchBest))+' € · '+p.programmeWins+' programas ganados · '+p.finalsWon+' finales ganadas</small>'
      +(g?'<p class="helper">Aciertos propios: '+form('own','LH')+' en letras y '+form('own','S')+' al resolver. Aciertos observados en personas: '+form('human','LH')+' en letras y '+form('human','S')+' al resolver.</p><small>Últimos paneles: '+log.join('; ')+'.</small>':'<p class="helper">Todavía no tiene historial.</p>')+'</details></li>';
  }).join('')+'</ul></details>';
 }
@@ -9463,12 +9522,15 @@ function rivalEditOpen(id){
  if(id&&!p)return;
  rivalEditId=p?.id??'';
  $('rivalEditName').value=p?.name??'';
+ $('rivalAvatarSettings').hidden=!p;
+ $('rivalAvatarSlot').innerHTML=p?rivalAvatarBadge(p):'';
  for(const [key] of rivalTraits)$('rival-trait-'+key).value=String(p?.[key]??50);
  $('rivalStudioForm').hidden=false;$('rivalStudioStatus').textContent='';rivalUpdateEstimate();
 }
 function installRivalStudio(){
  $('rivalSliders').innerHTML=rivalTraits.map(([k,label,tip])=>'<label for="rival-trait-'+k+'">'+label+' <output id="rival-value-'+k+'" for="rival-trait-'+k+'"></output></label><input id="rival-trait-'+k+'" type="range" min="0" max="100" step="1" aria-describedby="rival-tip-'+k+'"><p id="rival-tip-'+k+'" class="helper">'+tip+'</p>').join('');
  $('rivalSliders').addEventListener('input',rivalUpdateEstimate);
+ $('rivalAvatarEdit').onclick=()=>profileRivalEdit(rivalEditId);
  $('rivalCreate').onclick=()=>{$('rivalEditSelect').value='';rivalEditOpen(null);$('rivalEditName').focus();};
  $('rivalEditSelect').onchange=()=>{
    const id=$('rivalEditSelect').value;
@@ -9484,7 +9546,7 @@ function installRivalStudio(){
       rivalRosterNames.some(n=>n!==id&&answer(n)===answer(name))){
      status.textContent='Ya hay un rival con ese nombre. Elige otro.';return;
    }
-   const next=rivalDirectoryClean({...dir,[id]:{name,...rivalReadSliders()}});
+   const next=rivalDirectoryClean({...dir,[id]:{...dir[id],name,...rivalReadSliders()}});
    if(!next[id]||!save(rivalDirectoryKey,next)){status.textContent='No se ha podido guardar el rival en este navegador.';return;}
    rivalRenderSettings();$('rivalEditSelect').value='';$('rivalStudioForm').hidden=true;
    status.textContent='«'+name+'» guardado. Puedes elegirlo al configurar una partida.';
@@ -9546,7 +9608,8 @@ function rivalReadBackup(text){
  if(v3||v4||v5){
    const entries=rivalDirectoryClean(raw.directory);
    if(Object.keys(entries).length!==Object.keys(raw.directory).length)bad();
-   const local=rivalDirectory(),merged={...local,...entries};
+   const local=rivalDirectory(),merged={...local};
+   for(const [id,p] of Object.entries(entries))merged[id]={...local[id],...p};
    model.directory=rivalDirectoryClean(merged);
    if(Object.keys(model.directory).length!==Object.keys(merged).length)
      throw Error('Hay nombres repetidos con tus rivales o se supera el límite de perfiles propios.');
@@ -9574,7 +9637,7 @@ async function rivalImportSelected(){
    if(!$('settingsDlg').open)return;
    rivalPreparedImport=model;
    const {count,attempts,opportunities}=rivalSummary(model);
-   $('rivalImportSummary').textContent='La copia contiene '+count+' peticiones de letras y '+attempts+' intentos humanos'+(opportunities?' y '+opportunities+' oportunidades de decidir':'')+(model.personas?' y sustituirá la memoria de los concursantes por '+Object.keys(model.personas).length+' perfiles.':'. Conserva la memoria de los concursantes de este navegador.')+(model.directory?' También importa los nombres y ajustes de personalidad guardados.':'')+(model.archive?' Conserva las estadísticas antiguas como archivo, sin usarlas para entrenar.':'');
+   $('rivalImportSummary').textContent='La copia contiene '+count+' peticiones de letras y '+attempts+' intentos humanos'+(opportunities?' y '+opportunities+' oportunidades de decidir':'')+(model.personas?' y sustituirá la memoria de los concursantes por '+Object.keys(model.personas).length+' perfiles.':'. Conserva la memoria de los concursantes de este navegador.')+(model.directory?' También importa los nombres, avatares y ajustes de personalidad guardados.':'')+(model.archive?' Conserva las estadísticas antiguas como archivo, sin usarlas para entrenar.':'');
    $('rivalImportError').textContent='';
    $('rivalImportDialog').showModal();$('rivalImportNo').focus();
  }catch(e){$('rivalTransferStatus').textContent='No se importó nada. '+e.message;}
@@ -13878,10 +13941,93 @@ const avatarMoreAccessories=[
  ['Auriculares','<path d="M22 48V37q0-26 28-26t28 26v11" fill="none" stroke="#30354e" stroke-width="5"/><rect x="18" y="39" width="10" height="19" rx="4" fill="#6278bd"/><rect x="72" y="39" width="10" height="19" rx="4" fill="#6278bd"/>'],
  ['Diadema','<path d="M23 39q6-17 27-21 21 4 27 21" fill="none" stroke="#f1bc64" stroke-width="4"/><path d="M62 20l7-9 3 10 9 4-9 5Z" fill="#eb83a0"/>']
 ];
+const avatarFaces={
+ face:[
+   ['Clásica','M30 36q1-15 20-15t20 15v20q-3 19-20 20T30 56Z'],
+   ['Redonda','M30 36q1-15 20-15t20 15q10 20-5 34-15 12-30 0-15-14-5-34Z'],
+   ['Ovalada','M31 36q1-16 19-16t19 16v19q-4 23-19 23T31 55Z'],
+   ['Cuadrada','M29 36q1-14 21-14t21 14v23q0 12-11 16H40q-11-3-11-16Z'],
+   ['Corazón','M27 37q2-16 23-16t23 16q0 22-18 37-5 4-10 0Q27 59 27 37Z'],
+   ['Diamante','M33 35q2-14 17-14t17 14l7 16Q73 65 54 76q-4 3-8 0Q27 65 26 51Z'],
+   ['Rectangular','M30 33q1-13 20-13t20 13v29q0 12-13 15H43q-13-3-13-15Z'],
+   ['Triangular','M34 37q2-15 16-15t16 15l7 21q4 17-12 17H39q-16 0-12-17Z'],
+   ['Mejillas anchas','M29 36q1-14 21-14t21 14l5 18q-2 17-19 20H43q-17-3-19-20Z'],
+   ['Mandíbula suave','M30 36q1-15 20-15t20 15l3 18q-3 20-23 23-20-3-23-23Z']
+ ],
+ eyes:[
+   ['Puntos','<circle r="2" fill="{I}"/>'],
+   ['Redondos','<circle r="4.3" fill="#fff5ec"/><circle r="3" fill="{I}"/><circle cx=".8" cy="-1" r=".9" fill="#fff"/>'],
+   ['Almendrados','<path d="M-5 0Q0-5.8 5 0Q0 4-5 0Z" fill="#fff6ef" stroke="#432935" stroke-width=".8"/><circle r="2.4" fill="{I}"/>'],
+   ['Grandes','<ellipse rx="5.1" ry="5.3" fill="#fff5ec"/><ellipse rx="3.25" ry="3.8" fill="{I}"/><circle cx="1" cy="-1.7" r="1.15" fill="#fff"/>'],
+   ['Rasgados','<path d="M-5 1Q-.6-4 5-1Q1 2.8-5 1Z" fill="{I}"/><path d="M-5 1Q-.6-4 5-1" fill="none" stroke="#432935" stroke-width="1"/>'],
+   ['Entornados','<path d="M-4.9-.3Q0-1.6 4.9-.3Q0 4.2-4.9-.3Z" fill="#fff5ec"/><path d="M-4.9-.3Q0-1.6 4.9-.3" fill="none" stroke="#432935" stroke-width="1.2"/><ellipse cx=".5" cy=".7" rx="2.4" ry="1.5" fill="{I}"/>'],
+   ['Pestañas','<path d="M-5 0Q0-5.8 5 0Q0 4-5 0Z" fill="#fff5ec"/><circle r="2.5" fill="{I}"/><path d="M-5 0Q0-4.9 5 0m-9-.9-1.6-2m3 .8-1-2" stroke="#342430" stroke-width="1.3" stroke-linecap="round" fill="none"/>'],
+   ['Alegres','<path d="M-4 1Q0-4.6 4 1" stroke="{I}" stroke-width="2.3" stroke-linecap="round" fill="none"/>'],
+   ['Caídos','<path d="M-4.8-.4Q-.2-3.8 4.7 1.2Q-.7 4.1-4.8-.4Z" fill="#fff5ec"/><circle cx=".3" cy=".1" r="2.4" fill="{I}"/><path d="M-4.8-.4Q-.2-3.8 4.7 1.2" stroke="#432935" stroke-width=".9" fill="none"/>'],
+   ['Ovalados','<ellipse rx="3.2" ry="4.3" fill="{I}"/><circle cx=".65" cy="-1.2" r=".85" fill="#fff4e7" opacity=".8"/>']
+ ],
+ nose:[
+   ['Clásica','<path d="M50 51l-2 6h4" fill="none" stroke="{S}" stroke-width="1.5" stroke-linecap="round"/>'],
+   ['Pequeña','<path d="M48.5 56Q50 58.2 51.5 56" fill="none" stroke="{S}" stroke-width="1.7" stroke-linecap="round"/>'],
+   ['Redonda','<ellipse cx="50" cy="56" rx="3.8" ry="2.8" fill="{S}" fill-opacity=".72"/><path d="M47 57q3 2 6 0" fill="none" stroke="{S}" stroke-width="1.3"/>'],
+   ['Recta','<path d="M50 47v9q0 2 3 2" fill="none" stroke="{S}" stroke-width="1.8" stroke-linecap="round"/>'],
+   ['Ancha','<path d="M49 51q0 4-3 5-2 3 4 3t4-3q-2-1-2-3" fill="none" stroke="{S}" stroke-width="1.65" stroke-linecap="round"/>'],
+   ['Puntiaguda','<path d="M50 50l-5 7 8 1" fill="none" stroke="{S}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>'],
+   ['Respingona','<path d="M49 52q-1 3-.8 4.6 1.8 2.3 5 0M51 56q1.2-2 3.2-1.6" fill="none" stroke="{S}" stroke-width="1.55" stroke-linecap="round"/>'],
+   ['Curva','<path d="M51 49q-4 3-2 6l-2 3h6" fill="none" stroke="{S}" stroke-width="1.8" stroke-linecap="round"/>']
+ ],
+ mouth:[
+   ['Sonrisa','<path d="M44 63q6 5 12 0" fill="none" stroke="#653643" stroke-width="1.8" stroke-linecap="round"/>'],
+   ['Sonrisa abierta','<path d="M41 62q9 3 18 0-3 10-9 10t-9-10Z" fill="#59303d"/><path d="M42 63q8 2 16 0l-2 3H44Z" fill="#fff5eb"/>'],
+   ['Media sonrisa','<path d="M43 65q11 1 14-4" fill="none" stroke="#653643" stroke-width="2.1" stroke-linecap="round"/>'],
+   ['Neutra','<path d="M45 65h10" stroke="#653643" stroke-width="2" stroke-linecap="round"/>'],
+   ['Labios definidos','<path d="M42 65q4-1 6-3l2 1 2-1 6 3q-3 5-8 5t-8-5Z" fill="#a25060"/><path d="M44 65q6 1.2 12 0" fill="none" stroke="#6d3346" stroke-width="1"/>'],
+   ['Pequeña','<path d="M47 64q3 2.8 6 0" fill="none" stroke="#653643" stroke-width="2" stroke-linecap="round"/>'],
+   ['Sorprendida','<ellipse cx="50" cy="65" rx="3.6" ry="4.3" fill="#5b3040"/><path d="M48 67q2-1.2 4 0" stroke="#c57480" stroke-linecap="round" stroke-width="1.3"/>'],
+   ['Sonrisa amplia','<path d="M40 62Q50 72 60 62m-20 0-1 2m21-2 1 2" fill="none" stroke="#653643" stroke-width="2" stroke-linecap="round"/>'],
+   ['Seria','<path d="M44 66q6-3.8 12 0" fill="none" stroke="#653643" stroke-width="1.9" stroke-linecap="round"/>'],
+   ['Comisura levantada','<path d="M44 66q10 1 12-3m-2-.9q2-.3 3.4 1.6" fill="none" stroke="#653643" stroke-width="1.8" stroke-linecap="round"/>']
+ ],
+ ears:[
+   ['Clásicas','<ellipse rx="6" ry="7" fill="{S}"/>'],
+   ['Redondas','<circle r="7.5" fill="{S}"/><path d="M-4 1q-1-5 4-4" fill="none" stroke="{F}" stroke-width="1.8" stroke-linecap="round"/>'],
+   ['Ovaladas','<ellipse rx="5.2" ry="9.4" fill="{S}"/><path d="M-3-1q-1-5 3-4" fill="none" stroke="{F}" stroke-width="1.6" stroke-linecap="round"/>'],
+   ['Pequeñas','<ellipse rx="4" ry="5.5" fill="{S}"/>'],
+   ['Separadas','<ellipse cx="-2" rx="8.2" ry="7.5" fill="{S}"/><ellipse cx="-4" cy="-.6" rx="2.2" ry="3.5" fill="{F}" fill-opacity=".58"/>'],
+   ['Puntiagudas','<path d="M3-3-11-11q2 15 9 19 6 2 6-5Z" fill="{S}"/><path d="M-8-7q3 9 7 10" fill="none" stroke="{F}" stroke-width="1.5" stroke-linecap="round"/>'],
+   ['Lóbulo marcado','<path d="M3-5q-9-9-11 3-1 5 4 6-2 6 3 6 5 0 5-9Z" fill="{S}"/><path d="M-5-1q1-4 4-2" fill="none" stroke="{F}" stroke-width="1.5"/>'],
+   ['Pegadas','<path d="M3-7Q-5-9-5-1t7 8Z" fill="{S}"/>']
+ ]
+};
+const avatarFaceGroups=[['face','Cara'],['eyes','Ojos'],['nose','Nariz'],['mouth','Boca'],['ears','Orejas']];
+const avatarSizeNames={80:'Muy pequeño',90:'Pequeño',100:'Normal',110:'Grande',120:'Muy grande'};
+const avatarSizeKeys=avatarFaceGroups.map(([k])=>k+'Size');
+const avatarHairFilters=[
+ ['all','Todos',null],['short','Cortos',[0,2,5,6,7,18,19,20,21,22,23]],['long','Largos',[3,10,11,12,13,14,15,16]],
+ ['curl','Rizados',[1,8,9,11]],['up','Recogidos',[4,12,13,14,15,16,17]]
+];
+function avatarScaled(markup,x,y,size,mirror=false){
+ if(size===100&&!mirror&&!x&&!y)return markup;
+ const scale=size/100;
+ return '<g transform="translate('+x+' '+y+') scale('+(mirror?-scale:scale)+' '+scale+')">'+markup+'</g>';
+}
+function avatarFaceArt(look,skin,shade){
+ const paint=svg=>svg.replaceAll('{F}',skin).replaceAll('{S}',shade).replaceAll('{I}',look.eyeColor);
+ const at=(svg,x,y,size)=>size===100?svg:'<g transform="translate('+x+' '+y+') scale('+size/100+') translate('+(-x)+' '+(-y)+')">'+svg+'</g>';
+ const shape='<path d="'+avatarFaces.face[look.face][1]+'" fill="'+skin+'"/>';
+ const face=at(shape,50,37,look.faceSize);
+ const ear=paint(avatarFaces.ears[look.ears][1]),eye=paint(avatarFaces.eyes[look.eyes][1]);
+ const faceW=(look.faceSize-100)*.11;
+ const ears=avatarScaled(ear,28-faceW,49,look.earsSize)+avatarScaled(ear,72+faceW,49,look.earsSize,true);
+ const eyes=avatarScaled(eye,40,50,look.eyesSize)+avatarScaled(eye,60,50,look.eyesSize,true);
+ return ears+face+eyes+at(paint(avatarFaces.nose[look.nose][1]),50,55,look.noseSize)+at(paint(avatarFaces.mouth[look.mouth][1]),50,65,look.mouthSize);
+}
+
 const avatarSkin=['#f5d2b7','#eab38d','#ce8e60','#a86848','#81492e','#583524'];
 const avatarHairPalette=['#442b30','#252531','#d3a054','#a24432','#b4adb7','#663a85'];
 const avatarShirtPalette=['#304ec3','#cf514b','#22846b','#802d57','#be7f29','#694fb6'];
 const profileChoices={
+ ...Object.fromEntries(Object.entries(avatarFaces).map(([k,options])=>[k,options.map(o=>o[0])])),
  hair:['Corto','Rizado','Con raya','Melena','Moño','Rapado',...avatarMoreHair.map(x=>x[0])],
  skin:['Marfil','Melocotón','Miel','Canela','Castaño','Ébano'],
  style:['Camiseta','Sudadera','Polo','Rayas',...avatarMoreClothes.map(x=>x[0])],
@@ -13892,8 +14038,9 @@ const profileChoices={
 const profileDefaultLook=Object.freeze({hair:0,skin:2,style:0,accessory:0,hairTone:0,shirtTone:0,bg:'#427bb2'});
 const profileLook=raw=>{
  const fields=Object.fromEntries(Object.entries(profileChoices).map(([k,choices])=>
-   [k,Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<choices.length?raw[k]:profileDefaultLook[k]]));
- return {...fields,bg:profileHex(raw?.bg,profileDefaultLook.bg),
+   [k,Number.isInteger(raw?.[k])&&raw[k]>=0&&raw[k]<choices.length?raw[k]:profileDefaultLook[k]??0]));
+ return {...fields,...Object.fromEntries(avatarSizeKeys.map(k=>[k,Number.isInteger(raw?.[k])&&Object.hasOwn(avatarSizeNames,raw[k])?raw[k]:100])),
+   eyeColor:profileHex(raw?.eyeColor,'#2a2230'),bg:profileHex(raw?.bg,profileDefaultLook.bg),
    hairColor:profileHex(raw?.hairColor,avatarHairPalette[fields.hairTone]),
    shirtColor:profileHex(raw?.shirtColor,avatarShirtPalette[fields.shirtTone])};
 };
@@ -13937,7 +14084,8 @@ function profileHistoricOptions(model=profileRead()){
 }
 function profileAvatar(p,part=null){
  if(!p)return '<span class="profile-avatar profile-avatar-icon" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><circle cx="16" cy="10" r="5" fill="currentColor"/><path d="M5 26v-2a11 9 0 0 1 22 0v2Z" fill="currentColor"/></svg></span>';
- const {hair,skin,style,accessory,hairColor:wig,shirtColor:tee,bg}=profileLook(p.avatar);
+ const look=profileLook(p.avatar);
+ const {hair,skin,style,accessory,hairColor:wig,shirtColor:tee,bg}=look;
  const complexion=avatarSkin[skin];
  const shaded=['#d99b81','#cc8661','#af6241','#814830','#603222','#411e17'][skin];
  const colorize=shape=>(shape??'').replaceAll('{H}',wig).replaceAll('{T}',tee);
@@ -13965,13 +14113,10 @@ function profileAvatar(p,part=null){
  ][accessory]??colorize(avatarMoreAccessories[accessory-5]?.[1]);
  const torso='<path d="M12 101q1-21 27-25h22q26 4 27 25Z" fill="'+tee+'"/>'+outfit;
  if(part==='style')return '<span class="profile-avatar" aria-hidden="true"><svg viewBox="11 66 78 39" focusable="false">'+torso+'</svg></span>';
- const view=part==='hair'?'7 3 86 76':part==='accessory'?'5 0 90 91':'0 0 100 100';
+ const view=({hair:'7 3 86 76',accessory:'5 0 90 91',face:'13 19 74 66',eyes:'26 37 48 25',nose:'35 42 30 25',mouth:'33 52 34 27',ears:'11 29 78 46'})[part]??'0 0 100 100';
  return '<span class="profile-avatar"'+(part?'':' style="background-color:'+bg+'"')+' aria-hidden="true"><svg viewBox="'+view+'" focusable="false"><circle cx="70" cy="23" r="25" fill="#fff" opacity=".11"/><circle cx="20" cy="86" r="22" fill="#000" opacity=".08"/>'
    +long+torso+'<path d="M42 69h16v10q-8 8-16 0Z" fill="'+shaded+'"/>'
-   +'<ellipse cx="28" cy="49" rx="6" ry="7" fill="'+shaded+'"/><ellipse cx="72" cy="49" rx="6" ry="7" fill="'+shaded+'"/><path d="M30 36q1-15 20-15t20 15v20q-3 19-20 20T30 56Z" fill="'+complexion+'"/>'
-   +'<path d="M50 51l-2 6h4" fill="none" stroke="'+shaded+'" stroke-width="1.5" stroke-linecap="round"/>'
-   +'<path d="M44 63q6 5 12 0" fill="none" stroke="#653643" stroke-width="1.8" stroke-linecap="round"/>'
-   +'<g fill="#2a2230"><circle cx="40" cy="50" r="2"/><circle cx="60" cy="50" r="2"/></g>'
+   +avatarFaceArt(look,complexion,shaded)
    +(hairLine?'<path d="'+hairLine+'" fill="'+wig+'"/>':'')+colorize(extraHair?.[3])+accents+'</svg></span>';
 }
 function profileRenderButton(){
@@ -14008,17 +14153,48 @@ function profileGate(next){
  profileEdit({kind:'onboarding',next});
 }
 let profileAvatarDraft=null;
-const avatarSections=[['hair','Peinados'],['style','Ropa'],['accessory','Accesorios'],['colors','Colores']];
-const avatarColorFields=[['hairColor','Color de pelo'],['shirtColor','Color de ropa'],['bg','Fondo del círculo']];
+const avatarSections=[['face','Rostro'],['hair','Peinados'],['style','Ropa'],['accessory','Accesorios'],['colors','Colores']];
+const avatarColorFields=[['eyeColor','Color de ojos'],['hairColor','Color de pelo'],['shirtColor','Color de ropa'],['bg','Fondo del círculo']];
 function avatarPickerMarkup(){
  const tabs=avatarSections.map(([k,label])=>'<button type="button" class="avatar-tab" data-avatar-section="'+k+'" aria-pressed="false" aria-controls="avatarPickerItems">'+label+'</button>').join('');
  return '<section id="profileLook" aria-label="Personalizar avatar"><div class="avatar-picker-head"><h3>Personalizar avatar</h3></div>'
    +'<div class="avatar-tabs" role="group" aria-label="Categorías de personalización">'+tabs+'</div><div id="avatarPickerItems"></div></section>';
 }
+let avatarFaceTab='face',avatarHairFilter='all';
+function avatarSubnav(list,current,key,label){
+ return '<div class="avatar-subnav" role="group" aria-label="'+label+'">'+list.map(([id,text])=>'<button type="button" data-avatar-'+key+'="'+id+'" aria-pressed="'+(current===id)+'">'+text+'</button>').join('')+'</div>';
+}
 function avatarTileArt(k,i){
  const look={...profileAvatarDraft,[k]:i};
  if(k==='hair')return profileAvatar({avatar:{...look,accessory:0}},'hair');
+ if(Object.hasOwn(avatarFaces,k))return profileAvatar({avatar:{...look,accessory:0}},k);
  return profileAvatar({avatar:look},k==='style'?'style':'accessory');
+}
+function avatarChoiceGrid(key,label,filter=null){
+ return '<div class="avatar-choice-grid" role="group" aria-label="'+label+'">'+profileChoices[key].flatMap((name,i)=>{
+   if(filter&&!filter.includes(i))return [];
+   return '<button type="button" class="avatar-tile" data-avatar-choice="'+key+'" data-avatar-index="'+i+'" title="'+esc(name)+'" aria-label="'+esc(name)+'" aria-pressed="'+(i===profileAvatarDraft[key])+'"><span class="avatar-art">'+avatarTileArt(key,i)+'</span><span class="avatar-tile-label">'+esc(name)+'</span></button>';
+ }).join('')+'</div>';
+}
+function avatarFacePicker(){
+ const [k,label]=avatarFaceGroups.find(([id])=>id===avatarFaceTab)??avatarFaceGroups[0];
+ const sizeKey=k+'Size',value=profileAvatarDraft[sizeKey],reading=avatarSizeNames[value];
+ return avatarSubnav(avatarFaceGroups,k,'face','Partes del rostro')+avatarChoiceGrid(k,label)
+  +'<div class="avatar-face-size"><label class="avatar-size-label"><span>Tamaño · '+label+'</span><output data-avatar-size-value="'+sizeKey+'">'+reading+'</output>'
+  +'<input type="range" min="80" max="120" step="10" value="'+value+'" aria-label="Tamaño: '+label+'" aria-valuetext="'+reading+'" data-avatar-size="'+sizeKey+'"></label>'
+  +'<button type="button" class="avatar-size-reset" data-avatar-reset="'+sizeKey+'">Restablecer</button></div>';
+}
+function avatarUpdateSize(k,value){
+ if(!profileAvatarDraft||!avatarSizeKeys.includes(k)||!Object.hasOwn(avatarSizeNames,value))return false;
+ profileAvatarDraft[k]=value;
+ const box=$('avatarPickerItems'), slider=box?.querySelector('[data-avatar-size="'+k+'"]'), out=box?.querySelector('[data-avatar-size-value="'+k+'"]');
+ if(slider){slider.value=String(value);slider.setAttribute('aria-valuetext',avatarSizeNames[value]);}
+ if(out)out.textContent=avatarSizeNames[value];
+ for(const b of box?.querySelectorAll('[data-avatar-choice="'+k.slice(0,-4)+'"] .avatar-art')??[]){
+   const opt=b.closest('button');
+   b.innerHTML=avatarTileArt(opt.dataset.avatarChoice,Number(opt.dataset.avatarIndex));
+ }
+ profilePaintAvatar();return true;
 }
 function avatarSection(key,focus=false){
  if(!profileAvatarDraft||!avatarSections.some(([k])=>k===key))return;
@@ -14028,14 +14204,16 @@ function avatarSection(key,focus=false){
    picker.innerHTML='<div class="avatar-colors"><div><h4>Tono de piel</h4><div class="avatar-skin-grid" role="group" aria-label="Tonos de piel">'+avatarSkin.map((color,i)=>
      '<button type="button" class="avatar-skin" data-avatar-choice="skin" data-avatar-index="'+i+'" aria-label="Tono de piel '+(i+1)+' de '+avatarSkin.length+'" aria-pressed="'+(i===profileAvatarDraft.skin)+'"><span style="background:'+color+'"></span></button>').join('')
      +'</div></div><div class="avatar-color-pickers">'+avatarColorFields.map(([k,label])=>'<label class="avatar-color"><span>'+label+'</span><input type="color" data-avatar-color="'+k+'" value="'+profileAvatarDraft[k]+'"><output data-avatar-value="'+k+'">'+profileAvatarDraft[k].toUpperCase()+'</output></label>').join('')+'</div></div>';
- }else{
-   picker.innerHTML='<div class="avatar-choice-grid" role="group" aria-label="'+avatarSections.find(([k])=>k===key)[1]+'">'+profileChoices[key].map((label,i)=>
-     '<button type="button" class="avatar-tile" data-avatar-choice="'+key+'" data-avatar-index="'+i+'" title="'+esc(label)+'" aria-label="'+esc(label)+'" aria-pressed="'+(i===profileAvatarDraft[key])+'"><span class="avatar-art">'+avatarTileArt(key,i)+'</span><span class="avatar-tile-label">'+esc(label)+'</span></button>').join('')+'</div>';
- }
+ }else if(key==='face'){
+   picker.innerHTML=avatarFacePicker();
+ }else if(key==='hair'){
+   const filter=avatarHairFilters.find(([id])=>id===avatarHairFilter)??avatarHairFilters[0];
+   picker.innerHTML=avatarSubnav(avatarHairFilters,filter[0],'hair-filter','Estilos de peinado')+avatarChoiceGrid(key,'Peinados',filter[2]);
+ }else picker.innerHTML=avatarChoiceGrid(key,avatarSections.find(([k])=>k===key)[1]);
  if(focus)picker.querySelector('button[aria-pressed="true"],input')?.focus?.({preventScroll:true});
 }
 function avatarChoose(key,i){
- if(!profileAvatarDraft||!['hair','style','accessory','skin'].includes(key)||!Number.isInteger(i)||i<0||i>=profileChoices[key].length)return false;
+ if(!profileAvatarDraft||!(['hair','style','accessory','skin'].includes(key)||Object.hasOwn(avatarFaces,key))||!Number.isInteger(i)||i<0||i>=profileChoices[key].length)return false;
  profileAvatarDraft[key]=i;
  const picker=$('avatarPickerItems');
  for(const b of picker?.querySelectorAll('[data-avatar-choice="'+key+'"]')??[])b.setAttribute('aria-pressed',String(Number(b.dataset.avatarIndex)===i));
@@ -14045,12 +14223,33 @@ function profilePaintAvatar(){
  if($('profilePortrait')&&profileAvatarDraft)$('profilePortrait').innerHTML=profileAvatar({avatar:profileAvatarDraft});
 }
 
+function profileRivalEdit(id){
+ const rival=rivalEntries().find(r=>r.id===id);if(!rival)return;
+ profileFlow={kind:'rival',id};
+ const avatar=rivalAvatarLook(rival);profileAvatarDraft={...avatar};
+ profileSetDialog('Editar avatar de '+rival.name,
+  '<div class="profile-studio"><div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><div><strong>'+esc(rival.name)+'</strong><p class="helper">Concursante de IA</p></div></div>'
+    +avatarPickerMarkup()+'</div><div id="profileError" aria-live="polite"></div>',
+   profileButton('back','Cancelar')+'<button type="submit" class="app-primary">Guardar avatar</button>');
+ if(typeof avatarFaceTab!=='undefined')avatarFaceTab='face';
+ if(typeof avatarHairFilter!=='undefined')avatarHairFilter='all';
+ avatarSection(profileChoices.face?'face':'hair');
+}
+function rivalAvatarSave(id,look){
+ const dir=rivalDirectory(),rival=rivalEntries(dir).find(r=>r.id===id);
+ if(!rival){$('profileError').textContent='Este rival ya no está disponible.';return;}
+ const next=rivalDirectoryClean({...dir,[id]:{...rival,avatar:look}});
+ if(!next[id]||!save(rivalDirectoryKey,next)){$('profileError').textContent='No se ha podido guardar el avatar en este navegador.';return;}
+ const avatar=profileAvatar({avatar:next[id].avatar});
+ for(const node of document.querySelectorAll('[data-rival-avatar]'))if(node.dataset.rivalAvatar===id)node.innerHTML=avatar;
+ profileFlow=null;$('profileDialog').close();
+}
 function profileEdit(flow){
  profileFlow=flow;
  const m=profileRead(),existing=profileById(flow.id,m),suggest=profileHistoricOptions(m),first=!m.entries.length&&!existing;
  const avatar=profileLook(existing?.avatar);
  const legacy=suggest.slice(0,profileAliasMax);
- profileAvatarDraft={...avatar};
+ profileAvatarDraft={...avatar};avatarFaceTab='face';avatarHairFilter='all';
  const hint=flow.kind==='onboarding'?'<p>Usa un perfil para que tus partidas y récords sigan juntos, incluso si cambias de nombre.</p>':'';
  profileSetDialog(existing?'Editar perfil':flow.kind==='onboarding'?'Crea tu perfil':'Crear perfil',
   hint+'<div class="profile-studio"><div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><label class="profile-edit-name">Nombre<input id="profileName" type="text" maxlength="18" required autocomplete="off" value="'+esc(existing?.name??(first?profileName(legacy[0]?.name):''))+'" placeholder="Tu nombre"></label></div>'
@@ -14059,7 +14258,7 @@ function profileEdit(flow){
      +legacy.map((r,i)=>'<label class="profile-legacy"><input type="checkbox" name="profileLegacy" value="'+esc(r.key)+'"'+(first&&i===0?' checked':'')+'><span>'+esc(r.name)+' · '+(r.programmes?r.programmes+(r.programmes===1?' programa':' programas'):'')+(r.programmes&&r.quick?' · ':'')+(r.quick?r.quick+' de Juego rápido':'')+(!r.programmes&&!r.quick?r.daily+' paneles de programa':'')+'</span></label>').join('')+'</fieldset>':'')
    +(existing?.aliases?.length?'<p>Historial ya vinculado: '+existing.aliases.map(esc).join(', ')+'.</p>':'')+'<div id="profileError" aria-live="polite"></div>',
    profileButton(flow.kind==='onboarding'?'guest':'back',flow.kind==='onboarding'?'Jugar como invitado':'Cancelar')+'<button type="submit" class="app-primary">'+(existing?'Guardar':'Crear perfil')+'</button>');
- avatarSection('hair');
+ avatarSection('face');
 }
 function profileEditedLook(){return profileLook(profileAvatarDraft);}
 function profileSave(flow,name,look,legacyKeys){
@@ -14106,9 +14305,11 @@ function syncProfileSeats(){
 function profileInstall(){
  profileRenderButton();
  $('appProfilesButton').onclick=profileHub;
- $('profileClose').onclick=()=>profileFlow?.kind==='hub'||profileFlow?.kind==='onboarding'?$('profileDialog').close():profileFlow?.kind==='seat'?$('profileDialog').close():profileHub();
+ $('profileClose').onclick=()=>profileFlow?.kind==='hub'||profileFlow?.kind==='onboarding'?$('profileDialog').close():['seat','rival'].includes(profileFlow?.kind)?$('profileDialog').close():profileHub();
  $('profileDialog').addEventListener('close',()=>{if(!$('profileDialog').open){profileFlow=null;profileReturnFocus?.focus?.({preventScroll:true});}});
  const updateColor=e=>{
+   const size=e.target.dataset?.avatarSize;
+   if(size){avatarUpdateSize(size,Number(e.target.value));return;}
    const k=e.target.dataset?.avatarColor;
    if(!profileAvatarDraft||!avatarColorFields.some(([key])=>key===k))return;
    const hex=profileHex(e.target.value,null);
@@ -14122,6 +14323,7 @@ function profileInstall(){
  $('profileForm').addEventListener('change',updateColor);
  $('profileForm').addEventListener('submit',e=>{
    e.preventDefault();const flow=profileFlow;if(!flow||flow.kind==='hub')return;
+   if(flow.kind==='rival'){rivalAvatarSave(flow.id,profileEditedLook());return;}
    const name=profileName($('profileName').value),keys=[...$('profileContent').querySelectorAll('input[name="profileLegacy"]:checked')].map(el=>el.value);
    const {player,error}=profileSave(flow,name,profileEditedLook(),keys);
    if(error){$('profileError').textContent=error;return;}
@@ -14135,12 +14337,22 @@ function profileInstall(){
  $('profileForm').addEventListener('click',e=>{
    const category=e.target.closest('button[data-avatar-section]');
    if(category){avatarSection(category.dataset.avatarSection);return;}
+   const face=e.target.closest('button[data-avatar-face]');
+   if(face&&Object.hasOwn(avatarFaces,face.dataset.avatarFace)){
+     avatarFaceTab=face.dataset.avatarFace;avatarSection('face');$('avatarPickerItems')?.querySelector('[data-avatar-face="'+avatarFaceTab+'"]')?.focus?.({preventScroll:true});return;
+   }
+   const filter=e.target.closest('button[data-avatar-hair-filter]');
+   if(filter&&avatarHairFilters.some(([k])=>k===filter.dataset.avatarHairFilter)){
+     avatarHairFilter=filter.dataset.avatarHairFilter;avatarSection('hair');$('avatarPickerItems')?.querySelector('[data-avatar-hair-filter="'+avatarHairFilter+'"]')?.focus?.({preventScroll:true});return;
+   }
+   const reset=e.target.closest('button[data-avatar-reset]');
+   if(reset){avatarUpdateSize(reset.dataset.avatarReset,100);return;}
    const opt=e.target.closest('button[data-avatar-choice]');
    if(opt){avatarChoose(opt.dataset.avatarChoice,Number(opt.dataset.avatarIndex));return;}
    const hit=e.target.closest('button[data-profile-action]');if(!hit)return;
    const action=hit.dataset.profileAction,id=hit.dataset.profileId,flow=profileFlow,m=profileRead();
    if(action==='dismiss'){ $('profileDialog').close();return; }
-   if(action==='back'){ if(flow?.kind==='seat')$('profileDialog').close();else profileHub();return;}
+   if(action==='back'){ if(['seat','rival'].includes(flow?.kind))$('profileDialog').close();else profileHub();return;}
    if(action==='guest'&&flow?.kind==='onboarding'){
      m.introSeen=true;save(appProfilesKey,m);profileFinish(flow,'guest');return;
    }
@@ -14159,6 +14371,8 @@ function profileInstall(){
    if(button)profileEdit({kind:'seat',seat:Number(button.dataset.profileAddSeat)});
  });
  $('appHistory').addEventListener('click',e=>{
+   const rivalButton=e.target.closest('button[data-rival-avatar-edit]');
+   if(rivalButton){profileRivalEdit(rivalButton.dataset.rivalAvatarEdit);return;}
    if(!e.target.closest('[data-profiles-all-records]'))return;
    profileRecordFocus=null;appRenderRecordsView();$('appHistory').querySelector('h3')?.focus?.({preventScroll:true});
  });
@@ -14631,8 +14845,8 @@ function appBackupProfiles(raw){
    if(!profileIdOK(p.id)||used.has(p.id))appBackupFail('La copia contiene un perfil no válido o repetido.');
    used.add(p.id);
    const name=appBackupString(p.name,18,'Nombre de perfil');
-   const baseAvatarKeys=[...Object.keys(profileChoices),'bg'];
-   const avatar=appBackupFields(p.avatar,[...baseAvatarKeys,'hairColor','shirtColor'],'Avatar',baseAvatarKeys);
+   const baseAvatarKeys=[...Object.keys(profileDefaultLook)];
+   const avatar=appBackupFields(p.avatar,[...baseAvatarKeys,'hairColor','shirtColor','eyeColor',...Object.keys(avatarFaces),...avatarSizeKeys],'Avatar',baseAvatarKeys);
    const look=profileLook(avatar);
    if(Object.keys(avatar).some(k=>look[k]!==avatar[k]))appBackupFail('El aspecto del avatar no es válido.');
    const aliases=appBackupArray(p.aliases,profileAliasMax,'Nombres vinculados').map(a=>{

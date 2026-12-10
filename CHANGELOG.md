@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.57 · 2026-12-10
+- Personalizar avatar incluye 10 formas de cara, 10 estilos de ojos, 8 narices, 10 bocas y 8 orejas, cada rasgo con cinco tamaños sencillos y botón para restablecer. Color de ojos libre y filtros de peinado sin restricciones por género.
+- Cada rival de IA tiene un avatar inicial estable y editable desde Ajustes o Récords. Mantiene su historial y personalidad. Las personalizaciones viajan con la copia de análisis.
+- Al caer en un gajo de dinero, el presentador alterna frases breves con el importe sin repetir la misma variante dos veces seguidas.
+
 ## 2.56 · 2026-12-10
 - Editor visual de avatares: 24 peinados, 18 prendas, 20 opciones de accesorios y 6 tonos de piel. Los colores de pelo, ropa y fondo tienen selectores independientes y vista previa en directo. Se conservan los perfiles y las copias anteriores.
 - Juego rápido usa «Comenzar» y «Juego rápido» en sus pantallas previas; el aviso de primera tirada dice el nombre de quien empieza. También se reconoce «Comenzar» por voz.
