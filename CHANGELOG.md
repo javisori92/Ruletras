@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.41 · 2026-12-10
+- Locución: las transiciones automáticas esperan a que termine el audio y dejan un segundo de pausa. Se conserva el ritmo entre letras y, si hay una sola coincidencia, se marca al menos un segundo antes de destaparla.
+
 ## 2.40 · 2026-12-10
 - En iPad, el campo del nombre de la persona en edición se ancla justo encima del teclado conservando su ancho y el foco. Al cerrar el teclado vuelve a su sitio.
 

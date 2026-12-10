@@ -2934,8 +2934,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.40">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.40</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
+<div id="appHub" class="app-hub" data-release="v2.41">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.41</span></div><span class="app-edition">EDICIÓN DIARIA</span></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -6545,7 +6545,7 @@ function setStatus(s,extra='',override=null,format=null){
  if(legacy.textContent!==script)legacy.textContent=script;
  return script;
 }
-const conversationGap=260;
+const conversationGap=260, narrationPauseMs=1000;
 const narrationOn=()=>appSession&&appView==='game'?(appMatchNarration??!!opts.tts):!!opts.tts;
 // Web Speech exposes no gender field. Match known voice names for the chosen voice type;
 // leaving utterance.voice unset could select an unspecified default.
@@ -6615,7 +6615,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
  if(!keepListening)handsQuiet(true);
  const engine=window.speechSynthesis;
  if(!document.hidden&&engine.paused)try{engine.resume?.();}catch{}
- if(voiceBeat&&!voiceBeat.ended){voiceBeat.ended=true;releaseAudioDuck(voiceBeat);engine.cancel();}
+ if(voiceBeat&&!voiceBeat.ended){voiceBeat.ended=true;voiceBeat.endAt=gameNow();releaseAudioDuck(voiceBeat);engine.cancel();}
  const now=gameNow();
  const beat={game:S,keepListening,answerCue,ended:false,endAt:0,onMute:onNaturalEnd??onFailure,limit:now+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
  let currentUtterance;
@@ -6655,23 +6655,24 @@ function speakHost(words,options){
  if(beat)lastSpoken=words;
  return beat;
 }
-function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=conversationGap,hold=0,rival=false,strictSpeech=false}={}){
+function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=conversationGap,hold=0,rival=false}={}){
  const current=S,id=version,start=gameNow(),earliest=start+delay;
  let previous=start,elapsed=0;
  const hard=current.deadline?Math.max(start,current.deadline-margin):Infinity;
  const poll=()=>{
    if(current!==S||version!==id)return;
    const now=gameNow(),validBeat=narrationOn()&&beat?.game===current;
-   const speaking=validBeat&&!beat.ended&&now<beat.limit;
-   // An AI turn in Crono waits for speech to finish, but not past the clock.
-   if(strictSpeech&&validBeat&&!beat.ended&&(speaking||window.speechSynthesis?.speaking||window.speechSynthesis?.pending)){
-     if(now<hard)setTimer(gameTimeout(poll,Math.max(1,Math.min(65,hard-now))));
+   const engine=window.speechSynthesis;
+   const speaking=validBeat&&!beat.ended&&(now<beat.limit||engine?.speaking||engine?.pending);
+   if(speaking){
+     // The deadline still belongs to the game, not to the speech engine.
+     if(now<hard)setTimer(gameTimeout(poll,Math.max(1,Math.min(40,hard-now))));
      return;
    }
-   const voiceAt=validBeat?(beat.ended?beat.endAt+gap:beat.limit):0;
+   const voiceAt=validBeat?(beat.ended?(beat.endAt?beat.endAt+Math.max(gap,narrationPauseMs,hold):0):beat.limit+Math.max(gap,narrationPauseMs,hold)):0;
    const accelerated=rival&&aiSpeedAvailable(),rate=accelerated?aiRate():1;
    elapsed+=Math.max(0,now-previous)*rate;previous=now;
-   const remaining=accelerated?(delay+hold-elapsed)/rate:Math.max(earliest,voiceAt)+hold-now;
+   const remaining=accelerated?(delay+hold-elapsed)/rate:Math.max(earliest+hold,voiceAt)-now;
    const left=Math.min(hard-now,remaining);
    if(left>0){setTimer(gameTimeout(poll,Math.max(1,accelerated?Math.min(75,left):speaking?Math.min(90,left):left)));return;}
    action();
@@ -7012,7 +7013,7 @@ function tileRows(rows,{preview=false}={}){
  return '<div class="board-matrix">'+rows.map(row=>'<div class="row">'+row.map(c=>{
    if(!c.ch)return '<div class="tile '+(c.edge?'edge':'empty')+'" aria-hidden="true"></div>';
    const letter=isLetter(c.ch);
-   const vis=preview||!letter||S.end||(pruebaIsWord()?S.prueba?.flashId===c.id:S.seen.has(c.id)), lit=!preview&&S.hot.has(c.id)&&!vis;
+   const vis=preview||!letter||S.end||(pruebaIsWord()?S.prueba?.flashId===c.id:S.seen.has(c.id)), lit=!preview&&S.hot.has(c.id)&&!vis&&!S.pending?.singleAwait;
    if(lit){
      if(S.pending?.auto)return '<div class="tile hot" data-ai-lit="'+c.id+'" aria-label="Casilla marcada"></div>';
      return '<button class="tile hot" type="button" data-cell="'+c.id+'" aria-label="Destapar letra marcada"></button>';
@@ -7921,7 +7922,7 @@ function runSavedSpin(){
   S.state='landshow';S.landOutcome=outcome;
   lastPicked=outcome.type==='envelope'?'Sobre '+(outcome.i+1):outcome.label;
   say(wheelLandingCaption(outcome.type,lastPicked));render();
-  settleTimer=gameTimeout(()=>{if(id===version&&S.state==='landshow')land(outcome);},aiDelayMs(Math.max(readingLeft(),Math.round((automatic?1150:950)*autoPace()))));
+  queueConversation(t=>{settleTimer=t;},()=>{if(id===version&&S.state==='landshow')land(outcome);},aiDelayMs(Math.max(readingLeft(),Math.round((automatic?1150:950)*autoPace()))));
  };
  if(small)pawlCoast(prizePawl,start,direction,plan.distance,plan.duration,plan.drag,finish,quiet,elapsed);
  else mainWheelMotion(start,direction,plan.initial,finish,elapsed);
@@ -7935,7 +7936,7 @@ function land({label,type,i}){
  if(type==='envelope'){
    lastPicked='Sobre '+(i+1);S.envelope=S.small[i];S.envelopeIndex=i;
    S.wheelOpen=true;S.state='envelopeTake';narrate('La ruleta señala el sobre '+(i+1)+'. Cógelo antes del panel final.');
-   if(who().ai){const id=version;envelopeTimer=gameTimeout(()=>{if(id===version)takeEnvelope(true)},760);}
+   if(who().ai){const id=version;queueConversation(t=>{envelopeTimer=t;},()=>{if(id===version&&S.state==='envelopeTake')takeEnvelope(true)},760);}
  }else if(type==='quiebra'){
    const p=who(),lost=p.round;p.round=0;
    // Protections can keep the turn, not restore the round balance.
@@ -7966,7 +7967,7 @@ function takeEnvelope(automatic=false){
  S.state='envelopeLift';unlock();ping(675,.17);
  narrate('Sobre recogido. El premio se descubrirá al terminar.');render();
  const id=version;
- envelopeTimer=gameTimeout(()=>{
+ queueConversation(t=>{envelopeTimer=t;},()=>{
    if(id!==version||S.state!=='envelopeLift')return;
    S.wheelOpen=false;
    finalLetterBatch(finalGivenLetters,true);
@@ -7993,9 +7994,12 @@ function finalLetterBatch(list,free=false,prefix=''){
    hostQuote('finalLetters','',null,{audio:false});
    cue=speakHost(hostWords())??null;
  }
+ const voicedSingle=!!cue&&matches.length===1;
+ if(voicedSingle)S.pending.singleAwait=true;
  render();
  function next(){
    if(id!==version||S.state!==mode)return;
+   if(S.pending?.singleAwait){S.pending.singleAwait=false;render();}
    const cell=S.hot.values().next().value;
    if(cell===undefined){launch();return}
    $('board').querySelector('[data-ai-lit="'+cell+'"]')?.classList.add('pressed');
@@ -8004,7 +8008,7 @@ function finalLetterBatch(list,free=false,prefix=''){
      S.hot.delete(cell);S.seen.add(cell);S.justShown=cell;ping(555,.075);
      if(!S.hot.size){launch();return}
      render();revealTimer=gameTimeout(next,Math.round(305*autoPace()));
-   },reduce.matches?65:110);
+   },voicedSingle&&narrationOn()?narrationPauseMs:reduce.matches?65:110);
  }
  const lead=Math.round((matches.length?620:540)*autoPace());
  queueConversation(t=>{revealTimer=t;},next,lead,{beat:cue,gap:0});
@@ -8055,12 +8059,17 @@ function requestLetter(l,isAI=false){
  const extra=(hidden?' ¡Letra Oculta! Supercomodín provisional.':'')+(earned?' '+tokenDesign[earned.type].name+' conseguido.':S.claim?' Puedes resolver por el Bote; otro giro o comprar una vocal hace que renuncies.':'');
  S.earned=earned;
  S.pending={resume,msg:msg+extra,award,contestantCaption:isAI?aiLetterLine(l,wasVowel):null,lastConsonant:!wasVowel&&!consonantsLeft(),auto:isAI||handsOn,hitAnnounced:isAI||handsOn||S.inside||opts.manual};
- if(isAI||handsOn||S.inside){
-   S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;
-   narrate(msg+extra);
-   render();scheduleAIReveal();
+ const singleVoiced=n===1&&narrationOn()&&availableNarrationVoices().length>0;
+ if(isAI||handsOn||S.inside||singleVoiced&&!opts.manual){
+   S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;S.pending.singleAwait=singleVoiced;
+   const beat=narrate(msg+extra);
+   render();scheduleAIReveal(beat);
  }else if(opts.manual&&!S.inside){
-   S.state='reveal';S.hot=new Set(spots.map(c=>c.id));narrate(msg+extra+' Toca las casillas naranjas.');render();
+   S.state='reveal';S.hot=new Set(spots.map(c=>c.id));
+   S.pending.singleAwait=singleVoiced;
+   const beat=narrate(msg+extra+' Toca las casillas naranjas.');
+   if(singleVoiced)markManualSingle(beat);
+   render();
  }else{
    spots.forEach(c=>S.seen.add(c.id));settleReveal();
  }
@@ -8084,7 +8093,7 @@ function announceRevealCompletion(hit='',hitAnnounced=false){
  const round=S,seat=S.turn,full=boardFullyRevealed(),prior=voiceBeat;
  const cue=full?completePanelCue():allConsonantsCue();
  if(full&&handsOn&&!who().ai&&canSolve())armHandsAnswer(true);
- const waiting=narrationOn()&&hitAnnounced&&prior?.game===round&&!prior.ended;
+ const waiting=narrationOn()&&hitAnnounced&&prior?.game===round&&!prior.revealPauseComplete;
  const shown=say(waiting&&hit?hit:cue);
  const next=()=>{
    if(S!==round||S.turn!==seat||S.state!=='action'||S.end||$('hostLine').textContent!==shown)return;
@@ -8126,10 +8135,31 @@ function settleReveal(){
 function normalRevealPace(){
  return {lead:Math.round(720*autoPace()),gap:Math.round(410*autoPace()),touch:140};
 }
-function scheduleAIReveal(){
+function afterRevealPause(pending,complete){
+ const beat=voiceBeat,round=S,id=version;
+ if(!narrationOn()||beat?.game!==round){complete();return;}
+ queueConversation(t=>{revealTimer=t;},()=>{
+   if(id!==version||round!==S||S.pending!==pending||S.end)return;
+   beat.revealPauseComplete=true;
+   complete();
+ },narrationPauseMs,{beat});
+}
+function markManualSingle(beat){
+ const pending=S.pending;
+ queueConversation(t=>{revealTimer=t;},()=>{
+   if(S.state!=='reveal'||S.pending!==pending)return;
+   pending.singleAwait=false;
+   pending.singleReadyAt=gameNow()+(narrationOn()?narrationPauseMs:0);
+   render();
+ },0,{beat});
+}
+function scheduleAIReveal(beat=voiceBeat){
  clearGameTimer(revealTimer);
  const sid=version, owner=S.turn,pending=S.pending,express=S.inside;
  const active=()=>sid===version&&owner===S.turn&&S.state==='reveal'&&S.pending===pending;
+ if(!S.hot.size){if(active())settleReveal();return;}
+ const single=!!pending?.singleAwait;
+
  const {lead,gap,touch}=express?{lead:Math.round(330*autoPace()),gap:Math.round(150*autoPace()),touch:85}:normalRevealPace();
  function step(){
    if(!active())return;
@@ -8140,18 +8170,24 @@ function scheduleAIReveal(){
      if(!active())return;
      showTile(id,true);
      if(active())revealTimer=gameTimeout(step,aiDelayMs(gap));
-   },aiDelayMs(touch));
+   },single&&narrationOn()?Math.max(narrationPauseMs,aiDelayMs(touch)):aiDelayMs(touch));
  }
- revealTimer=gameTimeout(step,aiDelayMs(express?lead:Math.max(lead,Math.min(1250,readingLeft()))));
+ const leadMs=aiDelayMs(express?lead:Math.max(lead,Math.min(1250,readingLeft())));
+ queueConversation(t=>{revealTimer=t;},()=>{
+   if(!active())return;
+   if(single){pending.singleAwait=false;render();}
+   step();
+ },leadMs,{beat});
 }
 function cancelReveal(){
  clearGameTimer(revealTimer);revealTimer=0;
  S.pending=null;S.earned=null;S.justShown=null;S.hot.clear();
 }
 function showTile(id,automatic=false){
- if(S.state!=='reveal'||automatic!==!!S.pending?.auto||!S.hot.has(id))return;
+ if(S.state!=='reveal'||automatic!==!!S.pending?.auto||!S.hot.has(id)||S.pending?.singleAwait||
+   (!automatic&&narrationOn()&&gameNow()<(S.pending?.singleReadyAt??0)))return;
  S.hot.delete(id);S.seen.add(id);S.justShown=id;ping(555,.075);
- if(!S.hot.size){settleReveal();return}
+ if(!S.hot.size){render();afterRevealPause(S.pending,settleReveal);return}
  render();
  if(!automatic){
    const hot=$('board').querySelector('[data-cell]');if(hot)hot.focus({preventScroll:true});
@@ -9260,20 +9296,18 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
  };
  clearGameTimer(aiTimer);aiLine=snapshot;render();
  const pass=answer(text)==='PASO';
- const line=speakLine(text,'contestant',advanceOnSpeechEnd&&!pass?snapshot.advance:null);
+ const line=speakLine(text,'contestant');
  if(aiLine!==snapshot)return;
  if(pass){
-   // Exactly two seconds from the first render, independent of narration
-   // and IA speed; a shorter live deadline still gets the final say.
-   if(line&&cronoNarratedAI()){
-     queueConversation(t=>{aiTimer=t;},snapshot.advance,2000,{beat:line,gap:0,strictSpeech:true});return;
+   // Keep at least two seconds of visibility and, if spoken, the full beat.
+   if(line){
+     queueConversation(t=>{aiTimer=t;},snapshot.advance,2000,{beat:line,gap:0});return;
    }
    aiTimer=gameTimeout(snapshot.advance,Math.max(1,Math.min(2000,S.deadline?S.deadline-gameNow():Infinity)));return;
  }
  if(advanceOnSpeechEnd&&line){
-   // A real onend transfers the turn directly. The timer only covers a
-   // synthesis error, missing end event, or expiry of the shared clock.
-   queueConversation(t=>{aiTimer=t;},snapshot.advance,0,{beat:line,gap:0,strictSpeech:cronoNarratedAI()});return;
+   // Spoken quick actions still leave one full beat after the voice.
+   queueConversation(t=>{aiTimer=t;},snapshot.advance,0,{beat:line,gap:0});return;
  }
  const pace=Math.round(Math.min(2800,Math.max(800,text.length*31))*Math.max(.80,autoPace()));
  if(S.mode==='crono'&&!narrationOn()){
@@ -9281,7 +9315,7 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    queueConversation(t=>{aiTimer=t;},snapshot.advance,readableMs,{beat:null,gap:0});return;
  }
  queueConversation(t=>{aiTimer=t;},snapshot.advance,line?Math.min(pace,promptResult?420:700):pace+(promptResult?0:conversationGap),
-   {rival:true,margin:170,beat:line,gap:promptResult?60:conversationGap,hold:promptResult?0:contestantCaptionHold});
+   {rival:true,margin:line?0:170,beat:line,gap:promptResult?60:conversationGap,hold:line||promptResult?0:contestantCaptionHold});
 }
 mobile.addEventListener?.('change',()=>{if(S)render();});
 function maybeAI(){
@@ -11457,18 +11491,10 @@ function cronoStartAfterHandoff(linked){
  else if(handsOn) say(cronoVoiceTurnLine());
  else hostQuote('cronoTime',turnCue()+' Pide una letra o resuelve.',null,{audio:false});
  lastSpoken='';
- const beat=speakHost($('hostLine').textContent,{mustFinish:true,onComplete:start,onFailure:start});
+ const beat=speakHost($('hostLine').textContent,{mustFinish:true});
  if(!beat){start();return;}
  render();
- // Safety net for speech engines that omit both events. Never cut a
- // handoff the engine still reports as speaking or queued.
- const check=()=>{
-   if(!active())return;
-   const engine=window.speechSynthesis;
-   if(!narrationOn()||beat.ended||engine?.speaking===false&&!engine.pending){start();return;}
-   gameTimeout(check,1000);
- };
- gameTimeout(check,12000);
+ queueConversation(()=>{},start,0,{beat});
 }
 function pruebaBegin(linked=false){
  if(!pruebaAtStart()||cronoOpening.has(S))return;
@@ -11520,18 +11546,20 @@ function pruebaRequest(l,isAI=false){
  S.hot=new Set(matches.map(c=>c.id));
  const hit=handsOn?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
  const beat=narrate(hit,{keepListening:handsOn,answerCue:handsOn});
+ S.pending.singleAwait=!!beat&&matches.length===1;
  const round=S,owner=S.turn,pending=S.pending;
  const reveal=()=>{
    if(S!==round||S.end||S.state!=='cronoReveal'||S.turn!==owner||S.pending!==pending)return;
    if(gameNow()>=S.deadline){pruebaTick();return;}
-   S.prueba.nextAt=gameNow()+aiDelayMs(handsOn&&!isAI?85:140);
+   const single=pending.singleAwait;pending.singleAwait=false;
+   S.prueba.nextAt=gameNow()+(single&&narrationOn()?narrationPauseMs:aiDelayMs(handsOn&&!isAI?85:140));
    render();scheduleCronoReveal();
  };
- if(cronoNarratedAI()&&beat){
+ if(beat){
    // A saved Crono can resume the reveal without replaying the old line.
    S.prueba.nextAt=gameNow()+140;
    render();
-   queueConversation(t=>{revealTimer=t;},reveal,0,{beat,gap:0,strictSpeech:true});
+   queueConversation(t=>{revealTimer=t;},reveal,0,{beat,gap:0});
  }else reveal();
  return true;
 }
@@ -11550,13 +11578,17 @@ function scheduleCronoReveal(){
      if(gameNow()>=S.deadline){pruebaTick();return}
      if(id!==undefined){S.hot.delete(id);S.seen.add(id);S.justShown=id;ping(555,.07);}
      if(S.hot.size){S.prueba.nextAt=gameNow()+step;render();scheduleCronoReveal();return;}
-     S.prueba.nextAt=0;S.pending=null;S.state='cronoDecision';
-     const prompt='¿Resuelves o pasas?';
-     if(!cronoNarratedAI()){
-       if(S.deadline-gameNow()>900)narrate(prompt,{keepListening:handsOn&&!who().ai});
-       else say(prompt);
-     }
-     render();maybeAI();
+     render();afterRevealPause(pending,()=>{
+       if(!active())return;
+       if(gameNow()>=S.deadline){pruebaTick();return;}
+       S.prueba.nextAt=0;S.pending=null;S.state='cronoDecision';
+       const prompt='¿Resuelves o pasas?';
+       if(!cronoNarratedAI()){
+         if(S.deadline-gameNow()>900)narrate(prompt,{keepListening:handsOn&&!who().ai});
+         else say(prompt);
+       }
+       render();maybeAI();
+     });
    },Math.max(1,S.prueba.nextAt-gameNow()));
  },Math.max(1,S.prueba.nextAt-gameNow()-touch));
 }
@@ -11668,7 +11700,7 @@ function pruebaAI(){
    const l=aiGuess(choices);if(l){contestantSays(aiLetterLine(l),()=>pruebaRequest(l,true),{promptResult:true,advanceOnSpeechEnd:true});return}
    contestantSays('Paso.',()=>pruebaTurn('Pasa el turno.'),{advanceOnSpeechEnd:true});
  },voicedCrono?aiWait(330,640):contestantReplyDelay(state==='buzzSolve'?aiWait(1700,2900):aiWait(1450,2350)),
-   {rival:true,margin:state==='buzzSolve'?1400:voicedCrono?0:900,gap:voicedCrono?65:contestantReplyGap,strictSpeech:voicedCrono});
+   {rival:true,margin:state==='buzzSolve'?1400:voicedCrono?0:900,gap:voicedCrono?65:contestantReplyGap});
  return true;
 }
 function pruebaRender(){
@@ -12178,10 +12210,11 @@ function useAllVowels(j,isAI=false){
 }
 function scheduleTogether(){
  const id=version,pending=S.pending;clearGameTimer(revealTimer);
- revealTimer=gameTimeout(()=>{
+ queueConversation(t=>{revealTimer=t;},()=>{
    if(id!==version||S.state!=='reveal'||S.pending!==pending)return;
-   S.hot.forEach(cell=>S.seen.add(cell));settleReveal();
- },reduce.matches?100:600);
+   S.hot.forEach(cell=>S.seen.add(cell));S.hot.clear();render();
+   afterRevealPause(pending,settleReveal);
+ },narrationOn()&&voiceBeat?.game===S&&S.hot.size===1?narrationPauseMs:reduce.matches?100:600);
 }
 let melodyEnd=0;
 function playMelody(){
@@ -12320,9 +12353,13 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  if(prizeCeremony()){setPrizeState(S.state);return true;}
  if(S.state==='envelopeLift'){S.state='envelopeTake';takeEnvelope(who().ai);return true;}
  if(S.state==='finalFree'||S.state==='finalReveal'){const free=S.state==='finalFree';finalLetterBatch(free?finalGivenLetters:S.finalLetters,free);return true;}
- if(S.state==='reveal'&&S.pending?.auto){
-   if(S.pending.together??S.pending.msg?.startsWith('Todas las vocales, sin coste.'))scheduleTogether();
-   else scheduleAIReveal();
+ if(S.state==='reveal'&&S.pending){
+   if(!S.hot.size)settleReveal();
+   else if(S.pending.auto){
+     if(S.pending.together??S.pending.msg?.startsWith('Todas las vocales, sin coste.'))scheduleTogether();
+     else scheduleAIReveal();
+   }else if(S.pending.singleAwait){markManualSingle(null);}
+   else S.pending.singleReadyAt=0;
  }
  if(S.state==='helpReveal'){helpRevealView();render();helpRevealMotion();return true;}
  if(S.state==='helpEnvelope')helpDialog();
@@ -12333,7 +12370,10 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  }
  if(S.state==='envelopeTake'&&who().ai){const id=version;envelopeTimer=gameTimeout(()=>{if(id===version)takeEnvelope(true)},760);}
  if(pruebaIsMode()&&['cronoPick','cronoReveal','cronoDecision','buzzRun','buzzSolve'].includes(S.state))tickTimer=gameInterval(pruebaTick,70);
- if(S.state==='cronoReveal')scheduleCronoReveal();
+ if(S.state==='cronoReveal'){
+   if(S.pending?.singleAwait){S.pending.singleAwait=false;S.prueba.nextAt=gameNow()+(narrationOn()?narrationPauseMs:0);render();}
+   scheduleCronoReveal();
+ }
  if(S.inside||S.state==='finalSolve')tickTimer=gameInterval(tickResolution,90);
  if(S.state==='roundStart'&&S.starterOffer)narrate(starterOfferCue());
  render();
@@ -14014,8 +14054,8 @@ function renderRoundReplay(title,totals,praise=''){
  };
  let scheduled=false;
  const later=ms=>{if(!scheduled){scheduled=true;gameTimeout(advance,ms);}};
- const spoken=speakHost(resultSpoken(words),{mustFinish:true,onComplete:()=>later(300),
-   onFailure:()=>later(Math.min(2450,readingMs(words)))});
+ const spoken=speakHost(resultSpoken(words),{mustFinish:true});
+ if(spoken)queueConversation(()=>{},advance,0,{beat:spoken});
  if(!spoken){
    if(praise){flow.waiting=false;flow.asked=true;handsUpdateHint();}
    else later(Math.min(3000,readingMs(words)));
