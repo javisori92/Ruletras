@@ -3002,6 +3002,8 @@ body[data-season-room="navidad"] #profileDialog{--profile-edge:#efc4806b;--profi
 .avatar-size-label{grid-column:1;display:grid;grid-template-columns:1fr max-content;gap:2px 6px;font-size:.77rem}
 .avatar-size-label output{font-size:.72rem;color:var(--profile-muted)}
 #profileDialog .avatar-size-label input[type="range"]{grid-column:1/-1;min-height:36px;padding:0;accent-color:var(--winter-gold,#f4c968);background:none;border:0}
+.avatar-random{min-height:44px;padding:.5rem .65rem;white-space:normal}
+.avatar-random-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #profileDialog .avatar-size-reset{min-height:36px;padding:4px 8px;border-radius:8px;font-size:.74rem;white-space:nowrap}
 .avatar-color-pickers{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:410px){
@@ -3174,8 +3176,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.57">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.57</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.58">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.58</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -4035,6 +4037,21 @@ const tvBatch={
         "ROTOS\" Y",
         "LANZAROTE"
       ]
+    },
+    {
+      "clue": "Tres de la cabalgata",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/kike-lleva-13690-euros-ganar-gran-final-has-hecho-carta-reyes_20260105695bc519ea66eb73532715a9.html",
+      "date": "2026-01-05",
+      "origin": "tv",
+      "parts": [
+        "REYES",
+        "PAJES",
+        "CARROZAS"
+      ],
+      "lines": [
+        "REYES, PAJES",
+        "Y CARROZAS"
+      ]
     }
   ],
   "word": [
@@ -4735,6 +4752,31 @@ const tvBatch={
       "date": "2026-09-04",
       "origin": "tv",
       "phrase": "BONITO ENCEBOLLADO CON PIMIENTOS VERDES"
+    },
+    {
+      "clue": "Para reponer fuerzas",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/reyes-magos-anticipan-bote-2500-euros-hay-que-ser-valiente_20260105695bc196af09df50109bed9c.html",
+      "date": "2026-01-05",
+      "origin": "tv",
+      "phrase": "AGUA, ZANAHORIAS Y GALLETAS PARA LOS CAMELLOS",
+      "manualLines": [
+        "AGUA,",
+        "ZANAHORIAS Y",
+        "GALLETAS PARA",
+        "LOS CAMELLOS"
+      ]
+    },
+    {
+      "clue": "Rico y sano",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/vero-consigue-pase-final-increible-panel-1040-eros_202601026957d0afea66eb7353246951.html",
+      "date": "2026-01-02",
+      "origin": "tv",
+      "phrase": "ALCACHOFAS EN SALSA VERDE CON ALMEJAS",
+      "manualLines": [
+        "ALCACHOFAS",
+        "EN SALSA VERDE",
+        "CON ALMEJAS"
+      ]
     }
   ],
   "crono": [
@@ -5599,6 +5641,19 @@ const tvBatch={
       "date": "2026-04-27",
       "origin": "tv",
       "phrase": "SIEMPRE LLEVO UN PARAGUAS EN LA MALETA"
+    },
+    {
+      "clue": "Misterioso y emocionante",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/casi-1000-euros-tirar-ruleta-salido-bien-jugada_20260105695bc06a22f0db7daf06049f.html",
+      "date": "2026-01-05",
+      "origin": "tv",
+      "phrase": "ENCONTRAR UN REGALO SIN NOMBRE BAJO EL ÁRBOL",
+      "manualLines": [
+        "ENCONTRAR UN",
+        "REGALO SIN",
+        "NOMBRE BAJO",
+        "EL ÁRBOL"
+      ]
     }
   ],
   "decreciente": [
@@ -6411,6 +6466,19 @@ const tvBatch={
       "date": "2026-09-07",
       "origin": "tv",
       "phrase": "CONVIENE SABER QUE EL PLANETA NO ES TU CENICERO"
+    },
+    {
+      "clue": "Isabel Pantoja",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/risas-banda-cantar-isabel-pantoja-mismo-nos_202601126964b4ac5b0f0226995eceee.html",
+      "date": "2026-01-12",
+      "origin": "tv",
+      "phrase": "LLORO A CADA PASO SIN PODERME CONTROLAR",
+      "manualLines": [
+        "LLORO A CADA",
+        "PASO SIN",
+        "PODERME",
+        "CONTROLAR"
+      ]
     }
   ],
   "pulsador": [
@@ -14219,6 +14287,43 @@ function avatarChoose(key,i){
  for(const b of picker?.querySelectorAll('[data-avatar-choice="'+key+'"]')??[])b.setAttribute('aria-pressed',String(Number(b.dataset.avatarIndex)===i));
  profilePaintAvatar();return true;
 }
+const avatarDiversityWeights={hair:6,face:4,skin:3,eyes:2,nose:1,mouth:2,ears:1,style:3,accessory:4,hairColor:2,eyeColor:1,shirtColor:2,bg:3};
+const avatarRollBackgrounds=['#436789','#556f71','#6c528c','#983f64','#437753','#896044','#b36a53','#3b6b85','#3d7978','#704b5a','#5b628c','#a37d48'];
+const avatarRollEyes=['#2a2230','#4b3533','#744730','#4f6956','#385b77','#6e7667','#65503c','#4f567f'];
+function avatarDifference(a,b){
+ return Object.entries(avatarDiversityWeights).reduce((sum,[key,weight])=>sum+(a[key]===b[key]?0:weight),0);
+}
+function profileRandomLook(previous,neighbors,rng=Math.random){
+ const pick=list=>list[Math.floor(rng()*list.length)];
+ const cohort=[profileLook(previous),...neighbors];
+ let best=null,margin=-1;
+ for(let i=0;i<56;i++){
+   const look=Object.fromEntries(Object.entries(profileChoices).map(([k,options])=>[k,Math.floor(rng()*options.length)]));
+   for(const k of avatarSizeKeys)look[k]=pick([80,90,100,110,120]);
+   look.eyeColor=pick(avatarRollEyes);
+   look.bg=pick(avatarRollBackgrounds);
+   const candidate=profileLook(look);
+   const score=cohort.reduce((min,other)=>Math.min(min,avatarDifference(candidate,other)),Infinity);
+   if(score>margin){best=candidate;margin=score;}
+ }
+ return best;
+}
+function profileRandomButton(){
+ return '<button type="button" class="avatar-random" data-avatar-random>Generar avatar aleatorio</button><span class="avatar-random-status" role="status"></span>';
+}
+function profileRollAvatar(){
+ if(!profileAvatarDraft||!profileFlow)return;
+ const skip=profileFlow.id;
+ const peers=[...profileRead().entries.filter(p=>p.id!==skip).map(p=>profileLook(p.avatar)),
+  ...rivalEntries().filter(p=>p.id!==skip).map(rivalAvatarLook)];
+ profileAvatarDraft=profileRandomLook(profileAvatarDraft,peers);
+ const open=$('profileLook').querySelector('[data-avatar-section][aria-pressed="true"]');
+ if(open?.dataset.avatarSection==='hair')avatarHairFilter='all';
+ avatarSection(open?.dataset.avatarSection??'face');
+ profilePaintAvatar();
+ const status=$('profileContent').querySelector('.avatar-random-status');
+ if(status){const n=Number(status.dataset.roll||0)+1;status.dataset.roll=n;status.textContent='Combinación aleatoria '+n+' generada.';}
+}
 function profilePaintAvatar(){
  if($('profilePortrait')&&profileAvatarDraft)$('profilePortrait').innerHTML=profileAvatar({avatar:profileAvatarDraft});
 }
@@ -14228,7 +14333,7 @@ function profileRivalEdit(id){
  profileFlow={kind:'rival',id};
  const avatar=rivalAvatarLook(rival);profileAvatarDraft={...avatar};
  profileSetDialog('Editar avatar de '+rival.name,
-  '<div class="profile-studio"><div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><div><strong>'+esc(rival.name)+'</strong><p class="helper">Concursante de IA</p></div></div>'
+  '<div class="profile-studio"><div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><div><strong>'+esc(rival.name)+'</strong><p class="helper">Concursante de IA</p></div>'+profileRandomButton()+'</div>'
     +avatarPickerMarkup()+'</div><div id="profileError" aria-live="polite"></div>',
    profileButton('back','Cancelar')+'<button type="submit" class="app-primary">Guardar avatar</button>');
  if(typeof avatarFaceTab!=='undefined')avatarFaceTab='face';
@@ -14252,7 +14357,7 @@ function profileEdit(flow){
  profileAvatarDraft={...avatar};avatarFaceTab='face';avatarHairFilter='all';
  const hint=flow.kind==='onboarding'?'<p>Usa un perfil para que tus partidas y récords sigan juntos, incluso si cambias de nombre.</p>':'';
  profileSetDialog(existing?'Editar perfil':flow.kind==='onboarding'?'Crea tu perfil':'Crear perfil',
-  hint+'<div class="profile-studio"><div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><label class="profile-edit-name">Nombre<input id="profileName" type="text" maxlength="18" required autocomplete="off" value="'+esc(existing?.name??(first?profileName(legacy[0]?.name):''))+'" placeholder="Tu nombre"></label></div>'
+  hint+'<div class="profile-studio"><div class="profile-edit-hero"><div id="profilePortrait">'+profileAvatar({avatar})+'</div><label class="profile-edit-name">Nombre<input id="profileName" type="text" maxlength="18" required autocomplete="off" value="'+esc(existing?.name??(first?profileName(legacy[0]?.name):''))+'" placeholder="Tu nombre"></label>'+profileRandomButton()+'</div>'
    +avatarPickerMarkup()+'</div>'
    +(legacy.length?'<fieldset id="profileHistory"><legend>Vincular resultados anteriores</legend><p>Marca los nombres que usaste tú. No se moverán partidas de otros jugadores.</p>'
      +legacy.map((r,i)=>'<label class="profile-legacy"><input type="checkbox" name="profileLegacy" value="'+esc(r.key)+'"'+(first&&i===0?' checked':'')+'><span>'+esc(r.name)+' · '+(r.programmes?r.programmes+(r.programmes===1?' programa':' programas'):'')+(r.programmes&&r.quick?' · ':'')+(r.quick?r.quick+' de Juego rápido':'')+(!r.programmes&&!r.quick?r.daily+' paneles de programa':'')+'</span></label>').join('')+'</fieldset>':'')
@@ -14335,6 +14440,7 @@ function profileInstall(){
    else{profileRenderButton();profileHub();}
  });
  $('profileForm').addEventListener('click',e=>{
+   if(e.target.closest('button[data-avatar-random]')){profileRollAvatar();return;}
    const category=e.target.closest('button[data-avatar-section]');
    if(category){avatarSection(category.dataset.avatarSection);return;}
    const face=e.target.closest('button[data-avatar-face]');

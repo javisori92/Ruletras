@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.58 · 2026-12-10
+- «Generar avatar aleatorio» combina rasgos, tamaños, peinado, ropa, accesorios y colores en perfiles y rivales, dando prioridad a combinaciones distintas de las guardadas. Se conserva el historial y solo se aplica al guardar.
+- Cinco paneles diurnos verificados del 2, 5 y 12 de enero: dos con Bote, uno Normal, uno de Gran Final y uno Musical.
+
 ## 2.57 · 2026-12-10
 - Personalizar avatar incluye 10 formas de cara, 10 estilos de ojos, 8 narices, 10 bocas y 8 orejas, cada rasgo con cinco tamaños sencillos y botón para restablecer. Color de ojos libre y filtros de peinado sin restricciones por género.
 - Cada rival de IA tiene un avatar inicial estable y editable desde Ajustes o Récords. Mantiene su historial y personalidad. Las personalizaciones viajan con la copia de análisis.
