@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.61 · 2026-12-11
+- El pulsador amarillo usa texto blanco, como los pulsadores azul y rojo, con una sombra para mantener la legibilidad.
+
 ## 2.60 · 2026-12-10
 - Los invitados pueden escribir un nombre provisional para la partida. No se guarda en Ajustes, Récords, copias ni partidas guardadas.
 - Perfiles permite exportar una copia individual del avatar y del historial identificable, e importar partidas nuevas de otro dispositivo sin duplicarlas.
