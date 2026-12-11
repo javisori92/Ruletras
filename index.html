@@ -297,7 +297,7 @@ main{gap:4px}
  .editor-preview{padding:3px 0 5px}
  .editor-preview .stage{padding:5px}
  .editor-preview .screen{width:min(100%,330px)}
- html[data-editor-keyboard="1"] .editor-preview .screen{width:min(100%,225px)}
+ html[data-editor-keyboard="1"]:not([data-ruletras-ipad="1"]) .editor-preview .screen{width:min(100%,225px)}
 }
 
 .tile.hot[data-ai-lit]{cursor:default}
@@ -2977,16 +2977,24 @@ html[data-ruletras-ipad="1"] #editorDlg[data-editor-focus] #editorForm>.app-sect
 #editorDlg[data-editor-focus] #editorWorkspace{
  height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-content:stretch;gap:5px;
 }
+.editor-panel-space{display:contents}
 #editorDlg[data-editor-focus] #editorWorkspace>.editor-preview{
- position:static;align-self:stretch;justify-self:center;width:min(100%,570px);min-height:0;container-type:size;
+ position:static;align-self:stretch;justify-self:center;width:100%;min-height:0;
  margin:0;padding:4px 0 0;background:none;
 }
-#editorDlg[data-editor-focus] #editorWorkspace .editor-preview .stage{padding:4px 8px}
-#editorDlg[data-editor-focus] #editorWorkspace .editor-preview .frame{inline-size:fit-content;max-inline-size:100%;margin-inline:auto;padding:3px 4px}
-#editorDlg[data-editor-focus] #editorWorkspace .editor-preview .screen{
- width:min(100%,520px,clamp(100px,calc((var(--editor-viewport,100dvh) - 185px)*2.1),520px));
- width:min(75vw,520px,max(80px,calc((100cqh - 48px)*2.4)));max-width:none
+#editorDlg[data-editor-focus] #editorWorkspace .editor-preview .stage{
+ height:100%;min-height:0;box-sizing:border-box;padding:4px 8px;
+ display:grid;grid-template-rows:minmax(0,1fr) auto;
 }
+#editorDlg[data-editor-focus] .editor-panel-space{
+ display:block;container-type:size;min-height:0;
+}
+#editorDlg[data-editor-focus] .editor-panel-space .frame{
+ box-sizing:border-box;inline-size:min(100%,520px);
+ inline-size:min(100%, max(14px,calc((100cqh - 12px) * (734 / 298) + 14px)));
+ margin:0 auto;padding:3px 4px;
+}
+#editorDlg[data-editor-focus] .editor-panel-space .screen{width:100%;max-width:none}
 #editorDlg[data-editor-focus] #editPreviewClue{
  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
  white-space:normal;overflow:hidden;overflow-wrap:anywhere;margin:3px 0 0;padding:2px 6px;font-size:.79rem;
@@ -2996,6 +3004,23 @@ html[data-ruletras-ipad="1"] #editorDlg[data-editor-focus] #editorForm>.app-sect
 #editorDlg[data-editor-focus] .editor-fields>input{margin:0;min-height:42px;width:100%;font-size:16px}
 #editorDlg[data-editor-focus] #editError:empty{display:none}
 #editorDlg[data-editor-focus] #editError{margin:4px 0 0}
+/* Portrait iPad: preserve the full-size panel and scroll only if a field is occluded. */
+@media(orientation:portrait){
+ html[data-ruletras-ipad="1"] #editorDlg #editorWorkspace>.editor-preview{
+   position:static;
+ }
+ html[data-ruletras-ipad="1"] #editorDlg #editorWorkspace .editor-preview .screen{
+   width:100%;max-width:none;
+ }
+ html[data-ruletras-ipad="1"][data-editor-keyboard="1"] #editorForm>.app-section-scroll{
+   padding-block-end:16px;
+ }
+}
+body[data-season-room="navidad"][data-app-view="editor"] #editorDlg[open]{
+ z-index:5;
+}
+body[data-season-room="navidad"] #editorForm>.app-section-bar{position:relative;z-index:5}
+body[data-season-room="navidad"] #navBackEditor{position:relative;z-index:6}
 /* Local player profiles share the app's blue/wine surfaces, not the atril colours. */
 #appProfilesButton{display:flex;align-items:center;gap:8px;max-inline-size:min(49vw,230px);min-block-size:39px;padding:4px 11px 4px 5px;border-radius:999px;position:relative;z-index:5;letter-spacing:normal;color:#261906;background:linear-gradient(180deg,#fff1ad,#f2c65f);border:1px solid #fff0ad;font-size:.81rem;font-weight:850;box-shadow:0 3px 12px #10091b55}
 #appProfilesButton .profile-button-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-inline-size:0}
@@ -3264,8 +3289,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.66">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.66</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.67">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.67</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3486,7 +3511,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <section class="editor-preview" aria-label="Previsualización del panel">
   <div class="stage">
     <div class="stage-title"><span>Vista previa</span></div>
-    <div class="frame"><div class="screen" id="editBoard" aria-hidden="true"></div></div>
+    <div class="editor-panel-space"><div class="frame"><div class="screen" id="editBoard" aria-hidden="true"></div></div></div>
     <div class="clue" id="editPreviewClue">Escribe una pista</div>
   </div>
   <div class="helper" id="editPreviewInfo" role="status">Escribe la solución para ver cómo quedará.</div>
@@ -11829,6 +11854,16 @@ function editorCenterField(session){
  if(editorEdit!==session||!session.opened||appView!=='editor'||
     document.activeElement!==session.field||editorSurface.dataset.editorFocus)return;
  const field=session.field;
+ if(tabletPortraitPlay()){
+   editorClearPreview();
+   const area=editorScroller.getBoundingClientRect(),box=field.getBoundingClientRect();
+   const top=area.top+8,bottom=Math.min(area.bottom,visual.offsetTop+visual.height)-8;
+   if(bottom>top){
+     if(box.bottom>bottom)editorScroller.scrollTop+=Math.ceil(box.bottom-bottom);
+     else if(box.top<top)editorScroller.scrollTop-=Math.ceil(top-box.top);
+   }
+   return;
+ }
  const preview=field.closest('#editorWorkspace,#catEdit')?.querySelector('.editor-preview');
  if(preview!==editorPreviewDock){
    editorClearPreview();editorPreviewDock=preview??null;
@@ -11840,14 +11875,13 @@ function editorCenterField(session){
  const area={top:box.top+stickyInset,bottom:Math.min(box.bottom,visual.offsetTop+visual.height)};
  const top=editorScroller.scrollTop;
  if(area.bottom<=area.top)return;
- const nearKeyboard=tabletPortraitPlay();
- let offset=editorFieldOffset(top,field.getBoundingClientRect(),area,previewHeight,nearKeyboard);
+ let offset=editorFieldOffset(top,field.getBoundingClientRect(),area,previewHeight);
  if(preview){
    const lead=parseFloat(editorScroller.style.getPropertyValue('--editor-field-lead'))||0;
    const needed=Math.max(0,Math.ceil(lead-offset));
    if(Math.abs(needed-lead)>1){
      editorScroller.style.setProperty('--editor-field-lead',needed+'px');
-     offset=editorFieldOffset(editorScroller.scrollTop,field.getBoundingClientRect(),area,previewHeight,nearKeyboard);
+     offset=editorFieldOffset(editorScroller.scrollTop,field.getBoundingClientRect(),area,previewHeight);
    }
  }
  editorScroller.scrollTop=Math.max(0,Math.round(offset));
