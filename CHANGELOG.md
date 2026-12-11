@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.76 · 2026-12-11
+- «Toca las casillas naranjas» ya no se locuta. Se mantiene la indicación visual al destapar manualmente.
+
 ## 2.75 · 2026-12-11
 - Tras anunciar en voz alta el premio de la IA por acertar una letra, se elimina la pausa extra de lectura. Se conserva el segundo de cortesía, el destape y el ritmo sin locución.
 
