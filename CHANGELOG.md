@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.73 · 2026-12-11
+- Corregida la patilla derecha de las gafas que cruzaba la lente. Los avatares de perfiles y rivales admiten combinar gafas, barba y sombrero, y quitar cada accesorio por separado.
+
 ## 2.72 · 2026-12-11
 - Pulidos los avatares de perfiles y rivales: sombreado más suave y mejor encaje de gafas, pendientes, barba y accesorios de cabeza. Las opciones, las combinaciones guardadas y los controles se mantienen.
 
