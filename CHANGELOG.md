@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.71 · 2026-12-11
+- Añadidos 15 paneles verificados de emisiones diurnas de enero de 2026: 10 normales, 2 de Letra Oculta, 1 Exprés, 1 con Bote y 1 musical. El cotejo del mes continúa.
+
 ## 2.70 · 2026-12-11
 - Récords de Juego rápido reúne los paneles resueltos y los euros ganados en una clasificación con avatares, ordenable por ambas cifras. Panel con Crono y Panel con Pulsador no cuentan para esta clasificación.
 - Los importes históricos incompletos se indican como parciales; las nuevas rondas guardan el premio por separado de su mejor marca.
