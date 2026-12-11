@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.68 · 2026-12-11
+- Editor de paneles en iPad vertical: Guardar panel y Guardar y jugar quedan anclados al borde inferior del espacio visible, también al abrir el teclado.
+- Los campos Pista y Solución indican qué escribir en lugar de mostrar ejemplos.
+
 ## 2.67 · 2026-12-11
 - Editor de paneles en iPad horizontal: la vista previa conserva su borde superior y crece hacia el campo de texto al abrir el teclado, sin deformar las casillas.
 - En vertical, la vista previa conserva su tamaño con el teclado abierto. En Navidad, Volver se muestra por delante de los adornos.

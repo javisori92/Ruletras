@@ -3006,6 +3006,15 @@ html[data-ruletras-ipad="1"] #editorDlg[data-editor-focus] #editorForm>.app-sect
 #editorDlg[data-editor-focus] #editError{margin:4px 0 0}
 /* Portrait iPad: preserve the full-size panel and scroll only if a field is occluded. */
 @media(orientation:portrait){
+ /* The header and actions frame the scroll area, right down to the safe area. */
+ html[data-ruletras-ipad="1"] body[data-app-view="editor"] #editorDlg[open]{
+   position:fixed;inset:0 0 auto;margin:0 auto;
+   height:100dvh;max-height:100dvh;
+ }
+ html[data-ruletras-ipad="1"][data-editor-keyboard="1"] body[data-app-view="editor"] #editorDlg[open]{
+   top:var(--app-visible-top,0px);
+   height:var(--editor-viewport,100dvh);max-height:var(--editor-viewport,100dvh);
+ }
  html[data-ruletras-ipad="1"] #editorDlg #editorWorkspace>.editor-preview{
    position:static;
  }
@@ -3289,8 +3298,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.67">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.67</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.68">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.68</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3517,8 +3526,8 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div class="helper" id="editPreviewInfo" role="status">Escribe la solución para ver cómo quedará.</div>
 </section>
 <div class="editor-fields">
-<label for="editClue">Pista</label><input id="editClue" type="text" maxlength="60" required placeholder="En la merienda">
-<label for="editPhrase" id="editPhraseLabel">Solución</label><input id="editPhrase" type="text" maxlength="80" required placeholder="El niño come piña" autocomplete="off">
+<label for="editClue">Pista</label><input id="editClue" type="text" maxlength="60" required placeholder="Escribe la pista de tu panel">
+<label for="editPhrase" id="editPhraseLabel">Solución</label><input id="editPhrase" type="text" maxlength="80" required placeholder="Escribe la solución de tu panel" autocomplete="off">
 <details id="panelFields"><summary>Tipo de panel y opciones</summary>
 <label for="editKind">Tipo de panel</label><select id="editKind"><option value="normal">Normal</option><option value="question">Panel con pregunta</option><option value="music">Velocidad Musical</option><option value="final">Gran Final</option></select>
 <p class="helper" id="editMusicHint" hidden>Escribe un fragmento y en Pista pon, por ejemplo, el intérprete o el tipo de canción. No hace falta audio.</p>
