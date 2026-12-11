@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.75 · 2026-12-11
+- Tras anunciar en voz alta el premio de la IA por acertar una letra, se elimina la pausa extra de lectura. Se conserva el segundo de cortesía, el destape y el ritmo sin locución.
+
 ## 2.74 · 2026-12-11
 - Añadidos 12 peinados, 8 tipos de ojos y 10 prendas. La ropa incorpora cuellos, costuras, cierres y otros acabados visibles en la miniatura. Los perfiles guardados y los avatares de IA existentes conservan sus opciones.
 

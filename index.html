@@ -3319,8 +3319,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.74">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.74</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.75">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.75</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7371,7 +7371,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
  if(!document.hidden&&engine.paused)try{engine.resume?.();}catch{}
  if(voiceBeat&&!voiceBeat.ended){voiceBeat.ended=true;voiceBeat.endAt=gameNow();releaseAudioDuck(voiceBeat);engine.cancel();}
  const now=gameNow();
- const beat={game:S,keepListening,answerCue,ended:false,endAt:0,onMute:onNaturalEnd??onFailure,limit:now+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
+ const beat={game:S,role,words,keepListening,answerCue,ended:false,endAt:0,spokenSuccessfully:false,onMute:onNaturalEnd??onFailure,limit:now+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
  let currentUtterance;
  const play=i=>{
    const choice=voices[i],voice=new SpeechSynthesisUtterance(spoken);
@@ -7384,7 +7384,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
    const settle=complete=>{
      if(!current())return;
      if(gamePausedAt!==null){gameTimeout(()=>settle(complete),0);return;}
-     beat.ended=true;beat.endAt=gameNow();releaseAudioDuck(beat);
+     beat.ended=true;beat.endAt=gameNow();beat.spokenSuccessfully=complete;releaseAudioDuck(beat);
      if(complete)onNaturalEnd?.();else onFailure?.();
    };
    voice.onstart=()=>{if(current()){started=true;beginAudioDuck(beat);onStart?.();}};
@@ -9009,9 +9009,9 @@ function announceRevealCompletion(hit='',hitAnnounced=false){
  if(waiting)queueConversation(()=>{},next,0,{beat:prior,gap:200});
  else next();
 }
-function settleReveal(){
+function settleReveal(resultBeat=null){
  if(!S.pending)return;
- const {resume,msg,hitAnnounced,lastConsonant}=S.pending;S.pending=null;S.hot.clear();S.state=resume;
+ const {resume,msg,award,hitAnnounced,lastConsonant}=S.pending;S.pending=null;S.hot.clear();S.state=resume;
  if(S.earned){
    if(Number.isInteger(S.earned.i))S.removed.add(S.earned.i);
    if(playingDaily())dailyRun.taken.add(S.earned.type);
@@ -9027,8 +9027,12 @@ function settleReveal(){
    const key=options>1?'openDecision':buying?'buyNext':spinning?'spinAgain':
      S.mode==='oculta'&&S.seen.size>=7&&S.seen.size<cells().length&&S.seen.size%2===1?'ocultaDecision':null;
    if(key&&who().ai){
-    aiFollowup={game:S,owner:S.turn,state:resume,key};say(msg);
-    statusReading={game:S,until:gameNow()+readingMs(msg)};
+    // The full award was spoken and the reveal already observed the voice pause.
+    // Keep the text-reading fallback when narration is muted, unavailable or fails.
+    const awardSpoken=!!award&&narrationOn()&&resultBeat?.game===S&&resultBeat.role==='host'&&
+      resultBeat.spokenSuccessfully&&resultBeat.words===currentLetterCounting(msg);
+    aiFollowup={game:S,owner:S.turn,state:resume,key,awardSpoken};say(msg);
+    statusReading=awardSpoken?null:{game:S,until:gameNow()+readingMs(msg)};
    }else if(key)showDecisionAfterResult(key,msg,hitAnnounced);
    else if(hitAnnounced)say(msg);else narrate(msg);
  }else if(resume==='offer')showDecisionAfterResult('expressOffer',msg,hitAnnounced);
@@ -9092,7 +9096,7 @@ function afterRevealPause(pending,complete){
  queueConversation(t=>{revealTimer=t;},()=>{
    if(id!==version||round!==S||S.pending!==pending||S.end)return;
    beat.revealPauseComplete=true;
-   complete();
+   complete(beat);
  },narrationPauseMs,{beat});
 }
 function markManualSingle(beat){
@@ -10686,7 +10690,7 @@ function maybeAI(){
      if(v!==version||S.end||S.state!==follow.state||S.turn!==follow.owner)return;
      aiFollowup=null;
      hostQuote(follow.key);render();maybeAI();
-   },Math.max(200,readingLeft()),{rival:true});
+   },follow.awardSpoken?0:Math.max(200,readingLeft()),{rival:true});
    return;
  }
  aiFollowup=null;
