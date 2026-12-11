@@ -1932,6 +1932,16 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
 }
 #appRecordScopes{display:flex;gap:8px;margin:6px 0 18px}#appRecordScopes button{flex:1;min-height:44px}
 #roundRecords{margin-block:20px}#roundRecords .app-record-history small{display:block;margin-block:3px}
+.round-leaderboard h4{margin-bottom:4px}
+.round-leaderboard .helper{margin-block:4px 10px}
+.round-leaderboard-sort{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;max-width:380px;font-size:.88rem}
+.round-leaderboard-sort select{width:100%;min-width:0}
+.round-leaderboard .round-leaderboard-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+.round-leaderboard .round-leaderboard-person{display:flex;justify-content:flex-start;align-items:center;min-width:0;gap:8px}
+.round-leaderboard-person strong{min-width:0;overflow-wrap:anywhere}
+.round-leaderboard-amount{text-align:right;white-space:nowrap}
+#roundRecords .round-leaderboard-amount small,#roundRecords .round-leaderboard-person small{line-height:1.15;margin:2px 0 0}
+.round-leaderboard-amount b{color:#ffebaf}
 .round-record-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
 .round-record-filters label{min-width:0}.round-record-filters select{display:block;width:100%;margin-top:5px}
 .round-record-disclosure{margin:8px 0 14px;padding:0 12px;border:1px solid var(--theme-stroke,#759bff57);border-radius:11px}
@@ -3308,8 +3318,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.69">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.69</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.70">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.70</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -14998,6 +15008,7 @@ function profileInstall(){
 }
 
 const roundRecordsKey='ruletras:app:round-records:1',roundRecordLimit=3000;
+const quickRankType=type=>type!=='crono'&&type!=='pulsador';
 const roundMetricConfig={
  crono:{label:'Tiempo de resolución',unit:'s',lower:true},
  decreciente:{label:'Premio conservado',unit:'€'},
@@ -15057,7 +15068,10 @@ function roundStatFinish(x){
    return [roundRecordTag(p),anonymousGuestPlayer(p).name,guestPlayer(p)?0:a,guestPlayer(p)?0:h];
  });
  if(!seats.length||seats.every(([tag])=>guestTagOK(tag)))return;
- const row=[id,Date.now(),playingDaily()?'daily':'quick',type,winner,roundStatMetric(x,type),winner>=0&&x.final&&S.envelope==='Coche',seats];
+ const mode=playingDaily()?'daily':'quick';
+ const row=[id,Date.now(),mode,type,winner,roundStatMetric(x,type),winner>=0&&x.final&&S.envelope==='Coche',seats];
+ const gain=x.order.find(r=>r.i===S.winner)?.gain;
+ if(mode==='quick'&&quickRankType(type)&&winner>=0&&!guestTagOK(seats[winner][0])&&Number.isSafeInteger(gain)&&gain>=0)row.push(gain);
  S.statRecorded=save(roundRecordsKey,[...old,row].slice(-roundRecordLimit));
 }
 function roundReadStats(rows,key,model=profileRead()){
@@ -15080,8 +15094,43 @@ function roundReadStats(rows,key,model=profileRead()){
 const recordViewState={view:'daily',daily:{type:'all',group:'all',player:''},quick:{type:'all',group:'all',player:''}};
 const roundMetricValue=(n,unit)=>unit==='s'?(n/1000).toLocaleString('es-ES',{maximumFractionDigits:1})+' s':groupScore(n)+' '+(unit==='letras'&&n===1?'letra':unit);
 const recordChoice=(k,label,active)=>'<option value="'+esc(k)+'"'+(active===k?' selected':'')+'>'+esc(label)+'</option>';
+let quickRankSort='panels';
+function quickRankRows(rows,model,roster,sort=quickRankSort){
+ const result=new Map(),seen=new Set();
+ for(const row of rows){
+   if(row[2]!=='quick'||!quickRankType(row[3])||seen.has(row[0]))continue;
+   seen.add(row[0]);
+   const seat=row[7][row[4]];
+   if(!seat||guestTagOK(seat[0]))continue;
+   const [tag,name]=seat,key=roundSeatKey(seat,model),ai=key.startsWith('ai:');
+   const rival=ai?(roster.get(tag)??{id:tag,name}):null;
+   const profile=key.startsWith('profile:')?profileById(key.slice(8),model):null;
+   const entry=result.get(key)??{panels:0,euro:0,known:0};
+   Object.assign(entry,{name:rival?.name??profile?.name??name,ai,rival,profile});
+   entry.panels++;
+   // Older records use the mark for different units; never treat letters as euros.
+   const gain=row[8]??((roundMetricConfig[row[3]]??roundMetricConfig.default).unit==='€'?row[5]:null);
+   if(Number.isSafeInteger(gain)&&gain>=0){entry.euro+=gain;entry.known++;}
+   result.set(key,entry);
+ }
+ const byMoney=(a,b)=>Number(b.known>0)-Number(a.known>0)||b.euro-a.euro;
+ return [...result.values()].sort((a,b)=>(sort==='money'?byMoney(a,b)||b.panels-a.panels:b.panels-a.panels||byMoney(a,b))||a.name.localeCompare(b.name,'es'));
+}
+function quickRankHTML(rows,model,roster){
+ const ranked=quickRankRows(rows,model,roster);
+ const header='<section class="round-leaderboard" aria-labelledby="quickRankTitle"><h4 id="quickRankTitle">Paneles resueltos</h4><p class="helper">Los paneles con Crono y con Pulsador no cuentan para esta clasificación.</p>';
+ if(!ranked.length)return header+'<p class="helper">Todavía no hay resultados para esta clasificación con estos filtros.</p></section>';
+ return header+'<label class="round-leaderboard-sort">Ordenar por <select data-quick-rank-sort>'
+   +recordChoice('panels','Paneles resueltos',quickRankSort)+recordChoice('money','Euros ganados',quickRankSort)+'</select></label>'
+   +'<ol class="app-record-history">'+ranked.map(p=>'<li class="round-leaderboard-row"><div class="round-leaderboard-person">'
+     +(p.rival?rivalAvatarBadge(p.rival):profileAvatar(p.profile))
+     +'<span><strong>'+esc(p.name)+'</strong><small>'+p.panels+(p.panels===1?' panel':' paneles')+' · '+(p.ai?'IA':'Persona')+'</small></span></div>'
+     +'<span class="round-leaderboard-amount">'+(p.known?'<b>'+groupScore(p.euro)+'&nbsp;€</b>':'<b>—</b>')
+     +(p.known<p.panels?'<small>'+(p.known?'Parcial':'Sin importe')+'</small>':'')+'</span></li>').join('')+'</ol>'
+   +(ranked.some(p=>p.known<p.panels)?'<p class="helper">Algunos paneles antiguos no guardaron el importe. La clasificación por euros usa solo los importes registrados.</p>':'')+'</section>';
+}
 function roundStatsHTML(mode,filtersOpen=false){
- const state=recordViewState[mode],roster=new Map(rivalEntries().map(r=>[r.id,r.name])),model=profileRead();
+ const state=recordViewState[mode],roster=new Map(rivalEntries().map(r=>[r.id,r])),model=profileRead();
  const data=roundRecordsRead().filter(r=>r[2]===mode);
  const types=[...new Set(data.map(r=>r[3]))].sort((a,b)=>roundTypeTitle(a).localeCompare(roundTypeTitle(b),'es'));
  if(state.type!=='all'&&!types.includes(state.type))state.type='all';
@@ -15091,7 +15140,7 @@ function roundStatsHTML(mode,filtersOpen=false){
  for(const r of rows)for(const seat of r[7]){
    const tag=seat[0],key=roundSeatKey(seat,model);
    if(guestTagOK(tag))continue;
-   people.set(key,roster.get(tag)??profileDisplay(tag,seat[1],model));peopleType.set(key,tag===null||profileIdOK(tag)?'Persona':'IA');
+   people.set(key,roster.get(tag)?.name??profileDisplay(tag,seat[1],model));peopleType.set(key,tag===null||profileIdOK(tag)?'Persona':'IA');
  }
  const pinned=profileById(profileRecordFocus,model),pinnedKey=pinned&&profileKeyFor(pinned.id);
  if(pinnedKey){state.player=pinnedKey;people.set(pinnedKey,pinned.name);peopleType.set(pinnedKey,'Persona');}
@@ -15101,7 +15150,8 @@ function roundStatsHTML(mode,filtersOpen=false){
    +'<label>Participantes<select data-round-filter="group">'+[['all','Todas'],['solo','Solo'],['rivals','Con rivales']].map(([k,l])=>recordChoice(k,l,state.group)).join('')+'</select></label>'
    +'<label>Jugador<select data-round-filter="player"'+(people.size&&!pinned?'':' disabled')+'>'+(playerOptions||'<option>Sin jugadores</option>')+'</select></label></div>';
  const start='<section id="roundRecords" aria-labelledby="roundRecordsTitle"><h3 id="roundRecordsTitle">'+(mode==='daily'?'Por tipo de panel':'Estadísticas de Juego rápido')+'</h3><details class="round-record-disclosure"'+(filtersOpen?' open':'')+'><summary>Filtros</summary>'+filters+'</details>';
- if(!rows.length||!people.size||pinnedKey&&!rows.some(r=>r[7].some(seat=>roundSeatKey(seat,model)===pinnedKey)))return start+'<p class="helper">Todavía no hay paneles terminados para '+(pinned?esc(pinned.name)+' con ':'')+'estos filtros.</p></section>';
+ const leaderboard=()=>mode==='quick'?quickRankHTML(rows,model,roster):'';
+ if(!rows.length||!people.size||pinnedKey&&!rows.some(r=>r[7].some(seat=>roundSeatKey(seat,model)===pinnedKey)))return start+'<p class="helper">Todavía no hay paneles terminados para '+(pinned?esc(pinned.name)+' con ':'')+'estos filtros.</p>'+leaderboard()+'</section>';
  const key=state.player,name=people.get(key),mine=rows.filter(r=>r[7].some(p=>roundSeatKey(p,model)===key)),summary=roundReadStats(mine,key,model);
  const pct=summary.attempts?Math.round(summary.hits*100/summary.attempts)+' %':'—';
  const stat=(l,v)=>'<div><dt>'+l+'</dt><dd>'+v+'</dd></div>';
@@ -15116,7 +15166,9 @@ function roundStatsHTML(mode,filtersOpen=false){
      return '<li><strong>'+esc(roundTypeTitle(type))+'</strong><small> · '+label+': '+list.sort((a,b)=>lower?a-b:b-a).slice(0,3).map(format).join(' · ')+'</small></li>';
    }).join('')+'</ul>';
  }
+ if(mode==='quick')html+=leaderboard();
  const opponents=new Map();
+ if(mode==='daily')
  for(const round of mine)for(const seat of round[7]){
    const rival=roundSeatKey(seat,model);
    if(rival===key||!people.has(rival))continue;
@@ -15148,8 +15200,9 @@ function appRenderRecordsView(refocus=null){
  const profile=profileById(profileRecordFocus);
  const header=profile?'<div class="profile-record-band">'+profileAvatar(profile)+'<div><strong>'+esc(profile.name)+'</strong><small>Récords del perfil</small></div></div>':'';
  if(view==='ranking'){$('appHistory').innerHTML=appRankingHTML(appReadRecords())+personaRecordsHTML();return;}
- $('appHistory').innerHTML=header+(view==='daily'?(profile?profileProgrammeRecords(profile):appRecordsHTML()):'')+roundStatsHTML(view,!!refocus);
- if(refocus)$('appHistory').querySelector('[data-round-filter="'+refocus+'"]')?.focus({preventScroll:true});
+ const filtersOpen=refocus==='quickSort'?!!$('appHistory').querySelector('.round-record-disclosure')?.open:!!refocus;
+ $('appHistory').innerHTML=header+(view==='daily'?(profile?profileProgrammeRecords(profile):appRecordsHTML()):'')+roundStatsHTML(view,filtersOpen);
+ if(refocus)$('appHistory').querySelector(refocus==='quickSort'?'[data-quick-rank-sort]':'[data-round-filter="'+refocus+'"]')?.focus({preventScroll:true});
 }
 function installRoundRecords(){
  $('appRecordScopes').addEventListener('click',e=>{
@@ -15158,6 +15211,9 @@ function installRoundRecords(){
    recordViewState.view=view;appRenderRecordsView();
  });
  $('appHistory').addEventListener('change',e=>{
+   if(recordViewState.view==='quick'&&e.target.hasAttribute('data-quick-rank-sort')){
+     quickRankSort=e.target.value==='money'?'money':'panels';appRenderRecordsView('quickSort');return;
+   }
    const key=e.target.dataset.roundFilter;
    if(!['type','group','player'].includes(key))return;
    recordViewState[recordViewState.view][key]=e.target.value;appRenderRecordsView(key);
@@ -15466,8 +15522,8 @@ function appBackupSettings(raw){
 function appBackupRoundStats(raw){
  const used=new Set();
  return appBackupArray(raw,roundRecordLimit,'Estadísticas por panel').map(row=>{
-   if(!Array.isArray(row)||row.length!==8)appBackupFail('Estadística de panel no válida.');
-   const [key,date,mode,type,winner,metric,car,actors]=row;
+   if(!Array.isArray(row)||![8,9].includes(row.length))appBackupFail('Estadística de panel no válida.');
+   const [key,date,mode,type,winner,metric,car,actors,gain]=row;
    const id=appBackupString(key,160,'Identificador de panel');
    if(used.has(id))appBackupFail('Hay estadísticas de un panel repetidas.');
    used.add(id);
@@ -15480,7 +15536,9 @@ function appBackupRoundStats(raw){
    });
    if(!['daily','quick'].includes(mode)||!roundTypeValid(type)||!seats.length||!Number.isInteger(winner)||winner<-1||winner>=seats.length||typeof car!=='boolean'||(car&&winner<0)||(metric!==null&&winner<0))
      appBackupFail('Resultado de panel no válido.');
-   return [id,appBackupNumber(date,'Fecha del panel',8640000000000000),mode,type,winner,metric===null?null:appBackupNumber(metric,'Marca del panel'),car,seats];
+   if(row.length===9&&(mode!=='quick'||!quickRankType(type)||winner<0||guestTagOK(seats[winner][0])))appBackupFail('Premio de panel no válido.');
+   return [id,appBackupNumber(date,'Fecha del panel',8640000000000000),mode,type,winner,metric===null?null:appBackupNumber(metric,'Marca del panel'),car,seats,
+     ...(row.length===9?[appBackupNumber(gain,'Premio ganado en el panel')]:[])];
  });
 }
 function appBackupProfiles(raw){
@@ -15780,7 +15838,7 @@ function profilePortable(p){
  for(const r of recent)if(!best||r.total>best.total)best={champion:r.champion,total:r.total};
  const roundStats=roundRecordsRead().flatMap(row=>{
    const index=profilePickSeat(p,row[7]);
-   return index<0?[]:[[...row.slice(0,7),mask(row[7],index,true)]];
+   return index<0?[]:[[...row.slice(0,7),mask(row[7],index,true),...(row[4]===index?row.slice(8):[])]];
  });
  const data={format:profileTransferFormat,version:1,profile:owner,scores:{version:1,ids,finalsWon:wonIds.length,best,recent,wonIds,lostIds:ids.filter(id=>!wins.has(id)),standings},roundStats};
  return profileInspectPortable(data);
@@ -15840,9 +15898,10 @@ function profilePrepareTransfer(v){
    const incoming=quick.get(row[0]);
    if(!incoming||!profileSameRow(row,incoming,7))return row;
    const seats=profilePromoteSeat(row[7],incoming[7],owner);
-   return seats===row[7]?row:[...row.slice(0,7),seats];
+   const addGain=row.length===8&&incoming.length===9&&seats[row[4]]?.[0]===owner.id;
+   return seats===row[7]&&!addGain?row:[...row.slice(0,7),seats,...(addGain?incoming:row).slice(8)];
  });
- roundStats.push(...data.roundStats.filter(r=>!known.has(r[0])).map(r=>[...r.slice(0,7),r[7].map(renameOwn)]));
+ roundStats.push(...data.roundStats.filter(r=>!known.has(r[0])).map(r=>[...r.slice(0,7),r[7].map(renameOwn),...r.slice(8)]));
  if(roundStats.length>roundRecordLimit)appBackupFail('No se puede importar sin borrar paneles locales: la unión supera el límite de '+roundRecordLimit+' paneles.');
  const adds=mode=>roundStats.filter(r=>r[2]===mode&&profilePickSeat(owner,r[7])>=0).length-current.filter(r=>r[2]===mode&&profilePickSeat(owner,r[7])>=0).length;
  return {owner,existing,profiles,finalScores,roundStats:roundStats.sort((a,b)=>a[1]-b[1]),newProgrammes,newQuick:adds('quick'),newDaily:adds('daily')};

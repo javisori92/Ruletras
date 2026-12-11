@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.70 · 2026-12-11
+- Récords de Juego rápido reúne los paneles resueltos y los euros ganados en una clasificación con avatares, ordenable por ambas cifras. Panel con Crono y Panel con Pulsador no cuentan para esta clasificación.
+- Los importes históricos incompletos se indican como parciales; las nuevas rondas guardan el premio por separado de su mejor marca.
+
 ## 2.69 · 2026-12-11
 - Mis paneles permite importar directamente y exportar solo cuando hay paneles propios.
 - Copias de seguridad permite guardar o restaurar todo el conjunto de datos portátiles o elegir paneles, récords, ajustes, perfiles, aprendizaje de la IA, temas o cambios en el catálogo.
