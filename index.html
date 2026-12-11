@@ -3262,8 +3262,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.62">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.62</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.63">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.63</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -6760,19 +6760,22 @@ function gameFrame(cb){
  return id;
 }
 function cancelGameFrame(id){
+ if(id===motion)stopMainClicks(true);
  const job=gameFrames.get(id);
  if(job){cancelAnimationFrame(job.handle);gameFrames.delete(id);}
 }
 function freezeGameClock(){
  if(gamePausedAt!==null)return;
  gamePausedAt=performance.now();
+ stopMainClicks();
  for(const x of gameTimers.values()){clearTimeout(x.handle);x.handle=null;}
  for(const x of gameFrames.values()){cancelAnimationFrame(x.handle);x.handle=null;}
 }
 function thawGameClock(discard=false){
  if(gamePausedAt===null)return;
  gameClockOffset+=performance.now()-gamePausedAt;gamePausedAt=null;
- if(discard){gameTimers.clear();gameFrames.clear();return;}
+ if(discard){stopMainClicks(true);gameTimers.clear();gameFrames.clear();return;}
+ activeMainClicks?.resume();
  for(const [id,x] of gameTimers)armGameTimer(id,x);
  for(const [id,x] of gameFrames)armGameFrame(id,x);
 }
@@ -8163,16 +8166,18 @@ function unlock(forMusic=false){
  if((!audio||audio.state==='closed')&&(opts.sfx||forMusic)){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){try{audio=new AudioCtx()}catch{}}}
  resumeGameAudioContext(audio);
 }
-function pegClick(intensity){
- if(!opts.sfx||opts.effectsVolume===0||!audio||audio.state!=='running')return;
+function pegClick(intensity,when=null,tune=1){
+ if(!opts.sfx||opts.effectsVolume===0||!audio||audio.state!=='running')return null;
+ const context=audio,sources=[];
  try{
-  const time=audio.currentTime;
+  const time=when??context.currentTime;
   for(const [freq,vol,decay] of [[1450,.027,.014],[2750,.014,.010],[580,.023,.022]]){
-    const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(freq,time);
+    const o=context.createOscillator(),g=context.createGain();o.type='triangle';o.frequency.setValueAtTime(freq*tune,time);
     g.gain.setValueAtTime(Math.max(.004,intensity*vol),time);g.gain.exponentialRampToValueAtTime(.0001,time+decay);
-    o.connect(g);g.connect(mixerBus('effects'));o.start(time);o.stop(time+decay+.003);
+    o.connect(g);g.connect(mixerBus('effects'));o.start(time);sources.push(o);o.stop(time+decay+.003);
   }
  }catch{}
+ return ()=>{for(const o of sources){try{o.stop(context.currentTime);}catch{}}};
 }
 // Curva cerrada: arrastre dependiente de velocidad y rozamiento constante al final.
 function wheelCoastFraction(x,drag){
@@ -8195,6 +8200,23 @@ const mainMinimumVelocity=(()=>{
  for(let i=0;i<58;i++){const m=(lo+hi)*.5;if(mainWheelTravel(m).distance<mainMinCoast)lo=m;else hi=m;}
  return hi;
 })();
+// Preserve the familiar threshold and ordinary gestures; compress only
+// the strongest flicks instead of making them all hit a hard ceiling.
+function mainGestureDrive(speed){
+ const knee=21,limit=24,span=limit-knee;
+ return speed<=knee?speed:knee-span*Math.expm1(-(speed-knee)/span);
+}
+const mainReleaseBlendSeconds=.18;
+function mainReleaseRatio(value){
+ return Number.isFinite(value)?Math.min(1.45,Math.max(.58,value)):1;
+}
+function mainReleaseClock(elapsed,ratio=1){
+ const u=elapsed/mainReleaseBlendSeconds;
+ if(u<=0||u>=1||ratio===1)return elapsed;
+ // The initial speed matches the last push as closely as practical,
+ // then rejoins the same physical time path with no velocity jump.
+ return elapsed+(ratio-1)*elapsed*(1-u)**2;
+}
 function wheelCoastPlan(speed,small){
  const normalized=Math.min(24,Math.abs(speed)),energy=normalized**2/32;
  if(energy+1e-10<tau)return null;
@@ -8256,16 +8278,96 @@ function mainDisplayClock(duration,handoff){
  }
  return {length,wallAt,at};
 }
+// A click belongs to the instant the peg clears the pawl, not a painted frame.
+function mainPegTimeline(path,start,direction,clock,launchRatio){
+ const base=start*direction,events=[];
+ function wallTime(t){
+   const wall=clock.wallAt(t);
+   if(launchRatio===1||wall>=.18)return wall;
+   let lo=0,hi=.18;
+   for(let i=0;i<24;i++){
+     const mid=(lo+hi)*.5;
+     if(mainReleaseClock(mid,launchRatio)<wall)lo=mid;else hi=mid;
+   }
+   return (lo+hi)*.5;
+ }
+ function crossings(from,to,timeAt,intensity){
+   if(to<=from)return;
+   const shift=base-mainPawl.release;
+   const first=Math.floor((shift+from)/pegStep)+1,last=Math.floor((shift+to)/pegStep);
+   for(let peg=first;peg<=last;peg++){
+     const q=peg*pegStep-shift;
+     const tone=1+(((peg%7+7)%7)-3)*.008;
+     events.push({at:wallTime(timeAt(q)),intensity,tone});
+   }
+ }
+ crossings(0,path.points[0],q=>{
+   let lo=0,hi=path.handoff;
+   for(let i=0;i<26;i++){
+     const mid=(lo+hi)*.5;
+     if(path.coast(mid)<q)lo=mid;else hi=mid;
+   }
+   return (lo+hi)*.5;
+ },.72);
+ for(let i=1;i<path.points.length;i++){
+   const from=path.points[i-1],to=path.points[i];
+   crossings(from,to,q=>path.handoff+(i-1+(q-from)/(to-from))*mainStep,.49);
+ }
+ return events;
+}
+let activeMainClicks=null;
+function stopMainClicks(discard=false){
+ activeMainClicks?.hold();
+ if(discard)activeMainClicks=null;
+}
+function makeMainClickTrack(events){
+ let cursor=0,previousRate=0,previousAudio=null;
+ const pending=new Map();
+ function hold(){
+   for(const [i,n] of pending){
+     if(n.when>n.audio.currentTime){n.cancel();cursor=Math.min(cursor,i);}
+   }
+   pending.clear();
+ }
+ function pump(elapsed,rate,lookahead=.04){
+   if(document.hidden||gamePausedAt!==null||!audio||audio.state!=='running'||!opts.sfx||opts.effectsVolume===0){
+     hold();return;
+   }
+   if(rate!==previousRate||audio!==previousAudio)hold();
+   previousRate=rate;previousAudio=audio;
+   const time=audio.currentTime,until=elapsed+lookahead*rate;
+   for(const [i,n] of pending)if(n.when<=time)pending.delete(i);
+   // A stalled/background frame advances the wheel, not an audio backlog.
+   while(cursor<events.length&&events[cursor].at<elapsed)cursor++;
+   while(cursor<events.length&&events[cursor].at<=until){
+     const n=events[cursor],when=time+.002+(n.at-elapsed)/rate;
+     const cancel=pegClick(n.intensity,when,n.tone);
+     if(cancel)pending.set(cursor,{audio,when,cancel});
+     cursor++;
+   }
+ }
+ return {pump,hold};
+}
 function mainWheelMotion(start,direction,initial,finish,saved=0){
  const path=mainLandingPlan(start,direction,initial);
  const id=version,t0=gameNow(), quiet=reduce.matches, clock=mainDisplayClock(path.duration,path.handoff);
- let prior=saved?rot:start,priorAt=t0,releasedAt=-Infinity,lastSound=-Infinity,previousFrame=t0,elapsed=saved/1000;
+ const launchRatio=mainReleaseRatio(S.motionSave?.launchRatio);
+ stopMainClicks(true);
+ const clicks=quiet?null:makeMainClickTrack(mainPegTimeline(path,start,direction,clock,launchRatio));
+ activeMainClicks=clicks;
+ let prior=saved?rot:start,priorAt=t0,releasedAt=-Infinity,previousFrame=t0,elapsed=saved/1000;
+ if(clicks){
+   clicks.resume=()=>{const rate=aiRate();clicks.pump(elapsed+Math.max(0,gameNow()-previousFrame)*rate/1000,rate);};
+   clicks.resume();
+ }
  function frame(now){
-   if(id!==version)return;
-   elapsed+=Math.max(0,(now-previousFrame)/1000)*aiRate();
+   if(id!==version){if(activeMainClicks===clicks)stopMainClicks(true);return;}
+   const rate=aiRate(),delta=Math.max(0,(now-previousFrame)/1000);
+   elapsed+=delta*rate;
+   clicks?.pump(elapsed+Math.max(0,gameNow()-now)*rate/1000,rate,Math.min(.048,Math.max(.034,delta*1.35)));
    if(S.motionSave)S.motionSave.elapsed=elapsed*1000;
    previousFrame=now;
-   const t=quiet?Math.min(path.duration,elapsed*path.duration/.16):clock.at(elapsed);
+   const t=quiet?Math.min(path.duration,elapsed*path.duration/.16):clock.at(mainReleaseClock(elapsed,launchRatio));
    let q;
    if(t<path.handoff)q=path.coast(t);
    else {
@@ -8275,14 +8377,12 @@ function mainWheelMotion(start,direction,initial,finish,saved=0){
    }
    rot=start+direction*q;
    const ratio=mainPawl.released(prior,rot,direction);
-   if(ratio!==null){
-     releasedAt=priorAt+(now-priorAt)*ratio;
-     if(!quiet&&releasedAt-lastSound>=17){pegClick(t<path.handoff?.72:.49);lastSound=releasedAt;}
-   }
+   if(ratio!==null)releasedAt=priorAt+(now-priorAt)*ratio;
    priorAt=now;prior=rot;
    const since=now-releasedAt;
    pointerFlex=quiet?0:mainPawl.swing(rot,direction,since);
    if(t<path.duration||(!quiet&&since<pawlTailMs)){draw();motion=gameFrame(frame);return}
+   if(activeMainClicks===clicks)stopMainClicks(true);
    rot=curve(start+direction*path.final);pointerFlex=mainPawl.swing(rot,direction);finish();
  }
  motion=gameFrame(frame);
@@ -8324,7 +8424,7 @@ function brakeWrongWay(velocity){
  pointerFlex=0;S.state='braking';S.motionSave={kind:'wrong',prior,start,direction,distance:travel,duration,drag:2.1,quiet:reduce.matches,elapsed:0};
  narrate('Giro no válido. Solo cuenta en sentido '+spinSense()+'.');render();runSavedSpin();
 }
-function spin(velocity,isAI=false,automatic=false){
+function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  if(!Number.isFinite(velocity)||!canSpin()||(!isAI&&who().ai))return false;
  const direction=spinSign();
  if(velocity*direction<0){brakeWrongWay(velocity);return false;}
@@ -8337,7 +8437,8 @@ function spin(velocity,isAI=false,automatic=false){
  if(S.claim)S.claim=false;
  S.letterValue=0;
  const start=rot;
- S.state='spinning';S.motionSave={kind:small?'small':'main',start,direction,...plan,duration:small&&reduce.matches?160:plan.duration,quiet:reduce.matches,elapsed:0,automatic};
+ const launchRatio=!small&&!isAI&&!automatic&&Number.isFinite(handSpeed)?mainReleaseRatio(handSpeed/plan.initial):1;
+ S.state='spinning';S.motionSave={kind:small?'small':'main',start,direction,...plan,duration:small&&reduce.matches?160:plan.duration,quiet:reduce.matches,elapsed:0,automatic,...(launchRatio!==1?{launchRatio}:{})};
  narrate('Gira la ruleta');render();runSavedSpin();return true;
 }
 // Special wedges are already identified beside the pointer. The presenter
@@ -11284,10 +11385,11 @@ function installHandsVoice(){
  };
  $('handsEnable').onclick=()=>{$('handsConsent').close();handsConsentAccepted=true;handsActivate();};
  document.addEventListener('visibilitychange',()=>{
-   if(document.hidden)pauseBackgroundVoice();
+   if(document.hidden){stopMainClicks();pauseBackgroundVoice();}
    else resumeForegroundAudio();
  });
  addEventListener('pagehide',event=>{
+   stopMainClicks();
    if(event.persisted)pauseBackgroundVoice();
    else if(handsOn)handsStop();
  });
@@ -12298,7 +12400,7 @@ wheel.addEventListener('pointermove',e=>{
 });
 wheel.addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;
- const c=drag;drag=null;pointerFlex=0;syncHandsWheelDrag();
+ const c=drag;drag=null;cancelGameFrame(c.pawlFrame??0);syncHandsWheelDrag();
  const first=c.samples[0],last=c.samples.at(-1),dt=e.timeStamp-first[0];
  const fresh=last[0]>=e.timeStamp-120;
  if(!c.dir||Math.abs(c.travel)<.045&&Math.abs(c.segment)<.045){rot=c.start;handsRefresh();turnClockSync();draw();return;}
@@ -12307,8 +12409,11 @@ wheel.addEventListener('pointerup',e=>{
  const dir=Math.abs(c.segment)>=.038?c.dir:(Math.sign(recent)||c.dir);
  const segment=fresh&&c.dir===dir?Math.abs(c.segment)*1000/Math.max(32,e.timeStamp-c.segmentStart):0;
  const gain=mobile.matches?3.2:2.5;
- const speed=Math.min(24,gain*Math.max(Math.sign(recent)===dir?Math.abs(recent):0,segment*.90));
- if(!spin(dir*Math.max(.1,speed))){handsRefresh();turnClockSync();}
+ const handSpeed=Math.max(Math.sign(recent)===dir?Math.abs(recent):0,segment*.90);
+ const small=S.state==='envelope',correct=dir===c.validDir;
+ if(small)pointerFlex=0;
+ const speed=small||!correct?Math.min(24,gain*handSpeed):mainGestureDrive(gain*handSpeed);
+ if(!spin(dir*Math.max(.1,speed),false,false,small?null:handSpeed)){handsRefresh();turnClockSync();}
 });
 function cancelWheelDrag(){if(drag){rot=drag.start;drag=null;pointerFlex=0;syncHandsWheelDrag();handsRefresh();turnClockSync();draw();}}
 wheel.addEventListener('pointercancel',cancelWheelDrag);

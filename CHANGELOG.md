@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.63 · 2026-12-11
+- Ruleta principal: el empujón enlaza progresivamente con el giro libre y diferencia mejor los gestos fuertes, manteniendo el mínimo de una vuelta.
+- Cada palo que libera la lengüeta tiene su clic en el momento correspondiente, aunque haya varios en el mismo fotograma. La frenada, la lengüeta, el cálculo del gajo y la ruleta de la Gran Final conservan su comportamiento.
+
 ## 2.62 · 2026-12-11
 - Editor de paneles en iPad: acciones de guardado fijas debajo del formulario. Al escribir en horizontal se quedan la vista previa con su pista y el campo activo; al cerrar el teclado se recupera el editor. En vertical se conservan las pestañas.
 
