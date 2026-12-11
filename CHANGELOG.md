@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.66 · 2026-12-11
+- iPad horizontal: al escribir Pista o Solución solo quedan la vista previa y el campo activo; Guardar panel y Guardar y jugar reaparecen al cerrar el teclado.
+- Resolver aprovecha mejor el espacio disponible encima de la respuesta en iPad horizontal, sin mover el campo de texto.
+- El medallón central gira con la ruleta grande durante la partida.
+
 ## 2.65 · 2026-12-11
 - La despedida de la Gran Final usa la hora peninsular española al mostrar los marcadores: noche de 20:00 a 08:00, día de 08:00 a 12:00 y tarde de 12:00 a 20:00.
 

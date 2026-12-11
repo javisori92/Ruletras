@@ -2964,10 +2964,10 @@ html[data-ruletras-ipad="1"][data-editor-keyboard="1"] #editorForm>.app-section-
  padding-block-end:max(16px,calc(var(--editor-viewport,100dvh)*.34));
 }
 html[data-ruletras-ipad="1"] #editorDlg[data-editor-focus][open]>#editorForm{
- grid-template:"body" minmax(0,1fr) "save" auto / minmax(0,1fr);
+ grid-template:"body" minmax(0,1fr) / minmax(0,1fr);
 }
 #editorDlg[data-editor-focus] #editorForm>.app-section-bar,
-#editorDlg[data-editor-focus] #editorSaveRow>#newEdited,
+#editorDlg[data-editor-focus] #editorForm>#editorSaveRow,
 #editorDlg[data-editor-focus] #editorWorkspace .editor-preview :is(.helper,.stage-title),
 #editorDlg[data-editor-focus="clue"] .editor-fields>:not(#editClue,label[for="editClue"],#editError),
 #editorDlg[data-editor-focus="phrase"] .editor-fields>:not(#editPhrase,label[for="editPhrase"],#editError){display:none}
@@ -2992,7 +2992,7 @@ html[data-ruletras-ipad="1"] #editorDlg[data-editor-focus] #editorForm>.app-sect
  white-space:normal;overflow:hidden;overflow-wrap:anywhere;margin:3px 0 0;padding:2px 6px;font-size:.79rem;
 }
 #editorDlg[data-editor-focus] .editor-fields{width:min(100%,620px);justify-self:center}
-#editorDlg[data-editor-focus] .editor-fields>label{margin:0 0 2px}
+#editorDlg[data-editor-focus] .editor-fields>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 #editorDlg[data-editor-focus] .editor-fields>input{margin:0;min-height:42px;width:100%;font-size:16px}
 #editorDlg[data-editor-focus] #editError:empty{display:none}
 #editorDlg[data-editor-focus] #editError{margin:4px 0 0}
@@ -3264,8 +3264,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.65">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.65</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.66">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.66</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7920,7 +7920,9 @@ function paintMainDisc(ctx,{x,y,r,p},W,discAngle,pegAngle=discAngle,staticPawl=f
      drawMainPeg(r,q,ctx);
    }
  }
- drawWheelMedallion(ctx,r*.29);
+ // The printed centre turns with the disk, not the fixed pointer.
+ ctx.save();if(!staticPawl)ctx.rotate(discAngle);
+ drawWheelMedallion(ctx,r*.29);ctx.restore();
  drawMainPawl(r,p,ctx,staticPawl);
  // In the studio the cap is in front of the blade in the overhead shot.
  const mid=Math.round(-pegAngle/pegStep);
@@ -11685,9 +11687,10 @@ function clearTabletSolve(){
 }
 function tabletSolveSpace(rest,height,top,dock,width){
  const keyboard=rest-height>90;
- const available=Math.max(0,height-dock-46);
+ // Leave space for the frame, clue and breathing room above the answer dock.
+ const available=Math.max(0,height-dock-50);
  return {keyboard,top:Math.round(Math.max(0,top)),height:Math.round(height),
-  width:Math.max(0,Math.floor(Math.min(width-24,440,available*2.35)))};
+  width:Math.max(0,Math.floor(Math.min(width-32,640,14+available*(734/298))))};
 }
 function syncTabletSolve(){
  const e=tabletSolve;if(!e)return false;
@@ -12346,7 +12349,9 @@ function playEdited(item){
  playPanelPractice(item,variant,null,0);
 }
 $('editorForm').addEventListener('submit',e=>{
- e.preventDefault();const p=updateEditor();
+ e.preventDefault();
+ if(editorSurface.dataset.editorFocus){document.activeElement?.blur();return;}
+ const p=updateEditor();
  if(!p.valid){$('editError').textContent=p.clue?p.msg:'Escribe una pista.';return}
  const items=read('ruletras:panels',[]);
  const idx=editorOriginal?originalPanelIndex(items,editorOriginal):-1;
