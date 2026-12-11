@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.72 · 2026-12-11
+- Pulidos los avatares de perfiles y rivales: sombreado más suave y mejor encaje de gafas, pendientes, barba y accesorios de cabeza. Las opciones, las combinaciones guardadas y los controles se mantienen.
+
 ## 2.71 · 2026-12-11
 - Añadidos 15 paneles verificados de emisiones diurnas de enero de 2026: 10 normales, 2 de Letra Oculta, 1 Exprés, 1 con Bote y 1 musical. El cotejo del mes continúa.
 
