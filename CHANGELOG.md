@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.65 · 2026-12-11
+- La despedida de la Gran Final usa la hora peninsular española al mostrar los marcadores: noche de 20:00 a 08:00, día de 08:00 a 12:00 y tarde de 12:00 a 20:00.
+
 ## 2.64 · 2026-12-11
 - La ruleta grande usa el medallón azul con «Ruletras» de la Gran Final, ajustado a su círculo central.
 - El logotipo y el nombre de Ruletras quedan delante del adorno de Navidad también en Paneles.
