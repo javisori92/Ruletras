@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.64 · 2026-12-11
+- La ruleta grande usa el medallón azul con «Ruletras» de la Gran Final, ajustado a su círculo central.
+- El logotipo y el nombre de Ruletras quedan delante del adorno de Navidad también en Paneles.
+- Panel con Crono y Panel con Pulsador ya no muestran «Configurar paneles». Su selector de origen y la configuración de jugadores se mantienen.
+
 ## 2.63 · 2026-12-11
 - Ruleta principal: el empujón enlaza progresivamente con el giro libre y diferencia mejor los gestos fuertes, manteniendo el mínimo de una vuelta.
 - Cada palo que libera la lengüeta tiene su clic en el momento correspondiente, aunque haya varios en el mismo fotograma. La frenada, la lengüeta, el cálculo del gajo y la ruleta de la Gran Final conservan su comportamiento.

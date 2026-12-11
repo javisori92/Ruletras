@@ -2198,10 +2198,12 @@ body[data-season-room="navidad"]:has(:is(#solveDlg,#enigmaDlg)[open],#finalAnswe
 body[data-season-room="navidad"] .app-hub>.app-top{
  border-color:var(--winter-stroke);
 }
-/* Keep both sides of the home masthead above stock and custom ornaments. */
-body[data-season-room="navidad"][data-app-view="home"] .app-hub>.app-top{
+/* The shared masthead must stay above the two festive decoration layers
+   in both the home menu and the Paneles menu, including tablet widths. */
+body[data-season-room="navidad"]:is([data-app-view="home"],[data-app-view="panels"]) .app-hub>.app-top{
  position:relative;z-index:4;
 }
+body[data-season-room="navidad"][data-app-view="panels"] #appPlayPage>.app-page-head{position:relative;z-index:5}
 body[data-season-room="navidad"] :is(.app-page-head,.app-section-bar){border-color:var(--winter-stroke)}
 body[data-season-room="navidad"] .app-edition{
  background:#642c3bbb;border-color:#dfa38c77;color:#ffe4ad;
@@ -3262,8 +3264,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.63">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.63</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.64">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.64</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7918,8 +7920,7 @@ function paintMainDisc(ctx,{x,y,r,p},W,discAngle,pegAngle=discAngle,staticPawl=f
      drawMainPeg(r,q,ctx);
    }
  }
- ctx.beginPath();ctx.arc(0,0,r*.29,0,tau);ctx.fillStyle='#183567';ctx.fill();ctx.lineWidth=Math.max(2,r*.018);ctx.strokeStyle='#d3ecf7';ctx.stroke();
- ctx.fillStyle='#efda8f';ctx.beginPath();ctx.arc(0,0,r*.105,0,tau);ctx.fill();
+ drawWheelMedallion(ctx,r*.29);
  drawMainPawl(r,p,ctx,staticPawl);
  // In the studio the cap is in front of the blade in the overhead shot.
  const mid=Math.round(-pegAngle/pegStep);
@@ -8073,6 +8074,19 @@ function drawMainPawl(r,p,ctx=ci,staticPawl=false){
  ctx.fillStyle='#67718a';ctx.fillRect(-r*.004,-r*.0015,r*.008,r*.003);
  ctx.restore();
 }
+function drawWheelMedallion(ctx,r){
+ ctx.save();
+ const disc=(ratio,color)=>{
+   ctx.beginPath();ctx.arc(0,0,r*ratio,0,tau);ctx.fillStyle=color;ctx.fill();
+ };
+ disc(1,'#404963');disc(.94,'#e4edff');
+ const blue=ctx.createLinearGradient(-r*2/3,-r*.8,r*2/3,r*.8);
+ blue.addColorStop(0,'#5699f7');blue.addColorStop(1,'#2465ce');
+ disc(.88,blue);
+ ctx.fillStyle='#fff';ctx.font='italic 900 '+r*(.034/.15)+'px system-ui';
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RULETRAS',0,0,r*1.56);
+ ctx.restore();
+}
 function drawPrizeDisc(x,y,r,p){
  // True overhead view: circles stay circular and the envelopes show their folded edges.
  ci.save();ci.translate(x,y);
@@ -8111,9 +8125,7 @@ function drawPrizeDisc(x,y,r,p){
    }
    ci.restore();
  }
- disc(.150,'#404963');disc(.141,'#e4edff');
- disc(.132,linear(-.1,-.12,.10,.12,[[0,'#5699f7'],[1,'#2465ce']]));
- ci.fillStyle='#fff';ci.font='italic 900 '+r*.034+'px system-ui';ci.textAlign='center';ci.textBaseline='middle';ci.fillText('RULETRAS',0,0,r*.234);
+ drawWheelMedallion(ci,r*.15);
  ci.restore();
  if(showCarWheel()){ci.restore();return;}
  drawPrizePawl(r,p);
@@ -12157,7 +12169,7 @@ $('setupForm').addEventListener('submit',e=>{
  const setupDraft=fromMenu&&!programme?{scroll:$('setupDlg').querySelector('.app-section-scroll')?.scrollTop??0,rotationBefore:read(panelRotationKey,null)}:null;
  const series=programme||special?null:makeSeries();
  if(!programme&&!special&&!series){
-   if(seriesSingle==='normal'&&$('panelSeries').hidden){
+   if($('panelSeries').hidden){
      const help=$('panelOriginHelp');
      help.setAttribute('role','status');
      help.textContent=$('seriesError').textContent;
@@ -15801,9 +15813,10 @@ function appSetup(programme,mode=null,special=null){
    $('setupRounds').append(panelOptions);
  }else $('names').after(panelOptions);
  if(!programme)$('seriesFilter').value='';
- panelOptions.open=!programme&&!special&&mode!=='normal';
+ const simpleMode=['normal','crono','pulsador'].includes(mode);
+ panelOptions.open=!programme&&!special&&!simpleMode;
  openSetup(programme);
- if(mode==='normal')panelOptions.hidden=true;
+ if(simpleMode)panelOptions.hidden=true;
  if(mixed)renderSeriesRows();
  appSyncSeatSetup();
  $('appSetupVoice').checked=!!opts.tts;$('appSetupManual').checked=!!opts.manual;
