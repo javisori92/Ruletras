@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.74 · 2026-12-11
+- Añadidos 12 peinados, 8 tipos de ojos y 10 prendas. La ropa incorpora cuellos, costuras, cierres y otros acabados visibles en la miniatura. Los perfiles guardados y los avatares de IA existentes conservan sus opciones.
+
 ## 2.73 · 2026-12-11
 - Corregida la patilla derecha de las gafas que cruzaba la lente. Los avatares de perfiles y rivales admiten combinar gafas, barba y sombrero, y quitar cada accesorio por separado.
 
