@@ -2927,6 +2927,73 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
  }
  html[data-editor-keyboard="1"] body[data-ipad-landscape="1"] #editorDlg .editor-key-preview :is(.helper,.stage-title){display:none}
 }
+/* An iPad keeps the save controls outside the scrolling workspace. Only
+   landscape text entry uses the compact editing view. */
+html[data-ruletras-ipad="1"] body[data-app-view="editor"] #editorDlg[open]{
+ --editor-ipad-pad:clamp(12px,2.4vw,25px);
+ overflow:hidden;padding-block-end:0;
+ height:min(calc(100dvh - 2 * var(--editor-edge,0px)),800px);
+}
+html[data-ruletras-ipad="1"] body[data-app-view="editor"] #editorDlg[open]>#editorForm{
+ display:grid;grid-template:"header" auto "body" minmax(0,1fr) "save" auto / minmax(0,1fr);
+ height:100%;min-height:0;overflow:hidden;
+}
+html[data-ruletras-ipad="1"] #editorForm>.app-section-bar{grid-area:header}
+html[data-ruletras-ipad="1"] #editorForm>.app-section-scroll{
+ grid-area:body;display:block;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;
+}
+html[data-ruletras-ipad="1"] #editorForm>#editorSaveRow{
+ grid-area:save;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+ margin:0;padding:8px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid #6f8dcc66;
+}
+html[data-ruletras-ipad="1"] #editorSaveRow button{min-height:44px}
+html[data-ruletras-ipad="1"][data-editor-keyboard="1"] body[data-app-view="editor"] #editorDlg[open]{
+ top:var(--app-visible-top,0px);bottom:auto;margin-block:0;
+ height:var(--editor-viewport,100dvh);max-height:var(--editor-viewport,100dvh);
+}
+html[data-ruletras-ipad="1"][data-editor-keyboard="1"] #editorForm>#editorSaveRow{padding-block-end:6px}
+html[data-ruletras-ipad="1"][data-editor-keyboard="1"] #editorDlg .editor-key-preview .screen{
+ width:min(100%,520px,calc(var(--editor-viewport,100dvh)*.95));
+}
+html[data-ruletras-ipad="1"][data-editor-keyboard="1"] #editorDlg .editor-key-preview{
+ position:sticky;top:0;z-index:2;margin-block-end:var(--editor-field-lead,0px);
+}
+html[data-ruletras-ipad="1"][data-editor-keyboard="1"] #editorForm>.app-section-scroll{
+ padding-block-end:max(16px,calc(var(--editor-viewport,100dvh)*.34));
+}
+html[data-ruletras-ipad="1"] #editorDlg[data-editor-focus][open]>#editorForm{
+ grid-template:"body" minmax(0,1fr) "save" auto / minmax(0,1fr);
+}
+#editorDlg[data-editor-focus] #editorForm>.app-section-bar,
+#editorDlg[data-editor-focus] #editorSaveRow>#newEdited,
+#editorDlg[data-editor-focus] #editorWorkspace .editor-preview :is(.helper,.stage-title),
+#editorDlg[data-editor-focus="clue"] .editor-fields>:not(#editClue,label[for="editClue"],#editError),
+#editorDlg[data-editor-focus="phrase"] .editor-fields>:not(#editPhrase,label[for="editPhrase"],#editError){display:none}
+html[data-ruletras-ipad="1"] #editorDlg[data-editor-focus] #editorForm>.app-section-scroll{
+ padding:0;overflow-y:auto;overflow-anchor:none;
+}
+#editorDlg[data-editor-focus] #editorWorkspace{
+ height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-content:stretch;gap:5px;
+}
+#editorDlg[data-editor-focus] #editorWorkspace>.editor-preview{
+ position:static;align-self:stretch;justify-self:center;width:min(100%,570px);min-height:0;container-type:size;
+ margin:0;padding:4px 0 0;background:none;
+}
+#editorDlg[data-editor-focus] #editorWorkspace .editor-preview .stage{padding:4px 8px}
+#editorDlg[data-editor-focus] #editorWorkspace .editor-preview .frame{inline-size:fit-content;max-inline-size:100%;margin-inline:auto;padding:3px 4px}
+#editorDlg[data-editor-focus] #editorWorkspace .editor-preview .screen{
+ width:min(100%,520px,clamp(100px,calc((var(--editor-viewport,100dvh) - 185px)*2.1),520px));
+ width:min(75vw,520px,max(80px,calc((100cqh - 48px)*2.4)));max-width:none
+}
+#editorDlg[data-editor-focus] #editPreviewClue{
+ display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+ white-space:normal;overflow:hidden;overflow-wrap:anywhere;margin:3px 0 0;padding:2px 6px;font-size:.79rem;
+}
+#editorDlg[data-editor-focus] .editor-fields{width:min(100%,620px);justify-self:center}
+#editorDlg[data-editor-focus] .editor-fields>label{margin:0 0 2px}
+#editorDlg[data-editor-focus] .editor-fields>input{margin:0;min-height:42px;width:100%;font-size:16px}
+#editorDlg[data-editor-focus] #editError:empty{display:none}
+#editorDlg[data-editor-focus] #editError{margin:4px 0 0}
 /* Local player profiles share the app's blue/wine surfaces, not the atril colours. */
 #appProfilesButton{display:flex;align-items:center;gap:8px;max-inline-size:min(49vw,230px);min-block-size:39px;padding:4px 11px 4px 5px;border-radius:999px;position:relative;z-index:5;letter-spacing:normal;color:#261906;background:linear-gradient(180deg,#fff1ad,#f2c65f);border:1px solid #fff0ad;font-size:.81rem;font-weight:850;box-shadow:0 3px 12px #10091b55}
 #appProfilesButton .profile-button-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-inline-size:0}
@@ -3195,8 +3262,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.61">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.61</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.62">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.62</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -11609,18 +11676,31 @@ function editorPullAtTop(dx,dy,stepY,scrollTops){
 const editorTextField='#editorDlg :is(textarea,input:not([type]),input[type="text"],input[type="search"])';
 const editorSurface=$('editorDlg');
 const editorScroller=editorSurface.querySelector('.app-section-scroll');
+const editorForm=$('editorForm');
+if(isIPad)editorForm.append($('editorSaveRow'));
+function editorCompactField(id,landscape){
+ return landscape?(id==='editClue'?'clue':id==='editPhrase'?'phrase':null):null;
+}
+function editorSetCompact(kind){
+ if((editorSurface.dataset.editorFocus??null)===kind)return;
+ if(kind){
+   editorClearPreview();editorSurface.dataset.editorFocus=kind;editorScroller.scrollTop=0;
+ }else delete editorSurface.dataset.editorFocus;
+ editorForm.noValidate=!!kind;
+}
 let editorEdit=null,editorPreviewDock=null,editorFocusFrame=0,editorFocusTimer=0;
 function editorStartTyping(field){
- if(appView!=='editor'||!touchFormsLayout()||!visual||!field?.matches?.(editorTextField))return;
+ if(appView!=='editor'||(!isIPad&&!touchFormsLayout())||!visual||!field?.matches?.(editorTextField))return;
  if(!editorEdit?.opened){
    editorEdit={scrollTop:editorScroller.scrollTop,restHeight:Math.max(window.innerHeight,visual.height),
      width:visual.width,field,opened:false};
  }else editorEdit.field=field;
 }
-function editorFieldOffset(scrollTop,field,area,previewHeight=0){
+function editorFieldOffset(scrollTop,field,area,previewHeight=0,nearKeyboard=false){
  const top=area.top+previewHeight,bottom=area.bottom;
  const half=(field.bottom-field.top)/2;
- const center=bottom-top>=2*half+12?(top+bottom)/2:Math.min(bottom-half-4,top+half+4);
+ const center=nearKeyboard?bottom-half-10:
+   bottom-top>=2*half+12?(top+bottom)/2:Math.min(bottom-half-4,top+half+4);
  return scrollTop+(field.top+field.bottom)/2-center;
 }
 function editorClearPreview(){
@@ -11630,7 +11710,7 @@ function editorClearPreview(){
 }
 function editorCenterField(session){
  if(editorEdit!==session||!session.opened||appView!=='editor'||
-    document.activeElement!==session.field)return;
+    document.activeElement!==session.field||editorSurface.dataset.editorFocus)return;
  const field=session.field;
  const preview=field.closest('#editorWorkspace,#catEdit')?.querySelector('.editor-preview');
  if(preview!==editorPreviewDock){
@@ -11643,13 +11723,14 @@ function editorCenterField(session){
  const area={top:box.top+stickyInset,bottom:Math.min(box.bottom,visual.offsetTop+visual.height)};
  const top=editorScroller.scrollTop;
  if(area.bottom<=area.top)return;
- let offset=editorFieldOffset(top,field.getBoundingClientRect(),area,previewHeight);
+ const nearKeyboard=tabletPortraitPlay();
+ let offset=editorFieldOffset(top,field.getBoundingClientRect(),area,previewHeight,nearKeyboard);
  if(preview){
    const lead=parseFloat(editorScroller.style.getPropertyValue('--editor-field-lead'))||0;
    const needed=Math.max(0,Math.ceil(lead-offset));
    if(Math.abs(needed-lead)>1){
      editorScroller.style.setProperty('--editor-field-lead',needed+'px');
-     offset=editorFieldOffset(editorScroller.scrollTop,field.getBoundingClientRect(),area,previewHeight);
+     offset=editorFieldOffset(editorScroller.scrollTop,field.getBoundingClientRect(),area,previewHeight,nearKeyboard);
    }
  }
  editorScroller.scrollTop=Math.max(0,Math.round(offset));
@@ -11662,7 +11743,7 @@ function editorQueueCenter(session){
 function editorReleaseKeyboard(){
  const session=editorEdit;
  clearTimeout(editorFocusTimer);cancelAnimationFrame(editorFocusFrame);
- editorClearPreview();editorEdit=null;
+ editorClearPreview();editorSetCompact(null);editorEdit=null;
  if(!session?.opened||appView!=='editor')return;
  editorScroller.scrollTop=session.scrollTop;
  requestAnimationFrame(()=>{if(!editorEdit&&appView==='editor')editorScroller.scrollTop=session.scrollTop;});
@@ -11678,7 +11759,7 @@ function dockKeyboard(){
  // Use the pre-focus height as well: some Android settings resize both viewports.
  const editorLoss=Math.max(loss,(editorEdit?.restHeight??0)-visual.height);
  const keyboard=inEditor
-   ?!!editorEdit&&touchFormsLayout()&&editorLoss>90&&
+   ?!!editorEdit&&(isIPad||touchFormsLayout())&&editorLoss>90&&
       Math.abs(visual.width-editorEdit.width)<48&&Math.abs((visual.scale??1)-1)<.05
    :dy>75;
  const px=(key,n)=>{
@@ -11698,7 +11779,12 @@ function dockKeyboard(){
  if(!editorEdit)return;
  if(inEditor&&keyboard){
    editorEdit.opened=true;
-   if(field?.matches?.(editorTextField)){editorEdit.field=field;editorQueueCenter(editorEdit);}
+   if(field?.matches?.(editorTextField)){
+     editorEdit.field=field;
+     const compact=editorCompactField(field.id,tabletLandscapePlay());
+     editorSetCompact(compact);
+     if(!compact)editorQueueCenter(editorEdit);
+   }
  }else if(editorEdit.opened||!inEditor||!field?.matches?.(editorTextField)){
    editorReleaseKeyboard();
  }
@@ -11712,7 +11798,7 @@ editorSurface.addEventListener('focusin',event=>{
 });
 editorSurface.addEventListener('focusout',()=>requestAnimationFrame(dockKeyboard));
 editorSurface.addEventListener('input',event=>{
- if(editorEdit?.opened&&editorEdit.field===event.target)editorQueueCenter(editorEdit);
+ if(editorEdit?.opened&&editorEdit.field===event.target&&!editorSurface.dataset.editorFocus)editorQueueCenter(editorEdit);
 });
 editorSurface.addEventListener('close',()=>{editorReleaseKeyboard();dockKeyboard();});
 const setupSurface=$('setupDlg'),setupScroll=setupSurface.querySelector('.app-section-scroll');
@@ -15422,6 +15508,7 @@ const practiceCards=new Map(practiceGroups.flatMap(([, , cards])=>cards.map(row=
 const practiceLabel=key=>practiceCards.get(key)?.[1];
 function editorView(view){
  const write=view==='new';
+ if(!write&&editorEdit?.opened)editorReleaseKeyboard();
  $('editorWorkspace').hidden=!write;$('editorSaveRow').hidden=!write;$('saved').hidden=view!=='mine';$('builtinCatalog').hidden=view!=='catalogue';
  if(view==='catalogue')renderCatalogue();
  for(const x of document.querySelectorAll('[data-editor-view]'))x.setAttribute('aria-pressed',String(x.dataset.editorView===view));

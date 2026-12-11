@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.62 · 2026-12-11
+- Editor de paneles en iPad: acciones de guardado fijas debajo del formulario. Al escribir en horizontal se quedan la vista previa con su pista y el campo activo; al cerrar el teclado se recupera el editor. En vertical se conservan las pestañas.
+
 ## 2.61 · 2026-12-11
 - El pulsador amarillo usa texto blanco, como los pulsadores azul y rojo, con una sombra para mantener la legibilidad.
 
