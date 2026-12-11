@@ -1491,7 +1491,8 @@ body[data-dock-state="buzzRun"] .deck:has(#hearMelody:not([hidden])) > .actions 
 #editorDlg .editor-tabs button[aria-pressed="true"]{background:#264773;border-color:#94deff;color:#e8faff;box-shadow:inset 0 -3px #8bdcff}
 #saved .editor-library-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 #saved .editor-library-head h3{margin:0}
-#editorData,#appData{min-height:44px}
+#saved .editor-library-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;margin-inline-start:auto}
+#saved .editor-library-actions button,#appData{min-height:44px}
 #builtinCatalog .cat-tv-lock{color:#c7dcfc;font-size:.75rem;white-space:nowrap}
 #appDataSettings h3{margin:0 0 4px;color:#fff1b8}
 #appRecordsPage .app-record-stats>div:first-child{background:linear-gradient(145deg,#273755,#152748);border-color:#e5ba615e}
@@ -2163,6 +2164,15 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
 #christmasWelcome .app-actions{display:flex;justify-content:center;margin:0}
 #christmasWelcomeBegin{min-width:min(100%,160px);min-height:44px}
 #christmasWelcome::backdrop{background:#1d0d1cb8;backdrop-filter:blur(3px)}
+
+:is(#backupReminder,#profileMigration)[open]{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(460px,calc(100% - 32px));
+ max-width:none;height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;
+ padding:clamp(18px,5vw,25px);border-radius:20px;
+}
+:is(#backupReminder,#profileMigration) .app-actions{justify-content:flex-end;gap:8px;margin-block-end:0}
+:is(#backupReminder,#profileMigration) .app-actions button{min-height:44px}
+#backupReminderError:not(:empty){margin-block-end:0}
 
 /* Full seasonal dressing changes the room, not its playing surfaces. */
 .season-frame{display:none;pointer-events:none}
@@ -3298,8 +3308,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.68">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.68</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.69">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.69</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3390,9 +3400,9 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <div id="appPracticeCatalogue"></div>
  </div></section>
  <section class="app-page" id="appRecordsPage" hidden><header class="app-page-head"><button class="app-back" data-app-home type="button">‹ Menú principal</button><div class="app-page-heading"><p class="app-eyebrow">SALÓN DE LA FAMA</p><h1 tabindex="-1">Récords</h1></div></header><div class="app-section-scroll"><nav id="appRecordScopes" aria-label="Modo de récords"><button type="button" class="app-primary" data-record-view="daily" aria-pressed="true">Programa Completo</button><button type="button" data-record-view="quick" aria-pressed="false">Juego rápido</button><button type="button" data-record-view="ranking" aria-pressed="false">Ranking local</button></nav><div id="appHistory"></div></div></section>
- <section class="app-page" id="appDataPage" hidden><header class="app-page-head"><button class="app-back" id="appDataBack" type="button">‹ Volver</button><div class="app-page-heading"><p class="app-eyebrow">TUS DATOS</p><h1 tabindex="-1">Copias de seguridad</h1></div></header><div class="app-section-scroll"><p>Llévate tus paneles propios, récords o ajustes a otro dispositivo. El archivo no incluye los cambios del catálogo interno ni una partida en curso.</p>
-  <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Paneles, puntuaciones y ajustes</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
-  <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Los paneles y puntuaciones existentes no se borran.</p></section></div><p id="appDataStatus" role="status"></p>
+ <section class="app-page" id="appDataPage" hidden><header class="app-page-head"><button class="app-back" id="appDataBack" type="button">‹ Volver</button><div class="app-page-heading"><p class="app-eyebrow">TUS DATOS</p><h1 tabindex="-1">Copias de seguridad</h1></div></header><div class="app-section-scroll"><p>Guarda tus paneles propios, récords, ajustes, perfiles, aprendizaje de la IA, temas o cambios en el catálogo. Las partidas guardadas y en curso no se trasladan.</p>
+  <div class="app-card-grid app-data-grid"><section class="app-box"><h2>Exportar copia</h2><label for="appExportScope">Qué quieres guardar</label><select id="appExportScope"><option value="all">Todo</option><option value="panels">Solo mis paneles</option><option value="scores">Solo puntuaciones y récords</option><option value="settings">Solo ajustes y jugadores</option><option value="profiles">Solo perfiles y avatares</option><option value="learning">Solo aprendizaje de la IA</option><option value="themes">Solo temas y calendario</option><option value="catalogue">Solo cambios en el catálogo</option></select><button id="appExport" type="button" class="app-primary">Descargar copia</button></section>
+  <section class="app-box"><h2>Importar copia</h2><label for="appImportFile">Archivo JSON de Ruletras</label><input id="appImportFile" type="file" accept=".json,application/json"><p>Elige qué importar después de abrir el archivo.</p></section></div><p id="appDataStatus" role="status"></p>
  </div></section>
 </div>
 <div class="shell">
@@ -3423,6 +3433,17 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
  <p id="christmasWelcomeText">Hemos hecho muchos cambios internos y adaptado el tema con temática navideña. Disfruta en solitario o con familia y amigos. Espero que te diviertas jugando y pases unas felices fiestas.</p>
  <div class="app-actions"><button class="app-primary" id="christmasWelcomeBegin" type="button" autofocus>Comenzar</button></div>
 </dialog>
+<dialog id="profileMigration" class="app-pop" aria-labelledby="profileMigrationTitle" aria-describedby="profileMigrationCopy">
+ <h2 id="profileMigrationTitle">Importante</h2>
+ <p id="profileMigrationCopy">Se ha añadido la opción de crear perfiles. Te recomendamos que crees tu perfil para vincular tus datos y poder guardarlos en una copia de seguridad.</p>
+ <div class="app-actions"><button type="button" id="profileMigrationLater" autofocus>Más tarde</button><button type="button" class="app-primary" id="profileMigrationCreate">Crear perfil</button></div>
+</dialog>
+<dialog id="backupReminder" class="app-pop" aria-labelledby="backupReminderTitle" aria-describedby="backupReminderCopy">
+ <h2 id="backupReminderTitle">Importante</h2>
+ <p id="backupReminderCopy">Tus datos se guardan en el almacenamiento local de este navegador. Si borras los datos del sitio o cambias de dispositivo, puedes perderlos. Te recomendamos guardar una copia de seguridad completa.</p>
+ <div class="app-actions"><button type="button" id="backupReminderLater" autofocus>Más tarde</button><button type="button" class="app-primary" id="backupReminderSave">Guardar copia</button></div>
+ <p id="backupReminderError" class="alert" role="alert"></p>
+</dialog>
 <dialog id="appPauseDlg" class="app-pop" aria-labelledby="appPauseTitle"><div class="app-pop-banner"><p class="app-eyebrow">PAUSA</p><h2 id="appPauseTitle">Menú de pausa</h2><p id="appPauseHint">Vuelve al mismo turno cuando quieras.</p></div><div class="app-actions"><button id="appKeepPlaying" class="app-primary" type="button">Continuar</button><button id="appSaveExit" type="button">Guardar y salir</button><button id="appDiscardExit" type="button">Salir sin guardar</button><button id="appGameSettings" type="button" hidden>Ajustes</button></div><p id="appPauseError" role="alert" hidden></p></dialog>
 <dialog id="handsConsent" class="app-pop" aria-labelledby="handsTitle"><h2 id="handsTitle">Modo voz</h2><p>Cuando puedas tirar, la ruleta aparecerá sola. Gírala con el dedo o el ratón, o di «gira la ruleta» si tienes esa opción activada. También puedes decir «la ce de casa», «compro la e» o «mi solución es…». En las pruebas rápidas puedes decir «pulso». Para tus gajos, prueba «utilizo el comodín» o «uso doble letra». Si sale Se lo doy, puedes decir «se lo doy a Laura» o «al atril rojo».</p><p>Modo voz se mantiene activado durante la partida. El icono mide localmente la intensidad de la entrada, si el navegador permite acceder a la señal del micrófono. La medición se pausa mientras habla el presentador o juega un rival; el indicador del navegador puede seguir encendido. Al cambiar de pestaña dejamos de usar el micrófono. Ruletras no graba ni guarda audio; el navegador puede enviarlo a su servicio de reconocimiento. Pulsa «Apagar voz» o di «apaga el micrófono» para cerrar el micro y recuperar los controles manuales.</p><div class="app-actions"><button type="button" class="app-primary" id="handsEnable">Activar micrófono</button><button type="button" data-close="handsConsent">Cancelar</button></div></dialog>
 <dialog id="appConfirmDlg" class="app-pop" aria-labelledby="appConfirmTitle"><h2 id="appConfirmTitle"></h2><p id="appConfirmText"></p><div class="app-actions"><button id="appConfirmYes" class="app-primary" type="button">Confirmar</button><button id="appConfirmNo" type="button">Cancelar</button></div></dialog>
@@ -3433,7 +3454,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
   <footer id="profileActions"></footer>
  </form>
 </dialog>
-<dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><div class="check" id="appImportSettingsRow" hidden><input type="checkbox" id="appImportSettings"><label for="appImportSettings">Reemplazar también mis ajustes y nombres</label></div><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
+<dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><fieldset id="appImportCategories"><legend>Qué quieres importar</legend><div class="check"><input id="appImportAll" type="checkbox"><label for="appImportAll">Seleccionar todo</label></div><div id="appImportChoices"></div></fieldset><p class="helper" id="appImportWarning" hidden></p><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
 <dialog id="enigmaDlg"><form id="enigmaForm"><h2>Resolver el enigma</h2><p id="enigmaPrompt"></p><label for="enigmaAnswer">Solución</label><input id="enigmaAnswer" type="text" maxlength="80" autocomplete="off" required><p id="enigmaFeedback" class="helper"></p><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="enigmaDlg">Atrás</button></div></form></dialog><dialog id="gajoDlg" aria-labelledby="gajoTitle"><h2 id="gajoTitle">Gajos</h2><p id="gajoInfo"></p><div id="gajoOptions" class="gajo-extra-row"></div><div class="actions"><button type="button" class="primary" id="gajoBack">Volver</button></div></dialog>
 <dialog id="solveDlg"><form id="solveForm"><h2>Resolver el panel</h2><p id="solveHelp"></p><div class="fields" id="answers"></div><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="solveDlg">Volver</button></div><p class="helper" id="writingHint"></p><p class="helper" id="solveError"></p></form></dialog>
 <dialog id="setupDlg"><form id="setupForm"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSetup" data-app-close="setupDlg">‹ Volver</button></div><h2 id="setupHeading" tabindex="-1">Configurar partida</h2></header><div class="app-section-scroll"><p id="setupHelp">Tres jugadores; la IA ocupa las plazas libres.</p><div id="programmeOriginGroup" class="app-box setup-origin" hidden><label for="programmeOrigin">Origen</label><select id="programmeOrigin" aria-describedby="programmeOriginHelp"><option value="tv" selected>Solo de emisiones</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option><option value="any">Todos los paneles internos</option></select><p class="helper" id="programmeOriginHelp">Usa solo paneles verificados de emisiones diurnas.</p></div><div id="panelOriginGroup" class="app-box setup-origin" hidden><label for="seriesOrigin">Origen</label><select id="seriesOrigin" aria-describedby="panelOriginHelp"><option value="tv" selected>Solo de emisiones</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option><option value="any">Todos los paneles internos</option></select><p class="helper" id="panelOriginHelp"></p></div><div class="setup-columns" id="setupColumns"><section id="setupRounds" aria-label="Rondas y filtros"></section><section id="setupPlayers" aria-label="Jugadores y opciones"><div id="seatSetup"><label for="humans">Personas en este dispositivo</label><select id="humans"><option value="1">1 persona + 2 IA</option><option value="2">2 personas + 1 IA</option><option value="3">3 personas sin IA</option><option value="0" id="practiceSoloOption">Practicar sin rivales</option></select></div><p id="setupSeatHint" class="helper" hidden></p><div id="names"></div><p id="rivalSetupHint" class="helper" hidden>Elige un rival o deja «Aleatorio». Las estrellas indican el reto estimado en Adaptativo, no las partidas jugadas. Sin estrellas significa que aún no hay datos suficientes. Los niveles fijos son independientes.</p><fieldset id="appGameOptions"><legend>Opciones para jugar</legend><div class="check"><input id="appSetupVoice" type="checkbox"><label for="appSetupVoice">Locución</label></div><div class="check" id="appSetupManualRow"><input id="appSetupManual" type="checkbox"><label for="appSetupManual">Destape manual</label></div></fieldset></section><details id="panelSeries"><summary>Configurar paneles</summary><div id="seriesBuilder">
@@ -3541,7 +3562,11 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <div class="check"><input id="editFav" type="checkbox"><label for="editFav">Favorito</label></div></details>
 <p class="alert" id="editError" role="alert"></p>
 </div></div>
-<div class="actions" id="editorSaveRow"><button type="submit" class="primary" id="saveEdited">Guardar panel</button><button type="submit" id="savePlayEdited" value="play">Guardar y jugar</button><button type="button" id="newEdited" hidden>Limpiar formulario</button></div><div id="saved" hidden></div>
+<div class="actions" id="editorSaveRow"><button type="submit" class="primary" id="saveEdited">Guardar panel</button><button type="submit" id="savePlayEdited" value="play">Guardar y jugar</button><button type="button" id="newEdited" hidden>Limpiar formulario</button></div><section id="saved" aria-labelledby="savedPanelHeading" hidden>
+ <div class="editor-library-head"><h3 id="savedPanelHeading">Mis paneles</h3><div class="editor-library-actions"><button type="button" id="importOwnPanels" aria-label="Importar paneles propios">Importar</button><button type="button" id="exportOwnPanels" aria-label="Exportar paneles propios" hidden>Exportar</button></div></div>
+ <input id="ownPanelsFile" type="file" accept=".json,application/json" hidden>
+ <p class="helper" id="savedPanelStatus" role="status"></p><div id="savedPanelList"></div>
+</section>
 <section id="builtinCatalog" aria-labelledby="catalogueTitle" hidden><h3 id="catalogueTitle">Catálogo de paneles</h3>
 <p class="helper">Puedes editar o eliminar los originales de Ruletras en este navegador. Los paneles verificados del programa son de solo lectura y conservan su fuente.</p>
 <div class="cat-filters"><div><label for="catOrigin">Origen</label><select id="catOrigin"><option value="ruletras">Originales de Ruletras</option><option value="tv">Del programa · solo lectura</option><option value="removed">Eliminados</option></select></div>
@@ -3568,7 +3593,86 @@ const unique=a=>[...new Set(a)];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
-function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
+function save(k,v){
+ try{localStorage.setItem(k,JSON.stringify(v));}catch{return false;}
+ if(backupReminderInstalled&&backupReminderData(k,v))backupReminderStart();
+ return true;
+}
+const backupReminderKey='ruletras:backup-reminder:1';
+const backupReminderDay=86400000;
+let backupReminderInstalled=false,backupReminderInitialHome=false;
+const backupReminderDataKeys=[
+ 'ruletras:options','ruletras:config','ruletras:panels','ruletras:app:records:1',
+ 'ruletras:app:round-records:1','ruletras:app:profiles:1','ruletras:rivals:local:1',
+ 'ruletras:rivals:directory:1','ruletras:rivals:personas:2','ruletras:rivals:personas:1',
+ 'ruletras:themes:v1','ruletras:catalogue-edits:1','ruletras:programa:1','ruletras:partida-paneles:1',
+ 'ruletras:ai-double-speed'
+];
+function backupReminderData(key,value){
+ if(!backupReminderDataKeys.includes(key))return false;
+ if(key==='ruletras:app:profiles:1')return !!value?.entries?.length;
+ if(key==='ruletras:app:records:1')return !!value?.ids?.length;
+ if(key==='ruletras:rivals:local:1')return !!Object.keys(value?.families??{}).length;
+ if(key==='ruletras:ai-double-speed')return value===true;
+ return !!value&&typeof value==='object'&&Object.keys(value).length>0;
+}
+function backupReminderState(now=Date.now()){
+ const raw=read(backupReminderKey,null);
+ const date=value=>Number.isSafeInteger(value)&&value>0&&value<=now?value:0;
+ const later=Number.isSafeInteger(raw?.later)&&raw.later<=now+7*backupReminderDay?Math.max(0,raw.later):0;
+ return {first:date(raw?.first),last:date(raw?.last),later};
+}
+function backupReminderStart(now=Date.now()){
+ const old=backupReminderState(now);
+ if(!old.first)save(backupReminderKey,{...old,first:now});
+}
+function backupReminderMarkFull(now=Date.now()){
+ const state=backupReminderState(now);
+ return save(backupReminderKey,{first:state.first||now,last:now,later:0});
+}
+function backupReminderDue(now=Date.now()){
+ const {first,last,later}=backupReminderState(now);
+ return !!first&&now>=Math.max(Math.max(first,last)+30*backupReminderDay,later);
+}
+function backupReminderSnooze(){
+ const now=Date.now(),state=backupReminderState(now);
+ save(backupReminderKey,{...state,later:now+7*backupReminderDay});
+ $('backupReminder').close();
+}
+function backupReminderDownload(){
+ const error=$('backupReminderError');
+ try{
+   const body=appExportBackup('all');
+   const url=URL.createObjectURL(new Blob([body],{type:'application/json'})),a=document.createElement('a');
+   a.href=url;a.download='Ruletras_copia_completa_'+new Date().toISOString().slice(0,10)+'.json';
+   try{document.body.append(a);a.click();}
+   finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+   backupReminderMarkFull();
+   $('backupReminder').close();
+ }catch(e){error.textContent='No se pudo preparar la copia. '+e.message;}
+}
+function maybeShowBackupReminder(){
+ if(!backupReminderInitialHome||appView!=='home'||document.hidden)return;
+ if(!backupReminderDue()){backupReminderInitialHome=false;return;}
+ if(document.querySelector('dialog[open]'))return;
+ const dlg=$('backupReminder');
+ if(dlg.open)return;
+ backupReminderInitialHome=false;
+ $('backupReminderError').textContent='';
+ dlg.showModal();
+}
+function installBackupReminder(){
+ backupReminderInstalled=true;backupReminderInitialHome=appView==='home';
+ // Existing data may predate this feature; use this installation date, not a guessed first use.
+ if(backupReminderDataKeys.some(k=>backupReminderData(k,read(k,null))))backupReminderStart();
+ $('backupReminderLater').onclick=backupReminderSnooze;
+ $('backupReminderSave').onclick=backupReminderDownload;
+ $('backupReminder').addEventListener('cancel',e=>{e.preventDefault();backupReminderSnooze();});
+ document.addEventListener('close',maybeShowBackupReminder,true);
+ document.addEventListener('visibilitychange',maybeShowBackupReminder);
+ // Christmas welcome is queued first; if it opens, wait for it to close.
+ requestAnimationFrame(maybeShowBackupReminder);
+}
 // Clips y crónicas oficiales, separados del almacenamiento de «Mis paneles».
 // Source links only accompany panels actually verified in a broadcast.
 const tvLegacy={"normal":[{"clue":"Pide un deseo","phrase":"QUIERO SER TAN FELIZ COMO MI PERRO CON UNA PELOTA","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/primera-ronda-inma-que-vuelto-loco-jorge-fernandez-que-buen-panel_2023082564e8a58f9598e30001913519.html"},{"clue":"A veces cuesta lo mismo","phrase":"HACER LAS COSAS BIEN QUE HACERLAS MAL","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/noelia-hace-todo-bien-consigue-ansiada-maquina-coser-primer-panel-500-euros-tres-gajos-maravillosos_202608316a9573d93bfe5d1eff3dcd14.html"},{"clue":"Nunca es un buen momento…","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/raquel-lleva-panel-mas-euros-base-estrategia_202609236ab3c657ca2f3f0cd1a2f371.html","phrase":"PARA LIMPIAR LAS VENTANAS DE TODA LA CASA"},{"clue":"Ley de Murphy: en el gimnasio","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/cris-juega-acierta-asi-sido-increible-panel-1900-euros_202611276b09882cf6da642efefc739b.html","phrase":"CUANDO VOY, ESTÁN TODAS LAS MÁQUINAS OCUPADAS"},{"clue":"Queridos peatones","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/marc-lleva-panel-900-ayuda_2026040169cd16e1bfc2456bae1aed2c.html","phrase":"NO OS PARÉIS A HABLAR EN MEDIO DEL PASO DE CEBRA"},{"clue":"Un dramón","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/matan-jorge-fernandez-confiesa-uno-sus-puntos-debiles_202609076a9eb3063bfe5d1eff46b4b0.html","phrase":"DESCUBRIR QUE HA CERRADO TU CAFETERÍA FAVORITA"},{"clue":"Me relaja","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/caben-javi-arrasa-gajos-consigue-ola-550-euros_202610156ad0cc9d6e8df44596b1cbe0.html","phrase":"SENTARME EN UNA MECEDORA Y BALANCEARME LENTAMENTE"},{"clue":"Ya es posible","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/quedo-brinda-alba-panel-1275_2026030669aada6a6cf703292f648e51.html","phrase":"VIVIR EN UNA CASA CONSTRUIDA CON IMPRESORA"}],"oculta":[{"clue":"No le veo el sentido","phrase":"ARREGLARSE MUCHO PARA IR AL GIMNASIO","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/tirada-triunfal-alber-consigue-supercomodin-quedo-robar-mas-500-euros-sara_202612036b1169ddd5ef9f61f4b87034.html","secret":"H"},{"clue":"Creía que era buena idea, pero…","phrase":"LLENÉ MI MOCHILA Y TUVE QUE TIRAR MUCHAS COSAS","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/increible-fran-lleva-todo-panel-letra-oculta_2023082164e35f915df8e30001dbefdd.html"},{"clue":"Un día eres joven y al otro…","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/noticias/panel-conquista-laura-moure-me-ha-encantado_202105046090e675e98556000185ac85.html","phrase":"TE ESCAPAS DE LAS FIESTAS PARA IRTE A CASA","secret":"P"},{"clue":"Esas pequeñas cosas","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/rocio-corona-panel-letra-oculta-gracias-inesperado-super-comodin_202205186284e7edcd15240001fff3e3.html","phrase":"IR A COMPRAR EL PAN Y QUE ESTÉ AÚN CALIENTE","secret":"P"},{"clue":"Todos lo hemos hecho","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/jorge-resuelve-panel-letra-oculta-725_20260213698f27679243cc133c46dade.html","phrase":"PEDIR LOS APUNTES UN DÍA ANTES DEL EXAMEN","secret":"P"},{"clue":"Llega la primavera…","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/tenemos-atril-tan-bonito-lleno-gajos-sara-consigue-primera-ola-programa-1025-euros_20250508681c8e80e52da91ed53c69b0.html","phrase":"Y EMPIEZAN A CRECER FLORES POR TODAS PARTES","secret":"F"},{"clue":"Momento «tierra, trágame»","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/pati-consigue-ganar-super-comodin-insistencia-publico_2026032669c534e66b2f88359257e5ae.html","phrase":"TE PRESTAN UN VESTIDO Y LO DEVUELVES DESCOSIDO"}],"expres":[{"clue":"Creí que me había enamorado…","phrase":"HASTA QUE VI QUE CONTABA CHISTES TODO EL RATO","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/guille-lleva-775-euros-ultimo-segundo-panel-expres-menos-mal-que-brian-hecho-rapido_202612046b12c642d5ef9f61f4b9bba7.html"},{"clue":"Manía doméstica","phrase":"TENDER LA ROPA ORDENADA POR TAMAÑOS","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/dona-gajos-peculiar-estrategia-jana-ruleta-suerte_202609046a9abd5a3bfe5d1eff43576e.html"},{"clue":"Solo estoy mirando","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/panel-expres-carlos-levanta-gajo-resuelve-tiempo-record_202611176afc5a6a18c34d33accc5c2e.html","phrase":"Y ACABÉ COMPRANDO MEDIA TIENDA"},{"clue":"Para evitar ir de tiendas","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/sandra-juega-gajo-expres-resolvera-panel-tiempo-record_202609156aa93f07dff3bc56641986d6.html","phrase":"ME COMPRO EL MISMO PANTALÓN EN VARIOS COLORES"},{"clue":"Aunque no sean «hackers»","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/ivan-levanta-expres-resolver-panel_20260212698dd5e91817b41eb6439931.html","phrase":"DEDUCEN LAS CONTRASEÑAS, POR DIFÍCILES QUE SEAN"},{"clue":"En las películas de terror","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/gaby-triunfa-panel-expres-lleva-mas-1000-euros-regalo-incluido_202609096aa154da67d6870e444f652a.html","phrase":"LA CASA ESTÁ CONSTRUIDA SOBRE UN CEMENTERIO"},{"clue":"Tres horas buscando las gafas…","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/monica-resuelve-panel-expres-ultimo-segundo_202602096989e1689243cc133c3d5101.html","phrase":"Y LAS TENÍA EN LA CABEZA, A MODO DE DIADEMA"}],"bote":[{"clue":"Para merendar","phrase":"BOCADILLO DE JAMÓN DE PAVO CON MANTEQUILLA","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/euforia-conquista-irene-llevarse-bote-2225-euros-todo-baile-incluido_202612016b0ed1c150b7057c6d1b099f.html"},{"clue":"Estofado otoñal","phrase":"SETAS AL VINO BLANCO CON CEBOLLETA Y ZANAHORIAS","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/maria-recibe-ultima-ovacion-publico-pesar-dejar-escapar-bote-juego_202612046b12c7721a01822aa0b65758.html"},{"clue":"Receta vegetariana","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/ese-dia-invites-comer-rechazo-joaquin-padilla-receta-mas-innovadora-ruleta_202607206a5e172e0500ab412ca09861.html","phrase":"BRÓCOLI CON SALSA DE MANGO Y ANACARDOS"},{"clue":"Con un buen aliño","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/polemico-final-javi-que-deja-flipando-jorge-fernandez-hecho-justicia_2023091164ff0f1083dfa5000193e7de.html","phrase":"ENSALADA DE ARROZ CON MAÍZ Y JUDÍAS VERDES"},{"clue":"Muy completo","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/tira-vez-cae-bote-resuelve-estrella-mario_2024030165e1d798566e5f00019cccd6.html","phrase":"TERNERA SALTEADA CON BRÓCOLI Y CHAMPIÑONES"},{"clue":"Con un café","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/ruleta-acaba-dando-razon-jorge-plantarse-resolver-panel-bote_20260217699470ea9243cc133c4e9458.html","phrase":"BIZCOCHO DE CALABAZA Y PEPITAS DE CHOCOLATE"},{"clue":"De primero","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/noticias/solo-tres-tiradas-estrategia-clara-pablo-borda-lleva-bote_2021060860bf24ab298a5b00014195f5.html","phrase":"ENSALADA DE ESPINACAS CON AGUACATE Y ATÚN"},{"clue":"Quédate a comer","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/directo-final-gran-suerte-nacho-panel-bote_20240520664b262fbb923a0001ba8f8f.html","phrase":"CARRILLERAS CON PATATAS PANADERAS"},{"clue":"Todos a la mesa","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/noticias/gusta-brocoli-plato-que-despierta-mejor-sonrisa-laura-moure_2021072260f93328cd264e00010d4377.html","phrase":"SALTEADO DE BRÓCOLI CON ESPECIAS Y CUSCÚS"},{"clue":"Para el aperitivo","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/panel-bote-fallido-carolina-queda-resolverlo-sola-palabra_20251121692054dedf41134465e398a0.html","phrase":"TOSTA DE MOZZARELLA GRATINADA Y TOMATE"},{"clue":"Una receta de Arguiñano","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/marta-consigue-generoso-bote-gracias-receta-arguinano_2023102465377b8932dc7500013f4ced.html","phrase":"ESPÁRRAGOS TRIGUEROS EN TEMPURA CON SALSA BRAVA"},{"clue":"Al dente","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/quique-lleva-bote_20251120691eefebeba8bc0ece0aa791.html","phrase":"PASTA CON TOMATE, AJO Y ANCHOAS"}],"crono":[{"clue":"Me lo como","phrase":"ES GUAPO HASTA CON LA CARA MANCHADA DE NATA","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/pelos-monica-resuelve-panel-crono-ultimo-segundo_2024112267409342d4360100015380f4.html"},{"clue":"En un mundo perfecto","phrase":"OIRÍAMOS MÁS PÁJAROS Y MENOS COCHES","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/eso-habias-quedado-poco-enganchado-jorge-fernandez-sorprendido-rapidez-sergio_2024052866559ad517629a00013fe2a8.html"},{"clue":"Tiene su riesgo","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/manos-cabeza-panel-crono-que-les-resiste-todos-concursantes_202609076a9eb1d93bfe5d1eff46b32f.html","phrase":"DECIR «NO HAY PRISA» A ALGUIEN LENTÍSIMO"},{"clue":"No me cuadra geométricamente","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/noticias/campana-acabo-empar-adolfo-rocio-quedan-blanco-panel-crono_2021072660feb070481ef900018dea37.html","phrase":"DI UN GIRO DE TRESCIENTOS SESENTA GRADOS A MI VIDA"},{"clue":"Piropo artístico","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/desastroso-panel-crono-ninguno-concursantes-consigue-resolverlo-complicado_2022110263627582bf23cd000162eb61.html","phrase":"VEO EN TI LO QUE VAN GOGH VEÍA EN LAS ESTRELLAS"}],"pulsador":[{"clue":"Los eclipses","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/esto-nuevo-concursante-comete-error-que-ocurrido-primera-vez-20-anos_202605266a155fe5339dd32ea9967229.html","phrase":"PUEDEN SER SOLARES O LUNARES"},{"clue":"Evento deportivo","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/manu-sanchez-visita-plato-como-embajador-carrera-solidaria-ponle-freno_202611056aec81b0d3bddc0868a61c96.html","phrase":"CARRERA SOLIDARIA PONLE FRENO"},{"clue":"Agatha Christie","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/cristina-hace-historia-pruebas-velocidad-quitado-espinita_20230503645259642e790c0001a6332b.html","phrase":"ALGUNAS DE SUS NOVELAS SE HAN LLEVADO AL CINE"}],"decreciente":[{"clue":"Fiódor Dostoievski","phrase":"EL ALMA SE CURA ESTANDO CON NIÑOS","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/fin-agonia-jaime-termina-prueba-velocidad-decreciente_2025092368d299de31b8a3479b784e9e.html"},{"clue":"Paulo Coelho","phrase":"SI ALGUIEN SE VA, ES PORQUE OTRO VA A LLEGAR","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/dani-aprovecha-error-laura-gana-725-euros-gracias_202610156ad0ccb06e8df44596b1cc00.html"},{"clue":"Victor Hugo","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/andrea-estrena-todo-alto-panel-velocidad-decreciente-765-euros_2026050669fb0cd51195f33f55ea1b0e.html","phrase":"¡ATREVEOS! SOLO ASÍ SE LOGRA EL PROGRESO"},{"clue":"Después del silencio…","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/noticias/jorge-fernandez-concursante-despacito-siempre-bueno_201909305d91a5980cf247e7aff8f8a0.html","phrase":"LO QUE EXPRESA LO INEXPRESABLE ES LA MÚSICA"},{"clue":"Pablo Picasso","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/raquel-gana-1034-panel-velocidad-decreciente_2026030469a83af46cf703292f6091e4.html","phrase":"TODO LO QUE PUEDES IMAGINAR ES REAL"},{"clue":"Carl Jung","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/jorge-fernandez-frase-carl-jung-muy-instagram_20240110659e5a61cf86730001d964a9.html","phrase":"ERES LO QUE HACES, NO LO QUE DICES QUE VAS A HACER"},{"clue":"Bob Fosse","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/noticias/os-habeis-arrancado-muy-facil-el-publico-aplaude-una-respuesta-incorrecta-de-patricia_20210406606c5ba949666c00015dcf7b.html","phrase":"NO BAILES PARA EL PÚBLICO, BAILA PARA TI"}],"music":[{"clue":"Un tema de Sebastián Yatra","phrase":"MI PEDAZO DE SOL, LA NIÑA DE MIS OJOS","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/inedito-bea-resuelve-ninguna-letra-levantada-panel-primera-vez-que-ocurre-esto_202507046867c0125e724b62f068efe8.html","date":"2025-07-04"}],"final":[{"clue":"Tres de la cocina","parts":["YOGURTERA","FLANERA","MANGA PASTELERA"],"lines":["YOGURTERA,","FLANERA","Y MANGA","PASTELERA"],"source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/casi-cinco-cifras-enorme-premio-sergio-acertar-panel-final_202606086a26bc6eddbf36750d49c66f.html"},{"clue":"Tres adjetivos literarios","parts":["DANTESCO","QUIJOTESCO","KAFKIANO"],"lines":["DANTESCO,","QUIJOTESCO","Y KAFKIANO"],"source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/brian-acercate-jorge-fernandez-cede-copresentador-gran-final_202612016b0ed2f2c0d5c85b96cbfef1.html"},{"clue":"Diseñador de vestuario y película","parts":["PACO DELGADO","LOS MISERABLES"],"lines":["PACO DELGADO","Y LOS","MISERABLES"],"source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/gran-final-digna-oscar-monica-resuelve-ultimo-panel-dos-segundos-lleva-premio-extra_202611096af1d0c2ea8d8979977f271f.html"},{"clue":"Tres de la playa","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/llegas-decir-30000-saco-30000-arturo-adivina-panel-premio-exacto-gran-final_202607216a5f6e8a303ca6202cc36ce6.html","parts":["TOALLA","SOMBRILLA","TUMBONA"],"lines":["TOALLA,","SOMBRILLA","Y TUMBONA"]},{"clue":"Tres saltos","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/jorge-fernandez-consuela-ana-panel-final-imposible-sientas-culpable-porque-nada_202607206a5e1986e9f2e84b5c73a028.html","parts":["CLAVADO","PLANCHA","BOMBA"],"lines":["CLAVADO,","PLANCHA","Y BOMBA"]},{"clue":"Tres de navegantes","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/6800-euros-cris-resuelve-gran-panel-final-titubear-instante-sobrada-tiempo_202608206a86fa69a046ad6ebcbc91a6.html","parts":["BRÚJULA","FARO","CARTA NÁUTICA"],"lines":["BRÚJULA,","FARO Y CARTA","NÁUTICA"]},{"clue":"Tres al mando","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/dos-segundos-hermanas-resuelven-gran-panel-final-van-casa-10625-euros_202608136a7dbfdfa046ad6ebcaf3e31.html","parts":["CAPITÁN","PILOTO","MAQUINISTA"],"lines":["CAPITÁN,","PILOTO Y","MAQUINISTA"]},{"clue":"Tres sinónimos","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/que-poco-debora-palabra-resolver-gran-panel-final_202608046a71e260a5690f047365062d.html","parts":["SENDERO","VEREDA","CAMINO"],"lines":["SENDERO,","VEREDA Y","CAMINO"]},{"clue":"Tres palabras compuestas","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/punto-conseguir-coche-teresa-supera-gran-final-pesar-tener-mejor_202611246b059871f6da642efef99f56.html","parts":["PINTALABIOS","ALZACUELLOS","GUARDABOSQUES"],"lines":["PINTALABIOS,","ALZACUELLOS Y","GUARDABOSQUES"]},{"clue":"Galería y localización","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/unico-segundo-alejandro-resuelve-gran-panel-final_202608216a884d0a71b42a0b5dfca7f9.html","parts":["MUSEO DE ARTE MODERNO","NUEVA YORK"],"lines":["MUSEO DE","ARTE MODERNO","Y NUEVA YORK"]},{"clue":"Tres que suenan","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/descubre-que-ambidiestra-resuelve-gran-panel-final-noelia-lleva-4025-eurazos_202608316a9578893bfe5d1eff3dd26a.html","parts":["CENCERRO","SONAJERO","CASCABEL"],"lines":["CENCERRO,","SONAJERO Y","CASCABEL"]},{"clue":"Película y actor","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/jorge-fernandez-atonito-gran-premio-que-lleva-mapi-gran-final_2024121767614d4f4f1fb7000194d4fa.html","parts":["CAMINO A BELÉN","ANTONIO BANDERAS"],"lines":["CAMINO A BELÉN","Y ANTONIO","BANDERAS"]},{"clue":"Tres para apuntar","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/estrella-corona-gana-gran-final-que-premio-escondia_202610196ad6145ffb06971aad085a4f.html","parts":["LIBRETA","AGENDA","CUADERNO"],"lines":["LIBRETA,","AGENDA Y","CUADERNO"]},{"clue":"Tres condimentos","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/final-infarto-jorge-resuelve-ultimo-panel-solo-2-segundos_2025091668c9335737083b1b01b0ab8c.html","parts":["PIMENTÓN","CARDAMOMO","CURRY"],"lines":["PIMENTÓN,","CARDAMOMO","Y CURRY"]},{"clue":"Tres sinónimos","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/amanda-resuelve-panel-final-ultimo-segundo_2026032769c68d746b2f883592591c11.html","parts":["CALMA","TRANQUILIDAD","SOSIEGO"],"lines":["CALMA,","TRANQUILIDAD","Y SOSIEGO"]},{"clue":"Tres del calzado veraniego","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/resuelto-2-segundos-natalia-marca-magnifico-panel-gran-final-casa-4775-euros_202607096a4f9906c48a78681b7d67b5.html","parts":["LIGERO","TRANSPIRABLE","CÓMODO"],"lines":["LIGERO,","TRANSPIRABLE","Y CÓMODO"]},{"clue":"Película y actriz","origin":"emision","source":"https://www.antena3.com/programas/la-ruleta-de-la-suerte/momentos/ruben-gana-casi-8000-euros_2025041467fd06ed47c02c00014598be.html","parts":["LA INFILTRADA","CAROLINA YUSTE"],"lines":["LA INFILTRADA","Y CAROLINA","YUSTE"]}],"word":[],"question":[],"translated":[],"enigma":[]};
@@ -7273,6 +7377,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   if(S.variant?.title==='Panel con pregunta'&&!S.starterOffer)hostQuote('question',S.message);
   $('programme').classList.toggle('active',!!seq);$('panels').classList.toggle('active',!seq);
   if(S.state==='finalIntro'){runFinalRecap();return;}
+  if(backupReminderInstalled&&appSession&&appView==='game'&&appCurtain!=='intro')backupReminderStart();
   render();appShowIntro();maybeAI();
 }
 // Frases cortas atribuidas expresamente a Jorge en los vídeos/crónicas de Antena 3.
@@ -9877,7 +9982,7 @@ const rivalFileLimit=2000000;
 function rivalBackup(model=rivalLoad(),personas=personaLoad(),directory=rivalDirectory()){
  return JSON.stringify({format:rivalFileTag,version:5,data:model,personas,directory,scope:'partidas-participadas'});
 }
-function rivalReadBackup(text){
+function rivalReadBackup(text,{allowEmpty=false,matchLocal=true}={}){
  if(typeof text!=='string'||text.length>rivalFileLimit)throw Error('El archivo de análisis es demasiado grande.');
  let raw;try{raw=JSON.parse(text);}catch{throw Error('El archivo no contiene un JSON válido.');}
  const isObject=o=>o&&typeof o==='object'&&!Array.isArray(o);
@@ -9911,15 +10016,15 @@ function rivalReadBackup(text){
  if(v3||v4||v5){
    const entries=rivalDirectoryClean(raw.directory);
    if(Object.keys(entries).length!==Object.keys(raw.directory).length)bad();
-   const local=rivalDirectory(),merged={...local};
+   const local=matchLocal?rivalDirectory():{},merged={...local};
    for(const [id,p] of Object.entries(entries))merged[id]={...local[id],...p};
    model.directory=rivalDirectoryClean(merged);
    if(Object.keys(model.directory).length!==Object.keys(merged).length)
      throw Error('Hay nombres repetidos con tus rivales o se supera el límite de perfiles propios.');
  }
- if(v4||v5)model.personas=personaClean(raw.personas,model.directory??rivalDirectory());
- if(v2||v3)model.archive=personaClean(raw.personas,model.directory??rivalDirectory());
- if(!summary.count&&!summary.attempts&&!summary.opportunities&&!Object.keys(model.personas??{}).length&&!Object.keys(model.directory??{}).length&&!Object.keys(model.archive??{}).length)throw Error('La copia no tiene estadísticas ni rivales que importar.');
+ if(v4||v5)model.personas=personaClean(raw.personas,model.directory??(matchLocal?rivalDirectory():{}));
+ if(v2||v3)model.archive=personaClean(raw.personas,model.directory??(matchLocal?rivalDirectory():{}));
+ if(!allowEmpty&&!summary.count&&!summary.attempts&&!summary.opportunities&&!Object.keys(model.personas??{}).length&&!Object.keys(model.directory??{}).length&&!Object.keys(model.archive??{}).length)throw Error('La copia no tiene estadísticas ni rivales que importar.');
  return model;
 }
 function rivalDownload(){
@@ -12343,13 +12448,46 @@ $('editor').onclick=()=>{
 function showSaved(message=''){
  const items=read('ruletras:panels',[]);
  savedPanelSnapshots=items;
- $('saved').innerHTML='<div class="editor-library-head"><h3>Mis paneles</h3><button type="button" id="editorData" data-editor-data>Copias de seguridad</button></div><p class="helper" role="status">'+esc(message||(items.length?'Guardados en este navegador.':'Todavía no tienes paneles guardados.'))+'</p>'+
+ $('exportOwnPanels').hidden=!items.length;
+ $('savedPanelStatus').textContent=message||(items.length?'Guardados en este navegador.':'Todavía no tienes paneles guardados.');
+ $('savedPanelList').innerHTML=
  (items.length?'<div class="saved-list">'+items.map(([a,b,m],i)=>'<div class="saved-panel"><span class="saved-title">'+esc((m?.favorite?'★ ':'')+(m?.title||a))+' · '+esc(b)+(m?.pack?' · '+esc(m.pack):'')+'</span><button data-edit="'+i+'" type="button" aria-label="Editar '+esc(a)+'">Editar</button><button data-saved="'+i+'" type="button" aria-label="Jugar '+esc(a)+'">Jugar</button><button data-remove="'+i+'" type="button" aria-label="Eliminar '+esc(a)+'">Eliminar</button></div>').join('')+'</div>':'')+
  (removePanel?'<div class="confirm-remove"><p>¿Eliminar «'+esc(removePanel.item[0])+'» de tus paneles de este navegador?</p><button type="button" data-confirm-remove>Sí, eliminar</button> <button type="button" data-cancel-remove>Cancelar</button></div>':'');
 }
+function exportOwnPanels(){
+ if(!read('ruletras:panels',[]).length){showSaved();return;}
+ try{
+   const blob=new Blob([appExportBackup('panels')],{type:'application/json'});
+   const u=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=u;a.download='Ruletras_Mis_paneles_'+new Date().toISOString().slice(0,10)+'.json';
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+   showSaved('Archivo de paneles propios exportado.');
+ }catch(e){showSaved('No se pudieron exportar los paneles. '+e.message);}
+}
+let ownPanelImportVersion=0;
+$('editorDlg').addEventListener('close',()=>ownPanelImportVersion++);
+$('ownPanelsFile').addEventListener('change',async()=>{
+ const input=$('ownPanelsFile'),file=input.files?.[0];input.value='';if(!file)return;
+ const id=++ownPanelImportVersion;
+ const active=()=>id===ownPanelImportVersion&&$('editorDlg').open&&!$('saved').hidden;
+ try{
+   if(file.size>appFullBackupLimit)throw Error('El archivo supera el límite de 8 MB.');
+   const x=appInspectBackup(await file.text(),{onlyPanels:true});
+   if(!active())return;
+   if(!x.panels?.length){showSaved('El archivo no contiene paneles propios.');return;}
+   const {format,version,createdAt,panels}=x;
+   const result=appApplyBackup({format,version,createdAt,panels});
+   removePanel=null;
+   const added=result.panelsAdded;
+   const skipped=result.panelsSkipped;
+   showSaved((added===1?'Se ha importado 1 panel.':'Se han importado '+added+' paneles.')+
+     (skipped?' '+(skipped===1?'1 duplicado omitido.':skipped+' duplicados omitidos.'):''));
+ }catch(e){if(active())showSaved('No se importó ningún panel. '+e.message);}
+});
 $('saved').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-editor-data')){menuOpenData('editor');return;}
+ if(b.id==='importOwnPanels'){$('ownPanelsFile').click();return;}
+ if(b.id==='exportOwnPanels'){exportOwnPanels();return;}
  if(b.hasAttribute('data-cancel-remove')){
    const i=removePanel?.idx;removePanel=null;showSaved();
    $('saved').querySelector('[data-remove="'+i+'"]')?.focus();return;
@@ -14545,6 +14683,32 @@ function profileGate(next){
  if(themePreviewMode||m.entries.length||m.introSeen){next();return;}
  profileEdit({kind:'onboarding',next});
 }
+const profileMigrationLaterKey='ruletras:profile-migration-later:1';
+function profileHasPreviousData(){
+ const records=appReadRecords();
+ return !!(records.ids.length||records.best||roundRecordsRead().length||getPanelSave()||appCanResume()||
+   read('ruletras:panels',[]).length||Object.keys(rivalLoad().families).length||Object.keys(personaLoad()).length);
+}
+function profileMigrationSnooze(){
+ save(profileMigrationLaterKey,Date.now()+7*86400000);
+ $('profileMigration').close();
+}
+function profileOnFirstOpen(){
+ if(themePreviewMode||appView!=='home')return;
+ if(document.hidden){
+   document.addEventListener('visibilitychange',()=>{
+     if(!document.hidden)profileOnFirstOpen();
+   },{once:true});
+   return;
+ }
+ const current=profileRead();
+ if(current.entries.length||document.querySelector('dialog[open]'))return;
+ if(profileHasPreviousData()){
+   if(read(profileMigrationLaterKey,0)<=Date.now())$('profileMigration').showModal();
+   return;
+ }
+ if(!current.introSeen)profileEdit({kind:'onboarding',firstOpen:true});
+}
 let profileAvatarDraft=null;
 const avatarSections=[['face','Rostro'],['hair','Peinados'],['style','Ropa'],['accessory','Accesorios'],['colors','Colores']];
 const avatarColorFields=[['eyeColor','Color de ojos'],['hairColor','Color de pelo'],['shirtColor','Color de ropa'],['bg','Fondo del círculo']];
@@ -14687,7 +14851,7 @@ function profileEdit(flow){
    +(legacy.length?'<fieldset id="profileHistory"><legend>Vincular resultados anteriores</legend><p>Marca los nombres que usaste tú. Al guardar, esos resultados aparecerán en los récords de este perfil.</p>'
      +legacy.map((r,i)=>'<label class="profile-legacy"><input type="checkbox" name="profileLegacy" value="'+esc(r.key)+'"'+(first&&i===0?' checked':'')+'><span>'+esc(r.name)+' · '+(r.programmes?r.programmes+(r.programmes===1?' programa':' programas'):'')+(r.programmes&&r.quick?' · ':'')+(r.quick?r.quick+' de Juego rápido':'')+(!r.programmes&&!r.quick?(r.daily?r.daily+' paneles de programa':'Mejor bote guardado'):'')+'</span></label>').join('')+'</fieldset>':'')
    +(existing?.aliases?.length?'<p>Historial ya vinculado: '+existing.aliases.map(esc).join(', ')+'.</p>':'')+'<div id="profileError" aria-live="polite"></div>',
-   profileButton(flow.kind==='onboarding'?'guest':'back',flow.kind==='onboarding'?'Jugar como invitado':'Cancelar')+'<button type="submit" class="app-primary">'+(existing?'Guardar':'Crear perfil')+'</button>');
+   profileButton(flow.kind==='onboarding'?'guest':'back',flow.kind==='onboarding'?(flow.firstOpen?'Ahora no':'Jugar como invitado'):'Cancelar')+'<button type="submit" class="app-primary">'+(existing?'Guardar':'Crear perfil')+'</button>');
  avatarSection('face');
 }
 function profileEditedLook(){return profileLook(profileAvatarDraft);}
@@ -14737,9 +14901,22 @@ function syncProfileSeats(){
 }
 function profileInstall(){
  profileRenderButton();
+ $('profileMigrationLater').onclick=profileMigrationSnooze;
+ $('profileMigration').addEventListener('cancel',e=>{e.preventDefault();profileMigrationSnooze();});
+ $('profileMigrationCreate').onclick=()=>{
+   save(profileMigrationLaterKey,Date.now()+7*86400000);
+   $('profileMigration').close();
+   profileEdit({kind:'onboarding',firstOpen:true});
+ };
  $('appProfilesButton').onclick=()=>profileHub();
  $('profileClose').onclick=()=>profileFlow?.kind==='hub'||profileFlow?.kind==='onboarding'?$('profileDialog').close():['seat','rival'].includes(profileFlow?.kind)?$('profileDialog').close():profileHub();
- $('profileDialog').addEventListener('close',()=>{if(!$('profileDialog').open){profileFlow=null;profileReturnFocus?.focus?.({preventScroll:true});}});
+ $('profileDialog').addEventListener('close',()=>{
+   if($('profileDialog').open)return;
+   if(profileFlow?.firstOpen){
+     const m=profileRead();if(!m.introSeen){m.introSeen=true;save(appProfilesKey,m);}
+   }
+   profileFlow=null;profileReturnFocus?.focus?.({preventScroll:true});
+ });
  const updateColor=e=>{
    const size=e.target.dataset?.avatarSize;
    if(size){avatarUpdateSize(size,Number(e.target.value));return;}
@@ -15138,7 +15315,7 @@ function appRecordsHTML(){
 
 // Portability for user data only. No live match, internal panels, or audio.
 const appBackupFormat='ruletras-backup';
-const appBackupLimit=2_000_000;
+const appBackupLimit=2_000_000,appFullBackupLimit=8_000_000;
 const appBackupKeys={panels:'ruletras:panels',scores:'ruletras:app:records:1',options:'ruletras:options',players:'ruletras:config'};
 const appBackupLevels=baseRivalLevels;
 const appBackupBool=['tts','sfx','manual','writtenHelp','reduced','micEnabled','voiceAutoSpin','musicEnabled','learnAI'];
@@ -15263,7 +15440,7 @@ function appBackupScores(raw){
  return {version:1,ids,finalsWon:wins,best,recent,wonIds:[...wonIds],lostIds:[...lostIds],standings};
 }
 function appBackupSettings(raw){
- const v=appBackupFields(raw,['options','players'],'Ajustes',['options','players']);
+ const v=appBackupFields(raw,['options','players','aiDoubleSpeed'],'Ajustes',['options','players']);
  const allowed=[...appBackupBool,...Object.keys(appBackupChoices),...mixerKeys];
  const input=appBackupFields(v.options,allowed,'Opciones');
  const options={};
@@ -15284,7 +15461,7 @@ function appBackupSettings(raw){
  });
  if(!profileValidSeats(players)||players.length!==3||players[0].ai||players.some((p,i)=>i>0&&players[i-1].ai&&!p.ai))
    appBackupFail('Configura tres jugadores, con las personas antes que la IA.');
- return {options,players};
+ return {options,players,...(Object.hasOwn(v,'aiDoubleSpeed')?{aiDoubleSpeed:appBackupBoolean(v.aiDoubleSpeed,'Velocidad de la IA')}: {})};
 }
 function appBackupRoundStats(raw){
  const used=new Set();
@@ -15343,8 +15520,63 @@ function appBackupMergeProfiles(local,incoming){
  if(entries.length>profileMax)appBackupFail('La unión superaría el máximo de perfiles.');
  return {version:1,active:local.active??incoming.active??entries[0]?.id??null,introSeen:local.introSeen||incoming.introSeen||entries.length>0,entries};
 }
+// Keep each category separately selectable; one legacy analysis JSON also imports here.
+const appBackupCategories={
+ panels:{label:'Mis paneles',keys:['panels']},scores:{label:'Puntuaciones y récords',keys:['scores','roundStats']},
+ settings:{label:'Ajustes y jugadores',keys:['settings'],replace:true},
+ profiles:{label:'Perfiles y avatares',keys:['profiles']},
+ learning:{label:'Aprendizaje de la IA',keys:['learning'],replace:true},
+ themes:{label:'Temas y calendario',keys:['themes']},
+ catalogue:{label:'Cambios en el catálogo',keys:['catalogue']}
+};
+const appBackupCategoryKeys=Object.values(appBackupCategories).flatMap(x=>x.keys);
+function appBackupSubset(data,selected){
+ const {format,version,createdAt}=data, out={format,version,createdAt};
+ for(const k of selected)for(const key of appBackupCategories[k]?.keys??[])
+   if(Object.hasOwn(data,key))out[key]=data[key];
+ return out;
+}
+function appBackupLearning(raw){
+ // Revalidate normalized payload at import and use the exact legacy format.
+ const model=rivalReadBackup(JSON.stringify(raw),{allowEmpty:true,matchLocal:false});
+ const {personas,directory,archive,...data}=model;
+ return {format:rivalFileTag,version:raw.version,data,
+  ...(raw.version>=2?{personas:personas??archive??{}}:{}),
+  ...(raw.version>=3?{directory}:{}),...(raw.version>=4?{scope:raw.scope}:{})};
+}
+function appBackupThemes(raw){
+ const v=appBackupFields(raw,['mode','items','cal'],'Temas',['mode','items','cal']);
+ if(!v.items||typeof v.items!=='object'||Array.isArray(v.items)||Object.keys(v.items).length>30||
+    !v.cal||typeof v.cal!=='object'||Array.isArray(v.cal))appBackupFail('La lista de temas no es válida.');
+ const normalized=themeState(v);
+ if(Object.keys(normalized.items).length!==Object.keys(v.items).length||normalized.mode!==v.mode)appBackupFail('El tema seleccionado o la lista de temas no es válida.');
+ for(const [id,t] of Object.entries(v.items)){
+   const clean=normalized.items[id];
+   if(t.assets&&Object.keys(t.assets).length!==Object.keys(clean.assets).length)appBackupFail('El tema «'+clean.name+'» tiene imágenes no válidas o supera el límite.');
+ }
+ return normalized;
+}
+function appBackupCatalogue(raw){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length>10000)appBackupFail('La lista de cambios del catálogo no es válida.');
+ const wanted=new Set(Object.keys(raw)),bases=new Map(),output={};
+ for(const group of Object.keys(catalogueGroups))for(const base of catalogueBase(group)){
+   const id=catalogueId(group,base);
+   if(wanted.has(id)&&!base.source&&!bases.has(id))bases.set(id,{group,base});
+ }
+ for(const [id,entry] of Object.entries(raw)){
+   if(id.length>180||!/^[a-z]+:[A-ZÑ0-9 ]+$/u.test(id))appBackupFail('Identificador de panel del catálogo no válido.');
+   // Don't copy changes for unknown or protected programme panels.
+   const known=bases.get(id);
+   if(!known)continue;
+   if(entry===null){output[id]=null;continue;}
+   if(!entry||typeof entry!=='object')appBackupFail('Un cambio del catálogo no tiene el formato esperado.');
+   try{output[id]=cataloguePatch(known.group,known.base,catalogueValues(known.group,entry));}
+   catch{appBackupFail('No se pudo validar un cambio de '+catalogueGroups[known.group]+'.');}
+ }
+ return output;
+}
 function appBackupPrepare(value){
- const keys=['format','version','createdAt','panels','scores','settings','roundStats','profiles'];
+ const keys=['format','version','createdAt',...appBackupCategoryKeys];
  const v=appBackupFields(value,keys,'La copia',['format','version','createdAt']);
  if(v.format!==appBackupFormat||v.version!==1)appBackupFail('No es una copia de Ruletras versión 1.');
  if(typeof v.createdAt!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(v.createdAt)||
@@ -15355,32 +15587,45 @@ function appBackupPrepare(value){
  if(Object.hasOwn(v,'settings'))result.settings=appBackupSettings(v.settings);
  if(Object.hasOwn(v,'roundStats'))result.roundStats=appBackupRoundStats(v.roundStats);
  if(Object.hasOwn(v,'profiles'))result.profiles=appBackupProfiles(v.profiles);
- if(!['panels','scores','settings','roundStats','profiles'].some(k=>Object.hasOwn(result,k)))appBackupFail('La copia no contiene paneles, récords ni ajustes.');
+ if(Object.hasOwn(v,'learning'))result.learning=appBackupLearning(v.learning);
+ if(Object.hasOwn(v,'themes'))result.themes=appBackupThemes(v.themes);
+ if(Object.hasOwn(v,'catalogue'))result.catalogue=appBackupCatalogue(v.catalogue);
+ if(!appBackupCategoryKeys.some(k=>Object.hasOwn(result,k)))appBackupFail('La copia no contiene ningún dato compatible.');
  result.counts={panels:result.panels?.length??0,scores:result.scores?.ids.length??0,settings:!!result.settings};
  return result;
 }
-function appInspectBackup(text){
- if(typeof text!=='string'||!text.trim()||text.length>appBackupLimit)appBackupFail('Elige un archivo JSON de Ruletras de hasta 2 MB.');
+function appInspectBackup(text,{onlyPanels=false}={}){
+ if(typeof text!=='string'||!text.trim()||text.length>appFullBackupLimit)appBackupFail('Elige un archivo JSON de Ruletras de hasta 8 MB.');
  let data;
  try{data=JSON.parse(text.replace(/^\uFEFF/u,''));}catch{appBackupFail('El archivo no contiene un JSON válido.');}
- return appBackupPrepare(data);
+ if(onlyPanels){
+   if(data?.format!==appBackupFormat)appBackupFail('Elige una copia de paneles de Ruletras.');
+   const {format,version,createdAt,panels}=data;
+   return appBackupPrepare({format,version,createdAt,...(Object.hasOwn(data,'panels')?{panels}:{panels:[]})});
+ }
+ return appBackupPrepare(data?.format===rivalFileTag?{format:appBackupFormat,version:1,createdAt:new Date().toISOString(),learning:data}:data);
 }
 function appExportBackup(scope='all'){
- if(!['all','panels','scores','settings'].includes(scope))appBackupFail('Selecciona qué datos quieres exportar.');
+ if(scope!=='all'&&!Object.hasOwn(appBackupCategories,scope))appBackupFail('Selecciona qué datos quieres exportar.');
  const data={format:appBackupFormat,version:1,createdAt:new Date().toISOString()};
  if(scope==='all'||scope==='panels')data.panels=read(appBackupKeys.panels,[]);
  if(scope==='all'||scope==='scores'){data.scores=appReadRecords();data.roundStats=roundRecordsRead();}
  if(scope==='all'||scope==='settings'){
    const allowed=[...appBackupBool,...Object.keys(appBackupChoices),...mixerKeys];
-   data.settings={options:Object.fromEntries(allowed.map(k=>[k,opts[k]]).filter(([,v])=>v!==undefined)),players:conf.map(anonymousGuestPlayer)};
+   data.settings={options:Object.fromEntries(allowed.map(k=>[k,opts[k]]).filter(([,v])=>v!==undefined)),players:conf.map(anonymousGuestPlayer),aiDoubleSpeed};
  }
- if(scope!=='panels'){
-   const profiles=profileRead();
-   if(profiles.entries.length)data.profiles=profiles;
+ if(scope==='all'||scope==='profiles')data.profiles=profileRead();
+ if(scope==='all'||scope==='learning'){
+   const human=rivalLoad(),personas=personaLoad(),directory=rivalDirectory();
+   const {count,attempts,opportunities}=rivalSummary(human);
+   if(count||attempts||opportunities||Object.keys(personas).length||Object.keys(directory).length)data.learning=JSON.parse(rivalBackup(human,personas,directory));
+   else if(scope==='learning')appBackupFail('Todavía no hay aprendizaje de la IA que guardar.');
  }
+ if(scope==='all'||scope==='themes')data.themes=ruletrasThemes;
+ if(scope==='all'||scope==='catalogue')data.catalogue=catalogueChanges();
  const {counts,...prepared}=appBackupPrepare(data);
  const result=JSON.stringify(prepared);
- if(result.length>appBackupLimit)appBackupFail('La copia supera 2 MB. Prueba a exportar por separado.');
+ if(new Blob([result]).size>appFullBackupLimit)appBackupFail('La copia supera 8 MB. Prueba a exportar por separado.');
  return result;
 }
 function appBackupMergeScores(local,added){
@@ -15402,7 +15647,7 @@ function appBackupMergeScores(local,added){
  const best=added.best&&(!local.best||added.best.total>local.best.total)?added.best:local.best;
  return {version:1,ids,finalsWon:Math.min(ids.length-lost.size,won.size+unresolved),best,recent,wonIds:[...won],lostIds:[...lost],standings:[...(local.standings??[]),...newStandings].filter(r=>r[2]?!lost.has(r[0]):!won.has(r[0]))};
 }
-function appApplyBackup(data,{withSettings=false}={}){
+function appApplyBackup(data,{withSettings=false,withLearning=false}={}){
  if(!data||typeof data!=='object'||Array.isArray(data))appBackupFail('Primero abre una copia válida.');
  const {counts:ignored,...source}=data;
  const v=appBackupPrepare(source),updates=[];
@@ -15443,7 +15688,32 @@ function appApplyBackup(data,{withSettings=false}={}){
  }
  if(v.settings&&withSettings===true){
    updates.push([appBackupKeys.options,{...read(appBackupKeys.options,{}),...v.settings.options}],[appBackupKeys.players,v.settings.players]);
+   if(Object.hasOwn(v.settings,'aiDoubleSpeed'))updates.push([aiPaceKey,v.settings.aiDoubleSpeed]);
    counts.settingsApplied=true;
+ }
+ if(v.learning&&withLearning){
+   const {personas,directory,archive,...human}=rivalReadBackup(JSON.stringify(v.learning),{allowEmpty:true});
+   const before=updates.length,{count,attempts,opportunities}=rivalSummary(human);
+   if(count||attempts||opportunities)updates.push([rivalLearningKey,human]);
+   if(Object.keys(v.learning.directory??{}).length)updates.push([rivalDirectoryKey,directory]);
+   if(Object.keys(personas??{}).length)updates.push([rivalPersonaKey,{...personaLoad(),...personas}]);
+   if(Object.keys(archive??{}).length)updates.push([rivalArchiveKey,{...read(rivalArchiveKey,{}),...archive}]);
+   if(updates.length>before)counts.learningApplied=true;
+ }
+ let themes=null;
+ if(v.themes){
+   // Import the schedule/selection, retain any customs absent from the source.
+   const items={...ruletrasThemes.items,...v.themes.items};
+   if(Object.keys(items).length>30)appBackupFail('La unión superaría el máximo de 30 temas.');
+   themes=themeState({mode:v.themes.mode,items,cal:{...ruletrasThemes.cal,...v.themes.cal}});
+   updates.push([themeStorageKey,themes]);
+   counts.themesApplied=true;
+ }
+ if(v.catalogue){
+   const current=catalogueChanges();
+   const additions=Object.entries(v.catalogue).filter(([id])=>!Object.hasOwn(current,id));
+   if(additions.length)updates.push([catalogueEditsKey,{...current,...Object.fromEntries(additions)}]);
+   counts.catalogueAdded=additions.length;
  }
  if(!updates.length)return counts;
  const previous=updates.map(([key])=>[key,localStorage.getItem(key)]);
@@ -15455,7 +15725,13 @@ function appApplyBackup(data,{withSettings=false}={}){
    }
    appBackupFail('No se pudo guardar la copia en este navegador. Comprueba el espacio disponible.');
  }
- if(counts.settingsApplied){Object.assign(opts,v.settings.options);conf=v.settings.players;syncMixerControls();refreshAudioMix();}
+ if(counts.settingsApplied){
+   Object.assign(opts,v.settings.options);conf=v.settings.players;
+   if(Object.hasOwn(v.settings,'aiDoubleSpeed')){aiDoubleSpeed=v.settings.aiDoubleSpeed;syncAISpeedControl();}
+   syncMixerControls();refreshAudioMix();
+ }
+ if(counts.learningApplied)personaRound=personaLoad();
+ if(themes){ruletrasThemes=themes;refreshHomeSeason();themeChoices();themeCalendarRows();}
  if(v.profiles)profileRenderButton();
  return counts;
 }
@@ -15621,6 +15897,7 @@ function resetSectionScroll(root){
  if(content)content.scrollTop=0;
 }
 function appGo(view,focus=true){
+ if(view!=='home')backupReminderInitialHome=false;
  appView=view;document.body.dataset.appView=view;
  document.documentElement.dataset.appView=view;
  for(const [id,route] of [['appHome','home'],['appPlayPage','panels'],['appRecordsPage','records'],['appDataPage','data']]){
@@ -15673,6 +15950,7 @@ const practiceCards=new Map(practiceGroups.flatMap(([, , cards])=>cards.map(row=
 const practiceLabel=key=>practiceCards.get(key)?.[1];
 function editorView(view){
  const write=view==='new';
+ if(view!=='mine')ownPanelImportVersion++;
  if(!write&&editorEdit?.opened)editorReleaseKeyboard();
  $('editorWorkspace').hidden=!write;$('editorSaveRow').hidden=!write;$('saved').hidden=view!=='mine';$('builtinCatalog').hidden=view!=='catalogue';
  if(view==='catalogue')renderCatalogue();
@@ -15922,6 +16200,7 @@ function appShowIntro(){
 }
 function appReleaseIntro(){
  if(appCurtain!=='intro')return;
+ if(backupReminderInstalled)backupReminderStart();
  appIntroSetup=null;appCurtain=null;$('appRoundIntro').close();lastSpoken='';primeMatchNarration();
  if(S.starterOffer)narrate(starterOfferCue());else speakHost($('hostLine').textContent);render();maybeAI();
  $('phase').setAttribute('tabindex','-1');$('phase').focus({preventScroll:true});
@@ -16238,32 +16517,58 @@ function appDownload(){
    const u=URL.createObjectURL(blob),a=document.createElement('a');
    a.href=u;a.download='Ruletras_'+scope+'_'+new Date().toISOString().slice(0,10)+'.json';
    document.body.append(a);a.click();a.remove();gameTimeout(()=>URL.revokeObjectURL(u),1000);
+   if(scope==='all'&&typeof backupReminderMarkFull==='function')backupReminderMarkFull();
    $('appDataStatus').textContent='Tu copia está lista en Descargas.';
  }catch(e){$('appDataStatus').textContent='No se pudo preparar la copia. '+e.message;}
+}
+function appImportScope(){
+ const boxes=[...$('appImportChoices').querySelectorAll('input[type="checkbox"]')];
+ const selected=boxes.filter(x=>x.checked).map(x=>x.value),all=$('appImportAll');
+ all.checked=boxes.length>0&&selected.length===boxes.length;
+ all.indeterminate=selected.length>0&&!all.checked;
+ $('appImportApply').disabled=!selected.length;
+ const detail=[];
+ if(selected.includes('settings'))detail.push('Los ajustes y jugadores de este dispositivo se actualizarán.');
+ if(selected.includes('learning'))detail.push('Se sustituirán el aprendizaje humano compartido y la memoria activa de los rivales que incluya el archivo.');
+ if(selected.includes('themes'))detail.push('Se aplicará el tema activo y el calendario de la copia.');
+ const warning=$('appImportWarning');warning.hidden=!detail.length;warning.textContent=detail.join(' ');
+ return selected;
 }
 async function appImportSelected(){
  const input=$('appImportFile'),file=input.files?.[0];input.value='';if(!file)return;
  try{
-   if(file.size>2_000_000)throw Error('La copia supera el límite de 2 MB.');
+   if(file.size>appFullBackupLimit)throw Error('La copia supera el límite de 8 MB.');
    const x=appInspectBackup(await file.text());
    if(appView!=='data')return;
-   appPreparedImport=x;const c=x.counts,items=[];
-   if(x.panels)items.push(c.panels+' paneles propios');
-   if(x.scores)items.push(c.scores+' resultados de programa');
-   if(x.roundStats?.length)items.push(x.roundStats.length+' estadísticas de panel');
-   if(c.settings)items.push('ajustes y jugadores');
-   if(x.profiles?.entries.length)items.push(x.profiles.entries.length+' perfiles con avatar');
-   $('appImportSummary').textContent='Esta copia incluye '+items.join(', ')+'. Se fusionarán los datos sin borrar los que ya tienes.';
-   $('appImportSettingsRow').hidden=!c.settings;$('appImportSettings').checked=false;
-   $('appImportError').textContent='';$('appImportDlg').showModal();
+   appPreparedImport=x;
+   const available=Object.entries(appBackupCategories).filter(([,item])=>item.keys.some(k=>Object.hasOwn(x,k)));
+   $('appImportChoices').innerHTML=available.map(([k,item])=>{
+     const title=item.label+(k==='panels'?' ('+x.counts.panels+')':k==='profiles'?' ('+x.profiles.entries.length+')':k==='catalogue'?' ('+Object.keys(x.catalogue).length+')':'');
+     return '<div class="check"><input id="appImportScope-'+k+'" type="checkbox" value="'+k+'"'+(item.replace?'':' checked')+'><label for="appImportScope-'+k+'">'+esc(title)+'</label></div>';
+   }).join('');
+   $('appImportSummary').textContent='Selecciona las secciones de esta copia que quieres importar. Los paneles y récords se añaden sin duplicarlos; los perfiles se unen a los existentes.';
+   $('appImportError').textContent='';appImportScope();$('appImportDlg').showModal();
  }catch(e){$('appDataStatus').textContent='No se importó nada. '+e.message;}
 }
 function appApplySelected(){
  try{
-   const x=appApplyBackup(appPreparedImport,{withSettings:$('appImportSettings').checked});
+   if(!appPreparedImport)return;
+   const selected=appImportScope();
+   if(!selected.length)return;
+   const x=appApplyBackup(appBackupSubset(appPreparedImport,selected),{withSettings:selected.includes('settings'),withLearning:selected.includes('learning')});
    if(x.settingsApplied){for(const k of Object.keys(opts)){const el=$(k);if(el?.type==='checkbox')el.checked=!!opts[k];}applyAccessSettings();updateNarrationVoice();}
    $('appImportDlg').close();
-   $('appDataStatus').textContent='Importados: '+x.panelsAdded+' paneles y '+x.scoresAdded+' resultados de programa y '+x.roundsAdded+' estadísticas de panel. '+(x.profilesAdded?'Perfiles nuevos: '+x.profilesAdded+'. ':'')+'Omitidos por duplicado: '+(x.panelsSkipped+x.scoresSkipped)+'. '+(x.settingsApplied?'Ajustes actualizados.':'Ajustes sin cambios.');
+   const details=[];
+   if(selected.includes('panels'))details.push(x.panelsAdded+' paneles nuevos');
+   if(selected.includes('scores'))details.push(x.scoresAdded+' resultados y '+x.roundsAdded+' estadísticas nuevas');
+   if(selected.includes('profiles'))details.push(x.profilesAdded+' perfiles nuevos');
+   if(selected.includes('catalogue'))details.push(x.catalogueAdded+' cambios nuevos del catálogo');
+   if(x.settingsApplied)details.push('ajustes actualizados');
+   if(x.learningApplied)details.push('aprendizaje de la IA restaurado');
+   else if(selected.includes('learning'))details.push('sin cambios en el aprendizaje de la IA');
+   if(x.themesApplied)details.push('temas y calendario importados');
+   const dups=x.panelsSkipped+x.scoresSkipped;
+   $('appDataStatus').textContent='Importación completada: '+details.join(', ')+'.'+(dups?' Omitidos por duplicado: '+dups+'.':'');
  }catch(e){$('appImportError').textContent=e.message;}
 }
 function initPanelRotation(){
@@ -17123,6 +17428,11 @@ function installApp(){
    }
  });
  $('appExport').onclick=appDownload;$('appImportFile').onchange=appImportSelected;$('appImportApply').onclick=appApplySelected;
+ $('appImportAll').onchange=()=>{
+   for(const box of $('appImportChoices').querySelectorAll('input[type="checkbox"]'))box.checked=$('appImportAll').checked;
+   appImportScope();
+ };
+ $('appImportChoices').onchange=appImportScope;
  $('appImportDlg').addEventListener('close',()=>{appPreparedImport=null;});
  appGo('home',false);
 }
@@ -17194,7 +17504,7 @@ function bootRuletras(){
  installApp();
  installThemePreviewBridge();
  mountMatchNarration();
- if(!themePreviewMode){resumeCronoReload();installScreenAwake();}
+ if(!themePreviewMode){resumeCronoReload();installScreenAwake();profileOnFirstOpen();installBackupReminder();}
 }
 if(/^https?:$/.test(location.protocol)){
  const hub=$('appHub');

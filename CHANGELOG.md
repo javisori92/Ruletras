@@ -1,5 +1,11 @@
 # Cambios de Ruletras
 
+## 2.69 · 2026-12-11
+- Mis paneles permite importar directamente y exportar solo cuando hay paneles propios.
+- Copias de seguridad permite guardar o restaurar todo el conjunto de datos portátiles o elegir paneles, récords, ajustes, perfiles, aprendizaje de la IA, temas o cambios en el catálogo.
+- Al abrir Ruletras se recuerda hacer una copia completa si han pasado 30 días desde los primeros datos o desde la última copia completa.
+- La primera apertura ofrece crear un perfil, sin obligar a hacerlo para jugar. Si ya hay datos sin perfil, un aviso permite vincularlos o aplazar la decisión. Estos avisos se muestran centrados y el de Navidad va después.
+
 ## 2.68 · 2026-12-11
 - Editor de paneles en iPad vertical: Guardar panel y Guardar y jugar quedan anclados al borde inferior del espacio visible, también al abrir el teclado.
 - Los campos Pista y Solución indican qué escribir en lugar de mostrar ejemplos.
