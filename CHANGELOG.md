@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.39 · 2026-12-12
+- Los espectadores comparten la expresión al acertar o fallar una letra. En los traspasos se distingue a quien gana, a quien pierde y a quien se libra; al resolverse el panel, pesa el dinero que cada rival tenía sin cobrar.
+- Los avatares miran al concursante implicado. Se refinan las pupilas, las cejas y la boca de las expresiones, y se añade un gesto breve distinto para alivio, decepción y sorpresa. Se respeta Reducir movimiento.
+
 ## 3.38 · 2026-12-12
 - El avatar de quien habla se centra bajo su atril y el bocadillo crece debajo dentro de su columna. El texto se muestra completo y los demás avatares siguen visibles.
 

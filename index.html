@@ -713,7 +713,17 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot
 @keyframes seatAvatarBlink{0%,43%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.10)}}
 @keyframes seatAvatarGlance{0%,25%,33%,66%,74%,100%{transform:none}29%{transform:translateX(1.05px) rotate(1.1deg)}70%{transform:translateX(-1px) rotate(-.9deg)}}
 body[data-panel-pause="1"] .seat-avatar-idle svg :is(.seat-avatar-eyes,.seat-avatar-pose){animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.seat-avatar-idle svg :is(.seat-avatar-eyes,.seat-avatar-pose){animation:none}}
+/* Short, face-only beats: the circle and the podium never move. */
+.ai-reaction[data-avatar-mood] .seat-avatar-pose{transform-box:fill-box;transform-origin:50% 74%;animation:seatMoodNotice 440ms ease-out}
+.ai-reaction[data-look="left"] .seat-avatar-pose{--mood-look:-1.9px;--mood-angle:-2.3deg}
+.ai-reaction[data-look="right"] .seat-avatar-pose{--mood-look:1.9px;--mood-angle:2.3deg}
+.ai-reaction:is([data-avatar-mood="pena"],[data-avatar-mood="enfado"]) .seat-avatar-pose{animation-name:seatMoodDip;animation-duration:510ms}
+.ai-reaction[data-avatar-mood="alivio"] .seat-avatar-pose{animation-name:seatMoodBreathe;animation-duration:540ms}
+@keyframes seatMoodNotice{0%,100%{transform:none}38%{transform:translate(var(--mood-look,0px),-1.6px) rotate(var(--mood-angle,0deg))}}
+@keyframes seatMoodDip{0%,100%{transform:none}34%{transform:translate(var(--mood-look,0px),2px) rotate(var(--mood-angle,0deg))}}
+@keyframes seatMoodBreathe{0%,100%{transform:none}26%{transform:translate(var(--mood-look,0px),-1px) scale(1.015)}68%{transform:translateY(1.5px)}}
+body[data-panel-pause="1"] .ai-reaction .seat-avatar-pose{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.ai-reaction svg :is(.seat-avatar-eyes,.seat-avatar-pose){animation:none}}
 @media(max-width:860px){
  html:not([data-ruletras-ipad="1"]) body[data-app-view="game"] #podiums{
    --stage-avatar-size:clamp(49px,calc(49px + (100svh - 680px)*.4),96px);
@@ -3449,8 +3459,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.38">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.38</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.39">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.39</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8395,7 +8405,7 @@ function renderFinalLetters(){
    chosen.innerHTML=finalGlyphs(Array.from({length:S.finalQuota.c},(_,i)=>consonants[i]??''),Array.from({length:S.finalQuota.v},(_,i)=>chosenVowels[i]??''));
  }
 }
-const rivalFaceLabels=Object.freeze({alegria:'alegría',sorpresa:'sorpresa',tension:'tensión',alivio:'alivio',pena:'pena',duda:'duda'});
+const rivalFaceLabels=Object.freeze({alegria:'alegría',sorpresa:'sorpresa',tension:'tensión',alivio:'alivio',pena:'pena',duda:'duda',enfado:'enfado'});
 const rivalReactionIcons=Object.freeze({
  applause:['👏','aplauso'],celebrate:['🎉','celebración'],bote:['💰','Bote'],car:['🚗','coche'],wave:['🌊','ola'],
  money:['💸','dinero perdido'],crossed:['🤞','suerte'],spark:['✨','buena jugada']
@@ -8471,13 +8481,14 @@ function seatReaction(i){
  const active=activeRivalReactions;
  return active?.round===S&&active.until>gameNow()?active.seats[i]??null:null;
 }
-function rivalReactionMarkup(p,kind,strong,{opening=false,seat=0}={}){
+function rivalReactionMarkup(p,kind,strong,{opening=false,seat=0,gaze=0}={}){
  const icon=rivalReactionIcons[kind],label=opening?'sonríe':icon?.[1]??rivalFaceLabels[kind];
  const face=icon?kind==='money'?'pena':kind==='crossed'?'tension':'alegria':kind;
- const art=profileAvatar(gameSeatAvatar(p,seat),null,{kind:face,strong})+
+ const art=profileAvatar(gameSeatAvatar(p,seat),null,{kind:face,strong,gaze,pose:true})+
    (icon?'<span class="ai-reaction-icon" aria-hidden="true">'+icon[0]+'</span>':'');
  const moment=opening?'welcome':'reaction';
- return '<span class="ai-reaction" data-portrait-moment="'+moment+'" role="img" aria-label="'+esc(p.name+': '+label)+'">'+art+'</span>';
+ return '<span class="ai-reaction" data-portrait-moment="'+moment+'" data-avatar-mood="'+face+'" data-look="'+
+   (gaze<0?'left':gaze>0?'right':'front')+'" role="img" aria-label="'+esc(p.name+': '+label)+'">'+art+'</span>';
 }
 function stagePortrait(p,i,spoken,opening,{idle=true}={}){
  if(!appSession||themePreviewMode||appCurtain==='intro'||!portraitSeatPlays(S,i))return '';
@@ -8598,7 +8609,29 @@ function startOpeningPortraits(round){
  openingPortraits.set(round,{until:gameNow()+length,portraits});
  gameTimeout(()=>expireGamePortraits(round),length+1);
 }
-function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=true,all=false}={}){
+const sharedReactionTypes=new Set(['letters','letterSingle','closeLetters','miss','ordinaryMiss']);
+const solvedReactionTypes=new Set(['resolved','high','hard','early','bote']);
+const lastSharedMood=new WeakMap();
+function seatReactionContext(type,round,actor,seat,context){
+ const p=round.players[seat];
+ if(context.transfer){
+   const {peer,amount,taken}=context.transfer,isGift=type==='give';
+   const source=isGift?actor:peer,recipient=isGift?peer:actor;
+   if(seat===source)return {role:'loser',target:recipient,poses:amount>=500?
+     isGift?['pena','enfado']:['enfado','pena']:amount||taken?['pena']:['duda']};
+   if(seat===recipient)return {role:'recipient',target:source,poses:amount>=300?['alegria','alivio']:['alegria']};
+   const exposed=!isGift&&(p.round>0||p.tokens.some(transferable));
+   return {role:'bystander',target:source,poses:exposed?['alivio']:['sorpresa','duda']};
+ }
+ if(solvedReactionTypes.has(type)&&seat!==actor){
+   const exposed=context.stakes?.[seat]??p.round??0;
+   // Only the unbanked money on this panel matters, not prior winnings.
+   return {role:exposed>=500?'high-stake':exposed>0?'low-stake':'no-stake',target:actor,
+     poses:exposed>=500?['pena','tension']:exposed>0?['duda','pena']:['sorpresa','alegria','applause']};
+ }
+ return null;
+}
+function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=true,all=false,transfer=null,stakes=null}={}){
  const scene=rivalReactionCases[type],round=S;
  if(!scene||!round||!appSession||themePreviewMode||appView!=='game'||appCurtain||
    !Number.isInteger(actor)||!round.players[actor]||!portraitSeatPlays(round,actor))return false;
@@ -8607,14 +8640,40 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
  // Leave room between ordinary reactions. A bigger event can replace one already seen.
  if(!all&&!first&&(now-old.at<2000||old.rank>=rank&&now-old.at<3600))return false;
  const seats={},pickedKinds=new Set();
- let eligible=0;
- const observers=round.players.map((p,i)=>[i,p]).filter(([i,p])=>
+ const observers=round.players.map((p,i)=>[i,p]).filter(([i])=>
    i!==actor&&portraitSeatPlays(round,i)&&(!targets||targets.includes(i)));
- if(observers.length===2&&rivalReactionRandom()<.5)observers.reverse();
+ const shared=sharedReactionTypes.has(type)&&observers.length>1;
+ const context={transfer,stakes};
+ let eligible=0;
+ const commit=(i,p,kind,strong,role=null)=>{
+   const target=role?.target??null,gaze=target===null?0:Math.sign(target-i);
+   rivalReactionMemory.set(portraitPlayerKey(p,i),{kind,at:now});
+   seats[i]={kind,target,gaze,role:role?.role??null,markup:rivalReactionMarkup(p,kind,strong,{seat:i,gaze})};
+ };
+ const pickPose=poses=>poses[Math.floor(rivalReactionRandom()*poses.length)];
+ if(shared){
+   eligible=observers.length;
+   if(all||ensureReaction||rivalReactionRandom()<chance){
+     const previous=lastSharedMood.get(round),newPoses=variants.filter(k=>k!==previous);
+     const kind=pickPose(newPoses.length?newPoses:variants),strong=rivalReactionRandom()<(highlight?.50:.22);
+     lastSharedMood.set(round,kind);pickedKinds.add(kind);
+     for(const [i,p] of observers)commit(i,p,kind,strong);
+   }
+ }else{
+ if(!transfer&&observers.length===2&&rivalReactionRandom()<.5)observers.reverse();
  for(const [i,p] of observers){
    const key=portraitPlayerKey(p,i),previous=rivalReactionMemory.get(key);
    if(!all&&!first&&previous&&now-previous.at<3450&&rank<=old.rank&&rank<4)continue;
    eligible++;
+   const role=seatReactionContext(type,round,actor,i,context);
+   if(role){
+     const firstChoice=role.poses.filter(k=>k!==previous?.kind);
+     const poses=firstChoice.length?firstChoice:role.poses;
+     const kind=pickPose(poses),strong=role.role==='high-stake'||
+       role.role==='loser'&&transfer?.amount>=500||role.role==='recipient'&&transfer?.amount>=300;
+     pickedKinds.add(kind);commit(i,p,kind,strong,role);
+     continue;
+   }
    const traits=p.ai?rivalTemperament(i):{prudence:50,confidence:50};
    const sensitivity=type==='gamble'||type==='narrow'?(traits.prudence-50)/300:(traits.confidence-50)/500;
    // An eligible highlight should not leave a whole round in silence.
@@ -8628,17 +8687,17 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
    let pick=rivalReactionRandom()*options.reduce((n,k)=>n+weight(k),0);
    const kind=options.find(k=>(pick-=weight(k))<0)??options.at(-1),strong=rivalReactionRandom()<(all||rank>=3?.78:highlight?.46:.12);
    pickedKinds.add(kind);
-   rivalReactionMemory.set(key,{kind,at:now});
-   seats[i]={kind,markup:rivalReactionMarkup(p,kind,strong,{seat:i})};
+   commit(i,p,kind,strong);
+ }
  }
  const self=own?ownReactionCases[type]:null,p=round.players[actor];
  if(self&&(all||rivalReactionRandom()<self[0])){
-   const key=portraitPlayerKey(p,actor),previous=rivalReactionMemory.get(key);
-   const options=self[1].filter(k=>k!==previous?.kind);
-   const kind=options[Math.floor(rivalReactionRandom()*options.length)];
-   const strong=all||rank>=3||rivalReactionRandom()<(highlight?.52:.16);
-   rivalReactionMemory.set(key,{kind,at:now});
-   seats[actor]={kind,markup:rivalReactionMarkup(p,kind,strong,{seat:actor})};
+   const role=transfer?seatReactionContext(type,round,actor,actor,context):null;
+   const previous=rivalReactionMemory.get(portraitPlayerKey(p,actor)),poses=role?.poses??self[1];
+   const options=poses.filter(k=>k!==previous?.kind);
+   const kind=pickPose(options.length?options:poses);
+   const strong=role?transfer.amount>=500:all||rank>=3||rivalReactionRandom()<(highlight?.52:.16);
+   commit(actor,p,kind,strong,role);
  }
  if(!Object.keys(seats).length){
    if(eligible&&highlight)silentReactionBeats.set(round,(silentReactionBeats.get(round)??0)+1);
@@ -10535,12 +10594,12 @@ function finish(win,msg){
  endWriting();cancelReveal();
  clearGameTimer(tickTimer);clearGameTimer(aiTimer);aiTimer=0;
  if($('solveDlg').open)$('solveDlg').close();
- const wonExpress=win&&S.inside;
+ const wonExpress=win&&S.inside,stakes=win?S.players.map(p=>p.round):null;
  if(S.inside)gajoSettle('express',wonExpress?10:1);
  stopSpeech();S.deadline=0;S.end=true;S.state='ended';S.winner=win?S.turn:null;
  if(S.mode==='final'){
    if(win){
-    emitRivalReaction('resolved',S.turn,null,{own:true,all:true});
+    emitRivalReaction('resolved',S.turn,null,{own:true,all:true,stakes});
     if(typeof S.envelope==='number')who().score+=S.envelope;
     else if(S.envelope)who().awards.push(S.envelope);
    }
@@ -10554,7 +10613,7 @@ function finish(win,msg){
    say(msg+(win?' '+(who().name==='Tú'?'Te llevas':who().name+' gana')+': '+prizeText(S.envelope)+'.':' El sobre no se adjudica.'));
  }else if(win){
    const p=who(),progress=aiProgress();if(S.claim)p.round+=S.bank;
-   if(S.tie){emitRivalReaction('resolved',S.turn,null,{own:true,all:true});say(msg+' '+p.name+' gana el desempate y pasa a la Gran Final.');}
+   if(S.tie){emitRivalReaction('resolved',S.turn,null,{own:true,all:true,stakes});say(msg+' '+p.name+' gana el desempate y pasa a la Gran Final.');}
    else{
      const awards=[];
      if(!pruebaIsMode()){
@@ -10568,7 +10627,7 @@ function finish(win,msg){
      p.awards.push(...awards);p.score+=p.round;
      const celebration=S.claim?'bote':roundMoneyGain(p,S.turn)>500?'high':
        progress.ratio<=.32&&progress.total>=8?'early':progress.ratio<=.58&&progress.total>=17?'hard':'resolved';
-     emitRivalReaction(celebration,S.turn,null,{own:true,all:true});
+     emitRivalReaction(celebration,S.turn,null,{own:true,all:true,stakes});
      const result=msg+' '+(p.name==='Tú'?'Te llevas':p.name+' gana')+' '+fmt(p.round)+' euros'+(S.claim?' incluido el Bote.':'.')+(awards.length?' También consigue: '+awards.join(' y ')+'.':'');
      say(result);
    }
@@ -15217,7 +15276,7 @@ function transferGajos(kind,i,j,isAI=false){
  });
  gajoGrade(observed,amount||taken?5+Math.min(5,Math.round(amount/100+taken*1.5)):1);
  markQuickFull(to);
- if(amount>=100||taken)emitRivalReaction(give?'give':'stolen',S.turn,[i],{own:true,highlight:amount>=500});
+ if(amount||taken)emitRivalReaction(give?'give':'stolen',S.turn,null,{own:true,all:true,highlight:amount>=300,transfer:{peer:i,amount,taken}});
  const handed=[amount?fmt(amount)+' €':'',taken?taken+(taken===1?' gajo':' gajos'):''].filter(Boolean).join(' y ');
  const msg=give?(handed?actor.name+' entrega '+handed+' a '+peer.name+'.':'No se ha podido entregar ningún gajo a '+peer.name+'.'):
    (amount>=500?richStealReceipt(actor,peer,amount,taken):handed?hostVariant('stealReceipt',[
@@ -16690,30 +16749,44 @@ function avatarPortraitRig(look){
    chinY:37+([39,43,41,38,40,41,40,38,40,40][look.face])*scale};
 }
 function avatarReactionArt(look,rig,wig,shade,reaction){
- const {kind,strong}=reaction,ink='#2e202a',brow=avatarMix(wig,'#231724',.60);
- const eyeArc=d=>'<path d="'+d+'" stroke="'+ink+'" fill="none" stroke-width="2.35" stroke-linecap="round"/>';
- const pupil=(h,dx=0)=>'<ellipse cx="0" cy="0" rx="4.65" ry="'+h+'" fill="#fff3e1"/><ellipse cx="'+dx+'" cy=".2" rx="2.35" ry="'+Math.max(1.65,h*.66)+'" fill="'+look.eyeColor+'"/><circle cx="'+(dx-.6)+'" cy="-.52" r=".95" fill="#fff"/>';
- const eye=kind==='alegria'?eyeArc(strong?'M-4.1 1.4Q0 -4.5 4.1 1.4':'M-4 .5Q0 -2.6 4 .5'):
-   kind==='alivio'?eyeArc('M-4.1 -.2Q0 3 4.1 -.2'):
-   kind==='sorpresa'?pupil(strong?5.25:4.15):
-   kind==='tension'?pupil(3.55,.65):
-   kind==='pena'?eyeArc('M-4 -.2Q0 3.7 4 -.1'):pupil(2.75,-1.45);
+ const {kind,strong,gaze=0}=reaction,ink='#2e202a',brow=avatarMix(wig,'#231724',.60);
+ const eyeArc=d=>'<path d="'+d+'" stroke="'+ink+'" fill="none" stroke-width="2.15" stroke-linecap="round"/>';
+ const pupil=(h,dx=0)=>'<ellipse cx="0" cy="0" rx="4.65" ry="'+h+'" fill="#fff5ec" stroke="#432935" stroke-width=".28"/>'+
+   '<ellipse data-avatar-iris="" cx="'+dx+'" cy=".16" rx="2.1" ry="'+Math.max(1.35,h*.63)+'" fill="'+look.eyeColor+'"/>'+
+   '<ellipse cx="'+dx+'" cy=".15" rx=".96" ry="'+Math.max(.82,h*.34)+'" fill="#241a23"/>'+
+   '<circle cx="'+(dx-.46)+'" cy="-.45" r="'+(h<2.5?.52:.77)+'" fill="#fff"/>';
  const browPath={alegria:'M-4.2 -6.3Q-.3 -9.9 4.2 -7.2',alivio:'M-4.1 -6.5Q0 -9 4 -6.5',
    sorpresa:'M-4.4 -8.7Q0 -12.9 4.5 -8.8',tension:'M-4.1 -6.5Q0 -7.3 4.1 -10.2',
-   pena:'M-4.4 -5.1Q0 -5.4 4.3 -10',duda:'M-4.5 -7Q0 -12 4.5 -7'}[kind];
+   pena:'M-4.4 -5.1Q0 -5.4 4.3 -10',duda:'M-4.5 -7Q0 -12 4.5 -7',
+   enfado:'M-4.8 -7.8Q-.8 -7.2 4.8 -4.1'}[kind];
  const cheek=kind==='alegria'?'<ellipse cx="-5.5" cy="4.4" rx="3.1" ry="1.65" fill="#dc7470" opacity=".39"/>':'';
- const eyebrow=d=>'<path d="'+d+'" fill="none" stroke="'+brow+'" stroke-width="2.05" stroke-linecap="round"/>';
- const eyeArt=eye+cheek+eyebrow(browPath);
- const rightEye=kind==='duda'?pupil(2.1,1.35)+eyebrow('M-4.5 -5.6Q0 -6.3 4.5 -5.4'):eyeArt;
+ const eyebrow=d=>'<path d="'+d+'" fill="none" stroke="'+brow+'" stroke-width="'+(kind==='enfado'?2.35:1.86)+'" stroke-linecap="round"/>';
+ function eyeArt(right){
+   // The right eye's drawing is mirrored; compensate so both pupils look
+   // across the same physical edge of the screen.
+   const side=gaze*1.85*(right?-1:1);
+   const eye=kind==='alegria'&&!gaze?eyeArc(strong?'M-4.1 1.4Q0 -4.5 4.1 1.4':'M-4 .5Q0 -2.6 4 .5'):
+     kind==='alivio'&&!gaze?eyeArc('M-4.1 -.2Q0 3 4.1 -.2'):
+     kind==='pena'&&!gaze?eyeArc('M-4 -.2Q0 3.7 4 -.1'):
+     kind==='sorpresa'?pupil(strong?4.8:3.85,side):
+     kind==='tension'?pupil(3.35,gaze?side:.65):
+     kind==='enfado'?pupil(2.28,side)+eyeArc('M-4.5 -1.7L4.5 -.55'):
+     kind==='pena'?pupil(2.35,side)+eyeArc('M-4.1 -.95Q0 -1.55 4.1 -.3'):
+     kind==='alegria'||kind==='alivio'?pupil(2.52,side):
+     pupil(right?2.23:2.78,gaze?side:right?1.35:-1.35);
+   return eye+cheek+eyebrow(kind==='duda'&&right?'M-4.5 -5.6Q0 -6.3 4.5 -5.4':browPath);
+ }
  const size=Math.max(look.eyesSize,96);
- const eyes=avatarScaled(eyeArt,rig.eyeLeft,rig.eyeY,size)+avatarScaled(rightEye,rig.eyeRight,rig.eyeY,size,true);
+ const eyes=avatarScaled(eyeArt(false),rig.eyeLeft,rig.eyeY,size)+avatarScaled(eyeArt(true),rig.eyeRight,rig.eyeY,size,true);
  const path=d=>'<path d="'+d+'" stroke="'+ink+'" fill="none" stroke-width="2.25" stroke-linecap="round"/>';
  const mouth={
   alegria:strong?'<path d="M-7 -2.2Q0 .4 7 -2.2Q6 6 0 6T-7 -2.2Z" fill="#492733"/><path d="M-5.8 -1.1Q0 .6 5.8 -1.1L4.4 1.35Q0 2.2 -4.4 1.35Z" fill="#fff4e0"/>':path('M-5.5 -.8Q0 5.9 5.5 -.8'),
   alivio:path('M-5 -.2Q0 4.3 5 -.2')+'<path d="M5.8 2.4q2 0 2.5 -1.65" fill="none" stroke="#f0ab9e" stroke-width="1.3" stroke-linecap="round"/>',
   sorpresa:strong?'<ellipse cx="0" cy="1" rx="4.15" ry="5.05" fill="#4a2835"/><path d="M-1.6 3.6Q0 2 1.6 3.6Q0 5.3 -1.6 3.6Z" fill="#cb7580"/>':'<ellipse cx="0" cy="1" rx="2.6" ry="3.2" fill="#4a2835"/>',
   tension:'<path d="M-5.5 -1.9Q0 -3 5.5 -1.9Q7 .1 5.5 2.2Q0 3.2 -5.5 2.2Q-7 .1 -5.5 -1.9Z" fill="#ffe6cb" stroke="#4b2c39" stroke-width="1.05"/><path d="M-6 .1H6" stroke="#85524e" stroke-width=".58"/>',
-  pena:path('M-5.7 3.6Q0 -3.4 5.7 3.4'),duda:path('M-5 1.65Q-2.2 2.2 0 .25Q2.3 -1.6 5 -.8')
+  pena:path('M-5.7 3.6Q0 -3.4 5.7 3.4'),duda:path('M-5 1.65Q-2.2 2.2 0 .25Q2.3 -1.6 5 -.8'),
+  enfado:path('M-5.7 2.25Q-2 -.35 1 -.05L5.5 1.55')+
+    '<path d="M-2.9 3.35Q.1 2.85 3.2 3.45" fill="none" stroke="#ad635b" stroke-width=".95" stroke-linecap="round"/>'
  }[kind];
  return [eyes,avatarScaled(mouth,50,rig.mouthY,Math.max(look.mouthSize,96))];
 }
@@ -16951,7 +17024,7 @@ function profileAvatar(p,part=null,reaction=null){
  const front=hairLine?'<path d="'+hairLine+'" fill="'+url('hair')+'" stroke="'+hairDark+'" stroke-opacity=".65" stroke-width=".52" stroke-linejoin="round"/>':'';
  const fit=accessories.map(i=>'<g data-avatar-accessory="'+i+'">'+avatarAdornment(i,look,rig,id,wig,colorize(avatarMoreAccessories[i-5]?.[1]))+'</g>').join('');
  const portrait=adjustedHair(long)+torsoBase+neck+cloth+head+adjustedHair(front+colorize(extraHair?.[3],true))+fit;
- const body=part==='style'?torsoBase+cloth:backdrop+(reaction?.live?'<g class="seat-avatar-pose">'+portrait+'</g>':portrait);
+ const body=part==='style'?torsoBase+cloth:backdrop+(reaction?.live||reaction?.pose?'<g class="seat-avatar-pose">'+portrait+'</g>':portrait);
  const view=({style:'12 71 76 31',hair:'5 1 90 83',accessory:'1 0 98 94',face:'13 19 74 67',eyes:'26 37 48 28',brows:'26 31 48 27',marks:'18 33 64 42',nose:'35 42 30 27',mouth:'33 52 34 29',ears:'9 26 82 56'})[part]??'0 0 100 100';
  return '<span class="profile-avatar"'+(part?'':' style="background-color:'+bg+'"')+' aria-hidden="true"><svg viewBox="'+view+'" focusable="false">'+defs+body+'</svg></span>';
 }
