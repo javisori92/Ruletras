@@ -3373,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.18">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.18</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.19">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.19</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8053,7 +8053,7 @@ function hostSpecialWedge(type,label){
  }
  if(type==='bote')return specialWedgeLead(type,'el bote','Bote')+' Dime una consonante y si aciertas podrás resolver por el bote.';
  if(type==='express')return specialWedgeLead(type,'el exprés','Exprés')+' Dime una consonante y si aciertas podrás jugarlo.';
- if((type==='x2'||type==='half')&&who().round===0)return (type==='x2'?'¡El doble!':'¡La mitad!')+' Como no tienes saldo, te quedas igual. Dime una consonante.';
+ if((type==='x2'||type==='half')&&who().round===0)return (type==='x2'?'¡El doble!':'¡La mitad!')+' Como todavía no tienes nada, te quedas igual. Dime una consonante.';
  if(type==='x2'&&who().round>=450)return hostVariant('wedge:doubleHigh',[
    '¡Qué buen gajo! Dime una consonante y, si aciertas, multiplicas por dos tu dinero.',
    '¡Has caído en el doble! Con ese saldo, una consonante acertada te lo duplica.'

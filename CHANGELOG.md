@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.19 · 2026-12-12
+- Con el marcador a cero, El doble y La mitad se anuncian con «Como todavía no tienes nada, te quedas igual».
+
 ## 3.18 · 2026-12-12
 - Cuando una IA compra vocal, el presentador le pide que elija sin repetir la compra. Si vuelve a tirar con dudas y entre el 40 % y menos del 60 % del panel visible, puede comentar que aún no lo tiene claro. La pregunta del comodín distingue entre usarlo y pasar el turno, sin sugerir que se entrega el gajo.
 
