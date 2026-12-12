@@ -2905,6 +2905,15 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
  body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]) .season-frame .season-ground{z-index:1}
 }
 
+@media(min-width:861px) and (orientation:landscape){
+ body[data-app-view="game"][data-wheel-desktop="1"] .right .wheeldeck:has(#wheelbox[data-desktop-wheel-rise]),
+ body[data-app-view="game"][data-wheel-desktop="1"] .right #wheelbox[data-desktop-wheel-rise]{overflow:visible}
+ body[data-app-view="game"][data-wheel-desktop="1"] #wheelbox[data-desktop-wheel-rise] #wheel{
+   position:absolute;inset-inline-start:0;inset-block-start:calc(-1 * var(--desktop-wheel-rise));
+   height:calc(100% + var(--desktop-wheel-rise));
+ }
+}
+
 /* Los iPad grandes mantienen cabecera y scroll interno también por encima de 1050 px. */
 @media(min-width:1051px){
  body[data-ipad-landscape="1"]:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]){overflow:hidden}
@@ -3324,8 +3333,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.82">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.82</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.83">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.83</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8241,12 +8250,10 @@ function placePrizeMarker(id,i,g){
  style.setProperty('--marker-angle',point.angle+'rad');
  style.setProperty('--marker-w',Math.max(20,Math.min(47,g.r*.255))+'px');
 }
-function wheelMetrics(){
-  const el=$('wheel'), bounds=el.getBoundingClientRect(), w=bounds.width,h=bounds.height;
-  const d=Math.min(devicePixelRatio||1,2),s=[w,h,d].join('/');
-  if(s!==lastSize){el.width=Math.round(w*d);el.height=Math.round(h*d);lastSize=s}
+function wheelViewportGeometry(bounds,showPrizeDisc=false){
+  const {width:w,height:h}=bounds;
   const wide=!mobile.matches;
-  const low=mobile.matches,showPrizeDisc=S.mode==='final'&&!finalResultsView();
+  const low=mobile.matches;
   const crop=wide&&landscapePlay.matches&&w>30&&h>30;
   // The cut never crosses the selector. Larger viewports get a wider radius;
   // the tablet crop is capped so the disc does not crowd the board.
@@ -8276,7 +8283,38 @@ function wheelMetrics(){
       }
     }
   }
-  geometry=showCarWheel()?prizeOverview(w,h):tabletPortraitWheel(showPrizeDisc)?{x:w/2,y:h,r:Math.max(0,Math.min(w/2-2,(h-9)/1.08)),p:-Math.PI/2}:{x,y,r,p:wide?Math.PI:-Math.PI/2};
+  return {x,y,r,p:wide?Math.PI:-Math.PI/2};
+}
+function desktopMainFraming(box,base,viewport){
+  const currentBottom=box.top+base.y+base.r;
+  const targetTop=viewport.top+Math.max(12,viewport.top+viewport.height-currentBottom);
+  // Grow upward from the same lower edge. Moving the axle by the matching
+  // amount keeps the pointer at the same distance from the panel.
+  const reach=1.068;
+  const growth=Math.max(0,Math.min((box.top+base.y-base.r-targetTop)/2,(box.width-base.x)/reach));
+  const x=base.x+reach*growth,y=base.y-growth,r=base.r+growth;
+  return {x,y,r,p:base.p,rise:growth>0?Math.ceil(Math.max(0,r-y+3)):0};
+}
+function wheelMetrics(){
+  const el=$('wheel'),box=$('wheelbox');
+  const showPrizeDisc=S.mode==='final'&&!finalResultsView();
+  const car=showCarWheel();
+  let frame=null,anchor=null;
+  if(desktopWheelPlay()&&appView==='game'&&!showPrizeDisc&&!car&&!pruebaIsMode()){
+    anchor=box.getBoundingClientRect();
+    const vp=window.visualViewport;
+    if(anchor.width>30&&anchor.height>30)frame=desktopMainFraming(anchor,wheelViewportGeometry(anchor),{
+      top:vp?.offsetTop??0,height:vp?.height??window.innerHeight
+    });
+  }
+  const rise=frame?.rise??0;
+  if(box.hasAttribute('data-desktop-wheel-rise')!==!!rise)box.toggleAttribute('data-desktop-wheel-rise',!!rise);
+  if(rise&&box.style.getPropertyValue('--desktop-wheel-rise')!==rise+'px')box.style.setProperty('--desktop-wheel-rise',rise+'px');
+  const bounds=el.getBoundingClientRect(),w=bounds.width,h=bounds.height;
+  const d=Math.min(devicePixelRatio||1,2),s=[w,h,d].join('/');
+  if(s!==lastSize){el.width=Math.round(w*d);el.height=Math.round(h*d);lastSize=s}
+  geometry=frame?{x:frame.x+(anchor.left-bounds.left),y:frame.y+(anchor.top-bounds.top),r:frame.r,p:frame.p}:
+    car?prizeOverview(w,h):tabletPortraitWheel(showPrizeDisc)?{x:w/2,y:h,r:Math.max(0,Math.min(w/2-2,(h-9)/1.08)),p:-Math.PI/2}:wheelViewportGeometry(bounds,showPrizeDisc);
   if(showCarWheel()){
     if(Number.isInteger(S.envelopeIndex))placePrizeMarker('pickedMarker',S.envelopeIndex,geometry);
     if(Number.isInteger(S.carEnvelopeIndex))placePrizeMarker('carMarker',S.carEnvelopeIndex,geometry);

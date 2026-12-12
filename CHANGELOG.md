@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.83 · 2026-12-12
+- En PC horizontal, la ruleta principal crece hacia arriba para equilibrar sus márgenes verticales; se mantienen su borde inferior y la separación respecto al panel. La ruleta de premios y las vistas táctiles no cambian.
+
 ## 2.82 · 2026-12-12
 - En PC horizontal las ruletas se acercan al panel sin invadirlo; cuando hay altura, el disco crece hasta un 10 % sin cortes arriba ni abajo. iPad, móvil y la animación de premios no cambian.
 
