@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.15 · 2026-12-12
+- Más reacciones al caer en Pierde turno. Si hay un comodín, el presentador no da el turno por perdido antes de preguntar si se usa.
+
 ## 3.14 · 2026-12-12
 - El presentador alterna recuentos como «Genial, hay tres» y «La T aparece tres veces», sin pluralizar la letra. Se mantiene «¡Qué buena elección!» cuando una vocal aparece seis veces o más.
 
