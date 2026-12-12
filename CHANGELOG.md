@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.37 · 2026-12-12
+- Al configurar una partida, cada rival de IA muestra su avatar pequeño junto al selector, también si ha sido propuesto por la rotación.
+
 ## 3.36 · 2026-12-12
 - Los concursantes siguen visibles bajo los atriles, con parpadeos y miradas suaves. Sus expresiones se enlazan con las jugadas y vuelven a reposo sin esperar a la locución.
 - En móvil conservan el tamaño de la vista con la ruleta abierta. Si hay un bocadillo, queda el avatar pequeño de quien habla; el espacio de los atriles no cambia. Los iconos de celebración se muestran junto a la cara.

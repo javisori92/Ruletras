@@ -3286,6 +3286,10 @@ body[data-season-room="navidad"] #profileDialog{--profile-edge:#efc4806b;--profi
 .profile-guest-name input{width:100%;min-width:0;font-size:16px}
 .profile-seat-line{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:7px;align-items:center}
 .profile-seat-line select{min-width:0;width:100%;text-overflow:ellipsis}
+.rival-seat-line{grid-template-columns:32px minmax(0,1fr)}
+.setup-seat-avatar{display:grid;place-items:center;}
+.setup-seat-avatar .profile-avatar{--avatar-size:32px}
+@media(max-width:360px){.setup-seat-avatar .profile-avatar{--avatar-size:28px}}
 .profile-seat-line button{white-space:normal;padding-inline:8px;min-height:42px;font-size:.76rem}
 .profile-record-band{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px;border:1px solid #7899dd70;border-radius:14px;background:#819be819}
 .profile-record-band>div{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -3444,8 +3448,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.36">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.36</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.37">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.37</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -14242,13 +14246,31 @@ function names(){
    const chosen=roster.find(r=>r.id===pick);
    const level=chosen&&!chosen.builtin?adaptiveRivalLevel:selectRivalLevel(past?.level??(opts.learnAI?adaptiveRivalLevel:'Intermedio'));
    const color=['azul','rojo','amarillo'][i];
+   const rivalSelect=()=>'<select id="p'+i+'" data-seat-kind="ai"><option value="">Aleatorio</option>'+roster.map(r=>'<option value="'+esc(r.id)+'"'+(pick===r.id?' selected':'')+' title="'+rivalChallengeCaption(rivalChallengeStars(profiles[r.id]))+'">'+esc(r.name)+rivalChallengeGlyph(rivalChallengeStars(profiles[r.id]))+(r.builtin?'':' · propio')+'</option>').join('')+'</select>';
    const actor=human?(useProfiles?profileSeatMarkup(i,pickProfile(i)):'<input id="p'+i+'" data-seat-kind="human" type="text" maxlength="18" value="'+esc(name)+'">'):
-     '<select id="p'+i+'" data-seat-kind="ai"><option value="">Aleatorio</option>'+roster.map(r=>'<option value="'+esc(r.id)+'"'+(pick===r.id?' selected':'')+' title="'+rivalChallengeCaption(rivalChallengeStars(profiles[r.id]))+'">'+esc(r.name)+rivalChallengeGlyph(rivalChallengeStars(profiles[r.id]))+(r.builtin?'':' · propio')+'</option>').join('')+'</select>';
+     themePreviewMode?rivalSelect():rivalSetupSeatMarkup(i,rivalSelect(),chosen);
    return '<div class="entry menu-seat"><header><b>Atril '+color+'</b><small>'+(human?'Persona':'IA')+'</small></header><div'+(human?' class="seat-person"':'')+'>'+(human&&useProfiles?'':'<label for="p'+i+'">'+(human?'Nombre':'Rival')+'</label>')+actor+'</div>'+(human?'':'<div><label for="lvl'+i+'">Dificultad</label><select id="lvl'+i+'"'+(chosen&&!chosen.builtin?' disabled':'')+'>'+availableRivalLevels().map(l=>'<option value="'+l+'"'+(level===l?' selected':'')+'>'+l+'</option>').join('')+'</select></div>')+'</div>';
 
 
  }).join('');
  syncProfileSeats();syncRivalSeats();
+}
+function rivalSetupAvatar(r){
+ return profileAvatar(r?{avatar:rivalAvatarLook(r)}:null);
+}
+function rivalSetupSeatMarkup(i,selector,rival){
+ return '<div class="profile-seat-line rival-seat-line"><span class="setup-seat-avatar" data-rival-seat-avatar="'+i+'" aria-hidden="true">'+
+   rivalSetupAvatar(rival)+'</span>'+selector+'</div>';
+}
+const setupRivalAvatarCache=new WeakMap();
+function syncRivalSetupAvatar(picker,rival){
+ const slot=$('names').querySelector('[data-rival-seat-avatar="'+picker.id.slice(1)+'"]');
+ if(!slot)return;
+ const key=rival?JSON.stringify([rival.id,rival.name,rival.avatar??null]):'';
+ if(setupRivalAvatarCache.get(slot)===key)return;
+ slot.innerHTML=rivalSetupAvatar(rival);
+ if(rival)slot.dataset.rivalId=rival.id;else delete slot.dataset.rivalId;
+ setupRivalAvatarCache.set(slot,key);
 }
 function syncRivalSeats(){
  const {picks,humanNames}=rivalAutoInputs();
@@ -14272,6 +14294,7 @@ function syncRivalSeats(){
    const automatic=picker.options[0],suggestion=!manual[i]&&suggestions[i];
    const label=policy==='quick'?'Rotación':'Automático';
    if(automatic)automatic.textContent=label+(suggestion?' · '+suggestion.name:'');
+   syncRivalSetupAvatar(picker,manual[i]??suggestion);
  }
  $('rivalSetupHint').textContent=(policy==='quick'?'La rotación propone rivales en cada sesión nueva. «Jugar de nuevo» conserva la pareja.':
    policy==='best'?'Se proponen los rivales con mayor nivel de desafío. Los empates se sortean.':
@@ -17174,7 +17197,7 @@ function profileFinish(flow,action){
 }
 function profileSeatMarkup(i,chosen=''){
  const m=profileRead(),p=profileById(chosen,m);
- return '<div class="profile-seat-field"><label for="p'+i+'">Perfil del jugador</label><div class="profile-seat-line"><span data-profile-seat-avatar="'+i+'">'+profileAvatar(p)+'</span>'
+ return '<div class="profile-seat-field"><label for="p'+i+'">Perfil del jugador</label><div class="profile-seat-line"><span class="setup-seat-avatar" data-profile-seat-avatar="'+i+'">'+profileAvatar(p)+'</span>'
    +'<select id="p'+i+'" data-seat-kind="human" data-profile-seat="1"><option value="">Invitado</option>'+m.entries.map(profile=>'<option value="'+profile.id+'"'+(profile.id===chosen?' selected':'')+'>'+esc(profile.name)+'</option>').join('')+'</select>'
    +(m.entries.length<profileMax?'<button type="button" data-profile-add-seat="'+i+'">Crear perfil</button>':'')+'</div>'
    +'<div class="profile-guest-name"'+(p?' hidden':'')+'><label for="guestName'+i+'">Nombre provisional <small>(opcional)</small></label><input id="guestName'+i+'" type="text" data-guest-name maxlength="18" autocomplete="off" placeholder="'+guestSeatLabel(i)+'" value="'+esc(seatDraft[i]?.human?.guestName??'')+'"'+(p?' disabled':'')+'></div></div>';
