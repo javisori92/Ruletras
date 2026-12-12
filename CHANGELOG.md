@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.77 · 2026-12-12
+- Añadidos dos paneles normales y un Bote verificados de las emisiones diurnas del 20 y 21 de enero de 2026. El total de enero sube a 39 paneles incorporados.
+
 ## 2.76 · 2026-12-11
 - «Toca las casillas naranjas» ya no se locuta. Se mantiene la indicación visual al destapar manualmente.
 
