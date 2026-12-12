@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.23 · 2026-12-12
+- Al volver a tirar, los rivales pueden decir que no saben la palabra que queda o la última letra, según lo que falte realmente por destapar.
+
 ## 3.22 · 2026-12-12
 - El presentador pregunta «¿Vuelves a tirar o qué prefieres?» como alternativa tras acertar y conservar el turno.
 
