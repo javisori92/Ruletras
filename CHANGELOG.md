@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.03 · 2026-12-12
+- En la escena de duda, la IA puede anunciar que se arriesga. Si decide resolver, primero lo anuncia, espera a que el presentador le pida el panel y solo entonces dice la solución.
+
 ## 3.02 · 2026-12-12
 - Las compras de vocales consecutivas en el mismo turno tienen diálogo propio entre el concursante de IA y el presentador. El modo voz también reconoce «Compro otra vocal», «Compro vocal de nuevo» y «Vuelvo a comprar vocal».
 

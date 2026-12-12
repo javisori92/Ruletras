@@ -3358,8 +3358,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.02">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.02</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.03">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.03</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -11567,11 +11567,13 @@ function aiDoubtScene(kind,finish,candidates=[]){
        'Bueno, voy a tirar. ¡Que sea lo que Dios quiera!',
        '¡Venga, voy a tirar! De perdidos, al río.',
        'No, prefiero tirar. Quiero sumar un poco más.',
-       'Una tiradita más y ya veremos.'
+       'Una tiradita más y ya veremos.',
+       'Venga, me voy a arriesgar.',
+       'Me arriesgo. Voy a tirar.'
      ])):dialogueVariant('aiDoubtSolve',[
-       'Venga, vale, resuelvo','Mejor no me la juego. Resuelvo','Vamos a resolver'
+       'Venga, vale, resuelvo.','No me arriesgo, voy a resolver.','Mejor no me la juego. Resuelvo.'
      ]);
-     finish(reply);
+     finish(reply,true);
    },beat?0:Math.min(2300,readingMs(advice)),{beat,gap:180});
  },{advanceOnSpeechEnd:true});
  return true;
@@ -11581,7 +11583,29 @@ function aiChooseSpin(candidates=[]){
  if(!aiDoubtScene('spin',finish,candidates))finish(aiSpinLine(candidates));
 }
 function aiChooseSolve(phrase){
- const finish=line=>contestantSays(line+': '+phrase.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([phrase],true));
+ const solution=phrase.toLocaleLowerCase('es-ES')+'.';
+ const evaluate=()=>evaluateSolve([phrase],true);
+ const finish=(line,afterDoubt=false)=>{
+   if(!afterDoubt){contestantSays(line+': '+solution,evaluate);return;}
+   const round=S,id=version,seat=S.turn;
+   const valid=()=>S===round&&version===id&&S.turn===seat&&S.state==='action'&&!S.end&&canSolve();
+   aiDoubtDialogs.add(round);
+   contestantSays(line,()=>{
+     if(!valid()){aiDoubtDialogs.delete(round);return;}
+     const cue=dialogueVariant('aiDoubtSolveCue',[
+       'Vale, resolvemos. Dime el panel despacio.',
+       'De acuerdo, resuelve. Dime la frase completa.',
+       'Adelante, te escuchamos. Dinos la solución con calma.'
+     ]);
+     const beat=narrate(cue);render();
+     queueConversation(t=>{aiTimer=t;},()=>{
+       aiDoubtDialogs.delete(round);
+       if(!valid())return;
+       if(document.querySelector('dialog[open]')){maybeAI();return;}
+       contestantSays(solution,evaluate,{advanceOnSpeechEnd:true});
+     },beat?0:Math.min(1900,readingMs(cue)),{beat,gap:180});
+   },{advanceOnSpeechEnd:true});
+ };
  if(!aiDoubtScene('solve',finish))finish('Resuelvo');
 }
 function maybeAI(){
