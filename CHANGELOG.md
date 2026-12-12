@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.45 · 2026-12-12
+- En el iPad horizontal, el teclado y los turnos de la IA usan el espacio de la zona inferior sin encoger ni desplazar el panel.
+- Durante el giro, los jugadores miran al centro de la ruleta en móvil, iPad y ordenador.
+
 ## 3.44 · 2026-12-12
 - En iPad, «Destapar todas» usa el mismo marco compacto que Girar, Vocal y Resolver.
 

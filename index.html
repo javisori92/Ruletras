@@ -723,7 +723,15 @@ body[data-panel-pause="1"] .seat-avatar-idle svg :is(.seat-avatar-eyes,.seat-ava
 @keyframes seatMoodDip{0%,100%{transform:none}34%{transform:translate(var(--mood-look,0px),2px) rotate(var(--mood-angle,0deg))}}
 @keyframes seatMoodBreathe{0%,100%{transform:none}26%{transform:translate(var(--mood-look,0px),-1px) scale(1.015)}68%{transform:translateY(1.5px)}}
 body[data-panel-pause="1"] .ai-reaction .seat-avatar-pose{animation-play-state:paused}
-@media(prefers-reduced-motion:reduce){.ai-reaction svg :is(.seat-avatar-eyes,.seat-avatar-pose){animation:none}}
+[data-wheel-iris]{
+ transform:translate(var(--wheel-local-x,var(--wheel-eye-x,0px)),var(--wheel-eye-y,0px));
+ transition:transform 150ms ease-out;
+}
+[data-wheel-iris="right"]{--wheel-local-x:calc(-1 * var(--wheel-eye-x,0px))}
+@media(prefers-reduced-motion:reduce){
+ .ai-reaction svg :is(.seat-avatar-eyes,.seat-avatar-pose){animation:none}
+ [data-wheel-iris]{transition:none}
+}
 @media(max-width:860px){
  html:not([data-ruletras-ipad="1"]) body[data-app-view="game"] #podiums{
    --stage-avatar-size:clamp(49px,calc(49px + (100svh - 680px)*.4),96px);
@@ -3094,6 +3102,45 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-wheel-drag="1"
  }
  html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-spin-dock="1"]:not([data-ipad-spin-space="1"]) #gameControls{display:none}
 }
+/* Keep the action-view stage while the lower rows trade space in landscape.
+   The keyboard borrows from the portrait rail; spectator portraits borrow
+   from the unused controls. Neither borrows from the board. */
+@media(min-width:861px) and (orientation:landscape){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="0"]:not([data-ipad-voice-wheel="1"],[data-ipad-keyboard="1"]):has(#wheelbox[data-wheel-art="main"]):not(:has(#solveDlg[open])) main>.left{
+   --ipad-action-avatar:clamp(62px,8.2vw,90px);
+   --ipad-action-rail:calc(var(--ipad-action-avatar) + 10px);
+   --ipad-action-dock:calc(max(44px,var(--dock-hit)) + 12px);
+   --ipad-key-dock:calc(2 * var(--dock-hit) + var(--key-row-gap) + 12px);
+   --ipad-active-dock:var(--ipad-action-dock);
+   --ipad-active-rail:var(--ipad-action-rail);
+   grid-template-rows:minmax(0,1fr) auto auto var(--ipad-active-dock);
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="0"]:not([data-ipad-voice-wheel="1"],[data-ipad-keyboard="1"]):has(#wheelbox[data-wheel-art="main"]):not(:has(#solveDlg[open])) main>.left:has(> #gameControls > #keys:not([hidden])){
+   --ipad-active-dock:var(--ipad-key-dock);
+   --ipad-active-rail:calc(var(--ipad-action-rail) + var(--ipad-action-dock) - var(--ipad-key-dock));
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="0"][data-ipad-ai-gallery="1"]:not([data-ipad-voice-wheel="1"],[data-ipad-keyboard="1"]):has(#wheelbox[data-wheel-art="main"]):not(:has(#solveDlg[open])) main>.left:not(:has(> #gameControls > .actions > button:enabled:not([hidden]), > #gameControls > :is(form,#keys,#buzzControls):not([hidden]))){
+   --ipad-active-dock:0px;
+   --ipad-active-rail:calc(var(--ipad-action-rail) + var(--ipad-action-dock));
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="0"]:not([data-ipad-voice-wheel="1"],[data-ipad-keyboard="1"]):has(#wheelbox[data-wheel-art="main"]):not(:has(#solveDlg[open])) main>.left{
+   & > #podiums .seat-live-slot{
+     min-block-size:0;block-size:var(--ipad-active-rail);padding-block-start:5px;
+   }
+   & > .host-band{
+     block-size:calc(clamp(.89rem,1.15vw,1.04rem) * 2.48 + 15.82px + 2 * clamp(3px,.63dvh,7px));
+   }
+   & > #gameControls{
+     block-size:auto;min-block-size:0;margin-block:0;padding:5px 8px;align-self:stretch;
+   }
+   & > #gameControls > #keys:not(.vowel-only){
+     grid-template-columns:repeat(14,minmax(0,1fr));
+   }
+   & > #gameControls:has(> #keys.vowel-only:not([hidden])){
+     align-self:end;
+   }
+ }
+}
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"]{
  z-index:1;transform-origin:center;animation:ipadSeatReactionZoom 1.24s cubic-bezier(.27,.75,.32,1);
 }
@@ -3574,8 +3621,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.44">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.44</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.45">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.45</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8594,6 +8641,16 @@ function restingPortrait(p,i){
  }
  return restingPortraits.get(p);
 }
+const wheelWatchPortraits=new WeakMap();
+function wheelWatchPortrait(p,i,tense){
+ let cache=wheelWatchPortraits.get(p);
+ if(!cache)wheelWatchPortraits.set(p,cache={});
+ const pose=tense?'tension':'watch';
+ if(!cache[pose])cache[pose]='<span class="ai-reaction seat-avatar-idle" data-portrait-moment="wheel" role="img" aria-label="'+
+   esc(p.name+': mira la ruleta')+'" style="--seat-blink:'+(5.2+i*1.35)+'s;--seat-delay:'+(-i*.94)+'s">'+
+   profileAvatar(gameSeatAvatar(p,i),null,{kind:pose,live:true,wheel:true})+'</span>';
+ return cache[pose];
+}
 function seatReaction(i){
  const active=activeRivalReactions;
  return active?.round===S&&active.until>gameNow()?active.seats[i]??null:null;
@@ -8632,6 +8689,8 @@ function stagePortrait(p,i,spoken,opening,{idle=true}={}){
  const local=seatReaction(i);
  if(spoken?.owner===i&&p.ai)
    return local&&!rivalReactionIcons[local.kind]?local.markup:captionPortrait(p,i);
+ if((S.state==='spinning'||S.state==='braking')&&(S.mode!=='final'||i===S.turn))
+   return wheelWatchPortrait(p,i,['tension','duda','crossed'].includes(local?.kind));
  return local?.markup||opening?.portraits[i]||(idle&&(!S.end||ipadKeepsResultPortraits())?restingPortrait(p,i):'');
 }
 function activeOpeningPortraits(){
@@ -9317,7 +9376,7 @@ function wheelMetrics(){
     pick.style.setProperty('--env-angle',a+'rad');
     pick.style.setProperty('--pull-x',Math.min(w*.16,w-px-45)+'px');
   }
-  return {w,h,sx:el.width/(w||1),sy:el.height/(h||1),x:geometry.x,y:geometry.y,r:geometry.r,p:geometry.p};
+  return {w,h,left:bounds.left,top:bounds.top,sx:el.width/(w||1),sy:el.height/(h||1),x:geometry.x,y:geometry.y,r:geometry.r,p:geometry.p};
 }
 const coarseWheelArt=matchMedia('(pointer:coarse)');
 let wheelFrameData=null,mainRotorTexture=null,prizeRotorTexture=null;
@@ -9339,6 +9398,20 @@ function pasteWheelTexture(ctx,texture,angle){
  ctx.drawImage(layer,-half,-half,half*2,half*2);
  ctx.restore();
 }
+function aimAvatarsAtWheel({x,y,left,top,r}){
+ if(r<=1||!(S.state==='spinning'||S.state==='braking'))return;
+ const portraits=document.querySelectorAll('#podiums [data-portrait-moment="wheel"]:not([data-avatar-outgoing]),#aiFinalAvatar [data-portrait-moment="wheel"]:not([data-avatar-outgoing])');
+ for(const portrait of portraits){
+   const b=portrait.getBoundingClientRect();
+   if(!b.width||!b.height)continue;
+   const dx=left+x-(b.left+b.width*.5),dy=top+y-(b.top+b.height*.48);
+   const length=Math.max(16,Math.hypot(dx,dy));
+   for(const [key,value] of [['--wheel-eye-x',dx/length*1.72],['--wheel-eye-y',dy/length*1.04]]){
+     const n=value.toFixed(2)+'px';
+     if(portrait.style.getPropertyValue(key)!==n)portrait.style.setProperty(key,n);
+   }
+ }
+}
 function draw(animation=false){
  if(!S||!ci)return;
  // A full render, a viewport change or ResizeObserver rebuilds geometry.
@@ -9347,6 +9420,7 @@ function draw(animation=false){
  let frame=fast&&animation===true&&wheelFrameData?.round===S?wheelFrameData:null;
  if(!frame){
    const metrics=wheelMetrics(),results=finalResultsView(),prize=S.mode==='final'&&!results;
+   if(!animation)aimAvatarsAtWheel(metrics);
    const dpr=Math.min(devicePixelRatio||1,2);
    let W=null,texture=null;
    if(metrics.r>1&&metrics.w&&metrics.h){
@@ -16908,23 +16982,24 @@ function avatarPortraitRig(look){
    chinY:37+([39,43,41,38,40,41,40,38,40,40][look.face])*scale};
 }
 function avatarReactionArt(look,rig,wig,shade,reaction){
- const {kind,strong,gaze=0}=reaction,ink='#2e202a',brow=avatarMix(wig,'#231724',.60);
+ const {kind,strong,gaze=0,wheel=false}=reaction,ink='#2e202a',brow=avatarMix(wig,'#231724',.60);
  const eyeArc=d=>'<path d="'+d+'" stroke="'+ink+'" fill="none" stroke-width="2.15" stroke-linecap="round"/>';
- const pupil=(h,dx=0)=>'<ellipse cx="0" cy="0" rx="4.65" ry="'+h+'" fill="#fff5ec" stroke="#432935" stroke-width=".28"/>'+
+ const pupil=(h,dx=0,mirror=false)=>'<ellipse cx="0" cy="0" rx="4.65" ry="'+h+'" fill="#fff5ec" stroke="#432935" stroke-width=".28"/>'+
+   (wheel?'<g data-wheel-iris="'+(mirror?'right':'left')+'">':'')+
    '<ellipse data-avatar-iris="" cx="'+dx+'" cy=".16" rx="2.1" ry="'+Math.max(1.35,h*.63)+'" fill="'+look.eyeColor+'"/>'+
    '<ellipse cx="'+dx+'" cy=".15" rx=".96" ry="'+Math.max(.82,h*.34)+'" fill="#241a23"/>'+
-   '<circle cx="'+(dx-.46)+'" cy="-.45" r="'+(h<2.5?.52:.77)+'" fill="#fff"/>';
+   '<circle cx="'+(dx-.46)+'" cy="-.45" r="'+(h<2.5?.52:.77)+'" fill="#fff"/>'+(wheel?'</g>':'');
  const browPath={alegria:'M-4.2 -6.3Q-.3 -9.9 4.2 -7.2',alivio:'M-4.1 -6.5Q0 -9 4 -6.5',
    sorpresa:'M-4.4 -8.7Q0 -12.9 4.5 -8.8',tension:'M-4.1 -6.5Q0 -7.3 4.1 -10.2',
    pena:'M-4.4 -5.1Q0 -5.4 4.3 -10',duda:'M-4.5 -7Q0 -12 4.5 -7',
-   enfado:'M-4.8 -7.8Q-.8 -7.2 4.8 -4.1'}[kind];
+   enfado:'M-4.8 -7.8Q-.8 -7.2 4.8 -4.1',watch:'M-4.1 -6.7Q0 -8.1 4.1 -6.6'}[kind];
  const cheek=kind==='alegria'?'<ellipse cx="-5.5" cy="4.4" rx="3.1" ry="1.65" fill="#dc7470" opacity=".39"/>':'';
  const eyebrow=d=>'<path d="'+d+'" fill="none" stroke="'+brow+'" stroke-width="'+(kind==='enfado'?2.35:1.86)+'" stroke-linecap="round"/>';
  function eyeArt(right){
    // The right eye's drawing is mirrored; compensate so both pupils look
    // across the same physical edge of the screen.
    const side=gaze*1.85*(right?-1:1);
-   const eye=kind==='alegria'&&!gaze?eyeArc(strong?'M-4.1 1.4Q0 -4.5 4.1 1.4':'M-4 .5Q0 -2.6 4 .5'):
+   const eye=wheel?pupil(kind==='tension'?3.55:3.32,0,right):kind==='alegria'&&!gaze?eyeArc(strong?'M-4.1 1.4Q0 -4.5 4.1 1.4':'M-4 .5Q0 -2.6 4 .5'):
      kind==='alivio'&&!gaze?eyeArc('M-4.1 -.2Q0 3 4.1 -.2'):
      kind==='pena'&&!gaze?eyeArc('M-4 -.2Q0 3.7 4 -.1'):
      kind==='sorpresa'?pupil(strong?4.8:3.85,side):
@@ -16947,7 +17022,7 @@ function avatarReactionArt(look,rig,wig,shade,reaction){
   enfado:path('M-5.7 2.25Q-2 -.35 1 -.05L5.5 1.55')+
     '<path d="M-2.9 3.35Q.1 2.85 3.2 3.45" fill="none" stroke="#ad635b" stroke-width=".95" stroke-linecap="round"/>'
  }[kind];
- return [eyes,avatarScaled(mouth,50,rig.mouthY,Math.max(look.mouthSize,96))];
+ return [eyes,kind==='watch'?null:avatarScaled(mouth,50,rig.mouthY,Math.max(look.mouthSize,96))];
 }
 
 function avatarFaceArt(look,skin,shade,rig,id,wig,reaction=null){
@@ -16967,9 +17042,9 @@ function avatarFaceArt(look,skin,shade,rig,id,wig,reaction=null){
  const marks=look.marks?'<g clip-path="url(#'+id+'-face)">'+avatarMarks[look.marks][1]
    .replaceAll('{M}',avatarMix(shade,'#54312f',.42)).replaceAll('{A}',avatarMix(shade,'#241918',.7))
    .replaceAll('{B}',avatarMix(shade,'#e57683',.52))+'</g>':'';
- const [eyeArt,mouthArt]=reaction&&Object.hasOwn(rivalFaceLabels,reaction.kind)?avatarReactionArt(look,rig,wig,shade,reaction):[eyes,mouth];
+ const [eyeArt,mouthArt]=reaction&&(reaction.wheel||Object.hasOwn(rivalFaceLabels,reaction.kind))?avatarReactionArt(look,rig,wig,shade,reaction):[eyes,mouth];
  return '<g fill="'+avatarMix(skin,shade,.37)+'">'+earL+earR+'</g>'+avatarAt(shape+cheek+marks,50,37,rig.scale)+
-   (reaction?.live?'<g class="seat-avatar-eyes">'+eyeArt+'</g>':eyeArt)+nose+mouthArt;
+   (reaction?.live?'<g class="seat-avatar-eyes">'+eyeArt+'</g>':eyeArt)+nose+(mouthArt??mouth);
 }
 function avatarEyewear(kind,rig,eyeSize){
  const left=rig.eyeLeft,right=rig.eyeRight,y=rig.eyeY,s=.87+eyeSize*.0013;
