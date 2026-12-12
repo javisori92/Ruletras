@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.84 · 2026-12-12
+- El presentador reacciona al saldo y a los gajos reales en Quiebra y Se lo doy. Añadidas variantes para Comodín, Me lo quedo e importes altos. Las reglas no cambian.
+
 ## 2.83 · 2026-12-12
 - En PC horizontal, la ruleta principal crece hacia arriba para equilibrar sus márgenes verticales; se mantienen su borde inferior y la separación respecto al panel. La ruleta de premios y las vistas táctiles no cambian.
 

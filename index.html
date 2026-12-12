@@ -3333,8 +3333,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.83">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.83</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.84">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.84</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7749,6 +7749,11 @@ function hostLetterAward(amount){
 let lastMoneyPhrase=-1;
 function hostMoneyWedge(n){
  const amount=fmt(n),euros=amount+(n===1?' euro':' euros');
+ if(n>=150)return hostVariant('wedge:highMoney',[
+   'Has caído en '+amount+'. ¡Qué buena cifra! Dime una consonante.',
+   '¡Buena tirada! Por '+euros+', dime una consonante.',
+   '¡'+euros+' por letra! ¿Qué consonante quieres?'
+ ]);
  const lines=['Has caído en '+euros+'. Dime una consonante.',
    'Ha salido '+amount+'. ¿Qué consonante quieres?',
    'Por '+euros+', dime una consonante.'];
@@ -7762,7 +7767,9 @@ const specialPickupCue=Object.freeze({
  steal:['«Me lo quedo»','Me lo quedo'],help:['ayuda final','Ayuda final'],reward:['el premio','Premio'],starter:['«Empiezo yo»','Empiezo yo']
 });
 function specialWedgeLead(type,at,name){
- return hostVariant('wedge:'+type,['Has caído en '+at+'.','¡'+name+'!']);
+ const lines=['Has caído en '+at+'.','¡'+name+'!'];
+ if(type==='guard'||type==='steal')lines.push('¡Estupendo! Has caído en '+at+'.');
+ return hostVariant('wedge:'+type,lines);
 }
 function hostSpecialWedge(type,label){
  if(Object.hasOwn(specialPickupCue,type))
@@ -7777,6 +7784,26 @@ function hostSpecialWedge(type,label){
  if(type==='half')return specialWedgeLead(type,'la mitad','La mitad')+' Dime una consonante. Si aciertas, tu saldo de la ronda se queda en la mitad.';
  if(type==='zero')return specialWedgeLead(type,'cero euros','Cero euros')+' Dime una consonante.';
  return 'Ha salido '+label+'. Dime una consonante.';
+}
+function hostGiveWedge(p){
+ if(!p.round&&!p.tokens.some(transferable))return hostVariant('wedge:giveEmpty',[
+   '¡Se lo doy! No tienes dinero ni gajos que dar.',
+   'Has caído en «Se lo doy», pero no tienes nada que entregar.'
+ ])+' Conservas el turno.';
+ const payload=p.round?(p.tokens.some(transferable)?'tu dinero y tus gajos transferibles':'tu dinero'):'tus gajos transferibles';
+ return hostVariant('wedge:giveWithSomething',[
+   'Has caído en «Se lo doy». Vaya, qué mala suerte. Tienes que dar '+payload+' a otro jugador.',
+   '¡Se lo doy! Oh, no. Tienes que dar '+payload+' a otro jugador.'
+ ])+' Elige a quién. Conservas el turno.';
+}
+function hostBankrupt(p){
+ const lost=p.tokens.filter(k=>losesRoundPrize(k,hasBoth(p))).length;
+ if(!p.round&&!lost)return 'Has caído en Quiebra, pero no pasa nada. Te quedas como estás.';
+ const money=fmt(p.round)+(p.round===1?' euro':' euros')+' de este panel';
+ const pieces=lost===1?'un gajo':fmt(lost)+' gajos';
+ const lead=hostVariant('broke',['¡Oh, no! Quiebra.','Vaya, has caído en Quiebra.']);
+ const effect=p.round?(lost?'Pierdes '+money+' y '+pieces+'.':'Pierdes todo tu dinero: '+money+'.'):'Pierdes '+pieces+', pero no tenías dinero en este panel.';
+ return lead+' '+effect;
 }
 function hostBuyVowel(){
  return hostVariant('vowel',['¿Qué vocal quieres comprar?','Compramos una vocal. ¿Cuál quieres?','Vale, dime una vocal.']);
@@ -8937,21 +8964,19 @@ function land({label,type,i}){
    S.wheelOpen=true;S.state='envelopeTake';narrate('La ruleta señala el sobre '+(i+1)+'. Cógelo antes del panel final.');
    if(who().ai){const id=version;queueConversation(t=>{envelopeTimer=t;},()=>{if(id===version&&S.state==='envelopeTake')takeEnvelope(true)},760);}
  }else if(type==='quiebra'){
-   const p=who(),lost=p.round;p.round=0;
+   const p=who(),line=hostBankrupt(p);p.round=0;
    // Protections can keep the turn, not restore the round balance.
-   const effect=lost?' Pierdes los '+fmt(lost)+' euros de este panel.':'';
-   const line=hostVariant('broke',['Has caído en la quiebra.','¡Quiebra!','Uy, quiebra.']);
-   lose(line+effect,true,true);return;
+   lose(line,true,true);return;
  }else if(type==='turno'){lose(hostVariant('missTurn',['Has caído en pierde turno.','¡Pierde turno!']));return}
  else if(type==='give'){
-   const lead=specialWedgeLead(type,'«Se lo doy»','Se lo doy');
+   const p=who();
    S.stake=0;S.state='give';S.letterValue=0;
-   if(S.variant?.solo||!who().round&&!who().tokens.some(transferable)){
+   if(S.variant?.solo||!p.round&&!p.tokens.some(transferable)){
      S.state='action';
-     narrate(lead+(S.variant?.solo?'':' No tienes dinero ni gajos que dar.')+' Conservas el turno.');
+     narrate(S.variant?.solo?'¡Se lo doy! No hay otro jugador. Conservas el turno.':hostGiveWedge(p));
      render();maybeAI();return;
    }
-   narrate(lead+' Elige a quién le das tu saldo de la ronda y tus gajos transferibles. Conservas el turno.');
+   narrate(hostGiveWedge(p));
    if(!who().ai)targetDialog('give');
  }
  else{
@@ -13421,7 +13446,9 @@ function gajoDialog(title,info,buttons,locked=false,inventory=false,help=false,p
 }
 function targetDialog(kind,j){
  const own=who();
- gajoDialog(tokenDesign[kind].name,kind==='give'?'Entrega '+fmt(own.round)+' € y '+own.tokens.filter(transferable).length+' gajo(s) transferibles a un rival. Conservas el turno.':'Elige al jugador del que quieres quedarte el saldo de la ronda y los gajos.',
+ const available=own.tokens.filter(transferable).length;
+ const donation=[own.round?fmt(own.round)+' €':'',available?available+(available===1?' gajo transferible':' gajos transferibles'):''].filter(Boolean).join(' y ');
+ gajoDialog(tokenDesign[kind].name,kind==='give'?'Elige a qué jugador darle '+donation+'. Conservas el turno.':'Elige al jugador del que quieres quedarte el saldo de la ronda y los gajos.',
  gajoTargets(kind).map(i=>{
    const p=S.players[i];
    return '<button type="button" data-transfer="'+kind+'" data-target="'+i+'" data-use="'+(j??'')+'">'+esc(p.name)+(kind==='steal'?' · '+fmt(p.round)+' € · '+p.tokens.filter(transferable).length+' gajo(s)':'')+'</button>';
@@ -13445,9 +13472,10 @@ function transferGajos(kind,i,j,isAI=false){
  });
  gajoGrade(observed,amount||taken?5+Math.min(5,Math.round(amount/100+taken*1.5)):1);
  markQuickFull(to);
- const msg=give?actor.name+' entrega '+fmt(amount)+' € y sus gajos a '+peer.name+'.':
-   actor.name+' se queda con el saldo y los gajos de '+peer.name+'.';
- const note=surplus?' '+(surplus===1?'Un gajo no cambia de atril':'Hay '+surplus+' gajos que no cambian de atril')+': el jugador ya tiene el máximo permitido.':'';
+ const handed=[amount?fmt(amount)+' €':'',taken?taken+(taken===1?' gajo':' gajos'):''].filter(Boolean).join(' y ');
+ const msg=give?(handed?actor.name+' entrega '+handed+' a '+peer.name+'.':'No se ha podido entregar ningún gajo a '+peer.name+'.'):
+   (handed?actor.name+' se queda con '+handed+' de '+peer.name+'.':'No se ha transferido ningún gajo de '+peer.name+'.');
+ const note=surplus?' '+(surplus===1?'Un gajo no se transfiere':surplus+' gajos no se transfieren')+': el jugador ya tiene el máximo permitido.':'';
  if($('gajoDlg').open)$('gajoDlg').close();
  if(give){S.state='action';narrate(msg+note+' Conserva el turno.');render();maybeAI();return true;}
  S.state='action';S.stealToken=null;S.wheelOpen=false;narrate(msg+note);render();maybeAI();return true;
@@ -13632,9 +13660,10 @@ const transferable=k=>k!=='provisional';
 const referenceAwards=Object.freeze({reward:550,grand:700});
 const awardValue=kind=>dailyRun?.awardsCash?.[kind]??referenceAwards[kind];
 const hasBoth=p=>p.tokens.includes('halfA')&&p.tokens.includes('halfB');
+const losesRoundPrize=(k,paired)=>k==='reward'||k==='provisional'||paired&&['halfA','halfB'].includes(k);
 function discardRoundPrizes(p,bankrupt=false){
  const pair=hasBoth(p);
- p.tokens=p.tokens.filter(k=>k!=='reward'&&k!=='provisional'&&(!pair||!['halfA','halfB'].includes(k)));
+ p.tokens=p.tokens.filter(k=>!losesRoundPrize(k,pair));
 }
 const translationAccompaniment=Object.freeze([
  {clue:'Canción infantil de campanas',phrase:'FRAY SANTIAGO',answers:['FRÈRE JACQUES','CAMPANERO'],notes:[[60],[62],[64],[60],[60],[62],[64],[60],[64],[65],[67,2],[64],[65],[67,2]]},
