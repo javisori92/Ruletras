@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.99 · 2026-12-12
+- Usar comodín (o supercomodín) aparece junto a Pasar turno cuando se ofrece salvar el turno.
+- Más variantes del presentador al pedir una decisión y reacciones al giro distintas de la frase anterior de la IA. Los rivales también dicen «Voy a tirar».
+
 ## 2.98 · 2026-12-12
 - Añadidos dos paneles normales y un Bote de la emisión diurna del 10 de diciembre de 2026, verificados en tres vídeos oficiales. La cobertura de la emisión sigue siendo parcial.
 

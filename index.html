@@ -3358,8 +3358,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.98">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.98</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.99">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.99</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7803,6 +7803,10 @@ const hostLines=Object.freeze({
  spinAgain:'¿Tiras otra vez?',
  buyNext:'¿Quieres comprar una vocal?',
  openDecision:'¿Qué quieres hacer ahora?',
+ openDecisionTogether:'¿Qué hacemos?',
+ openDecisionYourCall:'Tú decides. ¿Cómo seguimos?',
+ openDecisionTellMe:'Dime qué hacemos.',
+ openDecisionContinue:'Seguimos. ¿Qué decides?',
  almostBoard1:'Ya casi tenemos el panel. ¿Te atreves a resolver o sigues jugando?',
  almostBoard2:'Quedan muy pocas letras. ¿Intentas resolver o seguimos?',
  almostBoard3:'El panel está casi completo. ¿Resuelves o sigues?',
@@ -7873,6 +7877,9 @@ const hostRotation=Object.create(null);
 function hostVariant(group,options){
  const i=hostRotation[group]??0;hostRotation[group]=i+1;
  return options[i%options.length];
+}
+function nextOpenDecision(){
+ return hostVariant('openDecision',['openDecision','openDecisionTogether','openDecisionYourCall','openDecisionTellMe','openDecisionContinue']);
 }
 const countEs=n=>['','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'][n]||String(n);
 function hostLetterHit(l,n){
@@ -8273,7 +8280,10 @@ function render(){
   handsUpdateHint();
   $('reveal').hidden=S.state!=='reveal'||ai||!!S.pending?.auto;
   $('accept').hidden=S.state!=='offer'||ai;$('reject').hidden=$('accept').hidden;
-  $('passGajo').hidden=S.state!=='guard'||ai;
+  const protection=lossProtectionIndex();
+  $('useGuardGajo').hidden=!interactive||protection<0;
+  $('useGuardGajo').textContent=protection>=0&&who().tokens[protection]==='super'?'Usar supercomodín':'Usar comodín';
+  $('passGajo').hidden=!interactive||S.state!=='guard'||!S.loss;
   $('helpOffer').hidden=S.state!=='helpEnvelope'||ai;
   $('postPanels').hidden=appSession||!finalResults;$('postHome').hidden=true;$('postRecords').hidden=true;
   $('next').hidden=!S.end||ceremony;$('next').textContent=finalResults&&playingDaily()?'Nuevo programa':playingDaily()&&(S.mode==='bote'||S.tie&&S.winner!==null)?'Ir a la Gran Final':seq&&index<seq.length-1||S.tie?'Siguiente prueba':S.variant?.series&&S.variant.step+1<S.variant.entries.length?'Siguiente panel':S.variant?.plan&&!S.variant.done?(S.variant.step<2?'Siguiente minipanel':S.variant.enigma?'Resolver el enigma':'Terminar prueba'):'Jugar otro panel';
@@ -8288,7 +8298,7 @@ function render(){
     S.state==='vowel'?'Selecciona una vocal. El coste se aplica al confirmar la letra.':
     S.state==='express'?'Sin giros · 50 € por consonante y aparición · Las vocales cuestan 50 €.':
     S.state==='roundStart'?(S.starterOffer?'Si no se usa el gajo, empieza quien tenía el turno.':'Puedes usar Empiezo yo antes de la primera tirada.'):
-    S.state==='guard'?(handsOn?'Responde «sí», «vale» o «no».':'Toca un comodín de tu atril para seguir jugando, o cede el turno.'):
+    S.state==='guard'?(handsOn?'Responde «sí», «vale» o «no».':'Usa tu comodín para seguir jugando o pasa el turno.'):
     S.state==='consonant'?'Elige una consonante nueva en el teclado o por voz.':
     S.state==='double'?'Pide una segunda consonante al mismo importe.':
     S.mode==='final'?'El sobre queda fijado al girar y solo se adjudica si resuelves todos los elementos.':
@@ -9136,7 +9146,7 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  if(firstEuros)(S.hostFirstEuros??=new Set()).add(S.turn);
  const spinLine=hostBoteSpinLine()||(firstEuros?hostVariant('wheelFirstEuros',[
    'Vamos, '+seatAddress(who())+', a por tus primeros euros.',
-   'A ver si sumamos los primeros euros, '+seatAddress(who())+'.'
+   'Que esta tirada te dé tus primeros euros, '+seatAddress(who())+'.'
  ]):'');
  if(S.claim)S.claim=false;
  S.letterValue=0;
@@ -9145,7 +9155,9 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  const launchRatio=!small&&!isAI&&!automatic&&Number.isFinite(handSpeed)?mainReleaseRatio(handSpeed/plan.initial):1;
  S.state='spinning';S.motionSave={kind:small?'small':'main',start,direction,...plan,duration:small&&reduce.matches?160:plan.duration,quiet:reduce.matches,elapsed:0,automatic,...(launchRatio!==1?{launchRatio}:{})};
  // This is a reaction to a spin already in progress, not an instruction.
- narrate(spinLine||hostVariant('wheelSpinning',['A ver dónde cae.','A ver si tienes suerte.','Veamos qué sucede.','Veamos dónde se para.']));
+ narrate(spinLine||(isAI
+   ?hostVariant('wheelSpinningAI',['¡Ya está girando!','Ahí va la ruleta.','¡Suerte, '+seatAddress(who())+'!','La ruleta ya está en marcha.'])
+   :hostVariant('wheelSpinning',['A ver dónde cae.','A ver si tienes suerte.','Veamos qué sucede.','Veamos dónde se para.'])));
  render();runSavedSpin();return true;
 }
 // Special wedges are already identified beside the pointer. The presenter
@@ -9416,7 +9428,7 @@ function hostBoteSpinLine(){
  if(!lateBote()||S.claim)return '';
  const amount=fmt(S.bank)+' euros';
  return hostVariant('boteSpinLate',['Vamos a por el Bote. Está en '+amount+'.',
-   'A ver si cae ese Bote de '+amount+'.','Quedan pocas letras. ¡Vamos a por esos '+amount+' de Bote!']);
+   'Está en juego un Bote de '+amount+'.','Quedan pocas letras. ¡Vamos a por esos '+amount+' de Bote!']);
 }
 function hostBoteDecisionLine(){
  if(who().ai||!canSpin()||!canSolve()||!lateBote()||((S.hostBotePromptBits??0)&(1<<S.turn)))return '';
@@ -9470,7 +9482,7 @@ function settleReveal(resultBeat=null){
    const buying=canBuy(),spinning=canSpin(),solving=canSolve(),gajos=who().tokens.some(tokenAvailable);
    const options=Number(buying)+Number(spinning)+Number(solving)+Number(gajos);
    const botePrompt=vowelOffer||(options>1?hostBoteDecisionLine():'');
-   const key=options>1?(botePrompt?'openDecision':contextualBoardDecision()??'openDecision'):buying?'buyNext':spinning?'spinAgain':
+   const key=options>1?(botePrompt?'openDecision':contextualBoardDecision()??nextOpenDecision()):buying?'buyNext':spinning?'spinAgain':
      S.mode==='oculta'&&S.seen.size>=7&&S.seen.size<cells().length&&S.seen.size%2===1?'ocultaDecision':null;
    if(key&&who().ai){
     // The full award was spoken and the reveal already observed the voice pause.
@@ -9630,6 +9642,11 @@ function lose(msg,allowProtection=true,bankrupt=false,quote=null){
    render();maybeAI();return;
  }
  resolveLoss();
+}
+function lossProtectionIndex(){
+ if(S?.state!=='guard'||!S.loss||S.end)return -1;
+ const tokens=who().tokens,guard=tokens.indexOf('guard');
+ return guard>=0?guard:tokens.indexOf('super');
 }
 function resolveLoss(index=null){
  if(!S.loss)return false;
@@ -11352,7 +11369,7 @@ function aiLetterLine(letter,buying=false){
  return (buying?'Compro la ':'La ')+letter+(mnemonic?' de '+mnemonic:'')+'.';
 }
 const aiSpinLine=()=>hostVariant('contestantSpin',[
- 'Tiro.','Voy a girar, a ver qué me sale.','Vamos allá.','A ver qué pasa.',
+ 'Tiro.','Voy a tirar.','Voy a girar, a ver qué me sale.','Vamos allá.','A ver qué pasa.',
  'Voy a ver qué me sale.','A ver si tengo suerte.'
 ]);
 const contestantCaptionHold=1500;
@@ -12366,7 +12383,7 @@ function handsCommand(raw){
  if(st==='guard'&&S.loss&&!who().ai){
    const reply=voiceGuardReply(t);
    if(reply){
-     const p=who(),guard=p.tokens.indexOf('guard'),protection=guard>=0?guard:p.tokens.indexOf('super');
+     const protection=lossProtectionIndex();
      if(reply==='yes'&&protection<0)return false;
      if($('gajoDlg').open&&$('gajoDlg').classList.contains('gajo-inventory')){inventorySeat=null;$('gajoDlg').close();}
      return resolveLoss(reply==='yes'?protection:null);
@@ -14088,7 +14105,7 @@ function answerAllVowelsOffer(yes){
  if(!activeAllVowelsOffer())return false;
  allVowelsOffers.delete(S);
  if(yes)return useAllVowels(who().tokens.indexOf('allVowels'));
- say('Guardas el gajo. '+(!consonantsLeft()?(canBuy()?'Compra vocal o resuelve.':'Resuelve el panel.'):'¿Qué quieres hacer ahora?'));
+ say('Guardas el gajo. '+(!consonantsLeft()?(canBuy()?'Compra vocal o resuelve.':'Resuelve el panel.'):hostWords(nextOpenDecision())));
  render();return true;
 }
 function tokenAvailable(k){return tokenAvailableIn(k,S?.state);}
@@ -14298,7 +14315,11 @@ function exchangeSuper(j,k,isAI=false){
 }
 function installTokens(){
  $('scenario').insertAdjacentHTML('beforeend','<optgroup label="Probar gajos"><option value="gajo-double">Doble letra · Recoger</option><option value="gajo-double-use">Doble letra · Usar tras acertar</option><option value="gajo-guard">Comodines · Salvar turno</option><option value="gajo-steal">Me lo quedo · Recoger y usar</option><option value="gajo-give">Se lo doy · Entregar</option><option value="gajo-help-wheel">Ayuda final · Ver y recoger</option><option value="gajo-help">Ayuda final · Abrir sobre</option></optgroup>');
- document.querySelector('.deck > .actions').insertAdjacentHTML('beforeend','<button id="passGajo" type="button" hidden>Pasar turno</button><button id="helpOffer" type="button" class="primary" hidden>Elegir sobre de ayuda</button>');
+ document.querySelector('.deck > .actions').insertAdjacentHTML('beforeend','<button id="useGuardGajo" type="button" class="primary" hidden>Usar comodín</button><button id="passGajo" type="button" hidden>Pasar turno</button><button id="helpOffer" type="button" class="primary" hidden>Elegir sobre de ayuda</button>');
+ $('useGuardGajo').onclick=()=>{
+   const index=lossProtectionIndex();
+   if(index>=0&&!who().ai)resolveLoss(index);
+ };
  $('passGajo').onclick=()=>{if(S.state==='guard'&&!who().ai)resolveLoss();};
  $('helpOffer').onclick=()=>{if(S.state==='helpEnvelope'&&!who().ai)helpDialog();};
  $('gajoBack').textContent='Atrás';
