@@ -3357,8 +3357,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.91">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.91</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.92">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.92</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -11034,6 +11034,10 @@ function aiLetterLine(letter,buying=false){
  const mnemonic=letterExamples[letter];
  return (buying?'Compro la ':'La ')+letter+(mnemonic?' de '+mnemonic:'')+'.';
 }
+const aiSpinLine=()=>hostVariant('contestantSpin',[
+ 'Tiro.','Voy a girar, a ver qué me sale.','Vamos allá.','A ver qué pasa.',
+ 'Voy a ver qué me sale.','A ver si tengo suerte.'
+]);
 const contestantCaptionHold=1500;
 const contestantReplyAdvance=1000;
 const contestantReplyGap=100;
@@ -11077,8 +11081,39 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    {rival:true,margin:line?0:170,beat:line,gap:promptResult?60:conversationGap,hold:line||promptResult?0:contestantCaptionHold});
 }
 mobile.addEventListener?.('change',()=>{if(S)render();});
+const aiStealDialogs=new WeakMap();
+function aiUseMeLoQuedo(target,index){
+ const round=S,id=version,seat=S.turn;
+ if(!who().ai||!tokenAvailable('steal')||who().tokens[index]!=='steal'||
+    !gajoTargets('steal').includes(target)||aiStealDialogs.has(round))return false;
+ const ticket={};aiStealDialogs.set(round,ticket);
+ const active=()=>S===round&&version===id&&S.turn===seat&&S.state==='action'&&aiStealDialogs.get(round)===ticket;
+ const proceed=next=>{
+   if(active()&&who().tokens[index]==='steal'&&gajoTargets('steal').includes(target))return next();
+   const retry=active();aiStealDialogs.delete(round);
+   if(retry)maybeAI();
+ };
+ contestantSays('Uso Me lo quedo.',()=>proceed(()=>{
+   const beat=narrate(hostVariant('stealQuestion',[
+     '¿Con quién lo quieres usar?',
+     '¿A qué jugador se lo vas a aplicar?',
+     '¿Con quién vas a usar Me lo quedo?'
+   ]));
+   render();
+   queueConversation(t=>{aiTimer=t;},()=>proceed(()=>{
+     const peer=S.players[target],name=seatAddress(peer);
+     const lines=['Lo uso con '+name+'.','Con '+name+'.'];
+     if(peer.round)lines.push('Lo uso con '+name+' para quedarme con su dinero.');
+     contestantSays(hostVariant('stealTargetReply',lines),()=>{
+       aiStealDialogs.delete(round);
+       if(S===round&&version===id&&!transferGajos('steal',target,index,true))maybeAI();
+     },{advanceOnSpeechEnd:true});
+   }),beat?0:1250,{beat});
+ }),{advanceOnSpeechEnd:true});
+ return true;
+}
 function maybeAI(){
- if(appCurtain||visibleAI())return;
+ if(appCurtain||visibleAI()||aiStealDialogs.has(S))return;
  if(S&&pruebaAI())return;
  clearGameTimer(aiTimer);aiTimer=0;
  if(S?.state==='roundStart'&&S.starterOffer){
@@ -11125,7 +11160,7 @@ function maybeAI(){
    if(state==='give'){const n=gajoTargets('give')[0];if(n!==undefined)contestantSays('Se lo doy a '+S.players[n].name+'.',()=>transferGajos('give',n,null,true));return;}
    if(state==='helpReveal')return;
    if(state==='helpEnvelope'){const n=[0,1,2].find(i=>!S.helpUsed.has(i));if(n!==undefined)contestantSays('El sobre '+helpEnvelopes[n].toLowerCase()+'.',()=>pickHelp(n,true));return;}
-   if(state==='envelope'){contestantSays('Tiro.',()=>automaticSpin(14+Math.random()*9,true));return}
+   if(state==='envelope'){contestantSays(aiSpinLine(),()=>automaticSpin(14+Math.random()*9,true));return}
    if(state==='offer'){
      const {ratio}=aiProgress();
      const tone=rivalTemperament();
@@ -11149,7 +11184,7 @@ function maybeAI(){
        const {kind,index,target}=choice;
        if(kind==='allVowels'){contestantSays('Uso Todas las vocales.',()=>useAllVowels(index,true));return;}
        if(kind==='double'){contestantSays('Uso Doble letra.',()=>activateToken(S.turn,index,true));return;}
-       if(kind==='steal'){contestantSays('Me lo quedo, a '+S.players[target].name+'.',()=>transferGajos('steal',target,index,true));return;}
+       if(kind==='steal'&&aiUseMeLoQuedo(target,index))return;
        if(kind==='exchange'){contestantSays('Cambio el Supercomodín por Doble letra.',()=>exchangeSuper(index,'double',true));return;}
      }
    }else{
@@ -11159,7 +11194,7 @@ function maybeAI(){
      if(ms>=0&&tokenAvailable('steal')){
        const targets=gajoTargets('steal');
        const t=targets[0];
-       if(t!=null&&(S.players[t].round>=200||S.players[t].tokens.length>=2)){contestantSays('Me lo quedo, a '+S.players[t].name+'.',()=>transferGajos('steal',t,ms,true));return;}
+       if(t!=null&&(S.players[t].round>=200||S.players[t].tokens.length>=2)&&aiUseMeLoQuedo(t,ms))return;
      }
    }
    const {ratio}=aiProgress(),tone=rivalTemperament();
@@ -11176,7 +11211,7 @@ function maybeAI(){
        narrate(hostBuyVowel());render();maybeAI();
      });return;
    }
-   if(canSpin()){contestantSays('Tiro.',()=>automaticSpin(14.6+Math.random()*12,true));return}
+   if(canSpin()){contestantSays(aiSpinLine(),()=>automaticSpin(14.6+Math.random()*12,true));return}
    contestantSays('Paso.',()=>{gajoGrade(gajoRecord(null),4);gajoSettle('next',4);personaLog('P');lose('Pasa el turno.');});
  },contestantReplyDelay(think,handoff),{rival:true,margin:950,gap:contestantReplyGap});
 }
@@ -13793,7 +13828,11 @@ function transferGajos(kind,i,j,isAI=false){
  markQuickFull(to);
  const handed=[amount?fmt(amount)+' €':'',taken?taken+(taken===1?' gajo':' gajos'):''].filter(Boolean).join(' y ');
  const msg=give?(handed?actor.name+' entrega '+handed+' a '+peer.name+'.':'No se ha podido entregar ningún gajo a '+peer.name+'.'):
-   (handed?actor.name+' se queda con '+handed+' de '+peer.name+'.':'No se ha transferido ningún gajo de '+peer.name+'.');
+   (handed?hostVariant('stealReceipt',[
+     'Te llevas '+handed+' de '+seatAddress(peer)+'.',
+     'De '+seatAddress(peer)+', sumas '+handed+'.',
+     'Añades '+handed+' de '+seatAddress(peer)+' a tu atril.'
+   ]):'No se ha transferido ningún gajo de '+seatAddress(peer)+'.');
  const note=surplus?' '+(surplus===1?'Un gajo no se transfiere':surplus+' gajos no se transfieren')+': el jugador ya tiene el máximo permitido.':'';
  if($('gajoDlg').open)$('gajoDlg').close();
  if(give){S.state='action';narrate(msg+note+' Conserva el turno.');render();maybeAI();return true;}
@@ -17202,7 +17241,7 @@ function exitRoundResults(destination){
  ]);
  speakRoundTransition(words,leave);
 }
-const roundReplayQuestion='¿Quieres jugar otro panel?';
+const roundReplayQuestion='¿Queréis jugar otro panel?';
 const solvedRoundLines=Object.freeze(['Muy bien, panel correcto.', 'Panel correcto, enhorabuena.', 'Eso es, lo has acertado.', '¡Exacto! Panel resuelto.', '¡Bien hecho! Esa es la solución.', '¡Correcto! Enhorabuena.']);
 const solvedRoundPraises=new WeakMap();
 let previousRoundPraise='';

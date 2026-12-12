@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.92 · 2026-12-12
+- «Me lo quedo» tiene un diálogo entre la IA y el presentador, con pregunta, elección de rival y confirmación de los euros y gajos que se transfieren de verdad.
+- Juego rápido pregunta «¿Queréis jugar otro panel?» al terminar.
+- Los rivales de IA alternan seis frases para anunciar su giro.
+
 ## 2.91 · 2026-12-12
 - Juego rápido da la bienvenida a los jugadores por su nombre y espera a que termine la locución antes de habilitar los controles o lanzar el turno de la IA. No se repite al jugar otro panel.
 - En PC, los gajos de los atriles tienen letras más nítidas, perfil oscuro y mejor contraste, especialmente «Doble letra».
