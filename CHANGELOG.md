@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.24 · 2026-12-12
+- En Me lo quedo, si se traspasan 500 € o más, el presentador alterna comentarios que nombran a los jugadores. Si también cambian de manos algunos gajos, los sigue anunciando.
+
 ## 3.23 · 2026-12-12
 - Al volver a tirar, los rivales pueden decir que no saben la palabra que queda o la última letra, según lo que falte realmente por destapar.
 

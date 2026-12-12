@@ -3373,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.23">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.23</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.24">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.24</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -14512,6 +14512,17 @@ function targetDialog(kind,j){
    return '<button type="button" data-transfer="'+kind+'" data-target="'+i+'" data-use="'+(j??'')+'">'+esc(p.name)+(kind==='steal'?' · '+fmt(p.round)+' € · '+p.tokens.filter(transferable).length+' gajo(s)':'')+'</button>';
  }).join(''),kind==='give',false,false,false,true);
 }
+function richStealReceipt(actor,peer,amount,taken){
+ const winner=seatAddress(actor),loser=seatAddress(peer),money=fmt(amount)+' euros';
+ const line=hostVariant('richStealReceipt',[
+   winner+', '+loser+' se va a acordar de ti. Te llevas sus '+money+'.',
+   'Qué mala suerte para '+loser+'. Te llevas su dinero.',
+   'Qué mala suerte para '+loser+'. Te quedas con todo su dinero.',
+   'Lo siento, '+loser+'. '+winner+' se queda con todo tu dinero.',
+   'Lo siento, '+loser+'. '+winner+' se queda con tus '+money+'.'
+ ]);
+ return line+(taken?' También te llevas '+taken+(taken===1?' gajo.':' gajos.'):'');
+}
 function transferGajos(kind,i,j,isAI=false){
  if(who().ai!==isAI||!gajoTargets(kind).includes(i))return false;
  const actor=who(),peer=S.players[i],give=kind==='give';
@@ -14533,7 +14544,7 @@ function transferGajos(kind,i,j,isAI=false){
  markQuickFull(to);
  const handed=[amount?fmt(amount)+' €':'',taken?taken+(taken===1?' gajo':' gajos'):''].filter(Boolean).join(' y ');
  const msg=give?(handed?actor.name+' entrega '+handed+' a '+peer.name+'.':'No se ha podido entregar ningún gajo a '+peer.name+'.'):
-   (handed?hostVariant('stealReceipt',[
+   (amount>=500?richStealReceipt(actor,peer,amount,taken):handed?hostVariant('stealReceipt',[
      'Te llevas '+handed+' de '+seatAddress(peer)+'.',
      'De '+seatAddress(peer)+', sumas '+handed+'.',
      'Añades '+handed+' de '+seatAddress(peer)+' a tu atril.'
