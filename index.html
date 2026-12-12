@@ -3373,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.27">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.27</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.28">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.28</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7189,8 +7189,8 @@ let audioBuses=null,duckOwner=null,duckTimer=0;
 function audioLevel(channel){
  const voiceDuck=!!duckOwner;
  if(channel==='music')return opts.musicEnabled?opts.musicVolume/100*(voiceDuck ? .36:1):0;
- // La lengüeta y la confirmación de tirada conservan su nivel durante la voz.
- return opts.sfx?opts.effectsVolume/100*(channel==='wheel'||!voiceDuck?1:.24):0;
+ // The wheel stays distinct from ordinary effects and is never muted by speech.
+ return opts.sfx?opts.effectsVolume/100*(!voiceDuck?1:channel==='wheel'?.64:.24):0;
 }
 function refreshAudioMix(){
  if(!audioBuses||audioBuses.context!==audio)return;
@@ -7200,7 +7200,7 @@ function refreshAudioMix(){
    const value=audioLevel(channel);
    if(typeof gain.cancelScheduledValues!=='function'||typeof gain.setTargetAtTime!=='function'){gain.value=value;continue;}
    gain.cancelScheduledValues(t);
-   gain.setTargetAtTime(value,t,duckOwner ? .025:.075);
+   gain.setTargetAtTime(value,t,duckOwner ? .025:channel==='wheel'?.032:.075);
  }
 }
 function mixerBus(channel){
@@ -7217,12 +7217,27 @@ function mixerBus(channel){
 function releaseAudioDuck(beat){
  if(!duckOwner||(beat&&beat!==duckOwner))return;
  clearGameTimer(duckTimer);duckTimer=0;duckOwner=null;refreshAudioMix();
+ if(S?.motionSave)ensureWheelAudio(true);
 }
 function beginAudioDuck(beat){
  if(!narrationOn()||opts.voiceVolume===0||beat.ended||voiceBeat!==beat)return;
  duckOwner=beat;clearGameTimer(duckTimer);refreshAudioMix();
- // Algunos motores de voz omiten el evento de fin; el audio se recupera igualmente.
- duckTimer=gameTimeout(()=>releaseAudioDuck(beat),Math.max(500,beat.limit-gameNow()+250));
+ // Some speech engines drop their end event. If the engine reliably
+ // reported speech once, a sustained idle state can restore the mix sooner.
+ const engine=window.speechSynthesis;
+ let wasSpeaking=engine?.speaking===true,quietSince=null;
+ const watch=()=>{
+   if(duckOwner!==beat)return;
+   const now=gameNow();
+   if(now>=beat.limit+250){releaseAudioDuck(beat);return;}
+   if(engine?.speaking===true){wasSpeaking=true;quietSince=null;}
+   else if(wasSpeaking&&engine?.speaking===false){
+     quietSince??=now;
+     if(now-quietSince>=220){releaseAudioDuck(beat);return;}
+   }
+   duckTimer=gameTimeout(watch,110);
+ };
+ duckTimer=gameTimeout(watch,110);
 }
 function syncMixerControls(){
  for(const key of mixerKeys){
@@ -8983,8 +8998,19 @@ function unlock(forMusic=false){
  if((!audio||audio.state==='closed')&&(opts.sfx||forMusic)){const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){try{audio=new AudioCtx()}catch{}}}
  resumeGameAudioContext(audio);
 }
+// Speech can temporarily interrupt the browser's output context. Recover
+// while the wheel still has pegs to play, without requiring another tap.
+let lastWheelWake=-Infinity;
+function ensureWheelAudio(force=false){
+ if(document.hidden||gamePausedAt!==null||!opts.sfx||opts.effectsVolume===0)return false;
+ if(audio?.state==='running')return true;
+ if(force||gameNow()-lastWheelWake>=320){
+   lastWheelWake=gameNow();unlock();
+ }
+ return audio?.state==='running';
+}
 function pegClick(intensity,when=null,tune=1){
- if(!opts.sfx||opts.effectsVolume===0||!audio||audio.state!=='running')return null;
+ if(!ensureWheelAudio())return null;
  const context=audio,sources=[];
  try{
   const time=when??context.currentTime;
@@ -9146,8 +9172,8 @@ function makeMainClickTrack(events){
    }
    pending.clear();
  }
- function pump(elapsed,rate,lookahead=.04){
-   if(document.hidden||gamePausedAt!==null||!audio||audio.state!=='running'||!opts.sfx||opts.effectsVolume===0){
+ function pump(elapsed,rate,lookahead=.064){
+   if(!ensureWheelAudio()){
      hold();return;
    }
    if(rate!==previousRate||audio!==previousAudio)hold();
@@ -9181,7 +9207,7 @@ function mainWheelMotion(start,direction,initial,finish,saved=0){
    if(id!==version){if(activeMainClicks===clicks)stopMainClicks(true);return;}
    const rate=aiRate(),delta=Math.max(0,(now-previousFrame)/1000);
    elapsed+=delta*rate;
-   clicks?.pump(elapsed+Math.max(0,gameNow()-now)*rate/1000,rate,Math.min(.048,Math.max(.034,delta*1.35)));
+   clicks?.pump(elapsed+Math.max(0,gameNow()-now)*rate/1000,rate,Math.min(.080,Math.max(.064,delta*1.75)));
    if(S.motionSave)S.motionSave.elapsed=elapsed*1000;
    previousFrame=now;
    const t=quiet?Math.min(path.duration,elapsed*path.duration/.16):clock.at(mainReleaseClock(elapsed,launchRatio));
@@ -9301,6 +9327,7 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  const small=S.state==='envelope';
  const plan=wheelCoastPlan(automatic||isAI?Math.max(Math.sqrt(32*tau)+.35,Math.abs(velocity)):velocity,small);
  if(!plan){narrate('Giro no válido: no ha dado una vuelta completa. Dale algo más de impulso.');draw();return false;}
+ ensureWheelAudio(true);
  if(canSolve())rivalDecision(false);
  if(!small){
    gajoTrack('next',gajoRecord(null));
@@ -9382,6 +9409,7 @@ function hostNarrowEscape(hazard){
 }
 function runSavedSpin(){
  const plan=S.motionSave,id=version,{kind,start,direction,elapsed,quiet,automatic}=plan,small=kind==='small';
+ if(!quiet)ensureWheelAudio();
  if(kind==='wrong'){
    pawlCoast(S.mode==='final'?prizePawl:mainPawl,start,direction,plan.distance,plan.duration,plan.drag,()=>{S.motionSave=null;S.state=plan.prior;render();maybeAI();},quiet,elapsed);return;
  }

@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.28 · 2026-12-12
+- Los clics se mantienen audibles durante la locución y recuperan el volumen seleccionado cuando termina, aunque el motor de voz omita el aviso de fin.
+- La ruleta vuelve a activar el audio si el navegador lo interrumpe durante el giro y programa los clics con más margen para evitar cortes.
+
 ## 3.27 · 2026-12-12
 - La indicación para girar evita repetir el nombre del jugador si el presentador acaba de nombrarlo al darle el turno.
 - Al caer en 150, el presentador puede decir «¡Qué bien, has caído en 150!» antes de pedir la consonante.
