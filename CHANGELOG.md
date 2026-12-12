@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.97 · 2026-12-12
+- Cada rival adaptativo recuerda paneles que vio en sus partidas. Resolverlos refuerza el recuerdo; la familiaridad disminuye con tiempo y partidas, y nunca contradice el tablero visible.
+- La pista, las asociaciones temáticas y las secuencias de palabras mejoran las propuestas incluso en paneles propios e inéditos. El aprendizaje es local y no se comparte entre rivales.
+
 ## 2.96 · 2026-12-12
 - La IA adaptativa protege el saldo de la ronda: con pocas letras, prefiere resolver con evidencia, comprar una vocal útil o pasar antes que tirar sin ventaja. La decisión sopesa el riesgo de la rueda, los rasgos y la opción de remontar.
 - Cada rival aprende gradualmente de sus tiradas y de las que presencia de personas y otras IA, con límites al peso de la experiencia. La atención a las pistas también varía según el rival; la ruleta conserva su azar.
