@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.48 · 2026-12-12
+- En iPhone, las reacciones del marcador permanecen hasta elegir cómo continuar. Al jugar otro panel, los mismos avatares pasan a sonreír sin desaparecer.
+
 ## 3.47 · 2026-12-12
 - Los avatares enlazan las expresiones sin oscurecerse ni parpadear. Las reacciones seguidas se encadenan sin reiniciar la transición.
 
