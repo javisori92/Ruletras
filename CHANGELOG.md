@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.44 · 2026-12-12
+- En iPad, «Destapar todas» usa el mismo marco compacto que Girar, Vocal y Resolver.
+
 ## 3.43 · 2026-12-12
 - En iPad los aplausos aparecen abajo a la izquierda del avatar y los botones del marcador quedan juntos en una sola fila inferior.
 - El aviso de «Se lo doy» también detecta cuando el puntero queda apoyado en el palo justo antes de pasar.

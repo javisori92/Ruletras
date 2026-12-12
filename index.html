@@ -3574,8 +3574,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.43">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.43</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.44">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.44</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8945,8 +8945,11 @@ function render(){
   $('mobileHint').textContent=waitForSpokenCash?'Ruleta detenida':S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
   document.body.dataset.wheelView=showWheel?'wheel':'letters';
   const ipadHuman=isIPad&&appSession&&appView==='game'&&!appCurtain&&!aiDriving&&!who().ai&&!S.end;
+  const ipadCompactControls=!showWheel&&!handsOn&&!vowelsPrompt&&(
+    S.state==='action'&&(canSpin()||canBuy()||canSolve())||S.state==='reveal'&&!S.pending?.auto
+  );
   document.body.dataset.ipadHumanDock=ipadKeepsResultPortraits()?'results':!ipadHuman?'':showsKeys()?'keys':
-    !showWheel&&!handsOn&&!vowelsPrompt&&S.state==='action'&&(canSpin()||canBuy()||canSolve())?'choices':'';
+    ipadCompactControls?'choices':'';
   syncHandsWheelDock(voiceWheel,tabletVoice);
   syncAISpeedControl();
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
