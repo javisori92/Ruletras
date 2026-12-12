@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.51 · 2026-12-13
+- En móvil los círculos de juego son un 5 % más pequeños. Las reacciones usan el zoom del iPad y los bocadillos se centran en vertical junto con el avatar compacto.
+
 ## 3.50 · 2026-12-13
 - En iPad los bocadillos se ajustan al ancho del texto. El avatar y el bocadillo quedan centrados juntos bajo el marcador de quien habla; los mensajes largos saltan de línea sin invadir el atril vecino.
 

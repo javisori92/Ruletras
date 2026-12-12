@@ -747,6 +747,29 @@ body[data-panel-pause="1"] .ai-reaction .seat-avatar-pose{animation-play-state:p
 @media(max-width:860px) and (orientation:landscape) and (max-height:500px){
  html:not([data-ruletras-ipad="1"]) body[data-app-view="game"] #podiums{--stage-avatar-size:24px}
 }
+/* Mobile: shrink the portrait, not its reserved lane. Keep captions centered in that lane. */
+html[data-ruletras-phone="1"] body[data-app-view="game"] :is(#podiums,#aiFinalLine){
+ --phone-portrait-base:clamp(28px,3.3vw,36px);
+ --stage-avatar-size:calc(var(--phone-portrait-base) * .95);
+}
+@media(max-width:860px){
+ html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums{
+   --phone-portrait-base:clamp(49px,calc(49px + (100svh - 680px)*.4),96px);
+ }
+}
+@media(max-width:860px) and (orientation:landscape) and (max-height:500px){
+ html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums{--phone-portrait-base:24px}
+}
+html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums .ai-talk-slot.seat-live-slot{
+ box-sizing:border-box;min-block-size:max(46px,calc(var(--phone-portrait-base) + 6px));
+ padding-block:4px;
+}
+html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption{
+ justify-content:center;
+}
+html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .seat-caption-stack{
+ position:relative;inset:auto;inline-size:100%;
+}
 .ai-reaction>.ai-reaction-icon{position:absolute;inset:auto -12% -3% auto;z-index:1;display:grid;place-items:center;
  inline-size:46%;block-size:46%;border-radius:50%;background:#17254a;box-shadow:0 1px 3px #0005;font-size:calc(var(--reaction-size)*.34)}
 .ai-reaction{position:relative}
@@ -3170,7 +3193,8 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-consonant-keys
    }
  }
 }
-html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"]{
+html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"],
+html[data-ruletras-phone="1"] body[data-app-view="game"] #aiFinalLine .seat-face-stack:not(.is-speaking) .ai-reaction[data-ipad-zoom="1"]{
  z-index:1;transform-origin:center;animation:ipadSeatReactionZoom 1.24s cubic-bezier(.27,.75,.32,1);
 }
 @keyframes ipadSeatReactionZoom{0%,100%{transform:scale(1)}33%,58%{transform:scale(1.24)}}
@@ -3196,7 +3220,8 @@ html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) body[data-panel-pau
 @keyframes ipadScoreDisappointed{0%,76%,100%{transform:none}32%{transform:translateY(2.6px) rotate(-2deg)}51%{transform:translateY(1.6px)}}
 @keyframes ipadScoreBreath{0%,100%{transform:none}50%{transform:translateY(.8px)}}
 @media(prefers-reduced-motion:reduce){
- html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"],
+ html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"],
+html[data-ruletras-phone="1"] body[data-app-view="game"] #aiFinalLine .seat-face-stack:not(.is-speaking) .ai-reaction[data-ipad-zoom="1"],
  html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) .ai-reaction[data-ipad-result-pose] :is(.seat-avatar-pose,.seat-avatar-eyes,.ai-reaction-icon){
    animation:none;
  }
@@ -3650,8 +3675,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.50">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.50</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.51">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.51</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7695,6 +7720,8 @@ const tabletLandscape=matchMedia('(min-width:760px) and (orientation:landscape)'
 const isIPad=/iPad/.test(window.navigator?.userAgent??'')||
  (window.navigator?.platform==='MacIntel'&&window.navigator.maxTouchPoints>1);
 const isIPhone=/iPhone/i.test(window.navigator?.userAgent??'');
+const isPhone=!isIPad&&(isIPhone||/Android.*Mobile|Windows Phone/i.test(window.navigator?.userAgent??''));
+if(isPhone)document.documentElement.dataset.ruletrasPhone='1';
 if(isIPad)document.documentElement.dataset.ruletrasIpad='1';
 if(isIPhone)document.documentElement.dataset.ruletrasIphone='1';
 const tabletLandscapePlay=()=>isIPad&&tabletLandscape.matches;
@@ -8583,7 +8610,7 @@ function fitSeatSpeechDock(){
    }
    return;
  }
- const bubbles=anchoredSpeechRail.matches?[...rail.querySelectorAll('.seat-live-slot.with-caption .ai-bubble')]:[];
+ const bubbles=!isPhone&&anchoredSpeechRail.matches?[...rail.querySelectorAll('.seat-live-slot.with-caption .ai-bubble')]:[];
  const tail=bubbles.length?Math.max(0,Math.ceil(Math.max(...bubbles.map(b=>b.getBoundingClientRect().bottom))-
    rail.getBoundingClientRect().bottom+6)):0;
  const value=tail?tail+'px':'';
@@ -8914,7 +8941,7 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
  const observers=round.players.map((p,i)=>[i,p]).filter(([i])=>
    i!==actor&&portraitSeatPlays(round,i)&&(!targets||targets.includes(i)));
  const shared=sharedReactionTypes.has(type)&&observers.length>1;
- const context={transfer,stakes},zoom=isIPad&&!round.players[actor].ai;
+ const context={transfer,stakes},zoom=isPhone||(isIPad&&!round.players[actor].ai);
  let eligible=0;
  const commit=(i,p,kind,strong,role=null)=>{
    const target=role?.target??null,gaze=target===null?0:Math.sign(target-i);
