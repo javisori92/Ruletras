@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.32 · 2026-12-12
+- En móvil, las caras y los iconos de reacción aprovechan el espacio bajo los atriles sin invadir la ruleta ni los mandos. El tamaño se adapta al espacio disponible.
+- Hay más ocasiones naturales para reaccionar, como acertar dos letras, ganar un gajo o resolver un panel normal. Las reacciones duran más y se muestran también en los marcadores de la ronda, sin cortar la locución.
+
 ## 3.31 · 2026-12-12
 - Los rivales reaccionan brevemente debajo de sus atriles a jugadas de personas y de otras IA. Usan sus propios avatares, con seis expresiones, y a veces iconos sin cara como aplausos, Bote, coche y ola.
 - Hay reacciones a aciertos, tiradas arriesgadas, gajos, sustos, resoluciones, premios y al uso del comodín. Pueden coincidir dos, incluso mientras habla el presentador, sin tapar sus mensajes ni anticipar resultados.

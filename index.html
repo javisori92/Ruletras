@@ -673,6 +673,16 @@ html[data-panel-font="futura"] .screen .tile-glyph[data-panel-letter="W"]{font-s
  border-radius:50%;border:1px solid var(--rim,#d7b783);background:#201c367e;box-shadow:0 2px 6px #0005}
 .ai-reaction>.profile-avatar{width:100%;height:100%;overflow:hidden;border:0;border-radius:inherit;box-shadow:none}
 .ai-reaction>.profile-avatar svg{display:block;width:100%;height:100%}
+/* En el móvil la cara crece dentro del hueco real, no sobre la ruleta ni los mandos. */
+@media(max-width:860px){
+ html:not([data-ruletras-ipad="1"]) body[data-app-view="game"] #podiums .ai-talk-slot:has(.ai-reaction){
+   position:relative;min-block-size:clamp(50px,7.25dvh,68px);
+ }
+ html:not([data-ruletras-ipad="1"]) body[data-app-view="game"] #podiums .ai-reaction{
+   --reaction-size:var(--phone-reaction-size,38px);
+   position:absolute;inset-block-start:2px;inset-inline-start:50%;transform:translateX(-50%);
+ }
+}
 .ai-reaction-icon{font-size:calc(var(--reaction-size)*.61);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .ai-final-voice{justify-self:center;max-width:100%;margin:7px 0 0}
 .ai-final-voice[hidden]{display:none}
@@ -3394,8 +3404,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.31">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.31</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.32">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.32</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8303,9 +8313,26 @@ function fitMobileWheel(){
  if(portrait)deck.style.setProperty('--ipad-portrait-wheel-room',Math.max(72,Math.floor(room-2))+'px');
  else deck.style.setProperty('--wheel-room',Math.max(80,Math.floor(room))+'px');
 }
+function fitPhoneReactions(){
+ if(!mobile.matches||isIPad||appView!=='game')return;
+ const reactions=[...$('podiums').querySelectorAll('.ai-reaction')];
+ if(!reactions.length)return;
+ const obstacles=[...document.querySelectorAll(
+   '.wheeldeck,#aiSpeedFallback,#handsMeter,#gameControls .actions button,#keys,#finalSolveOpen,#finalForm'
+ )].filter(el=>!el.hidden&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden')
+   .map(el=>el.getBoundingClientRect()).filter(box=>box.width>0&&box.height>0);
+ const edge=window.visualViewport?.height||document.documentElement.clientHeight||window.innerHeight;
+ for(const reaction of reactions){
+   const slot=reaction.parentElement.getBoundingClientRect(),center=slot.left+slot.width/2;
+   const width=Math.min(96,slot.width-12);
+   const clearTo=obstacles.reduce((limit,box)=>box.top>=slot.top&&box.left<center+width/2&&
+     box.right>center-width/2?Math.min(limit,box.top):limit,edge);
+   reaction.style.setProperty('--phone-reaction-size',Math.max(24,Math.floor(Math.min(width,clearTo-slot.top-7)))+'px');
+ }
+}
 function queueDecisions(){
  cancelAnimationFrame(decisionFrame);
- decisionFrame=requestAnimationFrame(fitMobileWheel);
+ decisionFrame=requestAnimationFrame(()=>{fitMobileWheel();fitPhoneReactions();});
 }
 const finalGivenLetters=Object.freeze(['R','S','F','Y','O']);
 function finalGlyphs(consonants,chosenVowels){
@@ -8337,7 +8364,11 @@ const rivalReactionCases=Object.freeze({
  hard:[.70,2,['alegria','sorpresa','applause']],
  early:[.78,2,['sorpresa','alegria','applause','spark']],
  high:[.78,2,['alegria','applause','celebrate','wave']],
- letters:[.52,1,['sorpresa','alegria','spark']],
+ letters:[.68,1,['sorpresa','alegria','spark']],
+ closeLetters:[.46,1,['duda','tension','sorpresa','crossed']],
+ earned:[.69,2,['alegria','sorpresa','spark']],
+ resolved:[.76,2,['alegria','applause','sorpresa']],
+ turnMishap:[.59,1,['pena','tension','duda']],
  narrow:[.50,1,['tension','sorpresa','alivio']],
  spared:[.62,2,['alivio','sorpresa']],
  stolen:[.80,3,['tension','pena','sorpresa','money']],
@@ -8354,7 +8385,7 @@ function rivalReactionRandom(){
  return rivalReactionSeed/4294967296;
 }
 let activeRivalReactions=null;
-const rivalReactionMemory=new Map();
+const rivalReactionMemory=new Map(),silentReactionBeats=new WeakMap();
 function seatReaction(i){
  const active=activeRivalReactions;
  return active?.round===S&&active.until>gameNow()?active.seats[i]??null:null;
@@ -8370,15 +8401,23 @@ function emitRivalReaction(type,actor=S?.turn,targets=null){
  if(!scene||!round||!appSession||themePreviewMode||appView!=='game'||appCurtain||round.variant?.solo||
    !Number.isInteger(actor)||!round.players[actor])return false;
  const [chance,rank,variants]=scene,now=gameNow(),old=activeRivalReactions;
- if(old?.round===round&&(now-old.at<1400||old.rank>=rank&&now-old.at<2350))return false;
+ const first=old?.round!==round,ensureReaction=first||(silentReactionBeats.get(round)??0)>=2;
+ // Leave room between ordinary reactions. A bigger event can replace one already seen.
+ if(!first&&(now-old.at<950||old.rank>=rank&&now-old.at<3600))return false;
  const seats={},pickedKinds=new Set(),caption=visibleAI();
- for(const [i,p] of round.players.entries()){
-   if(i===actor||!p.ai||targets&&!targets.includes(i)||caption?.owner===i)continue;
+ let eligible=0;
+ const observers=round.players.map((p,i)=>[i,p]).filter(([i,p])=>
+   i!==actor&&p.ai&&(!targets||targets.includes(i))&&caption?.owner!==i);
+ if(observers.length===2&&rivalReactionRandom()<.5)observers.reverse();
+ for(const [i,p] of observers){
    const key=p.rivalId??answer(p.name),previous=rivalReactionMemory.get(key);
-   if(previous&&now-previous.at<3000&&rank<4)continue;
+   if(!first&&previous&&now-previous.at<3450&&rank<=old.rank&&rank<4)continue;
+   eligible++;
    const traits=rivalTemperament(i);
    const sensitivity=type==='gamble'||type==='narrow'?(traits.prudence-50)/300:(traits.confidence-50)/500;
-   if(chance<1&&rivalReactionRandom()>=Math.max(.15,Math.min(.95,chance+sensitivity)))continue;
+   // An eligible highlight should not leave a whole round in silence.
+   // Additional onlookers and later reactions still depend on personality and chance.
+   if(!(ensureReaction&&!pickedKinds.size)&&chance<1&&rivalReactionRandom()>=Math.max(.15,Math.min(.95,chance+sensitivity)))continue;
    let options=variants.filter(x=>x!==previous?.kind);
    if(!options.length)options=variants;
    const distinct=options.filter(x=>!pickedKinds.has(x));
@@ -8390,12 +8429,16 @@ function emitRivalReaction(type,actor=S?.turn,targets=null){
    rivalReactionMemory.set(key,{kind,at:now});
    seats[i]={kind,markup:rivalReactionMarkup(p,kind,strong)};
  }
- if(!Object.keys(seats).length)return false;
- const pulse={round,at:now,until:now+1950,rank,seats};
+ if(!pickedKinds.size){
+   if(eligible)silentReactionBeats.set(round,(silentReactionBeats.get(round)??0)+1);
+   return false;
+ }
+ silentReactionBeats.delete(round);
+ const reactionMs=2750,pulse={round,at:now,until:now+reactionMs,rank,seats};
  activeRivalReactions=pulse;
  gameTimeout(()=>{
    if(activeRivalReactions===pulse&&S===round&&appSession&&appView==='game')render();
- },1951);
+ },reactionMs+1);
  return true;
 }
 function wheelReactionAfterLanding(type,narrowEscape,sparedSteal){
@@ -8408,6 +8451,10 @@ function wheelReactionAfterLanding(type,narrowEscape,sparedSteal){
  }
  if(narrowEscape){emitRivalReaction('narrow',actor);return;}
  const {ratio,total,shown}=aiProgress();
+ if(type==='turno'||type==='quiebra'){
+   if(player.round>=100||ratio>=.38)emitRivalReaction('turnMishap',actor);
+   return;
+ }
  if(!wheelTurnHazard(type)&&type!=='give'&&player.round>=850&&ratio>=.74&&total-shown<=6)emitRivalReaction('gamble',actor);
 }
 
@@ -8500,8 +8547,8 @@ function render(){
    const text=finalTalk.querySelector('span');
    if(text)text.textContent=spoken?S.players[spoken.owner].name+': «'+contestantCaption+'»':'';
   }
-  const showFinalReactions=finalResults&&S.players.some((_,i)=>seatReaction(i));
-  const hasRivals=(!programmeTotals&&S.mode!=='final'||showFinalReactions)&&S.players.some(p=>p.ai);
+  const showResultReactions=!ceremony&&!recap&&S.players.some((_,i)=>seatReaction(i));
+  const hasRivals=(!programmeTotals&&S.mode!=='final'||showResultReactions)&&S.players.some(p=>p.ai);
   const showTotals=!finalResults&&!programmeTotals&&!!(seq||S.variant?.quickKey||S.variant?.panelPractice||S.variant?.plan||(S.variant?.series&&S.variant.entries.length>1));
   const podiums=$('podiums');
   podiums.hidden=S.mode==='final'&&!finalResults&&!recap;
@@ -9688,6 +9735,7 @@ function requestLetter(l,isAI=false){
    gajoSettle('next',2);
    if(source==='double')gajoSettle('exchange',2);
    const miss=hostLetterMiss(l);
+   if(!S.inside&&(p.round>=250||aiProgress().ratio>=.55))emitRivalReaction('closeLetters');
    if(S.inside){expressFail(miss);return true}
    lose(miss);return true;
  }
@@ -9812,7 +9860,7 @@ function contextualBoardDecision(){
 function settleReveal(resultBeat=null){
  if(!S.pending)return;
  const {resume,msg,award,hitAnnounced,lastConsonant,reactionCount}=S.pending;S.pending=null;S.hot.clear();S.state=resume;
- if(reactionCount>=4)emitRivalReaction('letters');
+ if(!(S.earned&&emitRivalReaction('earned'))&&reactionCount>=2)emitRivalReaction('letters');
  let earnedVowels=false;
  if(S.earned){
    if(Number.isInteger(S.earned.i))S.removed.add(S.earned.i);
@@ -10220,6 +10268,7 @@ function finish(win,msg){
      else if(roundMoneyGain(p,S.turn)>500)emitRivalReaction('high');
      else if(progress.ratio<=.32&&progress.total>=8)emitRivalReaction('early');
      else if(progress.ratio<=.58&&progress.total>=17)emitRivalReaction('hard');
+     else emitRivalReaction('resolved');
      const result=msg+' '+(p.name==='Tú'?'Te llevas':p.name+' gana')+' '+fmt(p.round)+' euros'+(S.claim?' incluido el Bote.':'.')+(awards.length?' También consigue: '+awards.join(' y ')+'.':'');
      say(result);
    }
@@ -14506,7 +14555,7 @@ function scheduleCronoReveal(){
      if(gameNow()>=S.deadline){pruebaTick();return}
      if(id!==undefined){S.hot.delete(id);S.seen.add(id);personaLearnRevealedLetter(id,owner);S.justShown=id;ping(555,.07);}
      if(S.hot.size){S.prueba.nextAt=gameNow()+step;render();scheduleCronoReveal();return;}
-     if(pending?.reactionCount>=4)emitRivalReaction('letters',owner);
+     if(pending?.reactionCount>=2)emitRivalReaction('letters',owner);
      render();afterRevealPause(pending,()=>{
        if(!active())return;
        if(gameNow()>=S.deadline){pruebaTick();return;}
@@ -15217,7 +15266,7 @@ function useAllVowels(j,isAI=false){
  if(!matches.length){narrate('Usamos Todas las vocales. No quedaban vocales en el panel.');render();maybeAI();return true;}
  S.state='reveal';S.hot=new Set(matches.map(c=>c.id));
  const cue='Usamos Todas las vocales. '+(matches.length>=4?'¡Muy bien jugado!':'No había demasiadas.');
- S.pending={resume:'action',msg:cue,hitAnnounced:true,auto:true,together:!handsOn||isAI};
+ S.pending={resume:'action',msg:cue,hitAnnounced:true,reactionCount:matches.length,auto:true,together:!handsOn||isAI};
  narrate(cue);render();
  if(S.pending.together)scheduleTogether();else scheduleAIReveal();
  return true;
