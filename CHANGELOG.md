@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.36 · 2026-12-12
+- Los concursantes siguen visibles bajo los atriles, con parpadeos y miradas suaves. Sus expresiones se enlazan con las jugadas y vuelven a reposo sin esperar a la locución.
+- En móvil conservan el tamaño de la vista con la ruleta abierta. Si hay un bocadillo, queda el avatar pequeño de quien habla; el espacio de los atriles no cambia. Los iconos de celebración se muestran junto a la cara.
+
 ## 3.35 · 2026-12-12
 - Al comenzar, los concursantes aparecen sonriendo bajo sus atriles. Fuera de la bienvenida, las caras grandes solo aparecen para reaccionar. El avatar pequeño acompaña al bocadillo y no queda fijo en el atril.
 - Los avatares de las personas también reaccionan a sus propias jugadas y a las de los demás; los invitados usan un avatar provisional.
