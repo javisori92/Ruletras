@@ -3360,8 +3360,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.07">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.07</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.08">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.08</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7749,6 +7749,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   const help=mode==='final'?(finalTrial??ps[turn].finalHelp):null;
   S={mode,mount,tokenTrial,openingTurn:turn,tie,musicPanel,custom,variant,direct,finalTrial,finalQuota:{c:3+Number(!!help?.consonant),v:1+Number(!!help?.vowel)},rows,parts,wheelOpen:mode==='final',clue:item[0],phrase:item[1],players:ps,turn,state:'action',message:'',used:new Set(),seen:new Set(),hot:new Set(),pending:null,justShown:null,vowelFrom:null,removed:new Set(),tileOffer:null,letterValue:0,loss:null,helpDeck:null,helpTime:0,stake:0,bank:1000,claim:false,deadline:0,writeScope:0,writeUsed:-1,writeWindow:null,inside:false,end:false,winner:null,small:playingDaily()?dailyRun.deck:shuffle(prizes),finalLetters:[],envelopeIndex:null,secret:null};
   S.hostExplainedWedges=[...(prev?.hostExplainedWedges??[])];
+  if(prev&&prev.mode!=='final')S.previousPanelWinner=prev.winner;
   if(appSession)S.personaId=appId();
   if(quickGajoRules())for(const p of ps)markQuickFull(p);
   S.scoreAtStart=ps.map(p=>p.score);S.hostDryRounds=hostDryRounds;
@@ -9189,7 +9190,10 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  const plan=wheelCoastPlan(automatic||isAI?Math.max(Math.sqrt(32*tau)+.35,Math.abs(velocity)):velocity,small);
  if(!plan){narrate('Giro no válido: no ha dado una vuelta completa. Dale algo más de impulso.');draw();return false;}
  if(canSolve())rivalDecision(false);
- if(!small)gajoTrack('next',gajoRecord(null));
+ if(!small){
+   gajoTrack('next',gajoRecord(null));
+   S.spinsThisPanel=(S.spinsThisPanel??0)|(1<<S.turn);
+ }
  personaLog('G');
  const firstEuros=!small&&!who().round&&!who().score&&!S.hostFirstEuros?.has(S.turn);
  if(firstEuros)(S.hostFirstEuros??=new Set()).add(S.turn);
@@ -11461,6 +11465,14 @@ function aiSpinLine(candidates=[]){
    }
    return dialogueVariant('contestantRepeatSpin',['Vuelvo a tirar.','Una tirada más.','Repito tirada.'],previous);
  }
+ if(S?.state==='action'&&who().ai&&Object.hasOwn(S,'previousPanelWinner')&&S.previousPanelWinner!==S.turn&&
+    !((S.spinsThisPanel??0)&(1<<S.turn)))return dialogueVariant('contestantSpinNewRound',[
+   'Voy a tirar, a ver si esta vez me va mejor.',
+   'Voy a tirar, a ver si gano más que en la ronda anterior.',
+   'Voy a tirar, a ver si tengo mejor suerte.',
+   'Voy a tirar. A por una ronda mejor.',
+   'Voy a probar suerte. Quiero mejorar lo de la ronda anterior.'
+ ],previous);
  return dialogueVariant('contestantSpin',[
    'Tiro.','Voy a tirar.','Voy a girar, a ver qué me sale.','Vamos allá.','A ver qué pasa.',
    'Voy a ver qué me sale.','A ver si tengo suerte.','Veremos a ver.',

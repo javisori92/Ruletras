@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.08 · 2026-12-12
+- La primera tirada de un rival que no resolvió el panel anterior puede aludir a mejorar su suerte. Con el tablero vacío no pide «otra consonante»; las frases de duda quedan para una segunda tirada con el panel ya avanzado.
+
 ## 3.07 · 2026-12-12
 - La vista de escribir la solución no muestra avisos extra del presentador. La locución se conserva y las preguntas de los paneles con pregunta siguen visibles.
 
