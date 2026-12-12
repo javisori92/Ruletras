@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.98 · 2026-12-12
+- Añadidos dos paneles normales y un Bote de la emisión diurna del 10 de diciembre de 2026, verificados en tres vídeos oficiales. La cobertura de la emisión sigue siendo parcial.
+
 ## 2.97 · 2026-12-12
 - Cada rival adaptativo recuerda paneles que vio en sus partidas. Resolverlos refuerza el recuerdo; la familiaridad disminuye con tiempo y partidas, y nunca contradice el tablero visible.
 - La pista, las asociaciones temáticas y las secuencias de palabras mejoran las propuestas incluso en paneles propios e inéditos. El aprendizaje es local y no se comparte entre rivales.
