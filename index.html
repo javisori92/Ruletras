@@ -3357,8 +3357,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.93">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.93</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.94">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.94</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7493,17 +7493,17 @@ function updateNarrationVoice(){
 }
 // Spell out isolated letters in the game's prompts before speaking. This
 // avoids Roman numerals and language switching on e.g. "C aparece".
-// Stress marks on bé and cú are only for speech synthesis; captions stay unchanged.
+// Spoken aliases are only for speech synthesis. The board and captions stay unchanged.
 const narrationLetters=Object.freeze({
  A:'a',B:'bé',C:'ce',D:'de',E:'e',F:'efe',G:'ge',H:'hache',I:'i',J:'jota',
- K:'ka',L:'ele',M:'eme',N:'ene',Ñ:'eñe',O:'o',P:'pe',Q:'cú',R:'erre',S:'ese',
- T:'te',U:'u',V:'uve',W:'uve doble',X:'equis',Y:'ye',Z:'zeta'
+ K:'ka',L:'ele',M:'eme',N:'ene',Ñ:'eñe',O:'o',P:'pe',Q:'ku',R:'erre',S:'ese',
+ T:'te',U:'u',V:'uve',W:'uve doble',X:'equis',Y:'i griega',Z:'zeta',LL:'elle',CH:'che'
 });
 function narrationText(words){
- return words.replace(/(\b(?:[Ll]a|[Uu]na|[Ll]etras|buena)\s+|\bLetra elegida:\s+)([A-ZÑ])(?=\s+(?:de|no|en|aparece|sale|está)(?![\p{L}\p{M}])|[.!?,…:]|$)/gu,
+ return words.replace(/(\b(?:[Ll]a(?: letra)?|[Uu]na(?: letra)?|[Ll]etras|buena)\s+|\bLetra elegida:\s+)(LL|CH|[A-ZÑ])(?=\s+(?:de|no|en|aparece|sale|está|ya)(?![\p{L}\p{M}])|[.!?,…:]|$)/gu,
    (_,intro,letter)=>intro+narrationLetters[letter])
-   .replace(/(Letras de oficio:\s*)((?:[A-ZÑ],\s*)*[A-ZÑ]\s+y\s+[A-ZÑ])(?=[.!?]|$)/gu,
-   (_,intro,list)=>intro+list.replace(/[A-ZÑ]/g,l=>narrationLetters[l]));
+   .replace(/(Letras de oficio:\s*)((?:(?:LL|CH|[A-ZÑ]),\s*)*(?:LL|CH|[A-ZÑ])\s+y\s+(?:LL|CH|[A-ZÑ]))(?=[.!?]|$)/gu,
+   (_,intro,list)=>intro+list.replace(/LL|CH|[A-ZÑ]/g,letter=>narrationLetters[letter]));
 }
 function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false}={}){
  if((!narrationOn()&&!preview)||!window.speechSynthesis?.speak||!words||typeof SpeechSynthesisUtterance==='undefined')return null;
@@ -7838,8 +7838,9 @@ const countEs=n=>['','una','dos','tres','cuatro','cinco','seis','siete','ocho','
 function hostLetterHit(l,n){
  const letter='la '+l,qty=countEs(n);
  if(n===1)return hostVariant('letterOne',['Hay una '+l+'.','Muy bien, tenemos una '+l+'.','Sí, '+letter+' está una vez.']);
- if(n>=5)return hostVariant('letterMany',['Muy bien, '+letter+' está '+qty+' veces.','¡Qué buena '+l+'! Aparece '+qty+' veces.','Tenemos '+qty+' letras '+l+'. ¡Muy bien!']);
- return hostVariant('letterSome',['Hay '+qty+' letras '+l+'.','Bien, la '+l+' aparece '+qty+' veces.','La '+l+' aparece '+qty+' veces.']);
+ const reaction=n===2?'No está mal, hay dos.':n>=5?'¡Estupendo, hay '+qty+'!':'Muy bien, hay '+qty+'.';
+ if(n>=5)return hostVariant('letterMany',['Muy bien, '+letter+' está '+qty+' veces.','¡Qué buena '+l+'! Aparece '+qty+' veces.','Tenemos '+qty+' letras '+l+'. ¡Muy bien!',reaction]);
+ return hostVariant('letterSome',['Hay '+qty+' letras '+l+'.','Bien, la '+l+' aparece '+qty+' veces.','La '+l+' aparece '+qty+' veces.',reaction]);
 }
 function hostLetterMiss(l){
  return hostVariant('letterMiss',['No está la '+l+'.','Lo siento, la '+l+' no está en el panel.','No tenemos la '+l+' en este panel.']);
@@ -18362,7 +18363,7 @@ function installApp(){
    save('ruletras:options',opts);updateNarrationVoice();
  };
  $('narrationVoiceTest').onclick=()=>{
-   updateNarrationVoice();speakLine('La C aparece dos veces. La I de Italia, la V de Valencia y la X de xilófono.','host',null,{preview:true});
+   updateNarrationVoice();speakLine('La B de Barcelona, la Q de queso, la Y de yate. La LL de lluvia, la W de Washington y la Ñ de ñandú.','host',null,{preview:true});
  };
  updateNarrationVoice();
  installSeriesBuilder();

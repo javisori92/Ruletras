@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.94 · 2026-12-12
+- Todas las voces comparten los nombres castellanos al anunciar letras: «ku», «i griega», «uve doble», «eñe» y «elle» cuando se nombre LL, sin modificar las casillas del panel. «Probar voz» incluye estos ejemplos.
+- El presentador conserva sus frases y alterna nuevas reacciones breves vinculadas al recuento real de vocales y consonantes.
+
 ## 2.93 · 2026-12-12
 - El presentador varía sus reacciones a Pierde turno y comenta las rachas de Pierde turno y Quiebra de cada jugador. Si hay Comodín, no da por perdido el turno antes de preguntar.
 - La síntesis del juego pronuncia la B como «bé» y la Q como «cú» sin cambiar los textos en pantalla.
