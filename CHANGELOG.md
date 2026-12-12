@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.02 · 2026-12-12
+- Las compras de vocales consecutivas en el mismo turno tienen diálogo propio entre el concursante de IA y el presentador. El modo voz también reconoce «Compro otra vocal», «Compro vocal de nuevo» y «Vuelvo a comprar vocal».
+
 ## 3.01 · 2026-12-12
 - Presentador y rivales evitan encadenar «a ver», «veamos» y «veremos», y alternan variantes breves y largas cuando hay opciones.
 - Tras acertar y conservar el turno, el presentador puede preguntar si se vuelve a tirar y la IA distingue una segunda tirada. Los rivales mencionan el Bote solo si el gajo está presente y tienen una opción razonable de conseguirlo.

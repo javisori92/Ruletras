@@ -3358,8 +3358,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.01">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.01</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.02">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.02</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8039,7 +8039,7 @@ function hostBankrupt(p){
 }
 const anotherVowel=()=>S.lastBoughtVowelSeat===S.turn;
 function hostBuyVowel(){
- return anotherVowel()?hostVariant('vowelAgain',['Vale, dime otra.','De acuerdo, dime otra.','Vamos con otra. ¿Cuál quieres?']):
+ return anotherVowel()?dialogueVariant('vowelAgain',['Vale, dime otra.','De acuerdo, dime otra.','Vamos con otra. ¿Cuál quieres?','Perfecto, ¿cuál eliges?']):
    hostVariant('vowel',['¿Qué vocal quieres comprar?','Compramos una vocal. ¿Cuál quieres?','Vale, dime una vocal.']);
 }
 function contextualLetterAward(amount){
@@ -11521,7 +11521,11 @@ function guardContestantReply(use,index){
  return hostVariant('guard:accept',['Vale, lo utilizo.','Sí, uso el '+bonus+'.','Sí, lo uso.']);
 }
 function aiChooseVowel(letter=null){
- contestantSays('Compro vocal.',()=>{
+ const line=anotherVowel()?dialogueVariant('contestantVowelAgain',[
+   'Compro otra vocal.','Compro vocal de nuevo.','Vuelvo a comprar vocal.'
+ ]):'Compro vocal.';
+ contestantSays(line,()=>{
+   if(!who().ai||!canBuy()){maybeAI();return;}
    gajoTrack('next',gajoRecord(null));
    if(S.claim)S.claim=false;S.letterValue=0;S.state='vowel';S.aiPlannedVowel=letter;
    narrate(hostBuyVowel());render();maybeAI();
@@ -11731,10 +11735,10 @@ function interpret(s){
  if(/^(?:CANCELO|CANCELAR|NO QUIERO COMPRAR)$/.test(t))return {cmd:'cancel'};
  const solve=t.match(/^(?:RESUELVO|RESOLVER|QUIERO RESOLVER|VOY A RESOLVER|INTENTO RESOLVER|ME LA JUEGO|MI (?:RESPUESTA|SOLUCION) ES|LA (?:RESPUESTA|SOLUCION) ES)(?: (.+))?$/);
  if(solve)return {cmd:'solve',phrase:solve[1]??''};
- const purchase=t.match(/^(?:COMPRO|COMPRAR|VOY A COMPRAR|QUIERO COMPRAR|ME GUSTARIA COMPRAR)(?: (.+))?$/);
+ const purchase=t.match(/^(?:COMPRO|COMPRAR|VOY A COMPRAR|QUIERO COMPRAR|ME GUSTARIA COMPRAR|VUELVO A COMPRAR)(?: (.+))?$/);
  if(purchase){
    const rest=purchase[1]??'';
-   if(!rest||/^(?:(?:LA|UNA) )?VOCAL$/.test(rest))return {cmd:'buy'};
+   if(!rest||/^(?:(?:LA|UNA|OTRA) )?VOCAL(?: DE NUEVO| OTRA VEZ)?$/.test(rest))return {cmd:'buy'};
    const action=voiceLetter(rest);
    return action?.cmd==='mnemonic'?action:action&&vowels.includes(action.letter)?{...action,cmd:'buyLetter'}:null;
  }
