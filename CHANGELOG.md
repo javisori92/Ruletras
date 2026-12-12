@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.33 · 2026-12-12
+- Los avatares reaccionan al aparecer las casillas naranjas y al verse el resultado de la tirada, además de a las jugadas y sus consecuencias visibles. No esperan a que termine el presentador. Al resolverse el panel reaccionan todos los concursantes de IA. También muestran tensión si alguien vuelve a tirar con una letra pendiente y 850 € o más.
+- El avatar de la IA en turno permanece visible, incluso junto a su bocadillo. También puede reaccionar a su propia jugada. Las caras son más fáciles de distinguir en pequeño. Las jugadas normales provocan gestos más discretos y los grandes sustos o logros tienen reacciones más marcadas.
+
 ## 3.32 · 2026-12-12
 - En móvil, las caras y los iconos de reacción aprovechan el espacio bajo los atriles sin invadir la ruleta ni los mandos. El tamaño se adapta al espacio disponible.
 - Hay más ocasiones naturales para reaccionar, como acertar dos letras, ganar un gajo o resolver un panel normal. Las reacciones duran más y se muestran también en los marcadores de la ronda, sin cortar la locución.
