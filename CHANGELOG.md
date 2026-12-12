@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.85 · 2026-12-12
+- En el plató con ruleta de PC, sube el borde inferior del panel para ampliar los nombres, la etiqueta de turno y los gajos. El borde superior y la ruleta conservan su posición.
+- La locución de la IA elige una voz española acorde al nombre del concursante cuando está disponible. El presentador conserva la voz de Ajustes y se intenta que su voz sea distinta.
+
 ## 2.84 · 2026-12-12
 - El presentador reacciona al saldo y a los gajos reales en Quiebra y Se lo doy. Añadidas variantes para Comodín, Me lo quedo e importes altos. Las reglas no cambian.
 

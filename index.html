@@ -2914,6 +2914,27 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
  }
 }
 
+/* En escritorio, la banda de los jugadores gana altura desde abajo;
+   la primera fila del plató conserva el arranque del panel. */
+@media(min-width:861px) and (orientation:landscape){
+ body[data-app-view="game"][data-wheel-desktop="1"][data-solo-prueba="0"]:has(#wheelbox:is([data-wheel-art="main"],[data-wheel-art="prizes"])) .left #podiums{
+   --pc-player-ribbon:clamp(39px,7dvh,82px);
+   &::before{top:calc(var(--pc-player-ribbon) - 3px)}
+   & .podium{container-type:inline-size}
+   & .player-ribbon{block-size:var(--pc-player-ribbon);gap:clamp(2px,1cqw,4px)}
+   & .podium-caption{
+     display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1.05rem;
+     justify-items:center;align-items:center;align-self:center;gap:2px
+   }
+   & .player-ribbon .name{font-size:clamp(.85rem,7cqw,1.08rem);line-height:1.04;padding:2px 5px}
+   & .podium-caption .turnlabel{font-size:clamp(.65rem,5.25cqw,.79rem);line-height:1;padding:1px 5px}
+   & .gajo-slot{width:clamp(10px,9.3cqw,26px)}
+   & .gajo-piece{place-items:end center}
+   & .gajo-piece svg{max-block-size:min(calc(var(--pc-player-ribbon) - 4px),62px)}
+   & .gajo-caption{font-size:8.1px;stroke-width:.48;letter-spacing:-.25px}
+ }
+}
+
 /* Los iPad grandes mantienen cabecera y scroll interno también por encima de 1050 px. */
 @media(min-width:1051px){
  body[data-ipad-landscape="1"]:is([data-app-view="panels"],[data-app-view="records"],[data-app-view="data"]){overflow:hidden}
@@ -3333,8 +3354,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.84">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.84</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.85">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.85</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3495,7 +3516,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
  <p class="helper" id="themeModeError" role="status"></p>
  <div class="theme-settings-actions"><button type="button" id="themeOpenEditor">Editar temas</button></div>
 </section>
-<fieldset class="audio-mixer settings-group"><legend>Voz y sonido</legend><div class="check"><input type="checkbox" id="tts"><label for="tts">Locución del presentador y rivales</label></div><div class="narration-choice" id="narrationChoice" hidden><label for="narrationVoiceSelect">Voz de la locución<select id="narrationVoiceSelect"><option value="masculina">Masculina</option><option value="femenina">Femenina</option></select></label><p class="helper" role="status" id="narrationVoiceInfo"></p><button type="button" id="narrationVoiceTest">Probar voz</button></div><div class="check"><input type="checkbox" id="sfx" checked><label for="sfx">Efectos de la rueda</label></div><div class="check"><input type="checkbox" id="micEnabled" checked><label for="micEnabled">Permitir el modo voz</label></div><div class="check"><input type="checkbox" id="voiceAutoSpin" checked aria-describedby="voiceAutoSpinHelp"><label for="voiceAutoSpin">Giro automático por voz</label></div><p class="helper" id="voiceAutoSpinHelp">Solo en Modo voz: después de decir «tiro», di «gira la ruleta» para tirar sin tocarla.</p><div class="check"><input type="checkbox" id="musicEnabled" checked><label for="musicEnabled">Sonido de las pistas musicales</label></div><div class="audio-channel"><label for="mix-voiceVolume">Voz</label><output id="mix-voiceVolume-value" for="mix-voiceVolume">100 %</output><input type="range" id="mix-voiceVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-effectsVolume">Efectos</label><output id="mix-effectsVolume-value" for="mix-effectsVolume">100 %</output><input type="range" id="mix-effectsVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-musicVolume">Música</label><output id="mix-musicVolume-value" for="mix-musicVolume">100 %</output><input type="range" id="mix-musicVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><p class="helper">Los efectos y la música bajan mientras se oye la locución.</p></fieldset><fieldset class="settings-group"><legend>Ritmo y controles</legend><label for="autoPaceSelect">Ritmo automático</label><select id="autoPaceSelect" aria-describedby="autoPaceHelp"><option value="pausado">Pausado</option><option value="normal" selected>Normal</option><option value="agil">Ágil</option></select><p class="helper" id="autoPaceHelp">Ajusta las pausas de los rivales y del destape automático, no el reloj de las pruebas.</p><label for="turnLimitSelect">Tiempo por jugada</label><select id="turnLimitSelect" aria-describedby="turnLimitHelp"><option value="15" selected>15 segundos (por defecto)</option><option value="20">20 segundos</option><option value="25">25 segundos</option><option value="30">30 segundos</option></select><p class="helper" id="turnLimitHelp">En las rondas normales con ruleta de Programa Completo y Paneles: un plazo para decidir y otro para pedir consonante. No modifica Exprés, Gran Final ni las pruebas cronometradas.</p><label for="handoffPause">Pausa antes del turno de la IA</label><select id="handoffPause" aria-describedby="handoffHelp"><option value="0">Sin pausa extra</option><option value="1500">1,5 segundos</option><option value="3000">3 segundos</option></select><p class="helper" id="handoffHelp">Solo al cambiar de jugador en rondas con ruleta. No cambia los cronómetros.</p><label for="spinDirectionSelect">Sentido de giro</label><select id="spinDirectionSelect" aria-describedby="spinDirectionHelp"><option value="real" selected>Horario · como en el programa (por defecto)</option><option value="invertido">Antihorario</option></select><p class="helper" id="spinDirectionHelp"></p><div class="check"><input type="checkbox" id="writtenHelp" checked><label for="writtenHelp">Más tiempo al escribir (1 s por letra)</label></div><div class="check"><input type="checkbox" id="manual" checked><label for="manual">Destapar las letras con el dedo o el ratón</label></div></fieldset><details class="settings-group"><summary>Accesibilidad</summary><p class="helper" id="panelFontInfo">Fuente del panel: Jost.</p><label for="boardSize">Tamaño de letra del panel</label><select id="boardSize"><option value="1">Como en la edición actual</option><option value=".9">Un poco menor</option><option value="1.08">Un poco mayor</option></select><div class="check"><input type="checkbox" id="reduced"><label for="reduced">Reducir el movimiento</label></div></details><details class="settings-group" id="rivalSettings"><summary>Opciones avanzadas de IA</summary><div class="check"><input type="checkbox" id="learnAI" aria-describedby="rivalPrivacy"><label for="learnAI">Aprender de las personas que juegan</label></div><p class="helper" id="rivalPrivacy">Solo guarda en este navegador estadísticas y vocabulario visto al terminar los paneles. No guarda nombres de jugadores humanos, soluciones completas, dictados ni grabaciones. Adaptativo desarrolla la personalidad y la memoria de cada rival solo en las pruebas que disputa, en Programa Completo o Juego rápido. Los niveles fijos mantienen su dificultad. Al desactivarlo, lo aprendido se conserva, pero no se aplica.</p><p class="helper" id="rivalStats" role="status"></p><section id="rivalStudio" class="app-box" aria-labelledby="rivalStudioTitle">
+<fieldset class="audio-mixer settings-group"><legend>Voz y sonido</legend><div class="check"><input type="checkbox" id="tts"><label for="tts">Locución del presentador y rivales</label></div><div class="narration-choice" id="narrationChoice" hidden><label for="narrationVoiceSelect">Voz del presentador<select id="narrationVoiceSelect"><option value="masculina">Masculina</option><option value="femenina">Femenina</option></select></label><p class="helper" role="status" id="narrationVoiceInfo"></p><p class="helper">Los concursantes de IA usan una voz acorde a su nombre si el navegador dispone de ella.</p><button type="button" id="narrationVoiceTest">Probar voz</button></div><div class="check"><input type="checkbox" id="sfx" checked><label for="sfx">Efectos de la rueda</label></div><div class="check"><input type="checkbox" id="micEnabled" checked><label for="micEnabled">Permitir el modo voz</label></div><div class="check"><input type="checkbox" id="voiceAutoSpin" checked aria-describedby="voiceAutoSpinHelp"><label for="voiceAutoSpin">Giro automático por voz</label></div><p class="helper" id="voiceAutoSpinHelp">Solo en Modo voz: después de decir «tiro», di «gira la ruleta» para tirar sin tocarla.</p><div class="check"><input type="checkbox" id="musicEnabled" checked><label for="musicEnabled">Sonido de las pistas musicales</label></div><div class="audio-channel"><label for="mix-voiceVolume">Voz</label><output id="mix-voiceVolume-value" for="mix-voiceVolume">100 %</output><input type="range" id="mix-voiceVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-effectsVolume">Efectos</label><output id="mix-effectsVolume-value" for="mix-effectsVolume">100 %</output><input type="range" id="mix-effectsVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-musicVolume">Música</label><output id="mix-musicVolume-value" for="mix-musicVolume">100 %</output><input type="range" id="mix-musicVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><p class="helper">Los efectos y la música bajan mientras se oye la locución.</p></fieldset><fieldset class="settings-group"><legend>Ritmo y controles</legend><label for="autoPaceSelect">Ritmo automático</label><select id="autoPaceSelect" aria-describedby="autoPaceHelp"><option value="pausado">Pausado</option><option value="normal" selected>Normal</option><option value="agil">Ágil</option></select><p class="helper" id="autoPaceHelp">Ajusta las pausas de los rivales y del destape automático, no el reloj de las pruebas.</p><label for="turnLimitSelect">Tiempo por jugada</label><select id="turnLimitSelect" aria-describedby="turnLimitHelp"><option value="15" selected>15 segundos (por defecto)</option><option value="20">20 segundos</option><option value="25">25 segundos</option><option value="30">30 segundos</option></select><p class="helper" id="turnLimitHelp">En las rondas normales con ruleta de Programa Completo y Paneles: un plazo para decidir y otro para pedir consonante. No modifica Exprés, Gran Final ni las pruebas cronometradas.</p><label for="handoffPause">Pausa antes del turno de la IA</label><select id="handoffPause" aria-describedby="handoffHelp"><option value="0">Sin pausa extra</option><option value="1500">1,5 segundos</option><option value="3000">3 segundos</option></select><p class="helper" id="handoffHelp">Solo al cambiar de jugador en rondas con ruleta. No cambia los cronómetros.</p><label for="spinDirectionSelect">Sentido de giro</label><select id="spinDirectionSelect" aria-describedby="spinDirectionHelp"><option value="real" selected>Horario · como en el programa (por defecto)</option><option value="invertido">Antihorario</option></select><p class="helper" id="spinDirectionHelp"></p><div class="check"><input type="checkbox" id="writtenHelp" checked><label for="writtenHelp">Más tiempo al escribir (1 s por letra)</label></div><div class="check"><input type="checkbox" id="manual" checked><label for="manual">Destapar las letras con el dedo o el ratón</label></div></fieldset><details class="settings-group"><summary>Accesibilidad</summary><p class="helper" id="panelFontInfo">Fuente del panel: Jost.</p><label for="boardSize">Tamaño de letra del panel</label><select id="boardSize"><option value="1">Como en la edición actual</option><option value=".9">Un poco menor</option><option value="1.08">Un poco mayor</option></select><div class="check"><input type="checkbox" id="reduced"><label for="reduced">Reducir el movimiento</label></div></details><details class="settings-group" id="rivalSettings"><summary>Opciones avanzadas de IA</summary><div class="check"><input type="checkbox" id="learnAI" aria-describedby="rivalPrivacy"><label for="learnAI">Aprender de las personas que juegan</label></div><p class="helper" id="rivalPrivacy">Solo guarda en este navegador estadísticas y vocabulario visto al terminar los paneles. No guarda nombres de jugadores humanos, soluciones completas, dictados ni grabaciones. Adaptativo desarrolla la personalidad y la memoria de cada rival solo en las pruebas que disputa, en Programa Completo o Juego rápido. Los niveles fijos mantienen su dificultad. Al desactivarlo, lo aprendido se conserva, pero no se aplica.</p><p class="helper" id="rivalStats" role="status"></p><section id="rivalStudio" class="app-box" aria-labelledby="rivalStudioTitle">
 <h3 id="rivalStudioTitle">Rivales adaptativos</h3>
 <p class="helper">Crea un rival o edita uno existente. Cambiar su nombre no borra lo que ha aprendido.</p>
 <div class="rival-studio-select"><label for="rivalEditSelect">Rival</label><select id="rivalEditSelect"></select><button id="rivalCreate" class="app-primary" type="button">Crear jugador</button></div>
@@ -7383,17 +7404,23 @@ function rankNarrationVoices(voices,edge=false,gender=narrationGender()){
  return [...voices].map(v=>({v,rank:rank(v)})).filter(x=>x.rank>=0)
    .sort((a,b)=>b.rank-a.rank).map(x=>x.v);
 }
-function availableNarrationVoices(){
+function availableNarrationVoices(role='host',player=null){
  try{
    const edge=/\bEdg(?:A|iOS)?\//.test(window.navigator?.userAgent??'');
    const voices=(window.speechSynthesis?.getVoices?.()??[]).filter(v=>!narrationRejected.has(narrationVoiceKey(v)));
    const preferred=rankNarrationVoices(voices,edge);
-   if(!(appSession&&appView==='game'&&appMatchNarration===true))return preferred;
-   // iOS may expose only a single Spanish (Spain) voice, or a name unknown
-   // to the gender matcher. Prefer the selected profile, never fall silent
-   // just because the device supplies a different Spanish voice.
+   const rival=role==='contestant'&&player?.ai;
+   if(!rival&&!(appSession&&appView==='game'&&appMatchNarration===true))return preferred;
+   // Some devices provide only one Spanish voice or one with an unfamiliar name.
    const spanish=voices.filter(v=>/^es[-_]es(?:[-_]|$)/i.test(v.lang??''));
-   return [...new Set([...preferred,...spanish.filter(v=>v.default),...spanish])];
+   const fallback=[...preferred,...spanish.filter(v=>v.default),...spanish];
+   if(!rival)return [...new Set(fallback)];
+   const gender=contestantVoiceGender(player.name);
+   if(!gender)return [...new Set(fallback)];
+   const sameGender=rankNarrationVoices(voices,edge,gender);
+   const hostKey=preferred[0]?narrationVoiceKey(preferred[0]):null;
+   // Prefer a distinct voice, but don't change gender just to avoid sharing it.
+   return [...new Set([...sameGender.filter(v=>narrationVoiceKey(v)!==hostKey),...sameGender,...fallback])];
  }catch{return [];}
 }
 function updateNarrationVoice(){
@@ -7421,7 +7448,7 @@ function narrationText(words){
 }
 function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false}={}){
  if((!narrationOn()&&!preview)||!window.speechSynthesis?.speak||!words||typeof SpeechSynthesisUtterance==='undefined')return null;
- const voices=availableNarrationVoices();
+ const voices=availableNarrationVoices(role,S?.players?.[S.turn]);
  if(!voices.length)return null;
  const spoken=narrationText(words);
  if(!keepListening)handsQuiet(true);
@@ -9637,6 +9664,16 @@ const rivalAvatarPresentation={
  long:new Set([...rivalRoster.chicas,'Ana','Carmen','Isabel','María','Pilar','Cristina','Julia','Sofía','Mónica','Rocío','Inés','Alicia','Teresa'].map(answer)),
  short:new Set([...rivalRoster.chicos,'Daniel','Manuel','Carlos','Javier','José','Antonio','Miguel','Juan','Alberto','Marcos','Francisco','Raúl','Víctor','Rubén'].map(answer))
 };
+const extraContestantVoiceNames={
+ femenina:new Set(['Alicia','Andrea','Beatriz','Carla','Cecilia','Elisa','Eva','Gemma','Gloria','Inés','Irene','Isabel','Jimena','Lorena','Lucía','Lola','Luisa','Marta','Mercedes','Nerea','Patricia','Raquel','Rosa','Silvia','Sonia','Valeria','Verónica'].map(answer)),
+ masculina:new Set(['Alejandro','Alfonso','Ángel','Andrés','Arturo','Cristian','Eduardo','Enrique','Fernando','Gabriel','Guillermo','Héctor','Ignacio','Ismael','Jesús','Joaquín','Julián','Luis','Marcos','Martín','Mateo','Nacho','Óscar','Pedro','Rafael','Roberto','Salvador','Samuel','Tomás','Vicente'].map(answer))
+};
+function contestantVoiceGender(name){
+ const first=answer(String(name??'').trim().split(/[\s-]/u)[0]);
+ if(rivalAvatarPresentation.long.has(first)||extraContestantVoiceNames.femenina.has(first))return 'femenina';
+ if(rivalAvatarPresentation.short.has(first)||extraContestantVoiceNames.masculina.has(first))return 'masculina';
+ return null;
+}
 function rivalAvatarLook(rival){
  if(rival?.avatar)return profileLook(rival.avatar);
  let seed=parseInt(personaHash('rival-avatar:v1:'+rival.id),36)>>>0;
