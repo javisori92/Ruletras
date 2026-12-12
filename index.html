@@ -3373,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.26">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.26</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.27">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.27</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8007,7 +8007,8 @@ function hostMoneyWedge(n){
  if(n>=150)return hostVariant('wedge:highMoney',[
    'Has caído en '+amount+'. ¡Qué buena cifra! Dime una consonante.',
    '¡Buena tirada! Por '+euros+', dime una consonante.',
-   '¡'+euros+' por letra! ¿Qué consonante quieres?'
+   '¡'+euros+' por letra! ¿Qué consonante quieres?',
+   ...(n===150?['¡Qué bien, has caído en 150! Dime una consonante.']:[])
  ]);
  const lines=['Has caído en '+euros+'. Dime una consonante.',
    'Ha salido '+amount+'. ¿Qué consonante quieres?',
@@ -9246,22 +9247,36 @@ function shouldCommentSpin(contextual=false){
  const speak=Math.random()<(contextual?.50:.35);
  spinCommentMemory.set(S,speak);return speak;
 }
+function wheelAddress(previous){
+ const name=seatAddress(who()),key=answer(name);
+ const mentioned=line=>key&&(' '+answer(line)+' ').includes(' '+key+' ');
+ return mentioned(previous)||mentioned($('hostLine').textContent)?'':', '+name;
+}
+function wheelReadyLine(previous){
+ const address=wheelAddress(previous);
+ return dialogueVariant('wheelReady',[
+   'Venga'+address+', tira con fuerza.',
+   'Vamos, dale fuerte a la ruleta.',
+   'Gira la ruleta y a ver qué pasa.',
+   'Cuidado al apuntar. A ver dónde cae.'
+ ],previous);
+}
 function firstEurosSpinLine(previous){
- const name=seatAddress(who());
+ const address=wheelAddress(previous);
  return dialogueVariant('wheelFirstEuros',[
    '¡Vamos!',
    'Venga, a ver qué tal esta tirada.',
-   '¡Suerte, '+name+'!',
-   '¡Adelante, '+name+'!',
-   'Vamos, '+name+', a por tus primeros euros.',
-   'Adelante, '+name+'. A ver si la ruleta te sonríe esta vez.',
-   'Vamos, '+name+'. Que esta tirada sea un buen comienzo para ti.',
-   'Te toca estrenarte en esta ronda, '+name+'. ¡Que tengas buena suerte!'
+   '¡Suerte'+address+'!',
+   '¡Adelante'+address+'!',
+   'Vamos'+address+', a por tus primeros euros.',
+   'Adelante'+address+'. A ver si la ruleta te sonríe esta vez.',
+   'Vamos'+address+'. Que esta tirada sea un buen comienzo para ti.',
+   'Te toca estrenarte en esta ronda'+address+'. ¡Que tengas buena suerte!'
  ],previous);
 }
 function wheelSpinReaction(isAI,fast,previous){
  const lines=['Mira cómo gira.','Ahí va la ruleta.','¡Cómo gira la ruleta!',
-   'A ver cuánto gira.',isAI?'¡Suerte, '+seatAddress(who())+'!':'A ver dónde cae.'];
+   'A ver cuánto gira.',isAI?'¡Suerte'+wheelAddress(previous)+'!':'A ver dónde cae.'];
  if(fast)lines.push('¡Qué velocidad lleva la ruleta!');
  return dialogueVariant(isAI?'wheelSpinningAI':'wheelSpinning',lines,previous);
 }
@@ -12952,12 +12967,8 @@ $('spin').onclick=()=>{
  if(!canSpin()||who().ai)return;
  unlock();
  if(mobile.matches){
-   S.wheelOpen=true;narrate(S.mode==='final'?'Gira la ruleta de premios.':dialogueVariant('wheelReady',[
-     'Venga, '+seatAddress(who())+', tira con fuerza.',
-     'Vamos, dale fuerte a la ruleta.',
-     'Gira la ruleta y a ver qué pasa.',
-     'Cuidado al apuntar. A ver dónde cae.'
-   ],recentDialogue.get(S)?.words??$('hostLine').textContent));render();
+   S.wheelOpen=true;narrate(S.mode==='final'?'Gira la ruleta de premios.':
+     wheelReadyLine(recentDialogue.get(S)?.words??$('hostLine').textContent));render();
  }else automaticSpin(14+Math.random()*11);
 };
 $('takeEnvelope').onclick=()=>takeEnvelope();

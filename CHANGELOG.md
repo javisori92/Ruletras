@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.27 · 2026-12-12
+- La indicación para girar evita repetir el nombre del jugador si el presentador acaba de nombrarlo al darle el turno.
+- Al caer en 150, el presentador puede decir «¡Qué bien, has caído en 150!» antes de pedir la consonante.
+
 ## 3.26 · 2026-12-12
 - Juego rápido propone los siguientes rivales de una cola local tras iniciar una sesión nueva. «Jugar de nuevo» conserva la pareja. La cola solo avanza si se juega un panel.
 - Programa Completo combina por defecto un rival de los seis más fuertes y otro en rotación. «Contra los dos mejores» cambia la propuesta y siempre puedes elegir manualmente. Quienes terminan un programa pasan al final de la cola de Juego rápido.
