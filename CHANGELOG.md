@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.18 · 2026-12-12
+- Cuando una IA compra vocal, el presentador le pide que elija sin repetir la compra. Si vuelve a tirar con dudas y entre el 40 % y menos del 60 % del panel visible, puede comentar que aún no lo tiene claro. La pregunta del comodín distingue entre usarlo y pasar el turno, sin sugerir que se entrega el gajo.
+
 ## 3.17 · 2026-12-12
 - Al ganar más de 500 € en un panel, el presentador pide una ola. Un destello dorado cruza su recuadro; la pregunta para volver a jugar espera a que acaben la frase y el efecto. La IA también puede decir «Vamos a ver si me va mejor que antes» si abre el siguiente panel y no sumó nada en el anterior.
 

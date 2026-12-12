@@ -3373,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.17">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.17</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.18">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.18</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8106,6 +8106,7 @@ function hostBankrupt(p){
 const anotherVowel=()=>S.lastBoughtVowelSeat===S.turn;
 function hostBuyVowel(){
  return anotherVowel()?dialogueVariant('vowelAgain',['Vale, dime otra.','De acuerdo, dime otra.','Vamos con otra. ¿Cuál quieres?','Perfecto, ¿cuál eliges?']):
+   who().ai?hostVariant('vowelAiReply',['Vale, ¿cuál quieres?','Genial, dime cuál quieres.','Vale, dime una.']):
    hostVariant('vowel',['¿Qué vocal quieres comprar?','Compramos una vocal. ¿Cuál quieres?','Vale, dime una vocal.']);
 }
 function contextualLetterAward(amount){
@@ -9776,7 +9777,8 @@ function lose(msg,allowProtection=true,bankrupt=false,quote=null){
    const question=hostVariant('guard:question',[
      '¿Quieres usar tu '+bonus+' para seguir jugando?',
      'Puedes conservar el turno con tu '+bonus+'. ¿Lo usas o pasas?',
-     '¿Usas el '+bonus+' para seguir jugando o se lo cedes al siguiente jugador?'
+     '¿Usas el '+bonus+' o pasamos al siguiente jugador?',
+     '¿Usas el '+bonus+' o pasas el turno?'
    ]);
    const guide=msg+' '+question;
    if(quote)hostQuote(quote,guide,null,{before:true});else narrate(guide);
@@ -11559,13 +11561,13 @@ function aiSpinLine(candidates=[]){
    const {ratio}=aiProgress();
    // Don't manufacture doubt from the hidden answer, or let cadence force
    // a long explanation every time the contestant spins again.
-   if(who().ai&&!S.aiRepeatDoubtUsed&&!S.claim&&ratio>=.40&&ratio<1&&candidates.length!==1&&Math.random()<.25){
+   if(who().ai&&!S.aiRepeatDoubtUsed&&!S.claim&&ratio>=.40&&ratio<.60&&candidates.length!==1&&Math.random()<.25){
      S.aiRepeatDoubtUsed=true;
      return dialogueVariant('contestantRepeatSpinDoubt',[
        'Vuelvo a tirar. Con otra consonante quizá vea el panel más claro.',
-       'Vuelvo a tirar, que no lo tengo claro todavía.',
-       'Vuelvo a tirar, que no me lo sé aún.',
-       'Vuelvo a tirar, que no me lo sé.'
+       'Vuelvo a tirar, todavía me faltan palabras por saber.',
+       'Vuelvo a tirar, todavía no lo veo claro.',
+       'Vuelvo a tirar, todavía no me lo sé.'
      ],previous);
    }
    return dialogueVariant('contestantRepeatSpin',['Vuelvo a tirar.','Tiro otra vez.','Tiro de nuevo.','Tiro.','Una tirada más.'],previous);
