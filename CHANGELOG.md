@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.10 · 2026-12-12
+- Al salir del resultado de Juego rápido hacia Paneles o el menú principal, la locución añade «Adiós», «Hasta luego» o «Hasta pronto» y termina de hablar antes de navegar.
+
 ## 3.09 · 2026-12-12
 - En Se lo doy, el presentador anuncia directamente qué tiene que entregar el jugador sin repetir el nombre del gajo.
 
