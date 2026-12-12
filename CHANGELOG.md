@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.91 · 2026-12-12
+- Juego rápido da la bienvenida a los jugadores por su nombre y espera a que termine la locución antes de habilitar los controles o lanzar el turno de la IA. No se repite al jugar otro panel.
+- En PC, los gajos de los atriles tienen letras más nítidas, perfil oscuro y mejor contraste, especialmente «Doble letra».
+- Con locución, la cifra no se anticipa en el cartel al detenerse la ruleta; queda integrada en el mensaje del presentador.
+
 ## 2.90 · 2026-12-12
 - Eliminado el marco amarillo del contenedor al detenerse la ruleta, también en tablet. El puntero y el resultado del giro no cambian.
 

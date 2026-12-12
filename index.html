@@ -2930,9 +2930,11 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
    & .gajo-side{gap:2px;flex:none}
    & .gajo-slot{width:clamp(11px,10.4cqw,30px)}
    & .gajo-piece{place-items:end center}
-   & .gajo-piece svg{max-block-size:min(calc(var(--pc-player-ribbon) - 2px),73px)}
-   & .gajo-caption{font-size:8.1px;stroke-width:.48;letter-spacing:-.25px}
-   & .gajo-piece [data-gajo-ink="starter"] .gajo-caption{font-size:7.55px;stroke-width:.32;letter-spacing:0}
+   & .gajo-piece svg{max-block-size:min(calc(var(--pc-player-ribbon) - 2px),73px);filter:none}
+   & .gajo-caption{font-size:7.75px;fill:#fff;stroke:#0a0a13;stroke-width:.76;stroke-linejoin:round;letter-spacing:0;text-rendering:geometricPrecision}
+   & .gajo-piece [data-gajo-ink="starter"] .gajo-caption{font-size:7.55px;stroke-width:.68}
+   & .gajo-piece [data-gajo-ink="double"] .gajo-caption{font-size:8px;stroke-width:.92}
+   & .gajo-piece [data-gajo-ink="double"] .gajo-caption:first-of-type{font-size:7.5px}
  }
 }
 
@@ -3355,8 +3357,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.90">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.90</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.91">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.91</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7547,6 +7549,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
  return beat;
 }
 function speakHost(words,options){
+ if(appCurtain==='welcome'&&!options?.quickWelcome)return;
  if(words)words=currentLetterCounting(words);
  if(appCurtain==='intro'||appCurtain==='pause'||lastSpoken===words)return;
  const beat=speakLine(words,'host',options?.onComplete,options);
@@ -7736,7 +7739,9 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   $('programme').classList.toggle('active',!!seq);$('panels').classList.toggle('active',!seq);
   if(S.state==='finalIntro'){runFinalRecap();return;}
   if(backupReminderInstalled&&appSession&&appView==='game'&&appCurtain!=='intro')backupReminderStart();
-  render();appShowIntro();maybeAI();
+  render();
+  if(mode==='final'&&appCurtain==='intro'){appReleaseIntro();return;}
+  appShowIntro();maybeAI();
 }
 // Frases cortas atribuidas expresamente a Jorge en los vídeos/crónicas de Antena 3.
 const hostLines=Object.freeze({
@@ -7983,7 +7988,7 @@ function announceTurn({opening=false,before='',after=''}={}){
 const cells=()=>S.rows.flat().filter(c=>c.ch);
 const consonantsLeft=()=>cells().some(c=>isLetter(c.ch)&&!vowels.includes(c.key)&&!S.used.has(c.key));
 const boardFullyRevealed=()=>cells().every(c=>!isLetter(c.ch)||S.seen.has(c.id));
-const canSpin=()=>S.state==='envelope'||(S.state==='action'&&consonantsLeft());
+const canSpin=()=>appCurtain!=='welcome'&&(S.state==='envelope'||(S.state==='action'&&consonantsLeft()));
 const firstWheelLetter=()=>S.seen.size>0;
 const wheelOpeningCue=()=>firstWheelLetter()?(canSpin()?'Gira o resuelve.':'Puedes resolver.'):'Gira la ruleta.';
 const canSolve=()=>['finalSolve','cronoPick','cronoDecision','buzzSolve','question'].includes(S.state)||
@@ -8144,7 +8149,8 @@ function render(){
   document.body.dataset.dockMode=aiDriving&&(!showWheel||watchMain)?'ai-watch':vowelPicking?'vowels':!showWheel&&!showsKeys()?'decisions':'interaction';
   $('leaveWheel').disabled=aiDriving||['spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state);
   $('autoSpin').disabled=!canSpin()||who().ai;
-  $('mobileHint').textContent=S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
+  const waitForSpokenCash=S.state==='landshow'&&typeof S.landOutcome?.type==='number'&&narrationOn();
+  $('mobileHint').textContent=waitForSpokenCash?'Ruleta detenida':S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
   document.body.dataset.wheelView=showWheel?'wheel':'letters';
   syncHandsWheelDock(voiceWheel,tabletVoice);
   syncAISpeedControl();
@@ -8255,7 +8261,7 @@ function render(){
   $('wheelbox').classList.toggle('fullfinal',showPrizeDisc);
   $('wtitle').textContent=showPrizeDisc?'Rueda de premios':'Rueda principal';
   $('wmode').textContent=showPrizeDisc?'24 sobres':'24 gajos';
-  $('result').textContent=finalResults||studioWheelPlay()?'':lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
+  $('result').textContent=waitForSpokenCash||finalResults||studioWheelPlay()?'':lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
   appRenderStageLabels();if(typeof ResizeObserver!=='function')alignMatchNarration();renderPrizeCeremony();pruebaRender();if(!appRenderEnd())setStatus(S.message);draw();queueDecisions();handsRefresh();turnClockSync();programmeSnapshot();
 }
 function curve(a){return (a%tau+tau)%tau}
@@ -9094,7 +9100,7 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
 // Special wedges are already identified beside the pointer. The presenter
 // announces them once when the game is ready for the next action.
 function wheelLandingCaption(type,label){
- return typeof type==='number'||type==='envelope'?'Ha salido: '+label+'.':'';
+ return (typeof type==='number'&&!narrationOn())||type==='envelope'?'Ha salido: '+label+'.':'';
 }
 const wheelTurnHazard=type=>type==='quiebra'||type==='turno';
 function wheelNarrowEscape(angle,direction,outcome){
@@ -11969,6 +11975,7 @@ function handsGajoFeedback(text){
 }
 const voiceInventory=t=>/^(?:(?:VER|ABRE|ABRIR|MUESTRA|QUIERO VER) (?:MIS |LOS )?GAJOS|MIS GAJOS)$/.test(t);
 function handsCommand(raw){
+ if(appCurtain==='welcome')return false;
  const t=answer(raw),act=interpret(raw),st=S.state;
  if(!t||act?.cmd==='spin'&&!handsOn)return false;
  if(/^(?:APAGA EL MICROFONO|MODO VOZ OFF|DESACTIVA EL MICROFONO)$/.test(t)){handsStop('Modo voz desactivado.');return true;}
@@ -13331,7 +13338,7 @@ function pruebaExplainedModes(){
 }
 function pruebaAtStart(){return !!S?.prueba&&!S.end&&['cronoIntro','buzzIntro'].includes(S.state);}
 function pruebaSyncIntroCue(){
- if(!pruebaAtStart()||!S.prueba.introBrief||cronoOpening.has(S))return;
+ if(appCurtain==='welcome'||!pruebaAtStart()||!S.prueba.introBrief||cronoOpening.has(S))return;
  const text=handsOn?'Di empezar cuando estés listo para comenzar la prueba.':'Pulsa empezar cuando estés listo.';
  if(S.message!==text||S.hostKey)say(text);
  // Wait until the intro curtain is gone and the requested control is usable.
@@ -13383,7 +13390,7 @@ function cronoStartAfterHandoff(linked){
  queueConversation(()=>{},start,0,{beat});
 }
 function pruebaBegin(linked=false){
- if(!pruebaAtStart()||cronoOpening.has(S))return;
+ if(appCurtain==='welcome'||!pruebaAtStart()||cronoOpening.has(S))return;
  const mode=pruebaIntroMode(),seen=pruebaExplainedModes();
  if(!seen.has(mode)){
    seen.add(mode);pruebaSeenSession.add(mode);save(pruebaSeenKey,[...seen]);
@@ -17073,7 +17080,7 @@ let appJoiningRings=false;
 function appPrepareRound(mode,tokenTrial){
  const linking=appJoiningRings;
  appJoiningRings=false;
- appCurtain=appSession&&appView==='game'&&!tokenTrial&&mode!=='final'&&!linking?'intro':null;
+ appCurtain=appSession&&appView==='game'&&!tokenTrial&&!linking&&(mode!=='final'||!!appIntroSetup&&!playingDaily()&&narrationOn())?'intro':null;
 
 }
 function appShowIntro(){
@@ -17088,13 +17095,43 @@ function appShowIntro(){
  $('pause-appRoundIntro').hidden=!!appIntroSetup||!panelPauseAvailable();
  $('appRoundIntro').showModal();$('appBeginRound').focus();
 }
+function quickWelcomeLine(){
+ const names=S.players.filter((_,i)=>!S.variant?.solo||i===0).map(seatAddress);
+ if(names.length===1)return 'Bienvenido a Ruletras, '+names[0]+'. Comenzamos la partida. ¡Mucha suerte!';
+ return 'Bienvenidos a Ruletras. Hoy tenemos con nosotros a '+names.slice(0,-1).join(', ')+' y '+names.at(-1)+'. Comenzamos la partida. ¡Mucha suerte a todos!';
+}
+function quickWelcomeControls(locked){
+ for(const el of document.querySelectorAll('.shell nav, #board, #podiums, #gameControls, #aiPaceRow, .shell .wheeldeck'))el.toggleAttribute('inert',locked);
+ if(locked){$('mobileStatus').focus({preventScroll:true});handsRefresh();turnClockSync();}
+}
+for(const type of ['click','pointerdown','keydown','submit']){
+ document.addEventListener(type,e=>{
+   if(appCurtain==='welcome'&&!(type==='keydown'&&e.key==='Tab')){
+     e.preventDefault();e.stopImmediatePropagation();
+   }
+ },true);
+}
 function appReleaseIntro(){
  if(appCurtain!=='intro')return;
  if(backupReminderInstalled)backupReminderStart();
- appIntroSetup=null;appCurtain=null;$('appRoundIntro').close();lastSpoken='';
+ const round=S,id=version,welcome=!!appIntroSetup&&!playingDaily()&&narrationOn()&&!document.hidden;
+ const opening={message:S.message,hostKey:S.hostKey,hostSeatName:S.hostSeatName,hostGuideFirst:S.hostGuideFirst,line:$('hostLine').textContent};
+ appIntroSetup=null;appCurtain=welcome?'welcome':null;$('appRoundIntro').close();lastSpoken='';
  narrationStartupUntil=narrationOn()?gameNow()+1000:0;primeMatchNarration();
- if(S.starterOffer)narrate(starterOfferCue());else speakHost($('hostLine').textContent);render();maybeAI();
- $('phase').setAttribute('tabindex','-1');$('phase').focus({preventScroll:true});
+ const enter=()=>{
+   if(S!==round||version!==id)return;
+   if(welcome){if(appCurtain!=='welcome')return;appCurtain=null;quickWelcomeControls(false);const {line,...status}=opening;Object.assign(S,status);setStatus(opening.message,'',line);}
+   if(S.starterOffer)narrate(starterOfferCue());else speakHost($('hostLine').textContent);
+   render();maybeAI();
+   $('phase').setAttribute('tabindex','-1');$('phase').focus({preventScroll:true});
+ };
+ if(!welcome){enter();return;}
+ quickWelcomeControls(true);
+ const beat=speakHost(say(quickWelcomeLine()),{quickWelcome:true,mustFinish:true,onComplete:enter,onFailure:enter});
+ if(!beat){enter();return;}
+ gameTimeout(()=>{
+   if(S===round&&version===id&&appCurtain==='welcome'){stopSpeech();enter();}
+ },Math.max(1,beat.limit-gameNow()+1000));
 }
 function appBackFromIntro(){
  const draft=appIntroSetup;
@@ -17404,6 +17441,7 @@ function appUnpause(){
  if(panelPause)appContinuePanel();
 }
 function appLeave(preservePanel=false,preserveProgramme=true){
+ if(appCurtain==='welcome')quickWelcomeControls(false);
  appIntroSetup=null;
  if(preservePanel!==true&&panelPauseAvailable()&&getPanelSave()?.sessionId===panelSessionId){
    try{localStorage.removeItem(panelSaveKey);}catch{}
