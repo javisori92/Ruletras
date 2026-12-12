@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.42 · 2026-12-12
+- Si el puntero queda justo antes o después de «Se lo doy» con más de 500 € en juego, el presentador comenta el susto. Quien tiró muestra alivio y los demás le miran con sorpresa.
+
 ## 3.41 · 2026-12-12
 - En iPad los bocadillos se alinean con los círculos de los otros concursantes. El recuadro de mandos se oculta durante el giro sin desplazar el plató.
 

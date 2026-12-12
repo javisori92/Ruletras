@@ -3565,8 +3565,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.41">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.41</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.42">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.42</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8535,6 +8535,7 @@ const rivalReactionCases=Object.freeze({
  resolved:[.76,2,['alegria','applause','sorpresa']],
  turnMishap:[.59,1,['pena','tension','duda']],
  narrow:[.50,1,['tension','sorpresa','alivio']],
+ narrowGive:[1,3,['sorpresa']],
  spared:[.62,2,['alivio','sorpresa']],
  stolen:[.80,3,['tension','pena','sorpresa','money']],
  bankrupt:[.64,3,['pena','tension','sorpresa']],
@@ -8555,7 +8556,7 @@ const rivalReactionMemory=new Map(),silentReactionBeats=new WeakMap();
 const visibleWheelReactions=new WeakSet(),visualLetterReactions=new WeakSet(),captionPortraits=new WeakMap(),restingPortraits=new WeakMap(),openingPortraits=new WeakMap();
 const ownReactionCases=Object.freeze({
  letters:[.78,['alegria','sorpresa']],letterSingle:[.5,['alegria','alivio']],closeLetters:[.65,['pena','duda']],
- wheelCash:[.62,['alegria','sorpresa']],wheelLowCash:[.26,['alegria','duda']],emptyQuiebra:[.29,['duda','alivio']],wheelSpecial:[.66,['sorpresa','alegria']],narrow:[.74,['alivio','sorpresa']],
+ wheelCash:[.62,['alegria','sorpresa']],wheelLowCash:[.26,['alegria','duda']],emptyQuiebra:[.29,['duda','alivio']],wheelSpecial:[.66,['sorpresa','alegria']],narrow:[.74,['alivio','sorpresa']],narrowGive:[1,['alivio']],
  turnMishap:[.76,['pena','sorpresa']],bankrupt:[.92,['pena','tension']],gamble:[.48,['tension','duda']],
  earned:[.8,['alegria','sorpresa']],guard:[.83,['alivio','alegria']],stolen:[.72,['alegria','alivio']],
  give:[.65,['pena','duda']],starterUsed:[.70,['alegria','alivio']],pressed:[.56,['tension','duda']],miss:[.82,['pena','duda']],ordinaryMiss:[.46,['duda','pena']],resolved:[.9,['alegria','alivio']],
@@ -8741,6 +8742,7 @@ const solvedReactionTypes=new Set(['resolved','high','hard','early','bote']);
 const lastSharedMood=new WeakMap();
 function seatReactionContext(type,round,actor,seat,context){
  const p=round.players[seat];
+ if(type==='narrowGive'&&seat!==actor)return {role:'close-call',target:actor,poses:['sorpresa']};
  if(context.transfer){
    const {peer,amount,taken}=context.transfer,isGift=type==='give';
    const source=isGift?actor:peer,recipient=isGift?peer:actor;
@@ -8796,7 +8798,7 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
    if(role){
      const firstChoice=role.poses.filter(k=>k!==previous?.kind);
      const poses=firstChoice.length?firstChoice:role.poses;
-     const kind=pickPose(poses),strong=role.role==='high-stake'||
+     const kind=pickPose(poses),strong=role.role==='high-stake'||role.role==='close-call'||
        role.role==='loser'&&transfer?.amount>=500||role.role==='recipient'&&transfer?.amount>=300;
      pickedKinds.add(kind);commit(i,p,kind,strong,role);
      continue;
@@ -8856,6 +8858,7 @@ function reactToWheelLanding(outcome){
  const {type,narrowEscape,sparedSteal}=outcome;
  const actor=S.turn,player=who();
  if(type==='envelope')return;
+ if(narrowEscape==='give'){emitRivalReaction('narrowGive',actor,null,{own:true,all:true});return;}
  const react=(scene,targets=null,highlight=true)=>emitRivalReaction(scene,actor,targets,{own:true,highlight});
  if(type==='quiebra'&&player.round>=500){react('bankrupt');return;}
  if(sparedSteal&&type!=='steal'&&!wheelTurnHazard(type)){
@@ -10065,15 +10068,14 @@ function hostLoseTurn(){
 function wheelNarrowEscape(angle,direction,outcome){
  if(wheelTurnHazard(outcome.type))return null;
  // Probe slightly to either side, preferring the hazard just passed.
- // The angle used for the paid result is never changed.
+ // Keep the paid result and the physical settling angle intact.
  const step=direction*pegStep*.24;
- for(const probe of [angle-step,angle+step]){
-   const side=pointerOutcome(probe,Math.PI);
-   if(wheelTurnHazard(side.type))return side.type;
- }
- return null;
+ const sides=[angle-step,angle+step].map(probe=>pointerOutcome(probe,Math.PI).type);
+ if(outcome.type!=='give'&&who().round>500&&sides.includes('give'))return 'give';
+ return sides.find(wheelTurnHazard)??null;
 }
 function hostNarrowEscape(hazard){
+ if(hazard==='give')return 'Uy, te has librado por poco.';
  if(hazard==='quiebra')return hostVariant('escapeBankrupt',[
    'Uy, te has librado por los pelos de la Quiebra.',
    '¡Por poco! Has esquivado la Quiebra.',
