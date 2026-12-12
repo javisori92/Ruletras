@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.14 · 2026-12-12
+- El presentador alterna recuentos como «Genial, hay tres» y «La T aparece tres veces», sin pluralizar la letra. Se mantiene «¡Qué buena elección!» cuando una vocal aparece seis veces o más.
+
 ## 3.13 · 2026-12-12
 - El presentador felicita una ronda destacada justo después de anunciar lo ganado. Cuenta la precisión al pedir letras o resolver con el panel todavía poco descubierto, no solo el importe. También se amplían las variantes de ánimo en la primera tirada.
 
