@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.34 · 2026-12-12
+- Giro más fluido en móvil: la ruleta reutiliza el dibujo de sus gajos, sobres y palos y no vuelve a medir el espacio en cada fotograma. La física, la lengüeta, los clics y el resultado no cambian.
+- El presentador alterna seis despedidas al salir de Juego rápido con la locución activada, entre ellas «Nos vemos otro día» y «Hasta la próxima».
+
 ## 3.33 · 2026-12-12
 - Los avatares reaccionan al aparecer las casillas naranjas y al verse el resultado de la tirada, además de a las jugadas y sus consecuencias visibles. No esperan a que termine el presentador. Al resolverse el panel reaccionan todos los concursantes de IA. También muestran tensión si alguien vuelve a tirar con una letra pendiente y 850 € o más.
 - El avatar de la IA en turno permanece visible, incluso junto a su bocadillo. También puede reaccionar a su propia jugada. Las caras son más fáciles de distinguir en pequeño. Las jugadas normales provocan gestos más discretos y los grandes sustos o logros tienen reacciones más marcadas.

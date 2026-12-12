@@ -680,6 +680,7 @@ html[data-panel-font="futura"] .screen .tile-glyph[data-panel-letter="W"]{font-s
 .ai-final-line[hidden]{display:none}
 #aiFinalAvatar{display:flex;align-items:center;gap:6px}
 .ai-final-line .ai-final-voice{margin:0}
+.ai-reaction[hidden]{visibility:hidden;display:inline-grid}
 .ai-reaction>.profile-avatar{width:100%;height:100%;overflow:hidden;border:0;border-radius:inherit;box-shadow:none}
 .ai-reaction>.profile-avatar svg{display:block;width:100%;height:100%}
 /* En el móvil la cara crece dentro del hueco real, no sobre la ruleta ni los mandos. */
@@ -3413,8 +3414,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.33">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.33</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.34">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.34</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8483,7 +8484,18 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
  const reactionMs=all?3200:2750,pulse={round,at:now,until:now+reactionMs,rank,seats};
  activeRivalReactions=pulse;
  gameTimeout(()=>{
-   if(activeRivalReactions===pulse&&S===round&&appSession&&appView==='game')render();
+   if(activeRivalReactions!==pulse||S!==round||!appSession||appView!=='game')return;
+   if(!['spinning','braking'].includes(S.state)&&!drag){render();return;}
+   // Let the rest of the board and the wheel keep their current layout
+   // until the next in-game transition. Only update the expired pictures.
+   const rows=$('podiums').querySelectorAll('.podium');
+   for(const i of Object.keys(pulse.seats).map(Number)){
+     const image=rows[i]?.querySelector('.ai-reaction');
+     if(!image)continue;
+     if(i===S.turn&&S.players[i].ai){
+       image.innerHTML=turnPortrait(S.players[i]);image.setAttribute('aria-label','Turno de '+S.players[i].name);
+     }else image.hidden=true;
+   }
  },reactionMs+1);
  return true;
 }
@@ -8957,27 +8969,71 @@ function wheelMetrics(){
   }
   return {w,h,sx:el.width/(w||1),sy:el.height/(h||1),x:geometry.x,y:geometry.y,r:geometry.r,p:geometry.p};
 }
-function draw(){
- if(!S||!ci)return;const {w,h,sx,sy,x,y,r,p}=wheelMetrics();if(r<=1||!w||!h)return;
- // Keep exact CSS-pixel geometry after rounding the backing buffer to integer pixels.
- ci.setTransform(sx,0,0,sy,0,0);ci.clearRect(0,0,w,h);
- const results=finalResultsView();
- if(S.mode==='final'&&!results){drawPrizeDisc(x,y,r,p);return;}
- // The final stays a final in the game engine. Only the displayed disc changes.
- const W=results?mainWheelWedges('initial',{displayOnly:true}):wedges();
- paintMainDisc(ci,{x,y,r,p},W,results?pegStep/2:rot,rot);
+const coarseWheelArt=matchMedia('(pointer:coarse)');
+let wheelFrameData=null,mainRotorTexture=null,prizeRotorTexture=null;
+function wheelCanCacheArt(){
+ return mobile.matches||isIPad||coarseWheelArt.matches;
 }
-function paintMainDisc(ctx,{x,y,r,p},W,discAngle,pegAngle=discAngle,staticPawl=false){
- const gap=tau/24;
- ctx.save();ctx.translate(x,y);
+function makeWheelTexture(radius,dpr,paint){
+ const scaling=Math.min(dpr||1,1024/(radius+2)),side=Math.ceil((radius+2)*2*scaling);
+ const layer=document.createElement('canvas'),ctx=layer.getContext?.('2d');
+ if(!ctx||side<3)return null;
+ layer.width=layer.height=side;
+ ctx.setTransform(scaling,0,0,scaling,side/2,side/2);
+ paint(ctx);
+ return {layer,half:side/(2*scaling)};
+}
+function pasteWheelTexture(ctx,texture,angle){
+ ctx.save();ctx.rotate(angle);
+ const {layer,half}=texture;
+ ctx.drawImage(layer,-half,-half,half*2,half*2);
+ ctx.restore();
+}
+function draw(animation=false){
+ if(!S||!ci)return;
+ // A full render, a viewport change or ResizeObserver rebuilds geometry.
+ // The animation varies only rotation and the tongue; avoid layout reads per frame.
+ const fast=wheelCanCacheArt();
+ let frame=fast&&animation===true&&wheelFrameData?.round===S?wheelFrameData:null;
+ if(!frame){
+   const metrics=wheelMetrics(),results=finalResultsView(),prize=S.mode==='final'&&!results;
+   const dpr=Math.min(devicePixelRatio||1,2);
+   let W=null,texture=null;
+   if(metrics.r>1&&metrics.w&&metrics.h){
+     if(prize&&fast){
+       const key=metrics.r+'/'+dpr;
+       if(prizeRotorTexture?.key!==key)prizeRotorTexture={key,art:makeWheelTexture(metrics.r,dpr,ctx=>paintPrizeRotor(ctx,metrics.r))};
+       texture=prizeRotorTexture.art;
+     }else if(!prize){
+       W=results?mainWheelWedges('initial',{displayOnly:true}):wedges();
+       if(fast){
+         const key=metrics.r+'/'+dpr+'/'+JSON.stringify(W);
+         if(mainRotorTexture?.key!==key)mainRotorTexture={key,art:makeWheelTexture(metrics.r,dpr,ctx=>paintMainRotor(ctx,metrics.r,W,0))};
+         texture=mainRotorTexture.art;
+       }
+     }
+   }
+   frame=wheelFrameData={round:S,metrics,prize,W,texture,results};
+ }
+ const {w,h,sx,sy,x,y,r,p}=frame.metrics;
+ if(r<=1||!w||!h)return;
+ ci.setTransform(sx,0,0,sy,0,0);ci.clearRect(0,0,w,h);
+ if(frame.prize){drawPrizeDisc(x,y,r,p,frame.texture);return;}
+ // The final stays a final in the game engine. Only the displayed disc changes.
+ paintMainDisc(ci,{x,y,r,p},frame.W,frame.results?pegStep/2:rot,rot,false,frame.texture);
+}
+function paintMainBase(ctx,r){
  const rim=ctx.createRadialGradient(0,0,r*.3,0,0,r);rim.addColorStop(0,'#234374');rim.addColorStop(.83,'#537cb7');rim.addColorStop(.92,'#86c6f6');rim.addColorStop(1,'#0e224b');
  ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.fillStyle=rim;ctx.fill();
  const pegTrack=ctx.createLinearGradient(-r,-r,r,r);
  pegTrack.addColorStop(0,'#fbfcff');pegTrack.addColorStop(.52,'#dbe3eb');pegTrack.addColorStop(1,'#c6ceda');
  ctx.beginPath();ctx.arc(0,0,r*mainClick.orbit,0,tau);
  ctx.strokeStyle=pegTrack;ctx.lineWidth=r*.063;ctx.stroke();
+}
+function paintMainRotor(ctx,r,W,offset){
+ const gap=tau/24;
  for(let i=0;i<24;i++){
-   const [label,col,type]=W[i],a=discAngle+(p-Math.PI)+i*gap;
+   const [label,col,type]=W[i],a=offset+i*gap;
    if(type==='thousand'){
      const span=gap/3;
      drawMainWedgeFace(ctx,r,a,span,'Quiebra','#202026','quiebra');
@@ -8992,7 +9048,14 @@ function paintMainDisc(ctx,{x,y,r,p},W,discAngle,pegAngle=discAngle,staticPawl=f
      drawMainPeg(r,q,ctx);
    }
  }
- // The printed centre turns with the disk, not the fixed pointer.
+}
+function paintMainDisc(ctx,{x,y,r,p},W,discAngle,pegAngle=discAngle,staticPawl=false,texture=null){
+ ctx.save();ctx.translate(x,y);
+ paintMainBase(ctx,r);
+ const offset=discAngle+p-Math.PI;
+ if(texture)pasteWheelTexture(ctx,texture,offset);
+ else paintMainRotor(ctx,r,W,offset);
+ // The printed centre follows the wheel's angle, not the viewpoint.
  ctx.save();if(!staticPawl)ctx.rotate(discAngle);
  drawWheelMedallion(ctx,r*.29);ctx.restore();
  drawMainPawl(r,p,ctx,staticPawl);
@@ -9161,7 +9224,7 @@ function drawWheelMedallion(ctx,r){
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('RULETRAS',0,0,r*1.56);
  ctx.restore();
 }
-function drawPrizeDisc(x,y,r,p){
+function drawPrizeDisc(x,y,r,p,texture=null){
  // True overhead view: circles stay circular and the envelopes show their folded edges.
  ci.save();ci.translate(x,y);
  function disc(rad,fill){ci.beginPath();ci.arc(0,0,r*rad,0,tau);ci.fillStyle=fill;ci.fill()}
@@ -9170,37 +9233,10 @@ function drawPrizeDisc(x,y,r,p){
  disc(.972,'#92e2ff');disc(.956,'#edffff');
  disc(.944,linear(-.5,-.9,.55,.95,[[0,'#77819f'],[.48,'#5d6884'],[1,'#434c6b']]));
  disc(.695,'#4b4861');disc(.686,'#fff8e6');
- const step=prizePegStep;
- ci.save();ci.rotate(rot+p-Math.PI);
- // The printed outer ring turns with the envelopes and the metal pegs.
- prizeLegend.forEach((ch,i)=>{
-   if(!ch)return;
-   ci.save();ci.rotate((i+.5)*step);ci.translate(r*.807,0);ci.rotate(Math.PI/2);
-   ci.fillStyle='#fffcff';ci.font='900 '+r*.113+'px Arial, sans-serif';ci.textAlign='center';ci.textBaseline='middle';ci.fillText(ch,0,0);ci.restore();
- });
- for(let i=0;i<24;i++){
-   ci.save();ci.rotate(i*step);
-   // Each white sector is moulded between dark spoke-like dividers.
-   ci.strokeStyle='#514559';ci.lineWidth=Math.max(.85,r*.0085);
-   ci.beginPath();ci.moveTo(r*.147,0);ci.lineTo(r*.679,0);ci.stroke();
-   drawPrizePeg(r);
-   ci.rotate(step/2);
-   const l=r*prizeLength,h=r*prizeWidth;
-   ci.translate(r*prizeRadius,0);
-   ci.fillStyle='#3d344e65';ci.fillRect(-l/2-r*.017,-h*.54,l+r*.034,h*1.24);
-   const [light,dark]=prizeSleeveAt(i);
-   if(!((S.state==='envelopeLift'||['carSpot','carLift'].includes(S.state))&&i===S.envelopeIndex)&&!(S.state==='carLift'&&i===S.carEnvelopeIndex)){
-     // Square ends, a dark paper seam and a fine upper fold, not coloured wedges.
-     ci.fillStyle='#2e27434d';ci.fillRect(-l/2+r*.008,-h*.44+r*.010,l,h);
-     ci.fillStyle=linear(0,-prizeWidth/2,0,prizeWidth/2,[[0,light],[.55,light],[1,dark]]);
-     ci.fillRect(-l/2,-h/2,l,h);
-     ci.fillStyle='#fff9';ci.fillRect(-l/2+r*.009,-h/2+r*.004,l-r*.018,Math.max(.7,r*.004));
-     ci.fillStyle=dark;ci.fillRect(-l/2,-h/2,r*.010,h);ci.fillRect(l/2-r*.009,-h/2,r*.009,h);
-   }
-   ci.restore();
- }
- drawWheelMedallion(ci,r*.15);
- ci.restore();
+ const hide= ['envelopeLift','carSpot','carLift'].includes(S.state)?S.envelopeIndex:null;
+ const carHide=S.state==='carLift'?S.carEnvelopeIndex:null,angle=rot+p-Math.PI;
+ if(texture&&hide===null&&carHide===null)pasteWheelTexture(ci,texture,angle);
+ else{ci.save();ci.rotate(angle);paintPrizeRotor(ci,r,hide,carHide);ci.restore();}
  if(showCarWheel()){ci.restore();return;}
  drawPrizePawl(r,p);
  // The peg head is above the blade at the point of contact.
@@ -9208,7 +9244,39 @@ function drawPrizeDisc(x,y,r,p){
  if(Math.abs(off)<.106){ci.save();ci.rotate(p+off);drawPrizePeg(r);ci.restore();}
  ci.restore();
 }
-function drawPrizePeg(r){drawWheelPeg(r,prizeClick);}
+function paintPrizeRotor(ctx,r,hide=null,carHide=null){
+ const step=prizePegStep;
+ // The printed outer ring turns with the envelopes and the metal pegs.
+ prizeLegend.forEach((ch,i)=>{
+   if(!ch)return;
+   ctx.save();ctx.rotate((i+.5)*step);ctx.translate(r*.807,0);ctx.rotate(Math.PI/2);
+   ctx.fillStyle='#fffcff';ctx.font='900 '+r*.113+'px Arial, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,0,0);ctx.restore();
+ });
+ for(let i=0;i<24;i++){
+   ctx.save();ctx.rotate(i*step);
+   // Each white sector is moulded between dark spoke-like dividers.
+   ctx.strokeStyle='#514559';ctx.lineWidth=Math.max(.85,r*.0085);
+   ctx.beginPath();ctx.moveTo(r*.147,0);ctx.lineTo(r*.679,0);ctx.stroke();
+   drawPrizePeg(r,ctx);
+   ctx.rotate(step/2);
+   const l=r*prizeLength,h=r*prizeWidth;
+   ctx.translate(r*prizeRadius,0);
+   ctx.fillStyle='#3d344e65';ctx.fillRect(-l/2-r*.017,-h*.54,l+r*.034,h*1.24);
+   const [light,dark]=prizeSleeveAt(i);
+   if(i!==hide&&i!==carHide){
+     // Square ends, a dark paper seam and a fine upper fold, not coloured wedges.
+     ctx.fillStyle='#2e27434d';ctx.fillRect(-l/2+r*.008,-h*.44+r*.010,l,h);
+     const paper=ctx.createLinearGradient(0,-h/2,0,h/2);paper.addColorStop(0,light);paper.addColorStop(.55,light);paper.addColorStop(1,dark);
+     ctx.fillStyle=paper;
+     ctx.fillRect(-l/2,-h/2,l,h);
+     ctx.fillStyle='#fff9';ctx.fillRect(-l/2+r*.009,-h/2+r*.004,l-r*.018,Math.max(.7,r*.004));
+     ctx.fillStyle=dark;ctx.fillRect(-l/2,-h/2,r*.010,h);ctx.fillRect(l/2-r*.009,-h/2,r*.009,h);
+   }
+   ctx.restore();
+ }
+ drawWheelMedallion(ctx,r*.15);
+}
+function drawPrizePeg(r,ctx=ci){drawWheelPeg(r,prizeClick,ctx);}
 function drawWheelPeg(r,profile,ctx=ci){
  const x=r*profile.orbit,rad=r*profile.radius;
  ctx.fillStyle='#121b385c';ctx.beginPath();ctx.arc(x-rad*.33,rad*.34,rad*1.17,0,tau);ctx.fill();
@@ -9478,7 +9546,7 @@ function mainWheelMotion(start,direction,initial,finish,saved=0){
    priorAt=now;prior=rot;
    const since=now-releasedAt;
    pointerFlex=quiet?0:mainPawl.swing(rot,direction,since);
-   if(t<path.duration||(!quiet&&since<pawlTailMs)){draw();motion=gameFrame(frame);return}
+   if(t<path.duration||(!quiet&&since<pawlTailMs)){draw(true);motion=gameFrame(frame);return}
    if(activeMainClicks===clicks)stopMainClicks(true);
    rot=curve(start+direction*path.final);pointerFlex=mainPawl.swing(rot,direction);finish();
  }
@@ -9502,7 +9570,7 @@ function pawlCoast(model,start,direction,distance,duration,drag,finish,quiet,sav
    }
    prior=rot;priorAt=now;
    pointerFlex=model.swing(rot,direction,quiet?Infinity:now-releasedAt);
-   if(x<1||(!quiet&&now-releasedAt<pawlTailMs)){draw();motion=gameFrame(frame);return;}
+   if(x<1||(!quiet&&now-releasedAt<pawlTailMs)){draw(true);motion=gameFrame(frame);return;}
    rot=curve(rot);pointerFlex=model.swing(rot,direction);finish();
  }
  motion=gameFrame(frame);
@@ -14369,7 +14437,7 @@ document.addEventListener('keydown',e=>{
  if(e.key.length===1&&keyOK(clean(e.key))){e.preventDefault();requestLetter(e.key)}
 });
 const wheel=$('wheel');
-function angular(e){const b=wheel.getBoundingClientRect();const dx=e.clientX-b.left-geometry.x,dy=e.clientY-b.top-geometry.y;return {angle:Math.atan2(dy,dx),r:Math.hypot(dx,dy)}}
+function angular(e,b=wheel.getBoundingClientRect()){const dx=e.clientX-b.left-geometry.x,dy=e.clientY-b.top-geometry.y;return {angle:Math.atan2(dy,dx),r:Math.hypot(dx,dy)}}
 wheel.addEventListener('pointerdown',e=>{
  if(!canSpin()||who().ai||e.button!==0||(e.pointerType==='touch'&&e.isPrimary===false)||drag||(handsOn&&!handsWheelReady()))return;
  const a=angular(e);if(a.r<geometry.r*.28||a.r>geometry.r*1.12)return;
@@ -14378,9 +14446,9 @@ wheel.addEventListener('pointerdown',e=>{
 });
 wheel.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;
- const points=e.getCoalescedEvents?.()||[];
+ const points=e.getCoalescedEvents?.()||[],bounds=wheel.getBoundingClientRect();
  for(const pt of points.length?points:[e]){
-   const a=angular(pt);if(a.r<geometry.r*.20){drag.a=a.angle;continue}
+   const a=angular(pt,bounds);if(a.r<geometry.r*.20){drag.a=a.angle;continue}
    const step=delta(a.angle,drag.a);drag.a=a.angle;
    if(Math.abs(step)<.006)continue;
    const dir=Math.sign(step);
@@ -14400,12 +14468,13 @@ wheel.addEventListener('pointermove',e=>{
  const ratio=model.released(prior,rot,direction);
  if(ratio!==null){held.pawlRelease=gameNow();if(!quiet)pegClick(.40);}
  const paint=t=>{
+   held.pawlFrame=0;
    if(drag!==held)return;
    const since=t-(held.pawlRelease??-Infinity);
-   pointerFlex=model.swing(rot,direction,quiet?Infinity:since);draw();
+   pointerFlex=model.swing(rot,held.pawlDir,quiet?Infinity:since);draw(true);
    if(!quiet&&since<pawlTailMs)held.pawlFrame=gameFrame(paint);
  };
- cancelGameFrame(held.pawlFrame??0);paint(gameNow());
+ if(!held.pawlFrame)held.pawlFrame=gameFrame(paint);
 });
 wheel.addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;
@@ -14424,7 +14493,7 @@ wheel.addEventListener('pointerup',e=>{
  const speed=small||!correct?Math.min(24,gain*handSpeed):mainGestureDrive(gain*handSpeed);
  if(!spin(dir*Math.max(.1,speed),false,false,small?null:handSpeed)){handsRefresh();turnClockSync();}
 });
-function cancelWheelDrag(){if(drag){rot=drag.start;drag=null;pointerFlex=0;syncHandsWheelDrag();handsRefresh();turnClockSync();draw();}}
+function cancelWheelDrag(){if(drag){cancelGameFrame(drag.pawlFrame??0);rot=drag.start;drag=null;pointerFlex=0;syncHandsWheelDrag();handsRefresh();turnClockSync();draw();}}
 wheel.addEventListener('pointercancel',cancelWheelDrag);
 wheel.addEventListener('lostpointercapture',cancelWheelDrag);
 if(window.ResizeObserver)new ResizeObserver(()=>draw()).observe(wheel);
@@ -18456,13 +18525,15 @@ function exitRoundResults(destination,clicked=false){
  if(!round||roundFarewells.has(round))return;
  const leave=()=>{appLeave();if(destination==='panels')appGo('panels');};
  if(round.state!=='ended'||playingDaily()||!roundResultsVisible()||handsOn&&!clicked||!narrationOn()||!availableNarrationVoices().length){leave();return;}
- const line=hostVariant('roundExit',[
-   'Sin problema, jugamos otro día.',
-   'Muy bien, buena partida hoy.',
-   'Gracias por jugar con nosotros.'
+ const farewell=hostVariant('roundGoodbye',[
+   'Muy bien, buena partida hoy. ¡Adiós!',
+   'Gracias por jugar con nosotros. ¡Hasta luego!',
+   'Buena partida. ¡Hasta pronto!',
+   '¡Nos vemos otro día!',
+   'Un placer jugar con vosotros. ¡Hasta la próxima!',
+   '¡Que vaya bien! Nos vemos en la próxima partida.'
  ]);
- const goodbye=hostVariant('roundGoodbye',['¡Adiós!','¡Hasta luego!','¡Hasta pronto!']);
- speakRoundTransition(line+' '+goodbye,leave,{waitForCurrent:true});
+ speakRoundTransition(farewell,leave,{waitForCurrent:true});
 }
 const roundReplayQuestion='¿Queréis jugar otro panel?';
 const solvedRoundLines=Object.freeze(['Muy bien, panel correcto.', 'Panel correcto, enhorabuena.', 'Eso es, lo has acertado.', '¡Exacto! Panel resuelto.', '¡Bien hecho! Esa es la solución.', '¡Correcto! Enhorabuena.', '¡Enhorabuena, has acertado!', '¡Eso es! Panel resuelto.']);
