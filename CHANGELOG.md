@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.82 · 2026-12-12
+- En PC horizontal las ruletas se acercan al panel sin invadirlo; cuando hay altura, el disco crece hasta un 10 % sin cortes arriba ni abajo. iPad, móvil y la animación de premios no cambian.
+
 ## 2.81 · 2026-12-12
 - En PC horizontal las ruletas adoptan el encuadre lateral del iPad: sin cortes superior e inferior, con fondo de plató compartido y sin repetir el gajo bajo la rueda. Los controles y las vistas táctiles no cambian.
 

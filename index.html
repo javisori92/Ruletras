@@ -3324,8 +3324,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.81">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.81</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.82">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.82</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8251,6 +8251,7 @@ function wheelMetrics(){
   // The cut never crosses the selector. Larger viewports get a wider radius;
   // the tablet crop is capped so the disc does not crowd the board.
   let r=crop?Math.min((w-12)/1.07,h*(w<405?.65:.80)):wide?Math.min((w-8)/(showPrizeDisc?1.035:1),h/2):w/2-2;
+  let x=wide?w:w/2;
   let y=low?r+(showPrizeDisc?Math.max(5,r*.033):15):r;
   if(crop){
     const viewport=window.visualViewport;
@@ -8262,9 +8263,20 @@ function wheelMetrics(){
       const clear=Math.min(12,h*.031);
       if(!showPrizeDisc&&y<h/2&&r>y-clear)y=Math.min(h/2,y+Math.min(28,h*.055),r+clear);
       r=Math.max(0,Math.min(r,y-clear,h-y-clear));
+      if(desktopWheelPlay()&&r>1){
+        // Keep the pointer inside its own column and the side-on view on ultrawide screens.
+        const pointerReach=showPrizeDisc?1.035:1.068;
+        const gap=Math.min(46,Math.max(28,w*.073));
+        if(h>=620){
+          const centred=y+Math.max(-14,Math.min(14,h/2-y));
+          const larger=Math.min(r*1.10,(w-gap)/pointerReach,centred-clear,h-centred-clear);
+          if(larger>r){r=larger;y=centred;}
+        }
+        x=Math.min(w,Math.max(w-r*.60,r*pointerReach+gap));
+      }
     }
   }
-  geometry=showCarWheel()?prizeOverview(w,h):tabletPortraitWheel(showPrizeDisc)?{x:w/2,y:h,r:Math.max(0,Math.min(w/2-2,(h-9)/1.08)),p:-Math.PI/2}:{x:wide?w:w/2,y,r,p:wide?Math.PI:-Math.PI/2};
+  geometry=showCarWheel()?prizeOverview(w,h):tabletPortraitWheel(showPrizeDisc)?{x:w/2,y:h,r:Math.max(0,Math.min(w/2-2,(h-9)/1.08)),p:-Math.PI/2}:{x,y,r,p:wide?Math.PI:-Math.PI/2};
   if(showCarWheel()){
     if(Number.isInteger(S.envelopeIndex))placePrizeMarker('pickedMarker',S.envelopeIndex,geometry);
     if(Number.isInteger(S.carEnvelopeIndex))placePrizeMarker('carMarker',S.carEnvelopeIndex,geometry);
