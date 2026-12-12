@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.50 · 2026-12-13
+- En iPad los bocadillos se ajustan al ancho del texto. El avatar y el bocadillo quedan centrados juntos bajo el marcador de quien habla; los mensajes largos saltan de línea sin invadir el atril vecino.
+
 ## 3.49 · 2026-12-13
 - En iPad los avatares conservan el tamaño al abrir el selector de vocales. Las teclas quedan debajo y el panel se mantiene fijo en horizontal.
 

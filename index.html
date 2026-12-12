@@ -3072,8 +3072,9 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption{
  /* Share the idle portraits’ vertical axis. Extra lines extend down, not up. */
  --ipad-caption-face:clamp(23px,3vw,34px);
- display:grid;grid-template-columns:clamp(25px,3vw,34px) minmax(0,1fr);
- align-content:start;align-items:start;gap:8px;box-sizing:border-box;padding-block:5px;
+ display:grid;grid-template-columns:var(--ipad-caption-face) minmax(0,max-content);
+ justify-content:center;align-content:start;align-items:start;gap:8px;box-sizing:border-box;padding-block:5px;
+ max-inline-size:min(100%,var(--ipad-caption-rail-max,100%));margin-inline:auto;
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .seat-face-stack{
  margin-block-start:calc((var(--stage-avatar-size) - var(--ipad-caption-face)) / 2);
@@ -3081,10 +3082,15 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .seat-caption-stack{
  position:relative;inset:auto;inset-block-start:calc(var(--stage-avatar-size) / 2);
  transform:translateY(max(-50%, calc(var(--stage-avatar-size) / -2)));
- inline-size:100%;min-inline-size:0;
+ inline-size:auto;min-inline-size:0;
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble{
- inline-size:100%;min-inline-size:0;text-align:start;padding:5px 8px;line-height:1.26;
+ inline-size:max-content;max-inline-size:100%;min-inline-size:0;text-align:start;padding:5px 8px;line-height:1.26;
+}
+@media (orientation:landscape){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble{
+   font-size:clamp(.78rem,1.3vw,.84rem);line-height:1.2;padding-inline:7px;
+ }
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble::before{
  inset:min(50%, calc(var(--stage-avatar-size) / 2)) auto auto -5px;
@@ -3644,8 +3650,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.49">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.49</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.50">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.50</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8565,7 +8571,19 @@ const anchoredSpeechRail=matchMedia('(min-width:861px) and (orientation:landscap
 function fitSeatSpeechDock(){
  const rail=$('podiums'),column=rail.parentElement;
  if(!column)return;
- const bubbles=!isIPad&&anchoredSpeechRail.matches?[...rail.querySelectorAll('.seat-live-slot.with-caption .ai-bubble')]:[];
+ if(isIPad){
+   // The scoreboard can be narrower than its grid cell when the SVG height is capped.
+   for(const slot of rail.querySelectorAll('.seat-live-slot.with-caption')){
+     const rim=slot.parentElement.querySelector('.podium-front .chrome');
+     const width=rim?.getBoundingClientRect().width;
+     if(!width)continue;
+     const limit=Math.floor(width)+'px';
+     if(slot.style.getPropertyValue('--ipad-caption-rail-max')!==limit)
+       slot.style.setProperty('--ipad-caption-rail-max',limit);
+   }
+   return;
+ }
+ const bubbles=anchoredSpeechRail.matches?[...rail.querySelectorAll('.seat-live-slot.with-caption .ai-bubble')]:[];
  const tail=bubbles.length?Math.max(0,Math.ceil(Math.max(...bubbles.map(b=>b.getBoundingClientRect().bottom))-
    rail.getBoundingClientRect().bottom+6)):0;
  const value=tail?tail+'px':'';
