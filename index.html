@@ -3356,8 +3356,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.88">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.88</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.89">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.89</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7787,7 +7787,8 @@ const hostLines=Object.freeze({
  translated:'¿Lo conocíais?',
  expressOffer:'¿Quieres jugar el Exprés o seguir con la ruleta?', // Instrucción de Ruletras
  turn:'Te toca a ti.',
- turnVenga:'Venga, te toca.',
+ turnVenga:'Vamos, te toca.',
+ turnDirect:'Es tu turno.',
  turnWith:'Vamos a jugar contigo.',
  opensYou:'Empiezas tú.',
  opensWith:'Vamos a empezar a jugar.',
@@ -7798,7 +7799,8 @@ const hostLines=Object.freeze({
 function hostWords(key=S.hostKey,name=S.hostSeatName){
  const words=hostLines[key]??'';
  if(!name)return words;
- if(key==='turn'||key==='turnVenga'||key==='opensYou')return name+', '+words[0].toLocaleLowerCase('es-ES')+words.slice(1);
+ if(key==='turnVenga')return 'Vamos, '+name+', te toca.';
+ if(key==='turn'||key==='turnDirect'||key==='opensYou')return name+', '+words[0].toLocaleLowerCase('es-ES')+words.slice(1);
  if(key==='opensWith')return words.slice(0,-1)+' con '+name+'.';
  if(key==='turnWith')return words.slice(0,-1)+', '+name+'.';
  return words;
@@ -7974,7 +7976,7 @@ function announceTurn({opening=false,before='',after=''}={}){
  after=[hostEncouragement(),allVowelsOfferCue(true)||after].filter(Boolean).join(' ');
  const solo=isSoleHuman(who()), name=solo&&!namedHumanTurn()?null:seatAddress(who());
  const kind=opening?'opening':'handoff';
- const keys=opening?['opensYou',solo?'turn':'opensWith']:['turn','turnVenga','turnWith'];
+ const keys=opening?['opensYou',solo?'turn':'opensWith','turnDirect','turnVenga']:['turn','turnVenga','turnDirect','turnWith'];
  const key=keys[turnVariants[kind]++%keys.length];
  if(before&&after){narrate([before,hostWords(key,name),after].join(' '));return;}
  hostQuote(key,before||after,name,{before:!!before});
@@ -14132,10 +14134,11 @@ function useAllVowels(j,isAI=false){
  for(const l of vowels)S.used.add(l);
  const matches=cells().filter(c=>vowels.includes(c.key)&&!S.seen.has(c.id));
  gajoGrade(used,matches.length?4+Math.min(6,matches.length):1);
- if(!matches.length){narrate('No quedaban vocales en el panel.');render();maybeAI();return true;}
+ if(!matches.length){narrate('Usamos Todas las vocales. No quedaban vocales en el panel.');render();maybeAI();return true;}
  S.state='reveal';S.hot=new Set(matches.map(c=>c.id));
- S.pending={resume:'action',msg:'Todas las vocales, sin coste. Sigue el turno.',auto:true,together:!handsOn||isAI};
- narrate(S.pending.together?'Todas las vocales. Se destapan juntas.':'Todas las vocales.');render();
+ const cue='Usamos Todas las vocales. '+(matches.length>=4?'¡Muy bien jugado!':'No había demasiadas.');
+ S.pending={resume:'action',msg:cue,hitAnnounced:true,auto:true,together:!handsOn||isAI};
+ narrate(cue);render();
  if(S.pending.together)scheduleTogether();else scheduleAIReveal();
  return true;
 }
@@ -16965,7 +16968,7 @@ function toggleMatchNarration(){
  lastSpoken='';
  if(on){
    primeMatchNarration();updateNarrationVoice();
-   if(namedHumanTurn()&&!S.hostSeatName&&['turn','turnVenga','turnWith','opensYou','opensWith'].includes(S.hostKey)){
+   if(namedHumanTurn()&&!S.hostSeatName&&['turn','turnVenga','turnDirect','turnWith','opensYou','opensWith'].includes(S.hostKey)){
      S.hostSeatName=seatAddress(who());setStatus(S.message);
    }
    const flow=roundResultsFlow.get(S);

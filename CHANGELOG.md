@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.89 · 2026-12-12
+- El presentador alterna avisos de turno con el nombre del jugador: «Hugo, es tu turno» o «Vamos, Diego, te toca». Se respeta el ritmo breve de Crono.
+- Al usar Todas las vocales, la locución valora cuántas aparecen en lugar de explicar la animación.
+
 ## 2.88 · 2026-12-12
 - Con saldo alto, el presentador reacciona al ×2 y a La mitad sin dar por ganado ni perdido el importe; con saldo cero avisa de que no cambia. Comenta el gajo Todas las vocales si no hay ninguna vocal visible y ofrece usarlo o guardarlo por voz o con botones al ganarlo si no hay ninguna visible; también lo recuerda al empezar un turno si quedan al menos dos tercios por destapar. Varía los ánimos al preparar el giro y al ir a por los primeros euros.
 - Con Locución ON y Modo voz OFF, el presentador anuncia quién va a resolver por escrito y se despide antes de salir desde «¿Quieres jugar otro panel?». Con Locución ON, «Jugar otro panel» anuncia el comienzo antes de continuar.
