@@ -3358,8 +3358,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.03">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.03</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.04">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.04</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -11447,7 +11447,7 @@ const contestantReplyGap=100;
 function contestantReplyDelay(think,handoff=0){
  return Math.max(handoff+250,Math.max(think,readingLeft())-contestantReplyAdvance);
 }
-function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false,owner=S.turn}={}){
+function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false,owner=S.turn,spokenText=text}={}){
  const snapshot={game:S,owner,state:S.state,text},v=version;
  snapshot.advance=()=>{
    if(aiLine!==snapshot)return false;
@@ -11462,7 +11462,7 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
  };
  clearGameTimer(aiTimer);aiLine=snapshot;recentDialogue.set(S,{words:text,role:'contestant'});render();
  const pass=/^(?:PASO|NO PASO|NO ME LO GUARDO|NO ME LO RESERVO)$/.test(answer(text));
- const line=speakLine(text,'contestant',null,{speaker:owner});
+ const line=speakLine(spokenText,'contestant',null,{speaker:owner});
  if(aiLine!==snapshot)return;
  if(pass){
    // Keep at least two seconds of visibility and, if spoken, the full beat.
@@ -11484,6 +11484,14 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    {rival:true,margin:line?0:170,beat:line,gap:promptResult?60:conversationGap,hold:line||promptResult?0:contestantCaptionHold});
 }
 mobile.addEventListener?.('change',()=>{if(S)render();});
+function contestantSolves(solution,action,{prefix='Resuelvo: ',advanceOnSpeechEnd=false}={}){
+ const words=solution.match(/[\p{L}\p{N}]+/gu)?.length??0;
+ // Leave the timed rounds' existing cutoff intact. Near the end, use the
+ // original pronunciation rather than adding pauses that could eat the turn.
+ const room=!S.deadline||S.deadline-gameNow()>=1450+words*410;
+ const spoken=room?solution.replace(/([\p{L}\p{N}])\s+(?=[\p{L}\p{N}])/gu,'$1, '):solution;
+ contestantSays(prefix+solution,action,{advanceOnSpeechEnd,spokenText:prefix+spoken});
+}
 const aiStealDialogs=new WeakMap();
 function aiUseMeLoQuedo(target,index){
  const round=S,id=version,seat=S.turn;
@@ -11586,7 +11594,7 @@ function aiChooseSolve(phrase){
  const solution=phrase.toLocaleLowerCase('es-ES')+'.';
  const evaluate=()=>evaluateSolve([phrase],true);
  const finish=(line,afterDoubt=false)=>{
-   if(!afterDoubt){contestantSays(line+': '+solution,evaluate);return;}
+   if(!afterDoubt){contestantSolves(solution,evaluate,{prefix:line+': '});return;}
    const round=S,id=version,seat=S.turn;
    const valid=()=>S===round&&version===id&&S.turn===seat&&S.state==='action'&&!S.end&&canSolve();
    aiDoubtDialogs.add(round);
@@ -11602,7 +11610,7 @@ function aiChooseSolve(phrase){
        aiDoubtDialogs.delete(round);
        if(!valid())return;
        if(document.querySelector('dialog[open]')){maybeAI();return;}
-       contestantSays(solution,evaluate,{advanceOnSpeechEnd:true});
+       contestantSolves(solution,evaluate,{prefix:'',advanceOnSpeechEnd:true});
      },beat?0:Math.min(1900,readingMs(cue)),{beat,gap:180});
    },{advanceOnSpeechEnd:true});
  };
@@ -11665,11 +11673,11 @@ function maybeAI(){
      else contestantSays('Prefiero seguir tirando.',()=>{gajoTrack('next',gajoRecord(null));S.state='action';narrate('El Exprés no se juega.');render();maybeAI()});
      return;
    }
-   if(state==='finalSolve'){const f=aiFinalAnswer();if(f)contestantSays(f.join(', ')+'.',()=>evaluateSolve(f,true));return}
+   if(state==='finalSolve'){const f=aiFinalAnswer();if(f)contestantSolves(f.join(', ')+'.',()=>evaluateSolve(f,true),{prefix:''});return}
    const candidates=state==='finalPick'?[]:choicesFromPublic();
    if(['consonant','vowel','express','double','finalPick'].includes(state)){
      const f=state==='express'&&canSolve()?aiClosing(candidates,S.deadline-gameNow()<9000):null;
-     if(f){contestantSays('Resuelvo: '+f.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([f],true));return}
+     if(f){contestantSolves(f.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([f],true));return}
      const proposed=state==='vowel'?S.aiPlannedVowel:null;S.aiPlannedVowel=null;
      const l=proposed&&keyOK(proposed)?proposed:aiGuess(candidates);if(l){contestantSays(aiLetterLine(l,state==='vowel'||state==='express'&&vowels.includes(l)),()=>requestLetter(l,true));return}
      if(state==='express')expressFail('Se atasca en el Exprés.');else lose('Se queda sin letras válidas.');return;
@@ -14112,10 +14120,10 @@ function pruebaAI(){
    const choices=pruebaCandidates(), seen=S.seen.size;
    if(state==='buzzSolve'){
      const guess=S.prueba.aiBuzzGuess;
-     if(guess?.i===owner)contestantSays('Resuelvo: '+guess.text.toLocaleLowerCase('es-ES')+'.',()=>pruebaSolve([guess.text],true));
+     if(guess?.i===owner)contestantSolves(guess.text.toLocaleLowerCase('es-ES')+'.',()=>pruebaSolve([guess.text],true));
      return;
    }
-   const f=aiClosing(choices);if(f){contestantSays('Resuelvo: '+f.toLocaleLowerCase('es-ES')+'.',()=>pruebaSolve([f],true),{advanceOnSpeechEnd:true});return;}
+   const f=aiClosing(choices);if(f){contestantSolves(f.toLocaleLowerCase('es-ES')+'.',()=>pruebaSolve([f],true),{advanceOnSpeechEnd:true});return;}
    if(state==='cronoDecision'){contestantSays('Paso.',()=>pruebaTurn('Pasa el turno.'),{advanceOnSpeechEnd:true});return}
    const l=aiGuess(choices);if(l){contestantSays(aiLetterLine(l),()=>pruebaRequest(l,true),{promptResult:true,advanceOnSpeechEnd:true});return}
    contestantSays('Paso.',()=>pruebaTurn('Pasa el turno.'),{advanceOnSpeechEnd:true});

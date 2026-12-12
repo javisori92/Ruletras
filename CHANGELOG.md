@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.04 · 2026-12-12
+- Los rivales de IA locutan la solución con pausas breves entre palabras. Las pausas no aparecen en los bocadillos ni cambian la comprobación de la frase. Si queda poco tiempo, mantienen el ritmo anterior sin ampliar el crono.
+
 ## 3.03 · 2026-12-12
 - En la escena de duda, la IA puede anunciar que se arriesga. Si decide resolver, primero lo anuncia, espera a que el presentador le pida el panel y solo entonces dice la solución.
 
