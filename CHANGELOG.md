@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.81 · 2026-12-12
+- En PC horizontal las ruletas adoptan el encuadre lateral del iPad: sin cortes superior e inferior, con fondo de plató compartido y sin repetir el gajo bajo la rueda. Los controles y las vistas táctiles no cambian.
+
 ## 2.80 · 2026-12-12
 - El presentador comenta los giros válidos de ambas ruletas con frases variadas en lugar de pedir que giren cuando ya están en movimiento.
 

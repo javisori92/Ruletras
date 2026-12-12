@@ -2878,31 +2878,31 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
    position:static;inset:auto;transform:none;margin:0;
  }
  body[data-app-view="game"][data-ipad-landscape="1"] .shell>main{grid-area:2/1}
- body[data-app-view="game"][data-ipad-landscape="1"]:not([data-solo-prueba="1"]) main>.right{
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]):not([data-solo-prueba="1"]) main>.right{
    display:grid;grid-template-rows:auto minmax(0,1fr);align-content:stretch;
    position:relative;z-index:0;
  }
- body[data-app-view="game"][data-ipad-landscape="1"] main>.right>#appRoundProgress{
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]) main>.right>#appRoundProgress{
    grid-row:1;margin:0 var(--desktop-edge) 3px 4px;position:relative;z-index:1;
  }
- body[data-app-view="game"][data-ipad-landscape="1"] main>.right>.wheeldeck{
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]) main>.right>.wheeldeck{
    grid-row:2;position:relative;min-block-size:0;background:none;border:0;box-shadow:none;
  }
- body[data-app-view="game"][data-ipad-landscape="1"]:not([data-prize-show="card"]) .right .wheeldeck{
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]):not([data-prize-show="card"]) .right .wheeldeck{
    grid-template-rows:minmax(0,1fr);
  }
- body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelvis{
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]) .right .wheelvis{
    z-index:1;min-block-size:0;background:none;border:0;box-shadow:none;
  }
- body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelvis .nowheel{background:none}
- body[data-app-view="game"][data-ipad-landscape="1"] .right .wheelres{display:none}
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]) .right .wheelvis .nowheel{background:none}
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]) .right .wheelres{display:none}
  /* The room gradient is shared. Only transparent artwork sits behind the disc. */
- body[data-app-view="game"][data-ipad-landscape="1"][data-season-room="navidad"]:not([data-theme-custom-decor]) .right .wheeldeck::before{
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"])[data-season-room="navidad"]:not([data-theme-custom-decor]) .right .wheeldeck::before{
    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
    background:var(--winter-garland) right top/min(92%,390px) auto no-repeat,
               var(--winter-forest) center bottom / 100% auto no-repeat;
  }
- body[data-app-view="game"][data-ipad-landscape="1"] .season-frame .season-ground{z-index:1}
+ body[data-app-view="game"]:is([data-ipad-landscape="1"],[data-wheel-desktop="1"]) .season-frame .season-ground{z-index:1}
 }
 
 /* Los iPad grandes mantienen cabecera y scroll interno también por encima de 1050 px. */
@@ -3324,8 +3324,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.80">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.80</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.81">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.81</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7248,11 +7248,14 @@ const isIPad=/iPad/.test(window.navigator?.userAgent??'')||
  (window.navigator?.platform==='MacIntel'&&window.navigator.maxTouchPoints>1);
  if(isIPad)document.documentElement.dataset.ruletrasIpad='1';
 const tabletLandscapePlay=()=>isIPad&&tabletLandscape.matches;
+const desktopWheelPlay=()=>landscapePlay.matches&&!isIPad&&!touchPlay.matches;
+const studioWheelPlay=()=>landscapePlay.matches&&(tabletLandscapePlay()||desktopWheelPlay());
 const tabletPortrait=matchMedia('(orientation:portrait)');
 const tabletPortraitPlay=()=>isIPad&&tabletPortrait.matches;
 const tabletPortraitWheel=(prizes=false)=>tabletPortraitPlay()&&appView==='game'&&!prizes;
 function syncTabletLandscape(){
  document.body.dataset.ipadLandscape=tabletLandscapePlay()?'1':'0';
+ document.body.dataset.wheelDesktop=desktopWheelPlay()?'1':'0';
 }
 let tabletSolve=null;
 const solveHome=document.createComment('solve-dialog');
@@ -7274,6 +7277,7 @@ function fitLandscapeViewport(){
 placeLandscapeSolve();fitLandscapeViewport();
 landscapePlay.addEventListener?.('change',()=>{placeLandscapeSolve();fitLandscapeViewport();if(S)render()});
 tabletLandscape.addEventListener?.('change',()=>{fitLandscapeViewport();if(S)render()});
+touchPlay.addEventListener?.('change',()=>{fitLandscapeViewport();if(S)render()});
 tabletPortrait.addEventListener?.('change',()=>{if(isIPad&&S)render()});
 window.addEventListener('resize',fitLandscapeViewport);
 window.visualViewport?.addEventListener('resize',fitLandscapeViewport);
@@ -8060,7 +8064,7 @@ function render(){
   $('wheelbox').classList.toggle('fullfinal',showPrizeDisc);
   $('wtitle').textContent=showPrizeDisc?'Rueda de premios':'Rueda principal';
   $('wmode').textContent=showPrizeDisc?'24 sobres':'24 gajos';
-  $('result').textContent=finalResults||tabletLandscapePlay()&&landscapePlay.matches?'':lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
+  $('result').textContent=finalResults||studioWheelPlay()?'':lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
   appRenderStageLabels();if(typeof ResizeObserver!=='function')alignMatchNarration();renderPrizeCeremony();pruebaRender();if(!appRenderEnd())setStatus(S.message);draw();queueDecisions();handsRefresh();turnClockSync();programmeSnapshot();
 }
 function curve(a){return (a%tau+tau)%tau}
@@ -8252,7 +8256,7 @@ function wheelMetrics(){
     const viewport=window.visualViewport;
     const midpoint=(viewport?.offsetTop??0)+(viewport?.height??window.innerHeight)/2;
     y=Math.min(h-36,Math.max(36,midpoint-bounds.top));
-    if(tabletLandscapePlay()&&appView==='game'){
+    if(studioWheelPlay()&&appView==='game'){
       // Keep the side-on studio viewpoint. The main wheel may use the
       // spare room below the old centre, without cropping either end.
       const clear=Math.min(12,h*.031);
