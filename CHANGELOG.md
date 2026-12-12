@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.00 · 2026-12-12
+- Los rivales de IA pueden dudar en voz alta cuando el panel está avanzado y tienen dinero en juego. El presentador aconseja según el saldo y el rival responde con humor sin alterar su decisión real de tirar o resolver.
+
 ## 2.99 · 2026-12-12
 - Usar comodín (o supercomodín) aparece junto a Pasar turno cuando se ofrece salvar el turno.
 - Más variantes del presentador al pedir una decisión y reacciones al giro distintas de la frase anterior de la IA. Los rivales también dicen «Voy a tirar».
