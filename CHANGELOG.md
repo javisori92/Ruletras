@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 3.26 · 2026-12-12
+- Juego rápido propone los siguientes rivales de una cola local tras iniciar una sesión nueva. «Jugar de nuevo» conserva la pareja. La cola solo avanza si se juega un panel.
+- Programa Completo combina por defecto un rival de los seis más fuertes y otro en rotación. «Contra los dos mejores» cambia la propuesta y siempre puedes elegir manualmente. Quienes terminan un programa pasan al final de la cola de Juego rápido.
+- El desafío se estima por la calidad de las jugadas, incluida la gestión del riesgo cuando hay una respuesta clara. No se puntúa el número de partidas ni la suerte de la ruleta.
+
 ## 3.25 · 2026-12-12
 - Una variante del rival al volver a tirar con dudas pasa a ser «Vuelvo a tirar. A ver si veo el panel más claro».
 

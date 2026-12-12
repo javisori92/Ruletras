@@ -3373,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.25">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.25</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.26">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.26</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3522,7 +3522,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <dialog id="appImportDlg" class="app-pop" aria-labelledby="appImportTitle"><h2 id="appImportTitle">Revisar la copia</h2><p id="appImportSummary"></p><fieldset id="appImportCategories"><legend>Qué quieres importar</legend><div class="check"><input id="appImportAll" type="checkbox"><label for="appImportAll">Seleccionar todo</label></div><div id="appImportChoices"></div></fieldset><p class="helper" id="appImportWarning" hidden></p><p id="appImportError" role="alert"></p><div class="app-actions"><button id="appImportApply" class="app-primary" type="button">Importar datos</button><button type="button" data-close="appImportDlg">Cancelar</button></div></dialog>
 <dialog id="enigmaDlg"><form id="enigmaForm"><h2>Resolver el enigma</h2><p id="enigmaPrompt"></p><label for="enigmaAnswer">Solución</label><input id="enigmaAnswer" type="text" maxlength="80" autocomplete="off" required><p id="enigmaFeedback" class="helper"></p><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="enigmaDlg">Atrás</button></div></form></dialog><dialog id="gajoDlg" aria-labelledby="gajoTitle"><h2 id="gajoTitle">Gajos</h2><p id="gajoInfo"></p><div id="gajoOptions" class="gajo-extra-row"></div><div class="actions"><button type="button" class="primary" id="gajoBack">Volver</button></div></dialog>
 <dialog id="solveDlg"><form id="solveForm"><h2>Resolver el panel</h2><p id="solveHelp"></p><div class="fields" id="answers"></div><div class="actions"><button type="submit" class="primary">Confirmar solución</button><button type="button" data-close="solveDlg">Volver</button></div><p class="helper" id="writingHint"></p><p class="helper" id="solveError"></p></form></dialog>
-<dialog id="setupDlg"><form id="setupForm"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSetup" data-app-close="setupDlg">‹ Volver</button></div><h2 id="setupHeading" tabindex="-1">Configurar partida</h2></header><div class="app-section-scroll"><p id="setupHelp">Tres jugadores; la IA ocupa las plazas libres.</p><div id="programmeOriginGroup" class="app-box setup-origin" hidden><label for="programmeOrigin">Origen</label><select id="programmeOrigin" aria-describedby="programmeOriginHelp"><option value="tv" selected>Solo de emisiones</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option><option value="any">Todos los paneles internos</option></select><p class="helper" id="programmeOriginHelp">Usa solo paneles verificados de emisiones diurnas.</p></div><div id="panelOriginGroup" class="app-box setup-origin" hidden><label for="seriesOrigin">Origen</label><select id="seriesOrigin" aria-describedby="panelOriginHelp"><option value="tv" selected>Solo de emisiones</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option><option value="any">Todos los paneles internos</option></select><p class="helper" id="panelOriginHelp"></p></div><div class="setup-columns" id="setupColumns"><section id="setupRounds" aria-label="Rondas y filtros"></section><section id="setupPlayers" aria-label="Jugadores y opciones"><div id="seatSetup"><label for="humans">Personas en este dispositivo</label><select id="humans"><option value="1">1 persona + 2 IA</option><option value="2">2 personas + 1 IA</option><option value="3">3 personas sin IA</option><option value="0" id="practiceSoloOption">Practicar sin rivales</option></select></div><p id="setupSeatHint" class="helper" hidden></p><div id="names"></div><p id="rivalSetupHint" class="helper" hidden>Elige un rival o deja «Aleatorio». Las estrellas indican el reto estimado en Adaptativo, no las partidas jugadas. Sin estrellas significa que aún no hay datos suficientes. Los niveles fijos son independientes.</p><fieldset id="appGameOptions"><legend>Opciones para jugar</legend><div class="check"><input id="appSetupVoice" type="checkbox"><label for="appSetupVoice">Locución</label></div><div class="check" id="appSetupManualRow"><input id="appSetupManual" type="checkbox"><label for="appSetupManual">Destape manual</label></div></fieldset></section><details id="panelSeries"><summary>Configurar paneles</summary><div id="seriesBuilder">
+<dialog id="setupDlg"><form id="setupForm"><header class="app-section-bar"><div class="app-form-bar"><button type="button" id="navBackSetup" data-app-close="setupDlg">‹ Volver</button></div><h2 id="setupHeading" tabindex="-1">Configurar partida</h2></header><div class="app-section-scroll"><p id="setupHelp">Tres jugadores; la IA ocupa las plazas libres.</p><div id="programmeOriginGroup" class="app-box setup-origin" hidden><label for="programmeOrigin">Origen</label><select id="programmeOrigin" aria-describedby="programmeOriginHelp"><option value="tv" selected>Solo de emisiones</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option><option value="any">Todos los paneles internos</option></select><p class="helper" id="programmeOriginHelp">Usa solo paneles verificados de emisiones diurnas.</p></div><div id="panelOriginGroup" class="app-box setup-origin" hidden><label for="seriesOrigin">Origen</label><select id="seriesOrigin" aria-describedby="panelOriginHelp"><option value="tv" selected>Solo de emisiones</option><option value="original">Solo originales de Ruletras</option><option value="own">Mis paneles</option><option value="any">Todos los paneles internos</option></select><p class="helper" id="panelOriginHelp"></p></div><div class="setup-columns" id="setupColumns"><section id="setupRounds" aria-label="Rondas y filtros"></section><section id="setupPlayers" aria-label="Jugadores y opciones"><div id="seatSetup"><label for="humans">Personas en este dispositivo</label><select id="humans"><option value="1">1 persona + 2 IA</option><option value="2">2 personas + 1 IA</option><option value="3">3 personas sin IA</option><option value="0" id="practiceSoloOption">Practicar sin rivales</option></select></div><p id="setupSeatHint" class="helper" hidden></p><div id="rivalProgrammePolicyRow" hidden><label for="rivalProgrammePolicy">Selección de rivales<select id="rivalProgrammePolicy"><option value="balanced">Rival fuerte y rival en rotación</option><option value="best">Contra los dos mejores</option></select></label></div><div id="names"></div><p id="rivalSetupHint" class="helper" hidden>Elige un rival o deja «Aleatorio». Las estrellas indican el reto estimado en Adaptativo, no las partidas jugadas. Sin estrellas significa que aún no hay datos suficientes. Los niveles fijos son independientes.</p><fieldset id="appGameOptions"><legend>Opciones para jugar</legend><div class="check"><input id="appSetupVoice" type="checkbox"><label for="appSetupVoice">Locución</label></div><div class="check" id="appSetupManualRow"><input id="appSetupManual" type="checkbox"><label for="appSetupManual">Destape manual</label></div></fieldset></section><details id="panelSeries"><summary>Configurar paneles</summary><div id="seriesBuilder">
  <p class="helper series-help">Elige el tipo de cada panel. Se jugarán de arriba abajo.</p>
  <div id="seriesRows"></div>
  <div class="series-builder-bar"><button type="button" id="seriesAdd">＋ Añadir panel</button><span id="seriesLimitInfo" role="status"></span></div>
@@ -10220,7 +10220,7 @@ const personaBlank=()=>({rounds:0,wins:0,roundBest:0,matchBest:0,programmes:0,pr
 const personaGroup=()=>({own:{},human:{}});
 const personaHash=text=>[...text].reduce((n,c)=>Math.imul(n^c.codePointAt(0),16777619)>>>0,2166136261).toString(36);
 function personaClean(raw,directory=rivalDirectory()){
- const out={},count=n=>rivalCount(n,rivalPersonaMax),action=/^(?:[LH][A-ZÑ]|S[0-4]|[DC][0-4][0-3][0-3]|R[01]|G|B|P)$/;
+ const out={},count=n=>rivalCount(n,rivalPersonaMax),action=/^(?:[LH][A-ZÑ]|S[0-4]|[DC][0-4][0-3][0-3]|R[01]|G|B|P|J)$/;
  for(const {id:name} of rivalEntries(directory)){
    const src=raw?.[name];if(!src||!Object.hasOwn(raw,name)||typeof src!=='object')continue;
    const o=personaBlank();for(const k of ['rounds','wins','roundBest','matchBest','programmes','programmeWins','finalsWon'])o[k]=count(src[k]);
@@ -10317,13 +10317,14 @@ let personaRound={};
 function personaRatio(bag,prefix){
  let n=0,h=0;for(const [key,[a,b]] of Object.entries(bag??{}))if(prefix.includes(key[0])){n+=a;h+=b;}return [n,h];
 }
-function rivalChallengeStars(profile){
+function rivalChallengeQuality(profile){
  if(!profile||profile.rounds<4)return null;
- let letters=0,hits=0,attempts=0,solved=0,early=0;
+ let letters=0,hits=0,attempts=0,solved=0,early=0,riskChecks=0,riskGood=0;
  const earlyWeight=[1,.94,.78,.50,.10];
  for(const group of Object.values(profile.families??{})){
    const [n,h]=personaRatio(group.own,'LH');
    letters+=n;hits+=h;
+   riskChecks+=group.own?.J?.[0]??0;riskGood+=group.own?.J?.[1]??0;
    for(let band=0;band<5;band++){
      const [a,b]=group.own?.['S'+band]??[0,0];
      attempts+=a;solved+=b;early+=b*earlyWeight[band];
@@ -10336,7 +10337,13 @@ function rivalChallengeStars(profile){
  const solving=(solved+6)/(attempts+10);
  const timing=(early+3.3)/(solved+6);
  const score=.40*accuracy+.42*solving+.18*timing;
- return score>=.79&&attempts>=8&&letters>=24?5:score>=.68?4:score>=.54?3:score>=.42?2:1;
+ const riskWeight=.12*riskChecks/(riskChecks+8);
+ const judgement=riskChecks?riskGood/riskChecks:score;
+ return Math.round((score*(1-riskWeight)+judgement*riskWeight)*10000)/10000;
+}
+function rivalChallengeStars(profile){
+ const score=rivalChallengeQuality(profile);
+ return score===null?null:score>=.79?5:score>=.68?4:score>=.54?3:score>=.42?2:1;
 }
 const rivalChallengeGlyph=n=>n?' · '+'★'.repeat(n):'';
 const rivalChallengeCaption=n=>n?'Reto adaptativo: '+n+' de 5 estrellas':'Reto adaptativo: aún sin evaluar';
@@ -11781,14 +11788,27 @@ function aiDoubtScene(kind,finish,candidates=[]){
  },{advanceOnSpeechEnd:true});
  return true;
 }
+function aiRiskJudgement(candidates,solve){
+ // Judge the decision before the wheel moves, never from the wedge it happens to land on.
+ const {total,shown,ratio}=aiProgress();
+ if(!opts.learnAI||S.state!=='action'||who().round<850||total-shown>4||ratio<.72||!canSpin()||!canSolve()||!candidates.length)return;
+ const plausible=who().level===adaptiveRivalLevel?credibleAdaptivePhrases(candidates):candidates;
+ if(plausible.length!==1)return;
+ const context=rivalMatchContext();
+ if(['closing','last'].includes(context.stage)&&context.gap>who().round+150)return;
+ personaLog('J',solve===plausible[0]);
+}
 function aiChooseSpin(candidates=[]){
- const finish=line=>contestantSays(line,()=>{if(canSpin())automaticSpin(14.6+Math.random()*12,true);else maybeAI();});
+ const finish=line=>contestantSays(line,()=>{
+   if(canSpin()){aiRiskJudgement(candidates,null);automaticSpin(14.6+Math.random()*12,true);}
+   else maybeAI();
+ });
  if(!aiDoubtScene('spin',finish,candidates))finish(aiSpinLine(candidates));
 }
 function aiChooseSolve(phrase,candidates=[]){
  const hesitant=aiHesitatesToSolve(phrase,candidates);
  const solution=phrase.toLocaleLowerCase('es-ES')+'.';
- const evaluate=()=>evaluateSolve([phrase],true);
+ const evaluate=()=>{aiRiskJudgement(candidates,phrase);evaluateSolve([phrase],true);};
  const finish=(line,afterDoubt=false)=>{
    if(!afterDoubt){contestantSolves(solution,evaluate,{prefix:line+': ',hesitant});return;}
    const round=S,id=version,seat=S.turn;
@@ -13556,12 +13576,86 @@ editorSurface.addEventListener('touchmove',event=>{
 },{passive:false});
 for(const event of ['touchend','touchcancel'])editorSurface.addEventListener(event,()=>{editorTouch=null;},{passive:true});
 document.querySelectorAll('[data-close]').forEach(x=>x.onclick=()=>$(x.dataset.close).close());
+const rivalRotationKey='ruletras:rivals:rotation:1';
+let rivalInitialQueue=null,rivalSetupTieOrder=null;
+function rivalRotation(roster=rivalEntries()){
+ const ids=roster.map(r=>r.id),known=new Set(ids);
+ if(!rivalInitialQueue)rivalInitialQueue=shuffle(ids);
+ const raw=read(rivalRotationKey,{});
+ const clean=list=>Array.isArray(list)?unique(list.filter(id=>known.has(id))):[];
+ const ordered=list=>{
+   const saved=clean(list);
+   const seed=unique([...rivalInitialQueue,...ids]).filter(id=>known.has(id)&&!saved.includes(id));
+   return [...seed,...saved];
+ };
+ const recent=list=>Array.isArray(list)?unique(list.filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,60}$/i.test(id))).slice(-256):[];
+ return {quick:ordered(raw.quick),programme:ordered(raw.programme),lastProgramme:clean(raw.lastProgramme),
+   quickDone:recent(raw.quickDone),programmeDone:recent(raw.programmeDone)};
+}
+function rivalRecordRotation(kind,id,players,seats){
+ if(!id||!appSession||themePreviewMode)return false;
+ const roster=rivalEntries(),state=rivalRotation(roster),done=kind+'Done';
+ if(state[done].includes(id))return true;
+ const ids=unique(seats.map(i=>rivalIdentity(players[i],roster)?.id).filter(Boolean));
+ if(!ids.length)return false;
+ const defer=key=>{state[key]=[...state[key].filter(id=>!ids.includes(id)),...ids];};
+ defer('quick');
+ if(kind==='programme'){defer('programme');state.lastProgramme=ids;}
+ state[done]=[...state[done],id].slice(-256);
+ return save(rivalRotationKey,state);
+}
+function rivalRotationPolicy(){
+ return !isSetupProgramme?'quick':$('rivalProgrammePolicy').value==='best'?'best':'balanced';
+}
+function rivalAutoPicks(roster,levels,manual,names,policy=rivalRotationPolicy()){
+ if(themePreviewMode||!levels.length||manual.every(Boolean))return manual.slice();
+ const state=rivalRotation(roster),byId=new Map(roster.map(r=>[r.id,r]));
+ const active=new Set(names),picked=new Set();
+ for(const r of manual)if(r){active.add(answer(r.name));picked.add(r.id);}
+ const result=manual.slice(),profile=policy==='quick'?{}:personaLoad();
+ const ranked=policy==='quick'?[]:(rivalSetupTieOrder??state.programme)
+   .filter(id=>byId.has(id)).map(id=>[id,rivalChallengeQuality(profile[id])]).filter(([,q])=>q!==null)
+   .sort((a,b)=>b[1]-a[1]).map(([id])=>id);
+ const recent=new Set(state.lastProgramme);
+ const free=levels.map((_,i)=>i).filter(i=>!manual[i]);
+ const pool=i=>roster.filter(r=>!picked.has(r.id)&&!active.has(answer(r.name))&&(r.builtin||levels[i]===adaptiveRivalLevel));
+ const six=i=>{
+   const eligible=new Set(pool(i).map(r=>r.id));
+   return ranked.filter(id=>eligible.has(id)).slice(0,6);
+ };
+ const choose=(i,order)=>{
+   const eligible=new Set(pool(i).map(r=>r.id));
+   const r=byId.get(order.find(id=>eligible.has(id)));
+   if(r){result[i]=r;picked.add(r.id);active.add(answer(r.name));}
+ };
+ if(policy==='quick'||policy==='best'){
+   const order=policy==='quick'?state.quick:[...ranked,...state.programme];
+   for(const i of free)choose(i,order);
+ }else{
+   // Reserve the rotation seat first so it cannot be starved by the strong seat.
+   // With a manually chosen strong rival the open seat is also a rotation seat.
+   const only=free[0],temp=manual.filter(Boolean),manualStrong=temp.some(r=>ranked.slice(0,6).includes(r.id));
+   const rotation=free.length>1?free.at(-1):levels.length===1||manualStrong||!six(only).length?only:null;
+   const topBySeat=free.map(i=>[i,six(i)]);
+   if(rotation!==null)choose(rotation,state.programme);
+   for(const [i,top] of topBySeat)if(!result[i]){
+     choose(i,[...top.filter(id=>!recent.has(id)),...top,...state.programme]);
+   }
+ }
+ return result;
+}
+function rivalAutoInputs(){
+ const picks=[...$('names').querySelectorAll('select[data-seat-kind="ai"]')];
+ const humanNames=[...$('names').querySelectorAll('[data-seat-kind="human"]')].map(e=>answer(e.dataset.profileSeat?profileById(e.value)?.name??profileName($('guestName'+e.id.slice(1))?.value):e.value));
+ return {picks,humanNames};
+}
+
 function openSetup(programme){
  const dialog=$('setupDlg'),form=$('setupForm'),actions=$('setupPlayActions');
  dialog.dataset.setupKind=programme?'programme':'panels';
  if(actions.parentElement!==form)form.append(actions);
  seatDraft=[];$('names').innerHTML='';
- isSetupProgramme=programme;$('setupHelp').textContent=programme?'Once fases: apertura, paneles con rueda, pruebas rápidas, Bote, clasificación y Gran Final. La IA ocupa las plazas libres.':'Tres jugadores; la IA ocupa las plazas libres.';$('startGame').textContent=programme?'Jugar programa completo':'Jugar panel normal';
+ isSetupProgramme=programme;rivalSetupTieOrder=null;$('rivalProgrammePolicy').value='balanced';$('setupHelp').textContent=programme?'Once fases: apertura, paneles con rueda, pruebas rápidas, Bote, clasificación y Gran Final. La IA ocupa las plazas libres.':'Tres jugadores; la IA ocupa las plazas libres.';$('startGame').textContent=programme?'Jugar programa completo':'Jugar panel normal';
  $('panelSeries').hidden=programme;$('seriesError').textContent='';
  $('programmeOriginGroup').hidden=!programme;$('panelOriginGroup').hidden=programme;
  if(programme){$('programmeOrigin').value='tv';updateProgrammeOriginHelp();}
@@ -13588,7 +13682,9 @@ function savedGuestText(text,players){
 }
 function names(){
  const num=Number($('humans').value);
- $('rivalSetupHint').hidden=num===3||(appView==='setup'&&appSetupSolo());
+ const noRivals=num===3||(appView==='setup'&&appSetupSolo());
+ $('rivalSetupHint').hidden=noRivals;
+ $('rivalProgrammePolicyRow').hidden=noRivals||!isSetupProgramme||themePreviewMode;
  const prev=$('names').querySelectorAll('[data-seat-kind]');
  for(const input of prev){
    const i=Number(input.id.slice(1)),kind=input.dataset.seatKind;
@@ -13627,8 +13723,7 @@ function names(){
  syncProfileSeats();syncRivalSeats();
 }
 function syncRivalSeats(){
- const picks=[...$('names').querySelectorAll('select[data-seat-kind="ai"]')];
- const humanNames=[...$('names').querySelectorAll('[data-seat-kind="human"]')].map(e=>answer(e.dataset.profileSeat?profileById(e.value)?.name??profileName($('guestName'+e.id.slice(1))?.value):e.value));
+ const {picks,humanNames}=rivalAutoInputs();
  const roster=rivalEntries();
  for(const picker of picks){
    const here=roster.find(r=>r.id===picker.value);
@@ -13640,8 +13735,24 @@ function syncRivalSeats(){
    level.disabled=!!here&&!here.builtin;
    if(level.disabled)level.value=adaptiveRivalLevel;
  }
+ if(themePreviewMode||!picks.length)return;
+ const policy=rivalRotationPolicy();
+ const manual=picks.map(e=>roster.find(r=>r.id===e.value));
+ if(isSetupProgramme&&!rivalSetupTieOrder)rivalSetupTieOrder=shuffle(roster.map(r=>r.id));
+ const suggestions=rivalAutoPicks(roster,picks.map(e=>selectRivalLevel($('lvl'+e.id.slice(1)).value)),manual,humanNames,policy);
+ for(const [i,picker] of picks.entries()){
+   const automatic=picker.options[0],suggestion=!manual[i]&&suggestions[i];
+   const label=policy==='quick'?'Rotación':'Automático';
+   if(automatic)automatic.textContent=label+(suggestion?' · '+suggestion.name:'');
+ }
+ $('rivalSetupHint').textContent=(policy==='quick'?'La rotación propone rivales en cada sesión nueva. «Jugar de nuevo» conserva la pareja.':
+   policy==='best'?'Se proponen los rivales con mayor nivel de desafío. Los empates se sortean.':
+   'Se propone un rival de los seis más fuertes y otro que lleva tiempo sin jugar. Puedes cambiarlos.')+
+   ' Las estrellas reflejan el reto en Adaptativo, no el número de partidas.';
 }
+$('rivalProgrammePolicy').onchange=syncRivalSeats;
 $('names').addEventListener('change',()=>{syncProfileSeats();syncRivalSeats();});
+$('names').addEventListener('input',e=>{if(e.target.matches('input[type="text"]'))syncRivalSeats();});
 $('humans').onchange=()=>{
  names();
  if(appView==='setup'){
@@ -13674,10 +13785,13 @@ $('setupForm').addEventListener('submit',e=>{
    }
    usedNames.add(answer(r.name));pickedIds.add(r.id);
  }
+ if(programme&&!rivalSetupTieOrder)rivalSetupTieOrder=shuffle(roster.map(r=>r.id));
+ const levels=pickAt.map((_,j)=>selectRivalLevel($('lvl'+(j+humanCount)).value));
+ const picks=rivalAutoPicks(roster,levels,pickAt,configured.map(p=>answer(p.name)));
  for(let j=0;j<pickAt.length;j++){
-   const i=j+humanCount,level=selectRivalLevel($('lvl'+i).value);
+   const level=levels[j];
    const pool=roster.filter(r=>!usedNames.has(answer(r.name))&&(r.builtin||level===adaptiveRivalLevel));
-   const r=pickAt[j]??pool[Math.floor(Math.random()*pool.length)];
+   const r=picks[j]??pool[Math.floor(Math.random()*pool.length)];
    if(!r){$('setupHelp').textContent='No hay suficientes rivales disponibles.';return;}
    usedNames.add(answer(r.name));
    configured.push({name:r.name,ai:true,level:r.builtin?level:adaptiveRivalLevel,rivalId:r.id});
@@ -18132,6 +18246,8 @@ function appRenderEnd(){
    return true;
  }
  personaFinish(x);roundStatFinish(x);
+ if(!playingDaily()&&!S.rivalRotationLogged)
+   S.rivalRotationLogged=rivalRecordRotation('quick',panelSessionId,S.players,recordsParticipants());
  const totals=x.order.map(p=>p.name+', '+groupScore(p.score)+'\u00a0€');
  const title=x.programme?'Totales del programa':x.series?'Totales de la serie':'Marcadores';
  const exhausted=x.panelPractice&&!x.canReplay;
@@ -18163,6 +18279,8 @@ function appRenderEnd(){
  $('tip').hidden=!x.nextLabel&&!exhausted;
  if(x.programme){
    dailyRun.appId??=appId();
+   if(!S.rivalRotationLogged)
+     S.rivalRotationLogged=rivalRecordRotation('programme',dailyRun.appId,S.players,S.players.map((_,i)=>i));
    appRememberProgramme(dailyRun.appId,{champion:x.champion,total:who().score,finalWon:x.won,prize:x.prize,leaderboard:x.order.map(({name,score})=>({name,score})),entrants:S.players,championSeat:S.turn});
  }
  return true;
