@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.79 · 2026-12-12
+- Vista previa circular más grande en el editor de avatares de móvil. Rostro añade cejas con tamaño ajustable y detalles faciales (lunares, pecas, mejillas, hoyuelos y otros) para perfiles y rivales de IA. Los avatares existentes conservan su aspecto.
+
 ## 2.78 · 2026-12-12
 - Los clics de ambas ruletas y el aviso sonoro de tirada conservan el volumen de efectos aunque esté hablando el presentador. La locución y el resto de la mezcla no cambian.
 
