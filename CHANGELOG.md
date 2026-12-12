@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.09 · 2026-12-12
+- En Se lo doy, el presentador anuncia directamente qué tiene que entregar el jugador sin repetir el nombre del gajo.
+
 ## 3.08 · 2026-12-12
 - La primera tirada de un rival que no resolvió el panel anterior puede aludir a mejorar su suerte. Con el tablero vacío no pide «otra consonante»; las frases de duda quedan para una segunda tirada con el panel ya avanzado.
 

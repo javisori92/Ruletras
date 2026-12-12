@@ -3360,8 +3360,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.08">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.08</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.09">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.09</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8009,14 +8009,16 @@ function hostSpecialWedge(type,label){
  return 'Ha salido '+label+'. Dime una consonante.';
 }
 function hostGiveWedge(p){
- if(!p.round&&!p.tokens.some(transferable))return hostVariant('wedge:giveEmpty',[
-   '¡Se lo doy! No tienes dinero ni gajos que dar.',
-   'Has caído en «Se lo doy», pero no tienes nada que entregar.'
+ const pieces=p.tokens.some(transferable);
+ if(!p.round&&!pieces)return hostVariant('wedge:giveEmpty',[
+   'Por suerte, no tienes nada que dar.',
+   'Como no llevas dinero ni gajos que dar, te quedas como estás.'
  ])+' Conservas el turno.';
- const payload=p.round?(p.tokens.some(transferable)?'tu dinero y tus gajos transferibles':'tu dinero'):'tus gajos transferibles';
+ const payload=p.round?(pieces?'tu dinero y los gajos que puedes ceder':'tu dinero'):'los gajos que puedes ceder';
  return hostVariant('wedge:giveWithSomething',[
-   'Has caído en «Se lo doy». Vaya, qué mala suerte. Tienes que dar '+payload+' a otro jugador.',
-   '¡Se lo doy! Oh, no. Tienes que dar '+payload+' a otro jugador.'
+   '¡Oh, no! Tienes que dar '+payload+' a otro jugador.',
+   'Vaya, qué mala suerte. Tienes que darle '+payload+' a otro jugador.',
+   'Esta vez otro jugador se queda con '+payload+'.'
  ])+' Elige a quién. Conservas el turno.';
 }
 function hostBankrupt(p){
@@ -9309,7 +9311,7 @@ function land({label,type,i,narrowEscape=false}){
    S.stake=0;S.state='give';S.letterValue=0;
    if(S.variant?.solo||!p.round&&!p.tokens.some(transferable)){
      S.state='action';
-     narrate(react(S.variant?.solo?'¡Se lo doy! No hay otro jugador. Conservas el turno.':hostGiveWedge(p)));
+     narrate(react(S.variant?.solo?'No hay otro jugador a quien darle nada. Conservas el turno.':hostGiveWedge(p)));
      render();maybeAI();return;
    }
    narrate(react(hostGiveWedge(p)));
