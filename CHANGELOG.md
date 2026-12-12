@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.20 · 2026-12-12
+- El presentador y la IA evitan repetir «vamos» en intervenciones consecutivas cuando hay otra variante, también al abrir la ruleta tras anunciar el turno.
+- Los giros manuales a máxima fuerza pueden provocar dos reacciones especiales, sin repetirlas en tiradas seguidas.
+
 ## 3.19 · 2026-12-12
 - Con el marcador a cero, El doble y La mitad se anuncian con «Como todavía no tienes nada, te quedas igual».
 

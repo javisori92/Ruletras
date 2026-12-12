@@ -3373,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.19">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.19</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.20">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.20</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7979,11 +7979,13 @@ function hostShuffle(group,lines,allowed=null){
 }
 // Apply the rhythm only to optional variants; never shorten instructions or outcomes.
 const seeTurnPhrase=words=>/\b(?:a ver|veremos|veamos)\b/iu.test(words??'');
+const hasVamos=words=>/\bvamos\b/iu.test(words??'');
 const longLine=words=>(String(words??'').match(/[\p{L}\p{N}]+/gu)?.length??0)>=10;
 function dialogueVariant(group,lines,previous=recentDialogue.get(S)?.words??''){
  let indices=lines.map((_,i)=>i);
- if(seeTurnPhrase(previous)){
-   const clean=indices.filter(i=>!seeTurnPhrase(lines[i]));
+ for(const repeats of [hasVamos,seeTurnPhrase]){
+   if(!repeats(previous))continue;
+   const clean=indices.filter(i=>!repeats(lines[i]));
    if(clean.length)indices=clean;
  }
  if(previous){
@@ -9001,7 +9003,7 @@ function wheelCoastFraction(x,drag){
  return (-Math.expm1(-drag*x)/drag-residual*x)/(-Math.expm1(-drag)/drag-residual);
 }
 // The main wheel is calibrated once against the unchanged one-revolution gesture.
-const mainDrag=.46,mainRolling=.75,validGesture=Math.sqrt(32*tau);
+const mainDrag=.46,mainRolling=.75,validGesture=Math.sqrt(32*tau),mainMaxDrive=24;
 const mainHandoffSpeed=.82, mainSpring=41, mainContactDamping=1.35, mainStatic=.86, mainStep=1/240;
 // Leave room for the contact simulation without losing the mandatory first revolution.
 const mainMinCoast=tau+mainWheelTravel(mainHandoffSpeed).distance+.04;
@@ -9017,7 +9019,7 @@ const mainMinimumVelocity=(()=>{
 // Preserve the familiar threshold and ordinary gestures; compress only
 // the strongest flicks instead of making them all hit a hard ceiling.
 function mainGestureDrive(speed){
- const knee=21,limit=24,span=limit-knee;
+ const knee=21,limit=mainMaxDrive,span=limit-knee;
  return speed<=knee?speed:knee-span*Math.expm1(-(speed-knee)/span);
 }
 const mainReleaseBlendSeconds=.18;
@@ -9032,7 +9034,7 @@ function mainReleaseClock(elapsed,ratio=1){
  return elapsed+(ratio-1)*elapsed*(1-u)**2;
 }
 function wheelCoastPlan(speed,small){
- const normalized=Math.min(24,Math.abs(speed)),energy=normalized**2/32;
+ const normalized=Math.min(mainMaxDrive,Math.abs(speed)),energy=normalized**2/32;
  if(energy+1e-10<tau)return null;
  const excess=Math.max(0,energy-tau);
  if(small)return {distance:tau+excess*1.12,duration:Math.min(6100,3800+excess*195),drag:2.55};
@@ -9263,6 +9265,20 @@ function wheelSpinReaction(isAI,fast,previous){
  if(fast)lines.push('¡Qué velocidad lleva la ruleta!');
  return dialogueVariant(isAI?'wheelSpinningAI':'wheelSpinning',lines,previous);
 }
+let manualMainSpins=0,lastFullPowerLine=null;
+function fullPowerComment(speed,isManual,previous){
+ if(!isManual)return '';
+ manualMainSpins++;
+ // Manual gestures approach, but do not reach, the calibrated speed cap.
+ if(speed<mainMaxDrive*.99)return '';
+ if(lastFullPowerLine&&(manualMainSpins-lastFullPowerLine.spin<3||gameNow()-lastFullPowerLine.at<45000))return '';
+ if(Math.random()>=.25)return '';
+ lastFullPowerLine={spin:manualMainSpins,at:gameNow()};
+ return dialogueVariant('wheelFullPower',[
+   '¡Cuidado, no le des tan fuerte, que se va a salir la ruleta!',
+   '¡Menuda fuerza! ¡Cómo gira la ruleta!'
+ ],previous);
+}
 function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  if(!Number.isFinite(velocity)||!canSpin()||(!isAI&&who().ai))return false;
  const direction=spinSign();
@@ -9287,7 +9303,9 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  const launchRatio=!small&&!isAI&&!automatic&&Number.isFinite(handSpeed)?mainReleaseRatio(handSpeed/plan.initial):1;
  S.state='spinning';S.motionSave={kind:small?'small':'main',start,direction,...plan,duration:small&&reduce.matches?160:plan.duration,quiet:reduce.matches,elapsed:0,automatic,...(launchRatio!==1?{launchRatio}:{})};
  // This is a reaction to a spin already in progress, not an instruction.
- if(shouldCommentSpin(!!spinLine))
+ const fullPower=fullPowerComment(Math.abs(velocity),!small&&!isAI&&!automatic&&Number.isFinite(handSpeed),previous);
+ if(fullPower){spinCommentMemory.set(S,true);narrate(fullPower);}
+ else if(shouldCommentSpin(!!spinLine))
    narrate(spinLine||wheelSpinReaction(isAI,!small&&plan.initial>=mainMinimumVelocity*(20/validGesture),previous));
  else say('');
  render();runSavedSpin();return true;
@@ -12890,12 +12908,12 @@ $('spin').onclick=()=>{
  if(!canSpin()||who().ai)return;
  unlock();
  if(mobile.matches){
-   S.wheelOpen=true;narrate(S.mode==='final'?'Gira la ruleta de premios.':hostVariant('wheelReady',[
+   S.wheelOpen=true;narrate(S.mode==='final'?'Gira la ruleta de premios.':dialogueVariant('wheelReady',[
      'Venga, '+seatAddress(who())+', tira con fuerza.',
      'Vamos, dale fuerte a la ruleta.',
      'Gira la ruleta y a ver qué pasa.',
      'Cuidado al apuntar. A ver dónde cae.'
-   ]));render();
+   ],recentDialogue.get(S)?.words??$('hostLine').textContent));render();
  }else automaticSpin(14+Math.random()*11);
 };
 $('takeEnvelope').onclick=()=>takeEnvelope();
