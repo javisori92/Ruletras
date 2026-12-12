@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.49 · 2026-12-13
+- En iPad los avatares conservan el tamaño al abrir el selector de vocales. Las teclas quedan debajo y el panel se mantiene fijo en horizontal.
+
 ## 3.48 · 2026-12-12
 - En iPhone, las reacciones del marcador permanecen hasta elegir cómo continuar. Al jugar otro panel, los mismos avatares pasan a sonreír sin desaparecer.
 

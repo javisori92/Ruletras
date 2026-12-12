@@ -3033,20 +3033,20 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #podiums{
  --stage-avatar-size:clamp(64px,9vw,94px);
 }
-html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-spin-dock="1"]) #podiums{
+html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="vowels"],[data-ipad-spin-dock="1"]) #podiums{
  --stage-avatar-size:clamp(62px,8.2vw,90px);
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="keys"] #podiums{
  --stage-avatar-size:clamp(28px,3.3vw,36px);
 }
-html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="results"]) #gameControls{
+html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="vowels"],[data-ipad-human-dock="results"]) #gameControls{
  display:grid;grid-template-rows:none;align-content:center;align-items:center;
  flex:0 0 auto;block-size:auto;min-block-size:0;padding:5px 8px;row-gap:3px;
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="results"]) #gameControls>.actions{
  width:100%;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;
 }
-html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="results"]) #gameControls>:is(#tip,#mobileResult:empty){display:none}
+html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="vowels"],[data-ipad-human-dock="results"]) #gameControls>:is(#tip,#mobileResult:empty){display:none}
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #gameControls{
  margin-block-start:clamp(8px,1.35dvh,16px);
 }
@@ -3129,7 +3129,7 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-consonant-keys
    --ipad-active-rail:var(--ipad-action-rail);
    grid-template-rows:minmax(0,1fr) auto auto var(--ipad-active-dock);
  }
- html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="0"]:not([data-ipad-voice-wheel="1"],[data-ipad-keyboard="1"]):has(#wheelbox[data-wheel-art="main"]):not(:has(#solveDlg[open])) main>.left:has(> #gameControls > #keys:not([hidden])){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"][data-solo-prueba="0"]:not([data-ipad-voice-wheel="1"],[data-ipad-keyboard="1"]):has(#wheelbox[data-wheel-art="main"]):not(:has(#solveDlg[open])) main>.left:has(> #gameControls > #keys:not(.vowel-only,[hidden])){
    --ipad-active-dock:var(--ipad-key-dock);
    --ipad-active-rail:calc(var(--ipad-action-rail) + var(--ipad-action-dock) - var(--ipad-key-dock));
  }
@@ -3160,7 +3160,7 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-consonant-keys
      }
    }
    & > #gameControls:has(> #keys.vowel-only:not([hidden])){
-     align-self:end;
+     align-self:stretch;
    }
  }
 }
@@ -3644,8 +3644,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.48">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.48</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.49">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.49</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -9063,7 +9063,7 @@ function render(){
   const ipadCompactControls=!showWheel&&!handsOn&&!vowelsPrompt&&(
     S.state==='action'&&(canSpin()||canBuy()||canSolve())||S.state==='reveal'&&!S.pending?.auto
   );
-  document.body.dataset.ipadHumanDock=ipadKeepsResultPortraits()?'results':!ipadHuman?'':showsKeys()?'keys':
+  document.body.dataset.ipadHumanDock=ipadKeepsResultPortraits()?'results':!ipadHuman?'':vowelPicking&&!handsOn?'vowels':showsKeys()?'keys':
     ipadCompactControls?'choices':'';
   if(isIPad)document.body.dataset.ipadConsonantKeys=ipadHuman&&!handsOn&&
     (S.state==='consonant'||S.state==='double'||finalPicking&&!finalVowels)?'1':'0';
