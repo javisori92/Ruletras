@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.87 · 2026-12-12
+- Al crear o editar un rival de IA se puede fijar su voz masculina o femenina, o dejarla en automática por nombre. La elección se guarda con el rival y viaja en su copia de seguridad.
+- Los rivales de IA del mismo tipo de voz se reparten voces distintas entre sí y respecto al presentador si hay suficientes.
+- El presentador exclama «Uy, te has librado por los pelos» si la ruleta principal se queda junto al palo anterior a Quiebra o Pierde turno, sin cambiar el resultado.
+
 ## 2.86 · 2026-12-12
 - Incorporados dos paneles normales y una Gran Final del programa diurno del 11 de diciembre de 2026. La cobertura de ese episodio es parcial, y la reposición del día 12 no se duplica.
 
