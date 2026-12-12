@@ -1,5 +1,13 @@
 # Cambios de Ruletras
 
+## 2.88 · 2026-12-12
+- Con saldo alto, el presentador reacciona al ×2 y a La mitad sin dar por ganado ni perdido el importe; con saldo cero avisa de que no cambia. Comenta el gajo Todas las vocales si no hay ninguna vocal visible y ofrece usarlo o guardarlo por voz o con botones al ganarlo si no hay ninguna visible; también lo recuerda al empezar un turno si quedan al menos dos tercios por destapar. Varía los ánimos al preparar el giro y al ir a por los primeros euros.
+- Con Locución ON y Modo voz OFF, el presentador anuncia quién va a resolver por escrito y se despide antes de salir desde «¿Quieres jugar otro panel?». Con Locución ON, «Jugar otro panel» anuncia el comienzo antes de continuar.
+- Al entrar en la partida, el presentador espera un segundo antes de empezar a hablar. No se añade esa pausa a cada frase.
+- El presentador reconoce las vocales consecutivas, una serie de aciertos con premio y a los jugadores que llevan tres rondas sin sumar, con frases breves integradas en la locución. Cuando quedan pocas letras, comenta el panel casi completo o el riesgo de volver a girar con un saldo alto. En Bote menciona el importe real y distingue entre ir a por él y poder resolver por él. Alterna las peticiones de consonante para conseguir un gajo y pregunta a la IA si usa el Comodín o pasa.
+- En PC se amplían las cuatro posiciones de gajos de los atriles y se mejora la legibilidad de «Empiezo yo».
+- El aviso de que te has librado de Quiebra o Pierde turno funciona al quedarse justo antes o después del palo y nombra el peligro concreto. Al caer en Quiebra, alterna frases que indican el saldo real perdido en el panel.
+
 ## 2.87 · 2026-12-12
 - Al crear o editar un rival de IA se puede fijar su voz masculina o femenina, o dejarla en automática por nombre. La elección se guarda con el rival y viaja en su copia de seguridad.
 - Los rivales de IA del mismo tipo de voz se reparten voces distintas entre sí y respecto al presentador si hay suficientes.
