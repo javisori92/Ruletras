@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 3.01 · 2026-12-12
+- Presentador y rivales evitan encadenar «a ver», «veamos» y «veremos», y alternan variantes breves y largas cuando hay opciones.
+- Tras acertar y conservar el turno, el presentador puede preguntar si se vuelve a tirar y la IA distingue una segunda tirada. Los rivales mencionan el Bote solo si el gajo está presente y tienen una opción razonable de conseguirlo.
+- La regla para conseguir un gajo coleccionable se explica una sola vez por partida, incluso al cambiar de ronda o retomar un guardado. Me lo quedo tiene una reacción especial si algún rival lleva 500 € o más en ese panel.
+
 ## 3.00 · 2026-12-12
 - Los rivales de IA pueden dudar en voz alta cuando el panel está avanzado y tienen dinero en juego. El presentador aconseja según el saldo y el rival responde con humor sin alterar su decisión real de tirar o resolver.
 

@@ -3358,8 +3358,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.00">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.00</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.01">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.01</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7465,6 +7465,7 @@ function setStatus(s,extra='',override=null,format=null){
  if(legacy.textContent!==script)legacy.textContent=script;
  return script;
 }
+const recentDialogue=new WeakMap();
 const conversationGap=260, narrationPauseMs=1000;
 let narrationStartupUntil=0;
 const narrationOn=()=>appSession&&appView==='game'?(appMatchNarration??!!opts.tts):!!opts.tts;
@@ -7592,7 +7593,9 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
 function speakHost(words,options){
  if(appCurtain==='welcome'&&!options?.quickWelcome)return;
  if(words)words=currentLetterCounting(words);
- if(appCurtain==='intro'||appCurtain==='pause'||lastSpoken===words)return;
+ if(appCurtain==='intro'||appCurtain==='pause')return;
+ if(S&&words)recentDialogue.set(S,{words,role:'host'});
+ if(lastSpoken===words)return;
  const beat=speakLine(words,'host',options?.onComplete,options);
  if(beat)lastSpoken=words;
  return beat;
@@ -7743,6 +7746,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   if(mode==='final'&&tokenTrial==='help')ps[turn].tokens=['help'];
   const help=mode==='final'?(finalTrial??ps[turn].finalHelp):null;
   S={mode,mount,tokenTrial,openingTurn:turn,tie,musicPanel,custom,variant,direct,finalTrial,finalQuota:{c:3+Number(!!help?.consonant),v:1+Number(!!help?.vowel)},rows,parts,wheelOpen:mode==='final',clue:item[0],phrase:item[1],players:ps,turn,state:'action',message:'',used:new Set(),seen:new Set(),hot:new Set(),pending:null,justShown:null,vowelFrom:null,removed:new Set(),tileOffer:null,letterValue:0,loss:null,helpDeck:null,helpTime:0,stake:0,bank:1000,claim:false,deadline:0,writeScope:0,writeUsed:-1,writeWindow:null,inside:false,end:false,winner:null,small:playingDaily()?dailyRun.deck:shuffle(prizes),finalLetters:[],envelopeIndex:null,secret:null};
+  S.hostExplainedWedges=[...(prev?.hostExplainedWedges??[])];
   if(appSession)S.personaId=appId();
   if(quickGajoRules())for(const p of ps)markQuickFull(p);
   S.scoreAtStart=ps.map(p=>p.score);S.hostDryRounds=hostDryRounds;
@@ -7801,6 +7805,8 @@ const hostLines=Object.freeze({
  buzzer:'Lo hacemos con el pulsador.',
  consonant:'Dime una consonante.',
  spinAgain:'¿Tiras otra vez?',
+ spinAgainOpen:'¿Vuelves a tirar o prefieres otra cosa?',
+ spinAgainDecide:'¿Otra tirada? Tú decides.',
  buyNext:'¿Quieres comprar una vocal?',
  openDecision:'¿Qué quieres hacer ahora?',
  openDecisionTogether:'¿Qué hacemos?',
@@ -7897,14 +7903,30 @@ function hostLetterMiss(l){
  return hostVariant('letterMiss',['No está la '+l+'.','Lo siento, la '+l+' no está en el panel.','No tenemos la '+l+' en este panel.']);
 }
 const recentHostChoice=Object.create(null);
-function hostShuffle(group,lines){
+function hostShuffle(group,lines,allowed=null){
  const recent=recentHostChoice[group]??=[];
- const indices=lines.map((_,i)=>i);
+ const indices=allowed??lines.map((_,i)=>i);
  const pool=indices.filter(i=>!recent.includes(i));
- const index=(pool.length?pool:indices)[Math.floor(Math.random()*(pool.length||indices.length))];
+ const index=pool.length?pool[Math.floor(Math.random()*pool.length)]:
+   [...indices].sort((a,b)=>recent.indexOf(a)-recent.indexOf(b))[0];
  recent.push(index);
  while(recent.length>Math.min(2,lines.length-1))recent.shift();
  return lines[index];
+}
+// Apply the rhythm only to optional variants; never shorten instructions or outcomes.
+const seeTurnPhrase=words=>/\b(?:a ver|veremos|veamos)\b/iu.test(words??'');
+const longLine=words=>(String(words??'').match(/[\p{L}\p{N}]+/gu)?.length??0)>=10;
+function dialogueVariant(group,lines,previous=recentDialogue.get(S)?.words??''){
+ let indices=lines.map((_,i)=>i);
+ if(seeTurnPhrase(previous)){
+   const clean=indices.filter(i=>!seeTurnPhrase(lines[i]));
+   if(clean.length)indices=clean;
+ }
+ if(previous){
+   const contrast=indices.filter(i=>longLine(lines[i])!==longLine(previous));
+   if(contrast.length)indices=contrast;
+ }
+ return hostShuffle(group,lines,indices);
 }
 function hostLetterAward(amount){
  const euros=fmt(amount)+(amount===1?' euro':' euros');
@@ -7912,7 +7934,7 @@ function hostLetterAward(amount){
    '¡Genial! Sumamos '+euros+' al marcador.',
    '¡Estupendo! Te llevas '+euros+'.',
    '¡Bien jugado! Añades '+euros+' a tu marcador.'];
- return hostShuffle('letterAward',lines);
+ return dialogueVariant('letterAward',lines);
 }
 function hostMoneyWedge(n){
  const amount=fmt(n),euros=amount+(n===1?' euro':' euros');
@@ -7936,7 +7958,22 @@ function specialWedgeLead(type,at,name){
  if(type==='guard'||type==='steal')lines.push('¡Estupendo! Has caído en '+at+'.');
  return hostVariant('wedge:'+type,lines);
 }
+function firstWedgeExplanation(type){
+ const explained=S.hostExplainedWedges??=[];
+ if(explained.includes(type))return false;
+ explained.push(type);return true;
+}
 function hostSpecialWedge(type,label){
+ const pickup=Object.hasOwn(specialPickupCue,type),halfPrize=type==='halfA'||type==='halfB';
+ const first=(pickup||halfPrize)&&firstWedgeExplanation(halfPrize?'halfPrize':type);
+ if(type==='steal'&&gajoTargets('steal').some(i=>S.players[i].round>=500)){
+   return '¡Me lo quedo! ¡Qué bien te va a venir este gajo! Dime una consonante'+
+     (first?' y, si aciertas, te lo llevas.':'.');
+ }
+ if((pickup||halfPrize)&&!first){
+   const names=halfPrize?(type==='halfA'?['la primera mitad del Gran Premio','Primera mitad del Gran Premio']:['la segunda mitad del Gran Premio','Segunda mitad del Gran Premio']):specialPickupCue[type];
+   return specialWedgeLead(type,...names)+' Dime una consonante.';
+ }
  if(type==='allVowels'&&uncoveredVowelsLeft()&&!cells().some(c=>vowels.includes(c.key)&&S.seen.has(c.id)))
    return '¡Todas las vocales! '+hostVariant('wedge:vowelsFresh',['¡Qué bien nos va a venir este gajo!','Todavía no hay vocales a la vista. ¡Este gajo puede venirte muy bien!'])+
      ' Dime una consonante y, si aciertas, te lo llevas.';
@@ -9144,20 +9181,21 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  personaLog('G');
  const firstEuros=!small&&!who().round&&!who().score&&!S.hostFirstEuros?.has(S.turn);
  if(firstEuros)(S.hostFirstEuros??=new Set()).add(S.turn);
- const spinLine=hostBoteSpinLine()||(firstEuros?hostVariant('wheelFirstEuros',[
+ const previous=isAI?(recentDialogue.get(S)?.words??$('hostLine').textContent):$('hostLine').textContent;
+ const spinLine=(!(isAI&&/\bbote\b/iu.test(previous))?hostBoteSpinLine():null)||(firstEuros?dialogueVariant('wheelFirstEuros',[
    'Vamos, '+seatAddress(who())+', a por tus primeros euros.',
    'Que esta tirada te dé tus primeros euros, '+seatAddress(who())+'.'
- ]):'');
+ ],previous):'');
  if(S.claim)S.claim=false;
  S.letterValue=0;
  const start=rot;
- S.lastBoughtVowelSeat=null;
+ S.lastBoughtVowelSeat=null;S.repeatSpinSeat=null;
  const launchRatio=!small&&!isAI&&!automatic&&Number.isFinite(handSpeed)?mainReleaseRatio(handSpeed/plan.initial):1;
  S.state='spinning';S.motionSave={kind:small?'small':'main',start,direction,...plan,duration:small&&reduce.matches?160:plan.duration,quiet:reduce.matches,elapsed:0,automatic,...(launchRatio!==1?{launchRatio}:{})};
  // This is a reaction to a spin already in progress, not an instruction.
  narrate(spinLine||(isAI
-   ?hostVariant('wheelSpinningAI',['¡Ya está girando!','Ahí va la ruleta.','¡Suerte, '+seatAddress(who())+'!','La ruleta ya está en marcha.'])
-   :hostVariant('wheelSpinning',['A ver dónde cae.','A ver si tienes suerte.','Veamos qué sucede.','Veamos dónde se para.'])));
+   ?dialogueVariant('wheelSpinningAI',['¡Ya está girando!','Ahí va la ruleta.','¡Suerte, '+seatAddress(who())+'!','La ruleta ya está en marcha.'],previous)
+   :dialogueVariant('wheelSpinning',['A ver dónde cae.','A ver si tienes suerte.','Veamos qué sucede.','¡Ya está girando!','Ahí va la ruleta.'],previous)));
  render();runSavedSpin();return true;
 }
 // Special wedges are already identified beside the pointer. The presenter
@@ -9347,6 +9385,7 @@ function requestLetter(l,isAI=false){
    if(S.inside){expressFail(miss);return true}
    lose(miss);return true;
  }
+ if(!wasVowel&&source==='consonant'&&!S.inside)S.repeatSpinSeat=S.turn;
  const n=spots.length,t=S.stake,previousRound=p.round;
  const base=S.inside?50:typeof t==='number'?t:0;
  if(!wasVowel){
@@ -9425,9 +9464,9 @@ function lateBote(upcoming=[]){
  return left<=7;
 }
 function hostBoteSpinLine(){
- if(!lateBote()||S.claim)return '';
+ if(!lateBote()||S.claim||!wheelHasBote())return '';
  const amount=fmt(S.bank)+' euros';
- return hostVariant('boteSpinLate',['Vamos a por el Bote. Está en '+amount+'.',
+ return dialogueVariant('boteSpinLate',['Vamos a por el Bote. Está en '+amount+'.',
    'Está en juego un Bote de '+amount+'.','Quedan pocas letras. ¡Vamos a por esos '+amount+' de Bote!']);
 }
 function hostBoteDecisionLine(){
@@ -9482,7 +9521,8 @@ function settleReveal(resultBeat=null){
    const buying=canBuy(),spinning=canSpin(),solving=canSolve(),gajos=who().tokens.some(tokenAvailable);
    const options=Number(buying)+Number(spinning)+Number(solving)+Number(gajos);
    const botePrompt=vowelOffer||(options>1?hostBoteDecisionLine():'');
-   const key=options>1?(botePrompt?'openDecision':contextualBoardDecision()??nextOpenDecision()):buying?'buyNext':spinning?'spinAgain':
+   const repeat=spinning&&S.repeatSpinSeat===S.turn;
+   const key=options>1?(botePrompt?'openDecision':contextualBoardDecision()??(repeat?hostVariant('spinAgainPrompt',['spinAgain','spinAgainOpen','spinAgainDecide','openDecisionTogether']):nextOpenDecision())):buying?'buyNext':spinning?'spinAgain':
      S.mode==='oculta'&&S.seen.size>=7&&S.seen.size<cells().length&&S.seen.size%2===1?'ocultaDecision':null;
    if(key&&who().ai){
     // The full award was spoken and the reveal already observed the voice pause.
@@ -9626,7 +9666,7 @@ function cancelVowel(){
  render();
 }
 function lose(msg,allowProtection=true,bankrupt=false,quote=null){
- S.lastBoughtVowelSeat=null;S.hostCashStreak=null;
+ S.lastBoughtVowelSeat=null;S.hostCashStreak=null;S.repeatSpinSeat=null;
  cancelReveal();S.claim=false;S.stake=0;S.letterValue=0;S.tileOffer=null;S.vowelFrom=null;
  S.loss={msg,bankrupt,quote};
  if(allowProtection&&who().tokens.some(k=>k==='guard'||k==='super')){
@@ -11368,10 +11408,39 @@ function aiLetterLine(letter,buying=false){
  const mnemonic=letterExamples[letter];
  return (buying?'Compro la ':'La ')+letter+(mnemonic?' de '+mnemonic:'')+'.';
 }
-const aiSpinLine=()=>hostVariant('contestantSpin',[
- 'Tiro.','Voy a tirar.','Voy a girar, a ver qué me sale.','Vamos allá.','A ver qué pasa.',
- 'Voy a ver qué me sale.','A ver si tengo suerte.'
-]);
+function wheelHasBote(){
+ return S?.mode==='bote'&&S.bank>0&&wedges().some(([, ,type])=>type==='bote');
+}
+function aiBoteSpinChance(candidates){
+ if(!S||S.state!=='action'||S.claim||!canSpin()||!canSolve()||!wheelHasBote())return false;
+ const {ratio}=aiProgress();
+ if(ratio<.65||!candidates.length||candidates.length>4)return false;
+ const masks=publicWordMasks();
+ return candidates.some(phrase=>{
+   const words=phrase.split(' ');
+   return masks.some((mask,i)=>[...mask].some((mark,j)=>{
+     const l=words[i]?.[j];
+     return mark==='·'&&l&&!vowels.includes(l)&&!S.used.has(l);
+   }));
+ });
+}
+function aiSpinLine(candidates=[]){
+ const previous=$('hostLine').textContent;
+ if(aiBoteSpinChance(candidates))return dialogueVariant('contestantBoteSpin',[
+   '¡Voy a por el Bote!','Voy a tirar. Si me sale el Bote, creo que puedo resolver el panel.',
+   'Esta vez voy a por el Bote.'
+ ],previous);
+ if(S?.state==='action'&&S.repeatSpinSeat===S.turn)return dialogueVariant('contestantRepeatSpin',[
+   'Vuelvo a tirar.','Una tirada más.','Vuelvo a tirar. Con otra consonante quizá vea el panel más claro.'
+ ],previous);
+ return dialogueVariant('contestantSpin',[
+   'Tiro.','Voy a tirar.','Voy a girar, a ver qué me sale.','Vamos allá.','A ver qué pasa.',
+   'Voy a ver qué me sale.','A ver si tengo suerte.','Veremos a ver.',
+   'Voy a girar. Con un poco de suerte puedo sumar algo más.',
+   'Voy a tirar. Si encuentro una buena consonante, todavía puedo sumar algo más.',
+   'Me animo a tirar. Con otra consonante puedo avanzar un poco.'
+ ],previous);
+}
 const contestantCaptionHold=1500;
 const contestantReplyAdvance=1000;
 const contestantReplyGap=100;
@@ -11391,7 +11460,7 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    if(version===v&&!visibleAI()&&$('aiCaptions')?.textContent)render();
    return true;
  };
- clearGameTimer(aiTimer);aiLine=snapshot;render();
+ clearGameTimer(aiTimer);aiLine=snapshot;recentDialogue.set(S,{words:text,role:'contestant'});render();
  const pass=/^(?:PASO|NO PASO|NO ME LO GUARDO|NO ME LO RESERVO)$/.test(answer(text));
  const line=speakLine(text,'contestant',null,{speaker:owner});
  if(aiLine!==snapshot)return;
@@ -11462,7 +11531,7 @@ function aiPassTurn(){
  contestantSays('Paso.',()=>{gajoGrade(gajoRecord(null),4);gajoSettle('next',4);personaLog('P');lose('Pasa el turno.');});
 }
 const aiDoubtDialogs=new WeakSet();
-function aiDoubtScene(kind,finish){
+function aiDoubtScene(kind,finish,candidates=[]){
  if(S.aiDoubtUsed||S.state!=='action'||S.inside||S.deadline||S.claim||S.tokenTrial||
     !['normal','oculta','bote'].includes(S.mode)||!who().ai||who().round<300||!canSpin()||!canSolve())return false;
  const {ratio,shown,total}=aiProgress();
@@ -11470,17 +11539,17 @@ function aiDoubtScene(kind,finish){
  const round=S,id=version,seat=S.turn;
  const valid=()=>S===round&&version===id&&S.turn===seat&&S.state==='action'&&!S.end;
  round.aiDoubtUsed=true;aiDoubtDialogs.add(round);
- contestantSays(hostShuffle('aiDoubt',[
+ contestantSays(dialogueVariant('aiDoubt',[
    'No sé qué hacer.','Uf, no sé si tirar o resolver.','Me lo estoy pensando.'
  ]),()=>{
    if(!valid()){aiDoubtDialogs.delete(round);return;}
    const balance=fmt(who().round)+' euros';
    const careful=who().round>=900||ratio>=.86;
-   const advice=careful?hostShuffle('aiDoubtCareful',[
+   const advice=careful?dialogueVariant('aiDoubtCareful',[
      'Yo intentaría resolver si lo tienes claro. Tienes '+balance+' en este panel.',
      'Con '+balance+' en juego, piénsatelo bien. Si te sabes el panel, puedes resolver.',
      'Quedan pocas letras. ¿Te merece la pena arriesgar esos '+balance+'?'
-   ]):hostShuffle('aiDoubtAdvice',[
+   ]):dialogueVariant('aiDoubtAdvice',[
      'Piensa bien cuál es la mejor opción.',
      'Ahora mismo tienes '+balance+' en tu marcador. Piensa bien tu siguiente jugada.',
      'Tú decides. ¿Te la juegas o intentas resolver?'
@@ -11490,12 +11559,12 @@ function aiDoubtScene(kind,finish){
      aiDoubtDialogs.delete(round);
      if(!valid())return;
      if(document.querySelector('dialog[open]')){maybeAI();return;}
-     const reply=kind==='spin'?hostShuffle('aiDoubtSpin',[
+     const reply=kind==='spin'?(aiBoteSpinChance(candidates)?aiSpinLine(candidates):dialogueVariant('aiDoubtSpin',[
        'Bueno, voy a tirar. ¡Que sea lo que Dios quiera!',
        '¡Venga, voy a tirar! De perdidos, al río.',
        'No, prefiero tirar. Quiero sumar un poco más.',
        'Una tiradita más y ya veremos.'
-     ]):hostShuffle('aiDoubtSolve',[
+     ])):dialogueVariant('aiDoubtSolve',[
        'Venga, vale, resuelvo','Mejor no me la juego. Resuelvo','Vamos a resolver'
      ]);
      finish(reply);
@@ -11503,9 +11572,9 @@ function aiDoubtScene(kind,finish){
  },{advanceOnSpeechEnd:true});
  return true;
 }
-function aiChooseSpin(){
+function aiChooseSpin(candidates=[]){
  const finish=line=>contestantSays(line,()=>{if(canSpin())automaticSpin(14.6+Math.random()*12,true);else maybeAI();});
- if(!aiDoubtScene('spin',finish))finish(aiSpinLine());
+ if(!aiDoubtScene('spin',finish,candidates))finish(aiSpinLine(candidates));
 }
 function aiChooseSolve(phrase){
  const finish=line=>contestantSays(line+': '+phrase.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([phrase],true));
@@ -11601,7 +11670,7 @@ function maybeAI(){
      }
    }
    if(late){
-     if(late.kind==='spin'){aiChooseSpin();return;}
+     if(late.kind==='spin'){aiChooseSpin(candidates);return;}
      aiPassTurn();return;
    }
    const {ratio}=aiProgress(),tone=rivalTemperament();
@@ -11614,7 +11683,7 @@ function maybeAI(){
    if(canBuy()&&(!canSpin()||buyWithClue||buyWithoutClue&&Math.random()<aiProfile().buy+buyBias+personaBuyShift(activePersona())+(ratio>.40?.12:0)-(who().round===50?.16:0))){
      aiChooseVowel();return;
    }
-   if(canSpin()){aiChooseSpin();return;}
+   if(canSpin()){aiChooseSpin(candidates);return;}
    aiPassTurn();
  },contestantReplyDelay(think,handoff),{rival:true,margin:950,gap:contestantReplyGap});
 }
