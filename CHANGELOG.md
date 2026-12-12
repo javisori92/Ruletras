@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.16 · 2026-12-12
+- «Mira cómo gira» y otras variantes sustituyen «Ya está girando». La alusión a la velocidad queda reservada para giros fuertes.
+
 ## 3.15 · 2026-12-12
 - Más reacciones al caer en Pierde turno. Si hay un comodín, el presentador no da el turno por perdido antes de preguntar si se usa.
 
