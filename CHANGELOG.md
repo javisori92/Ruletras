@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.29 · 2026-12-12
+- La celebración conserva el brillo dorado del presentador y añade olas de mar por detrás del juego. Hay una entre 501 y 999 €, dos de 1.000 a 1.500 € y tres a partir de 1.501 €. El premio se mide en lo ganado en ese panel, no en el acumulado.
+- Las olas respetan la opción de reducir movimiento, y el juego espera a que acaben tanto las pasadas como la frase del presentador.
+
 ## 3.28 · 2026-12-12
 - Los clics se mantienen audibles durante la locución y recuperan el volumen seleccionado cuando termina, aunque el motor de voz omita el aviso de fin.
 - La ruleta vuelve a activar el audio si el navegador lo interrumpe durante el giro y programa los clics con más margen para evitar cortes.
