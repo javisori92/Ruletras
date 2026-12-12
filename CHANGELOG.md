@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.11 · 2026-12-12
+- Al comenzar un panel con locución, se espera brevemente a que el navegador cargue sus voces. Se prueban las alternativas en español si la voz preferida no arranca, y se avisa cuando no se puede reproducir la locución.
+
 ## 3.10 · 2026-12-12
 - Al salir del resultado de Juego rápido hacia Paneles o el menú principal, la locución añade «Adiós», «Hasta luego» o «Hasta pronto» y termina de hablar antes de navegar.
 

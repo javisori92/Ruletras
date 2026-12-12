@@ -3360,8 +3360,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.10">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.10</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.11">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.11</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7469,7 +7469,13 @@ function setStatus(s,extra='',override=null,format=null){
 }
 const recentDialogue=new WeakMap();
 const conversationGap=260, narrationPauseMs=1000;
-let narrationStartupUntil=0;
+let narrationStartupUntil=0,narrationIssue='';
+function setMatchNarrationIssue(message=''){
+ if(!appSession||appView!=='game'||narrationIssue===message)return;
+ narrationIssue=message;
+ syncMatchNarration();
+ if(message)appNotice(message);
+}
 const narrationOn=()=>appSession&&appView==='game'?(appMatchNarration??!!opts.tts):!!opts.tts;
 // Web Speech exposes no gender field. Match known voice names for the chosen voice type;
 // leaving utterance.voice unset could select an unspecified default.
@@ -7501,10 +7507,12 @@ function availableNarrationVoices(role='host',player=null){
    const voices=(window.speechSynthesis?.getVoices?.()??[]).filter(v=>!narrationRejected.has(narrationVoiceKey(v)));
    const preferred=rankNarrationVoices(voices,edge);
    const rival=role==='contestant'&&player?.ai;
-   if(!rival&&!(appSession&&appView==='game'&&appMatchNarration===true))return preferred;
-   // Some devices provide only one Spanish voice or one with an unfamiliar name.
+   if(!rival&&!(appSession&&appView==='game'&&narrationOn()))return preferred;
+   // Keep Spain first; Windows can expose other Spanish voices or a name
+   // that's not in the list of preferred speakers.
    const spanish=voices.filter(v=>/^es[-_]es(?:[-_]|$)/i.test(v.lang??''));
-   const fallback=[...preferred,...spanish.filter(v=>v.default),...spanish];
+   const otherSpanish=voices.filter(v=>/^es(?:[-_]|$)/i.test(v.lang??'')&&!spanish.includes(v));
+   const fallback=[...preferred,...spanish.filter(v=>v.default),...spanish,...otherSpanish];
    if(!rival)return [...new Set(fallback)];
    const gender=rivalSpokenGender(player);
    if(!gender)return [...new Set(fallback)];
@@ -7549,18 +7557,34 @@ function narrationText(words){
    (_,intro,list)=>intro+list.replace(/LL|CH|[A-ZÑ]/g,letter=>narrationLetters[letter]));
 }
 function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false,speaker=S?.turn}={}){
- if((!narrationOn()&&!preview)||!window.speechSynthesis?.speak||!words||typeof SpeechSynthesisUtterance==='undefined')return null;
- const voices=availableNarrationVoices(role,S?.players?.[speaker]);
- if(!voices.length)return null;
+ if((!narrationOn()&&!preview)||!words)return null;
+ const inMatch=!preview&&appSession&&appView==='game',engine=window.speechSynthesis;
+ if(!engine?.speak||typeof SpeechSynthesisUtterance==='undefined'){
+   if(inMatch)setMatchNarrationIssue('Este navegador no permite la locución. El texto sigue en pantalla.');
+   return null;
+ }
+ const currentChoices=()=>availableNarrationVoices(role,S?.players?.[speaker]);
+ let voices=currentChoices();
+ const warmup=inMatch?Math.max(0,narrationStartupUntil-gameNow()):0;
+ const allowVoiceLoad=inMatch&&warmup>0;
+ const noVoice='No hay una voz en español disponible en este navegador.';
+ if(!voices.length&&!allowVoiceLoad){if(inMatch)setMatchNarrationIssue(noVoice);return null;}
  const spoken=narrationText(words);
  if(!keepListening)handsQuiet(true);
- const engine=window.speechSynthesis;
  if(!document.hidden&&engine.paused)try{engine.resume?.();}catch{}
  if(voiceBeat&&!voiceBeat.ended){voiceBeat.ended=true;voiceBeat.endAt=gameNow();releaseAudioDuck(voiceBeat);engine.cancel();}
  const now=gameNow();
- const warmup=!preview&&appSession&&appView==='game'?Math.max(0,narrationStartupUntil-now):0;
- const beat={game:S,role,words,keepListening,answerCue,ended:false,endAt:0,spokenSuccessfully:false,onMute:onNaturalEnd??onFailure,limit:now+warmup+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
- let currentUtterance;
+ const beat={game:S,role,words,keepListening,answerCue,ended:false,endAt:0,spokenSuccessfully:false,onMute:onNaturalEnd??onFailure,limit:now+warmup+(!voices.length?1800:0)+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
+ let currentUtterance,startWatch=0;
+ const live=()=>voiceBeat===beat&&!beat.ended&&S===beat.game&&(!inMatch||narrationOn());
+ const finish=(complete,message='')=>{
+   if(!live())return;
+   if(gamePausedAt!==null){gameTimeout(()=>finish(complete,message),0);return;}
+   clearGameTimer(startWatch);startWatch=0;
+   beat.ended=true;beat.endAt=gameNow();beat.spokenSuccessfully=complete;releaseAudioDuck(beat);
+   if(inMatch)setMatchNarrationIssue(complete?'':message||'No se ha podido reproducir la locución. Revisa el audio o vuelve a activarla.');
+   if(complete)onNaturalEnd?.();else onFailure?.();
+ };
  const play=i=>{
    const choice=voices[i],voice=new SpeechSynthesisUtterance(spoken);
    currentUtterance=voice;
@@ -7568,28 +7592,42 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
    voice.rate=role==='contestant'?1.04:1.02;voice.volume=opts.voiceVolume/100;
    voice.pitch=role==='contestant'?[.99,1.02,.96][speaker%3]:role==='score'?1.02:1;
    let started=false;
-   const current=()=>!beat.ended&&voiceBeat===beat&&currentUtterance===voice;
-   const settle=complete=>{
-     if(!current())return;
-     if(gamePausedAt!==null){gameTimeout(()=>settle(complete),0);return;}
-     beat.ended=true;beat.endAt=gameNow();beat.spokenSuccessfully=complete;releaseAudioDuck(beat);
-     if(complete)onNaturalEnd?.();else onFailure?.();
+   const current=()=>live()&&currentUtterance===voice;
+   const tryNext=(cancel=false)=>{
+     clearGameTimer(startWatch);startWatch=0;
+     narrationRejected.add(narrationVoiceKey(choice));updateNarrationVoice();
+     // Ignore the old provider's error callback if cancel() emits one.
+     currentUtterance=null;
+     if(cancel)try{engine.cancel();}catch{}
+     if(!voices[i+1]){finish(false);return;}
+     beat.limit=Math.max(beat.limit,gameNow()+3600);play(i+1);
    };
-   voice.onstart=()=>{if(current()){started=true;beginAudioDuck(beat);onStart?.();}};
-   voice.onend=()=>settle(true);
+   voice.onstart=()=>{
+     if(current()){started=true;clearGameTimer(startWatch);startWatch=0;
+       if(inMatch)setMatchNarrationIssue('');beginAudioDuck(beat);onStart?.();}
+   };
+   voice.onend=()=>{if(current())finish(true);};
    voice.onerror=e=>{
      if(!current())return;
-     if(!started&&/^(network|voice-unavailable|synthesis-unavailable|synthesis-failed)$/.test(e?.error??'')){
-       narrationRejected.add(narrationVoiceKey(choice));updateNarrationVoice();
-       if(voices[i+1]){beat.limit=Math.max(beat.limit,gameNow()+2400);play(i+1);return;}
-     }
-     settle(false);
+     if(!started&&/^(network|voice-unavailable|language-unavailable|synthesis-unavailable|synthesis-failed)$/.test(e?.error??'')){tryNext();return;}
+     finish(false,e?.error==='not-allowed'?'El navegador ha bloqueado la locución. Desactívala y actívala de nuevo para reintentar.':'');
    };
-   try{engine.speak(voice);}catch{settle(false);}
+   // Some Windows providers never signal that they started, nor report an error.
+   if(inMatch&&typeof engine.addEventListener==='function')startWatch=gameTimeout(()=>{
+     if(current()&&!started)tryNext(true);
+   },choice.localService===false?2900:2100);
+   try{engine.speak(voice);}catch{if(current())tryNext();}
  };
  voiceBeat=beat;
- if(warmup)gameTimeout(()=>{if(voiceBeat===beat&&!beat.ended&&S===beat.game&&narrationOn())play(0);},warmup);
- else play(0);
+ const findVoice=()=>{
+   if(!live())return;
+   voices=currentChoices();
+   if(voices.length){play(0);return;}
+   if(allowVoiceLoad&&gameNow()<now+warmup+1800)gameTimeout(findVoice,150);
+   else finish(false,noVoice);
+ };
+ if(warmup)gameTimeout(findVoice,warmup);
+ else findVoice();
  return beat;
 }
 function speakHost(words,options){
@@ -17548,7 +17586,8 @@ function appRenderResume(){
 }
 function syncMatchNarration(){
  const button=$('matchNarration'),on=narrationOn();
- const label='Locución: '+(on?'ON':'OFF');
+ const label='Locución: '+(on?(narrationIssue?'ON · sin audio':'ON'):'OFF');
+ button.title=on?narrationIssue:'';
  if(button.textContent!==label)button.textContent=label;
  button.setAttribute('aria-pressed',String(on));
 }
@@ -17568,6 +17607,7 @@ function toggleMatchNarration(){
  const on=appMatchNarration=!narrationOn();
  lastSpoken='';
  if(on){
+   narrationRejected.clear();narrationIssue='';
    primeMatchNarration();updateNarrationVoice();
    if(namedHumanTurn()&&!S.hostSeatName&&['turn','turnVenga','turnDirect','turnWith','opensYou','opensWith'].includes(S.hostKey)){
      S.hostSeatName=seatAddress(who());setStatus(S.message);
@@ -17577,7 +17617,7 @@ function toggleMatchNarration(){
    if(!S.deadline||S.deadline-gameNow()>1200){
      if(words)speakHost(resultSpoken(words),{keepListening:handsCronoDecision()});
    }
-   if(!availableNarrationVoices().length)appNotice('Este navegador no tiene una voz disponible en español de España.');
+   if(!availableNarrationVoices().length)setMatchNarrationIssue('No hay una voz en español disponible en este navegador.');
  }else{
    stopSpeech({continueGame:true});handsRefresh();
  }
@@ -17661,7 +17701,7 @@ function primeMatchNarration(){
  try{const engine=window.speechSynthesis;engine?.getVoices?.();engine?.resume?.();}catch{}
 }
 function appEnterGame(narration=null){
- appMatchNarration=typeof narration==='boolean'?narration:null;
+ appMatchNarration=typeof narration==='boolean'?narration:null;narrationIssue='';narrationRejected.clear();
  appIntroSetup=null;
  if(appView!=='setup'){appSetupSpecial=null;seriesSingle=null;appSingleSeat=null;}
  appSession=true;appCurtain=null;panelSessionId=appId();appGo('game',false);
