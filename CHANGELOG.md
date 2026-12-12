@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 3.35 · 2026-12-12
+- Al comenzar, los concursantes aparecen sonriendo bajo sus atriles. Fuera de la bienvenida, las caras grandes solo aparecen para reaccionar. El avatar pequeño acompaña al bocadillo y no queda fijo en el atril.
+- Los avatares de las personas también reaccionan a sus propias jugadas y a las de los demás; los invitados usan un avatar provisional.
+- Las reacciones grandes tienen al menos dos segundos salvo cuando aparece un bocadillo y el texto tiene prioridad. El bocadillo conserva el avatar pequeño de quien habla; no reaparecen reacciones que ya se apartaron.
+
 ## 3.34 · 2026-12-12
 - Giro más fluido en móvil: la ruleta reutiliza el dibujo de sus gajos, sobres y palos y no vuelve a medir el espacio en cada fotograma. La física, la lengüeta, los clics y el resultado no cambian.
 - El presentador alterna seis despedidas al salir de Juego rápido con la locución activada, entre ellas «Nos vemos otro día» y «Hasta la próxima».

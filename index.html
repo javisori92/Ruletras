@@ -672,15 +672,14 @@ html[data-panel-font="futura"] .screen .tile-glyph[data-panel-letter="W"]{font-s
  width:var(--reaction-size);height:var(--reaction-size);box-sizing:border-box;pointer-events:none;
  border-radius:50%;border:1px solid var(--rim,#d7b783);background:#201c367e;box-shadow:0 2px 6px #0005}
 .ai-talk-slot.with-caption{align-items:center;gap:4px}
-.ai-turn-portrait{display:inline-grid;flex:none;place-items:center;pointer-events:none}
-.ai-turn-portrait .profile-avatar{--avatar-size:clamp(23px,3vw,34px);border-color:var(--rim,#d7b783)}
+.ai-caption-portrait{display:inline-grid;flex:none;place-items:center;pointer-events:none}
+.ai-caption-portrait .profile-avatar{--avatar-size:clamp(23px,3vw,34px);border-color:var(--rim,#d7b783)}
 .ai-talk-slot.with-caption .ai-bubble{min-width:0}
-.ai-talk-slot.with-caption .ai-reaction,.ai-final-line .ai-reaction{--reaction-size:clamp(23px,3vw,34px);flex:none}
+.ai-talk-slot.with-caption .ai-reaction,.ai-final-line.with-caption .ai-reaction{--reaction-size:clamp(23px,3vw,34px);flex:none}
 .ai-final-line{display:flex;justify-content:center;align-items:center;gap:5px;margin:6px 0 0}
 .ai-final-line[hidden]{display:none}
 #aiFinalAvatar{display:flex;align-items:center;gap:6px}
 .ai-final-line .ai-final-voice{margin:0}
-.ai-reaction[hidden]{visibility:hidden;display:inline-grid}
 .ai-reaction>.profile-avatar{width:100%;height:100%;overflow:hidden;border:0;border-radius:inherit;box-shadow:none}
 .ai-reaction>.profile-avatar svg{display:block;width:100%;height:100%}
 /* En el móvil la cara crece dentro del hueco real, no sobre la ruleta ni los mandos. */
@@ -3414,8 +3413,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.34">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.34</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.35">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.35</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8405,7 +8404,7 @@ function rivalReactionRandom(){
 }
 let activeRivalReactions=null;
 const rivalReactionMemory=new Map(),silentReactionBeats=new WeakMap();
-const visibleWheelReactions=new WeakSet(),visualLetterReactions=new WeakSet(),turnPortraits=new WeakMap();
+const visibleWheelReactions=new WeakSet(),visualLetterReactions=new WeakSet(),captionPortraits=new WeakMap(),openingPortraits=new WeakMap(),portraitYieldedToText=new WeakSet();
 const ownReactionCases=Object.freeze({
  letters:[.78,['alegria','sorpresa']],letterSingle:[.5,['alegria','alivio']],closeLetters:[.65,['pena','duda']],
  wheelCash:[.62,['alegria','sorpresa']],wheelLowCash:[.26,['alegria','duda']],emptyQuiebra:[.29,['duda','alivio']],wheelSpecial:[.66,['sorpresa','alegria']],narrow:[.74,['alivio','sorpresa']],
@@ -8415,43 +8414,87 @@ const ownReactionCases=Object.freeze({
  high:[.98,['alegria','sorpresa']],hard:[.92,['alegria','alivio']],early:[.9,['alegria','sorpresa']],
  bote:[1,['alegria','sorpresa']],car:[1,['alegria','sorpresa']]
 });
-function turnPortrait(p){
- if(!turnPortraits.has(p))turnPortraits.set(p,
-   '<span class="ai-turn-portrait" role="img" aria-label="Turno de '+esc(p.name)+'">'+
-   profileAvatar({avatar:rivalAvatarLook(rivalIdentity(p)??{id:p.name,name:p.name})})+'</span>');
- return turnPortraits.get(p);
+function gameSeatAvatar(p,i=0){
+ if(!p.ai){
+   const profile=p.profileId?profileById(p.profileId):null;
+   if(profile)return profile;
+   // Guests have a temporary face, without creating or changing a profile.
+   return {avatar:rivalAvatarLook({id:'guest-seat-'+i,name:''})};
+ }
+ return {avatar:rivalAvatarLook(rivalIdentity(p)??{id:p.name,name:p.name})};
 }
-function shownTurnPortrait(p,i){
- return seatReaction(i)?.markup??(p.ai&&!themePreviewMode?turnPortrait(p):'');
+function captionPortrait(p,i){
+ if(!captionPortraits.has(p))captionPortraits.set(p,
+   '<span class="ai-caption-portrait" aria-hidden="true">'+profileAvatar(gameSeatAvatar(p,i))+'</span>');
+ return captionPortraits.get(p);
 }
 function seatReaction(i){
  const active=activeRivalReactions;
  return active?.round===S&&active.until>gameNow()?active.seats[i]??null:null;
 }
-function rivalReactionMarkup(p,kind,strong){
- const icon=rivalReactionIcons[kind],label=icon?.[1]??rivalFaceLabels[kind];
+function rivalReactionMarkup(p,kind,strong,{opening=false,seat=0}={}){
+ const icon=rivalReactionIcons[kind],label=opening?'sonríe':icon?.[1]??rivalFaceLabels[kind];
  const art=icon?'<span class="ai-reaction-icon" aria-hidden="true">'+icon[0]+'</span>':
-   profileAvatar({avatar:rivalAvatarLook(rivalIdentity(p)??{id:p.name,name:p.name})},null,{kind,strong});
- return '<span class="ai-reaction" role="img" aria-label="'+esc(p.name+': '+label)+'">'+art+'</span>';
+   profileAvatar(gameSeatAvatar(p,seat),null,{kind,strong});
+ const moment=opening?'welcome':'reaction';
+ return '<span class="ai-reaction" data-portrait-moment="'+moment+'" role="img" aria-label="'+esc(p.name+': '+label)+'">'+art+'</span>';
+}
+function stagePortrait(p,i,spoken,opening){
+ if(themePreviewMode)return '';
+ const local=seatReaction(i);
+ if(spoken){
+   if(spoken.owner!==i||!p.ai)return '';
+   return local&&!rivalReactionIcons[local.kind]?local.markup:captionPortrait(p,i);
+ }
+ const reaction=local&&!portraitYieldedToText.has(activeRivalReactions)?local.markup:'';
+ return reaction||(opening&&!portraitYieldedToText.has(opening)?opening.portraits[i]??'':'');
+}
+function activeOpeningPortraits(){
+ const opening=openingPortraits.get(S);
+ return opening&&opening.until>gameNow()&&!S.end?opening:null;
+}
+function expireGamePortraits(round,moment){
+ if(S!==round||!appSession||appView!=='game')return;
+ if(!['spinning','braking'].includes(round.state)&&!drag){render();return;}
+ // A disappearing reaction should not move the wheel in mid-spin.
+ const rows=$('podiums').querySelectorAll('.podium');
+ [...rows].forEach((row,i)=>{
+   const image=row.querySelector('[data-portrait-moment="'+moment+'"]');
+   if(!image)return;
+   if(round.players[i]?.ai&&visibleAI()?.owner===i){
+     image.outerHTML=captionPortrait(round.players[i],i);
+   }else{
+     image.style.visibility='hidden';image.setAttribute('aria-hidden','true');
+   }
+ });
+}
+function portraitSeatPlays(round,i){return !round.variant?.solo||i===0;}
+function portraitPlayerKey(p,i){return p.ai?'ia:'+(p.rivalId??answer(p.name)):'persona:'+(p.profileId??i);}
+function startOpeningPortraits(round){
+ if(!appSession||themePreviewMode||openingPortraits.has(round))return;
+ const length=2600,portraits=round.players.map((p,i)=>
+   !portraitSeatPlays(round,i)?'':rivalReactionMarkup(p,'alegria',true,{opening:true,seat:i}));
+ openingPortraits.set(round,{until:gameNow()+length,portraits});
+ gameTimeout(()=>expireGamePortraits(round,'welcome'),length+1);
 }
 function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=true,all=false}={}){
  const scene=rivalReactionCases[type],round=S;
- if(!scene||!round||!appSession||themePreviewMode||appView!=='game'||appCurtain||round.variant?.solo||
-   !Number.isInteger(actor)||!round.players[actor])return false;
+ if(!scene||!round||!appSession||themePreviewMode||appView!=='game'||appCurtain||
+   !Number.isInteger(actor)||!round.players[actor]||!portraitSeatPlays(round,actor))return false;
  const [chance,rank,variants]=scene,now=gameNow(),old=activeRivalReactions;
  const first=old?.round!==round,ensureReaction=highlight&&(first||(silentReactionBeats.get(round)??0)>=2);
  // Leave room between ordinary reactions. A bigger event can replace one already seen.
- if(!all&&!first&&(now-old.at<950||old.rank>=rank&&now-old.at<3600))return false;
+ if(!all&&!first&&(!portraitYieldedToText.has(old)&&now-old.at<2000||old.rank>=rank&&now-old.at<3600))return false;
  const seats={},pickedKinds=new Set();
  let eligible=0;
  const observers=round.players.map((p,i)=>[i,p]).filter(([i,p])=>
-   i!==actor&&p.ai&&(!targets||targets.includes(i)));
+   i!==actor&&portraitSeatPlays(round,i)&&(!targets||targets.includes(i)));
  if(observers.length===2&&rivalReactionRandom()<.5)observers.reverse();
  for(const [i,p] of observers){
-   const key=p.rivalId??answer(p.name),previous=rivalReactionMemory.get(key);
+   const key=portraitPlayerKey(p,i),previous=rivalReactionMemory.get(key);
    if(!all&&!first&&previous&&now-previous.at<3450&&rank<=old.rank&&rank<4)continue;
    eligible++;
-   const traits=rivalTemperament(i);
+   const traits=p.ai?rivalTemperament(i):{prudence:50,confidence:50};
    const sensitivity=type==='gamble'||type==='narrow'?(traits.prudence-50)/300:(traits.confidence-50)/500;
    // An eligible highlight should not leave a whole round in silence.
    // Additional onlookers and later reactions still depend on personality and chance.
@@ -8465,16 +8508,16 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
    const kind=options.find(k=>(pick-=weight(k))<0)??options.at(-1),strong=rivalReactionRandom()<(all||rank>=3?.78:highlight?.46:.12);
    pickedKinds.add(kind);
    rivalReactionMemory.set(key,{kind,at:now});
-   seats[i]={kind,markup:rivalReactionMarkup(p,kind,strong)};
+   seats[i]={kind,markup:rivalReactionMarkup(p,kind,strong,{seat:i})};
  }
  const self=own?ownReactionCases[type]:null,p=round.players[actor];
- if(self&&p.ai&&(all||rivalReactionRandom()<self[0])){
-   const key=p.rivalId??answer(p.name),previous=rivalReactionMemory.get(key);
+ if(self&&(all||rivalReactionRandom()<self[0])){
+   const key=portraitPlayerKey(p,actor),previous=rivalReactionMemory.get(key);
    const options=self[1].filter(k=>k!==previous?.kind);
    const kind=options[Math.floor(rivalReactionRandom()*options.length)];
    const strong=all||rank>=3||rivalReactionRandom()<(highlight?.52:.16);
    rivalReactionMemory.set(key,{kind,at:now});
-   seats[actor]={kind,markup:rivalReactionMarkup(p,kind,strong)};
+   seats[actor]={kind,markup:rivalReactionMarkup(p,kind,strong,{seat:actor})};
  }
  if(!Object.keys(seats).length){
    if(eligible&&highlight)silentReactionBeats.set(round,(silentReactionBeats.get(round)??0)+1);
@@ -8484,18 +8527,7 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
  const reactionMs=all?3200:2750,pulse={round,at:now,until:now+reactionMs,rank,seats};
  activeRivalReactions=pulse;
  gameTimeout(()=>{
-   if(activeRivalReactions!==pulse||S!==round||!appSession||appView!=='game')return;
-   if(!['spinning','braking'].includes(S.state)&&!drag){render();return;}
-   // Let the rest of the board and the wheel keep their current layout
-   // until the next in-game transition. Only update the expired pictures.
-   const rows=$('podiums').querySelectorAll('.podium');
-   for(const i of Object.keys(pulse.seats).map(Number)){
-     const image=rows[i]?.querySelector('.ai-reaction');
-     if(!image)continue;
-     if(i===S.turn&&S.players[i].ai){
-       image.innerHTML=turnPortrait(S.players[i]);image.setAttribute('aria-label','Turno de '+S.players[i].name);
-     }else image.hidden=true;
-   }
+   if(activeRivalReactions===pulse)expireGamePortraits(round,'reaction');
  },reactionMs+1);
  return true;
 }
@@ -8622,20 +8654,26 @@ function render(){
   if(bonusAnswer)$('board').setAttribute('aria-hidden','true');
   const programmeTotals=recap||S.end&&!ceremony||playingDaily()&&S.state==='question';
   const solo=S.players.length===1;
+  const opening=activeOpeningPortraits();
+  if(spoken){
+    if(opening)portraitYieldedToText.add(opening);
+    if(activeRivalReactions?.round===S)portraitYieldedToText.add(activeRivalReactions);
+  }
   const finalTalk=$('aiFinalVoice');
   if(finalTalk){
    const line=$('aiFinalLine'),finalPortrait=$('aiFinalAvatar');
-   const finalAI=S.mode==='final'&&!recap&&!ceremony&&!S.end&&!finalResults&&who().ai;
-   const finalCelebration=S.mode==='final'&&S.end&&!recap&&!finalResults?
-     S.players.map((_,i)=>seatReaction(i)?.markup??'').join(''):'';
-   finalPortrait.innerHTML=finalAI?shownTurnPortrait(who(),S.turn):finalCelebration;
-   line.hidden=!(S.mode==='final'&&(spoken||finalAI&&!themePreviewMode||finalCelebration));
-   finalTalk.hidden=!(S.mode==='final'&&spoken);
+   const finalInPlay=S.mode==='final'&&!recap&&!finalResults;
+   const finalSpeaking=finalInPlay&&!!spoken;
+   const finalFaces=finalInPlay?S.players.map((p,i)=>stagePortrait(p,i,spoken,opening)).join(''):'';
+   finalPortrait.innerHTML=finalFaces;
+   line.classList.toggle('with-caption',finalSpeaking);
+   line.hidden=!(finalSpeaking||finalFaces);
+   finalTalk.hidden=!finalSpeaking;
    const text=finalTalk.querySelector('span');
-   if(text)text.textContent=spoken?S.players[spoken.owner].name+': «'+contestantCaption+'»':'';
+   if(text)text.textContent=finalSpeaking?S.players[spoken.owner].name+': «'+contestantCaption+'»':'';
   }
-  const showResultReactions=!ceremony&&!recap&&S.players.some((_,i)=>seatReaction(i));
-  const hasRivals=(!S.end&&!recap&&S.mode!=='final'||showResultReactions)&&S.players.some(p=>p.ai);
+  const hasTalkSlots=(!ceremony&&!recap&&S.players.some((_,i)=>seatReaction(i)||opening?.portraits[i]))||
+    !S.end&&!recap&&S.mode!=='final'&&S.players.some(p=>p.ai);
   const showTotals=!finalResults&&!programmeTotals&&!!(seq||S.variant?.quickKey||S.variant?.panelPractice||S.variant?.plan||(S.variant?.series&&S.variant.entries.length>1));
   const podiums=$('podiums');
   podiums.hidden=S.mode==='final'&&!finalResults&&!recap;
@@ -8644,7 +8682,7 @@ function render(){
   podiums.innerHTML=podiums.hidden?'':S.players.map((p,i)=>{
     const active=i===S.turn&&!S.end&&!recap&&!['buzzRun','buzzIntro'].includes(S.state);
     const captionHere=spoken?.owner===i;
-    const portrait=active?shownTurnPortrait(p,i):seatReaction(i)?.markup??'';
+    const portrait=stagePortrait(p,i,spoken,opening);
     const mark=(finalResults||recap)&&i===S.turn?'Finalista':active?'Turno':S.winner===i?'Ganador':'';
     const displayed=finalResults||programmeTotals?p.score:p.round;
     const displayText=programmeTotals?groupScore(displayed):fmt(displayed);
@@ -8656,7 +8694,7 @@ function render(){
      '<div class="player-ribbon">'+ribbonSlots(p,[2,0],!showTokens)+'<div class="podium-caption"><span class="name">'+esc(p.name)+'</span>'+(mark?'<span class="turnlabel">'+mark+'</span>':'')+'</div>'+ribbonSlots(p,[1,3],!showTokens)+'</div>'+
      podiumFaceMarkup(displayText,finalResults?'Total final: ':programmeTotals?'Total acumulado: ':'Saldo de ronda: ')+
      '<span class="seatmeta'+(!showTotals&&!programmeTotals&&!seq&&!(finalResults&&p.awards?.length)?' plain':'')+'">'+esc(meta)+'</span>'+
-     (hasRivals?'<div class="ai-talk-slot'+(captionHere?' with-caption':'')+'">'+portrait+(captionHere?'<span class="ai-bubble" title="'+esc(contestantCaption)+'"><span>«'+esc(contestantCaption)+'»</span></span>':'')+'</div>':'')+'</div>';
+     (hasTalkSlots?'<div class="ai-talk-slot'+(captionHere?' with-caption':'')+'">'+portrait+(captionHere?'<span class="ai-bubble" title="'+esc(contestantCaption)+'"><span>«'+esc(contestantCaption)+'»</span></span>':'')+'</div>':'')+'</div>';
   }).join('');
   const captions=$('aiCaptions');
   if(captions)captions.textContent=spoken?S.players[spoken.owner].name+': '+contestantCaption:'';
@@ -18434,6 +18472,7 @@ function appReleaseIntro(){
  const round=S,id=version,welcome=!!appIntroSetup&&!playingDaily()&&narrationOn()&&!document.hidden;
  const opening={message:S.message,hostKey:S.hostKey,hostSeatName:S.hostSeatName,hostGuideFirst:S.hostGuideFirst,line:$('hostLine').textContent};
  appIntroSetup=null;appCurtain=welcome?'welcome':null;$('appRoundIntro').close();lastSpoken='';
+ startOpeningPortraits(round);
  narrationStartupUntil=narrationOn()?gameNow()+1000:0;primeMatchNarration();
  const enter=()=>{
    if(S!==round||version!==id)return;
@@ -18446,6 +18485,7 @@ function appReleaseIntro(){
  quickWelcomeControls(true);
  const beat=speakHost(say(quickWelcomeLine()),{quickWelcome:true,mustFinish:true,onComplete:enter,onFailure:enter});
  if(!beat){enter();return;}
+ render();
  gameTimeout(()=>{
    if(S===round&&version===id&&appCurtain==='welcome'){stopSpeech();enter();}
  },Math.max(1,beat.limit-gameNow()+1000));
