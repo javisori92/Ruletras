@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.38 · 2026-12-12
+- El avatar de quien habla se centra bajo su atril y el bocadillo crece debajo dentro de su columna. El texto se muestra completo y los demás avatares siguen visibles.
+
 ## 3.37 · 2026-12-12
 - Al configurar una partida, cada rival de IA muestra su avatar pequeño junto al selector, también si ha sido propuesto por la rotación.
 

@@ -667,36 +667,44 @@ html[data-panel-font="futura"] .screen .tile-glyph[data-panel-letter="W"]{font-s
 .ai-talk-slot{display:flex;align-items:start;justify-content:center;max-width:100%;min-width:0;min-height:42px;padding:5px 2px 0}
 .ai-bubble{position:relative;display:block;box-sizing:border-box;width:max-content;max-width:100%;border:1.5px solid var(--rim,#79bfff);border-radius:11px;padding:3px 8px;background:#fff9e9;color:#14254a;box-shadow:0 2px 5px #0005;text-align:center;font-size:clamp(.73rem,1.52vw,.91rem);font-weight:780;line-height:1.17}
 .ai-bubble::before{content:"";position:absolute;left:calc(50% - 3.5px);top:-5px;width:7px;height:7px;background:inherit;border-left:inherit;border-top:inherit;transform:rotate(45deg)}
-.ai-bubble > span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.ai-bubble > span{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
 .ai-reaction{--reaction-size:var(--stage-avatar-size,clamp(28px,3.3vw,36px));display:inline-grid;place-items:center;
  width:var(--reaction-size);height:var(--reaction-size);box-sizing:border-box;pointer-events:none;
  border-radius:50%;border:1px solid var(--rim,#d7b783);background:#201c367e;box-shadow:0 2px 6px #0005}
-.ai-talk-slot.with-caption{align-items:center;gap:4px}
+.ai-talk-slot.with-caption{flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;min-block-size:42px}
 .ai-caption-portrait{display:inline-grid;flex:none;place-items:center;pointer-events:none}
 .ai-caption-portrait .profile-avatar{--avatar-size:clamp(23px,3vw,34px);border-color:var(--rim,#d7b783)}
-.ai-talk-slot.with-caption .seat-caption-stack{min-width:0}
+.ai-talk-slot.with-caption .seat-caption-stack{inline-size:100%;min-width:0}
 .seat-caption-stack:empty{display:none}
-.ai-talk-slot.with-caption .ai-bubble{min-width:0}
-.ai-talk-slot.with-caption .ai-reaction,.ai-final-line.with-caption .ai-reaction{--reaction-size:clamp(23px,3vw,34px);flex:none}
+.ai-talk-slot.with-caption .ai-bubble{inline-size:100%;min-width:0}
+.ai-talk-slot.with-caption .ai-reaction,.ai-final-line .seat-face-stack.is-speaking .ai-reaction{--reaction-size:clamp(23px,3vw,34px);flex:none}
 .ai-final-line{display:flex;justify-content:center;align-items:center;gap:5px;margin:6px 0 0}
 .ai-final-line[hidden]{display:none}
 #aiFinalAvatar{display:flex;align-items:center;gap:6px}
-.ai-final-line .ai-final-voice{margin:0}
+@media(min-width:861px) and (orientation:landscape){
+ /* A caption can use the space beneath the rail without lifting the podiums
+    or compressing the upper board. Move the controls by its real footprint. */
+ #podiums .seat-live-slot{position:relative}
+ #podiums .seat-live-slot.with-caption .seat-caption-stack{
+   position:absolute;inset-block-start:calc(clamp(23px,3vw,34px) + 15px);
+   inset-inline:2px;inline-size:auto;z-index:2;
+ }
+ body[data-app-view="game"] main>.left>.deck{position:relative;inset-block-start:var(--seat-speech-tail,0px)}
+}
+.ai-final-line.with-caption{flex-direction:column;gap:8px}
+.ai-final-line .ai-final-voice{margin:0;max-width:min(100%,36ch)}
 .ai-reaction>.profile-avatar{width:100%;height:100%;overflow:hidden;border:0;border-radius:inherit;box-shadow:none}
 .ai-reaction>.profile-avatar svg{display:block;width:100%;height:100%}
 /* La fila reserva el mismo espacio con controles, bocadillos o ruleta. */
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot{
  box-sizing:border-box;min-block-size:44px;padding-block-start:4px;
 }
-html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot .ai-bubble>span{
- display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;
-}
 .seat-face-stack{position:relative;display:grid;place-items:center;inline-size:var(--stage-avatar-size,clamp(28px,3.3vw,36px));block-size:var(--stage-avatar-size,clamp(28px,3.3vw,36px));flex:none;pointer-events:none}
 .seat-face-stack:empty{visibility:hidden}
 .seat-live-slot .seat-face-stack:empty{display:none}
 .seat-face-stack>:is(.ai-reaction,.ai-caption-portrait){grid-area:1/1}
 .seat-face-stack>[data-avatar-outgoing]{position:absolute;inset:0 auto auto 0}
-.ai-talk-slot.with-caption .seat-face-stack,.ai-final-line.with-caption .seat-face-stack{inline-size:clamp(23px,3vw,34px);block-size:clamp(23px,3vw,34px)}
+.ai-talk-slot.with-caption .seat-face-stack,.ai-final-line .seat-face-stack.is-speaking{inline-size:clamp(23px,3vw,34px);block-size:clamp(23px,3vw,34px)}
 .seat-avatar-idle>.profile-avatar svg{overflow:hidden}
 .seat-avatar-idle .seat-avatar-eyes{transform-box:fill-box;transform-origin:center;
  animation:seatAvatarBlink var(--seat-blink,6s) steps(1,end) var(--seat-delay,0s) infinite}
@@ -711,10 +719,7 @@ body[data-panel-pause="1"] .seat-avatar-idle svg :is(.seat-avatar-eyes,.seat-ava
    --stage-avatar-size:clamp(49px,calc(49px + (100svh - 680px)*.4),96px);
  }
  html:not([data-ruletras-ipad="1"]) body[data-app-view="game"] #podiums .ai-talk-slot.seat-live-slot{
-   box-sizing:border-box;padding-block-start:4px;block-size:max(46px,calc(var(--stage-avatar-size) + 6px));min-block-size:max(46px,calc(var(--stage-avatar-size) + 6px));
- }
- html:not([data-ruletras-ipad="1"]) body[data-app-view="game"] #podiums .seat-live-slot .ai-bubble>span{
-   display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;
+   box-sizing:border-box;padding-block-start:4px;min-block-size:max(46px,calc(var(--stage-avatar-size) + 6px));
  }
 }
 @media(max-width:860px) and (orientation:landscape) and (max-height:500px){
@@ -762,7 +767,6 @@ body[data-ai-driving="1"] .mobile-wheel-tools :is(#leaveWheel,#autoSpin){display
  .podium.has-more{padding-block-end:15px}
  .podium-count{right:auto;left:50%;bottom:0;transform:translateX(-50%)}
  .ai-talk-slot{min-height:0;padding:0}
- .ai-talk-slot:has(.ai-bubble){padding-top:6px}
  .ai-bubble{padding:3px 5px;font-size:clamp(.74rem,3.2vw,.86rem);overflow-wrap:anywhere}
  .ai-bubble > span{display:block;overflow:visible}
  .ai-final-voice{grid-column:1/-1;justify-self:center;max-width:36%;margin-top:5px}
@@ -1857,7 +1861,7 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
  body[data-app-view="game"][data-solo-prueba="0"]:has(#wheelbox[data-wheel-art="main"]) .left #podiums{
    --wheel-podium-height:clamp(82px,10.4dvh,106px);
    & .podium-front{max-height:var(--wheel-podium-height)}
-   & .ai-talk-slot{block-size:42px;padding:3px 1px 0}
+   & .ai-talk-slot{min-block-size:42px;padding:3px 1px 0}
    & .ai-bubble{
      font-size:clamp(.92rem,1.25vw,1.02rem);line-height:1.04;
      padding:1px 7px;border-width:1px
@@ -1917,14 +1921,11 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
    & .left > .host-band{grid-row:2;padding-block:calc(clamp(4px,.6dvh,7px) + var(--quick-grow) * .08)}
    & .host-band #mobileStatus{font-size:clamp(.89rem,calc(1.15vw + var(--quick-grow) * .16),calc(1.04rem + var(--quick-grow) * .16))}
    & .left > #podiums{grid-row:3;margin-block-start:clamp(5px,.9dvh,10px)}
-   & .left #podiums .podium{
-     padding-block-end:clamp(34px,4.6dvh,44px)
-   }
    & .left #podiums .podium-front{max-height:clamp(45px,10.6dvh,calc(92px + var(--quick-grow) * .92))}
    & .left #podiums .seatmeta{position:static;clip-path:none;min-block-size:1.25em}
    & .left #podiums .seatmeta.plain{visibility:hidden}
    & .left #podiums .ai-talk-slot{
-     position:absolute;inset:auto 0 0;min-block-size:clamp(34px,4.6dvh,44px);padding:4px 2px 0
+     min-block-size:clamp(34px,4.6dvh,44px);padding:4px 2px 0
    }
    & .left #podiums[data-seats="1"] .podium{width:min(100%,322px)}
    & .left > .deck{
@@ -3448,8 +3449,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.37">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.37</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.38">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.38</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8357,9 +8358,21 @@ function fitMobileWheel(){
  if(portrait)deck.style.setProperty('--ipad-portrait-wheel-room',Math.max(72,Math.floor(room-2))+'px');
  else deck.style.setProperty('--wheel-room',Math.max(80,Math.floor(room))+'px');
 }
+const anchoredSpeechRail=matchMedia('(min-width:861px) and (orientation:landscape)');
+function fitSeatSpeechDock(){
+ const rail=$('podiums'),column=rail.parentElement;
+ if(!column)return;
+ const bubbles=anchoredSpeechRail.matches?[...rail.querySelectorAll('.seat-live-slot.with-caption .ai-bubble')]:[];
+ const tail=bubbles.length?Math.max(0,Math.ceil(Math.max(...bubbles.map(b=>b.getBoundingClientRect().bottom))-
+   rail.getBoundingClientRect().bottom+6)):0;
+ const value=tail?tail+'px':'';
+ if(column.style.getPropertyValue('--seat-speech-tail')===value)return;
+ if(tail)column.style.setProperty('--seat-speech-tail',value);
+ else column.style.removeProperty('--seat-speech-tail');
+}
 function queueDecisions(){
  cancelAnimationFrame(decisionFrame);
- decisionFrame=requestAnimationFrame(fitMobileWheel);
+ decisionFrame=requestAnimationFrame(()=>{fitMobileWheel();fitSeatSpeechDock();});
 }
 const finalGivenLetters=Object.freeze(['R','S','F','Y','O']);
 function finalGlyphs(consonants,chosenVowels){
@@ -8422,7 +8435,7 @@ function rivalReactionRandom(){
 }
 let activeRivalReactions=null;
 const rivalReactionMemory=new Map(),silentReactionBeats=new WeakMap();
-const visibleWheelReactions=new WeakSet(),visualLetterReactions=new WeakSet(),captionPortraits=new WeakMap(),restingPortraits=new WeakMap(),openingPortraits=new WeakMap(),portraitYieldedToText=new WeakSet();
+const visibleWheelReactions=new WeakSet(),visualLetterReactions=new WeakSet(),captionPortraits=new WeakMap(),restingPortraits=new WeakMap(),openingPortraits=new WeakMap();
 const ownReactionCases=Object.freeze({
  letters:[.78,['alegria','sorpresa']],letterSingle:[.5,['alegria','alivio']],closeLetters:[.65,['pena','duda']],
  wheelCash:[.62,['alegria','sorpresa']],wheelLowCash:[.26,['alegria','duda']],emptyQuiebra:[.29,['duda','alivio']],wheelSpecial:[.66,['sorpresa','alegria']],narrow:[.74,['alivio','sorpresa']],
@@ -8469,13 +8482,9 @@ function rivalReactionMarkup(p,kind,strong,{opening=false,seat=0}={}){
 function stagePortrait(p,i,spoken,opening,{idle=true}={}){
  if(!appSession||themePreviewMode||appCurtain==='intro'||!portraitSeatPlays(S,i))return '';
  const local=seatReaction(i);
- if(spoken){
-   if(spoken.owner!==i||!p.ai)return '';
+ if(spoken?.owner===i&&p.ai)
    return local&&!rivalReactionIcons[local.kind]?local.markup:captionPortrait(p,i);
- }
- const reaction=local&&!portraitYieldedToText.has(activeRivalReactions)?local.markup:'';
- return reaction||(opening&&!portraitYieldedToText.has(opening)?opening.portraits[i]??'':'')||
-   (idle&&!S.end?restingPortrait(p,i):'');
+ return local?.markup||opening?.portraits[i]||(idle&&!S.end?restingPortrait(p,i):'');
 }
 function activeOpeningPortraits(){
  const opening=openingPortraits.get(S);
@@ -8544,14 +8553,15 @@ function makeSeatPart(p,i,spoken,opening,caption,{idle=true}={}){
  return {portrait:stagePortrait(p,i,spoken,opening,{idle}),
    caption:here?'<span class="ai-bubble" title="'+esc(caption)+'"><span>«'+esc(caption)+'»</span></span>':''};
 }
-function paintFinalFaces(root,parts,speaking){
+function paintFinalFaces(root,parts,speaker){
  if(typeof root.appendChild!=='function'){
    root.innerHTML=parts.join('');return;
  }
  if(root.childElementCount!==parts.length)
    root.innerHTML=parts.map(()=>'<span class="seat-face-stack"></span>').join('');
  [...root.children].forEach((stack,i)=>{
-   stack.hidden=!parts[i];reuseSeatFace(stack,parts[i],speaking);
+   const speaking=i===speaker;stack.hidden=!parts[i];stack.classList.toggle('is-speaking',speaking);
+   reuseSeatFace(stack,parts[i],speaking);
  });
 }
 function paintFinalPortraits(spoken,opening,caption,recap,ceremony,finalResults){
@@ -8560,7 +8570,7 @@ function paintFinalPortraits(spoken,opening,caption,recap,ceremony,finalResults)
  const inPlay=S.mode==='final'&&!recap&&!finalResults;
  const speaking=inPlay&&!!spoken;
  const portraits=inPlay?S.players.map((p,i)=>stagePortrait(p,i,spoken,opening,{idle:!ceremony&&i===S.turn})):[];
- paintFinalFaces(finalPortrait,portraits,speaking);
+ paintFinalFaces(finalPortrait,portraits,speaking?spoken.owner:-1);
  line.classList.toggle('with-caption',speaking);
  line.hidden=!(speaking||portraits.some(Boolean));finalTalk.hidden=!speaking;
  const node=finalTalk.querySelector('span');
@@ -8595,7 +8605,7 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
  const [chance,rank,variants]=scene,now=gameNow(),old=activeRivalReactions;
  const first=old?.round!==round,ensureReaction=highlight&&(first||(silentReactionBeats.get(round)??0)>=2);
  // Leave room between ordinary reactions. A bigger event can replace one already seen.
- if(!all&&!first&&(!portraitYieldedToText.has(old)&&now-old.at<2000||old.rank>=rank&&now-old.at<3600))return false;
+ if(!all&&!first&&(now-old.at<2000||old.rank>=rank&&now-old.at<3600))return false;
  const seats={},pickedKinds=new Set();
  let eligible=0;
  const observers=round.players.map((p,i)=>[i,p]).filter(([i,p])=>
@@ -8766,10 +8776,6 @@ function render(){
   const programmeTotals=recap||S.end&&!ceremony||playingDaily()&&S.state==='question';
   const solo=S.players.length===1;
   const opening=activeOpeningPortraits();
-  if(spoken){
-    if(opening)portraitYieldedToText.add(opening);
-    if(activeRivalReactions?.round===S)portraitYieldedToText.add(activeRivalReactions);
-  }
   paintFinalPortraits(spoken,opening,contestantCaption,recap,ceremony,finalResults);
   const hasTalkSlots=!ceremony&&!recap&&(!S.end&&S.mode!=='final'||
     S.players.some((_,i)=>seatReaction(i)||opening?.portraits[i]));
