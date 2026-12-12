@@ -985,6 +985,19 @@ body:not([data-app-view="game"]) :is(#setupDlg,#settingsDlg,#editorDlg) :is(inpu
 #setupDlg .entry{border-inline-start-width:4px}
 body[data-app-view="game"] .host-band{border-color:#ffd06f9e;box-shadow:0 4px 14px #050a2579,inset 0 1px #bdeaff25}
 body[data-app-view="game"] .host-band #hostTag{color:#ffdd79}
+body[data-app-view="game"] .host-band{position:relative}
+.host-wave{
+ position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;
+ box-shadow:inset 0 0 0 1px #ffdc7fbd,inset 0 0 12px #ffc96135;z-index:1
+}
+.host-wave:not([hidden])::before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(112deg,transparent 30%,#ffd46519 42%,#fff3b366 50%,#ffd46519 58%,transparent 70%);
+ transform:translateX(-105%);animation:host-wave-sweep 950ms ease-out both
+}
+.host-band:has(.host-wave:not([hidden])) .host-copy{position:relative;z-index:2}
+@keyframes host-wave-sweep{to{transform:translateX(105%)}}
+@media(prefers-reduced-motion:reduce){.host-wave::before{display:none}}
 .app-pop{--pop-accent:var(--ui-aqua);border-color:#9cbcff85;border-radius:20px;box-shadow:0 18px 72px #000b}
 .app-pop::backdrop{background:#050a23ce}
 .app-pop-banner{position:relative;overflow:hidden;padding:clamp(16px,3.8vw,25px);border:1px solid var(--ui-line);border-top:3px solid var(--pop-accent);background:radial-gradient(ellipse at right top,#345789a8,transparent 69%),#142449}
@@ -3360,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.16">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.16</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.17">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.17</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3465,7 +3478,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
  <div class="final-set" data-set="chosen" id="finalChosen" role="group" aria-label="Letras elegidas" hidden></div>
  <div class="final-set" data-set="given" id="finalGiven" role="group" aria-label="Letras de oficio"></div>
  </div></div></section>
-<section class="host-band" aria-label="Presentador"><div class="host-copy"><div class="app-host-labels"><span id="hostTag" class="host-tag">Presentador</span><span id="appActionCue" hidden></span></div><div id="mobileStatus" class="status mobile-status" tabindex="0" role="status" aria-live="polite"><span id="hostLine" hidden></span></div></div><div class="ai-bubble ai-final-voice" id="aiFinalVoice" hidden><span></span></div></section>
+<section class="host-band" aria-label="Presentador"><span id="hostWave" class="host-wave" aria-hidden="true" hidden></span><div class="host-copy"><div class="app-host-labels"><span id="hostTag" class="host-tag">Presentador</span><span id="appActionCue" hidden></span></div><div id="mobileStatus" class="status mobile-status" tabindex="0" role="status" aria-live="polite"><span id="hostLine" hidden></span></div></div><div class="ai-bubble ai-final-voice" id="aiFinalVoice" hidden><span></span></div></section>
 <div id="aiCaptions" role="status" aria-live="polite" aria-atomic="true"></div>
 <section class="podiums" id="podiums" aria-label="Atriles"></section>
 <div id="aiPaceRow" class="ai-pace-row" hidden><button id="aiSpeedFallback" type="button" aria-pressed="false" aria-label="Doble velocidad de los turnos de la IA" title="Doble velocidad de la IA">×2</button></div>
@@ -7759,7 +7772,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   version++;cancelGameFrame(motion);clearGameTimer(aiTimer);clearGameTimer(settleTimer);clearGameTimer(revealTimer);clearGameTimer(envelopeTimer);clearGameTimer(tickTimer);aiTimer=0;drag=null;rot=0;pointerFlex=0;prizePawlDirection=spinSign();lastPicked=null;lastSpoken='';stopSpeech();
   if($('solveDlg').open)$('solveDlg').close();
   if($('gajoDlg').open)$('gajoDlg').close();
-  aiLine=null;aiFollowup=null;statusReading=null;
+  aiLine=null;aiFollowup=null;statusReading=null;$('hostWave').hidden=true;
   let item, parts=null, fixedLines=null;
   const mount=playingDaily()?dailyMounts[index]:null;
   const musicSlot=mount==='opening'?0:mount==='musical'?1:null;
@@ -7787,7 +7800,10 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   const help=mode==='final'?(finalTrial??ps[turn].finalHelp):null;
   S={mode,mount,tokenTrial,openingTurn:turn,tie,musicPanel,custom,variant,direct,finalTrial,finalQuota:{c:3+Number(!!help?.consonant),v:1+Number(!!help?.vowel)},rows,parts,wheelOpen:mode==='final',clue:item[0],phrase:item[1],players:ps,turn,state:'action',message:'',used:new Set(),seen:new Set(),hot:new Set(),pending:null,justShown:null,vowelFrom:null,removed:new Set(),tileOffer:null,letterValue:0,loss:null,helpDeck:null,helpTime:0,stake:0,bank:1000,claim:false,deadline:0,writeScope:0,writeUsed:-1,writeWindow:null,inside:false,end:false,winner:null,small:playingDaily()?dailyRun.deck:shuffle(prizes),finalLetters:[],envelopeIndex:null,secret:null};
   S.hostExplainedWedges=[...(prev?.hostExplainedWedges??[])];
-  if(prev&&prev.mode!=='final')S.previousPanelWinner=prev.winner;
+  if(prev&&prev.mode!=='final'){
+    S.previousPanelWinner=prev.winner;
+    S.previousPanelNoAwardBits=ps.reduce((bits,p,i)=>Number.isFinite(prev.scoreAtStart?.[i])&&p.score===prev.scoreAtStart[i]?bits|(1<<i):bits,0);
+  }
   if(appSession)S.personaId=appId();
   if(quickGajoRules())for(const p of ps)markQuickFull(p);
   S.scoreAtStart=ps.map(p=>p.score);S.hostDryRounds=hostDryRounds;
@@ -11554,14 +11570,21 @@ function aiSpinLine(candidates=[]){
    }
    return dialogueVariant('contestantRepeatSpin',['Vuelvo a tirar.','Tiro otra vez.','Tiro de nuevo.','Tiro.','Una tirada más.'],previous);
  }
- if(S?.state==='action'&&who().ai&&Object.hasOwn(S,'previousPanelWinner')&&S.previousPanelWinner!==S.turn&&
-    !((S.spinsThisPanel??0)&(1<<S.turn)))return dialogueVariant('contestantSpinNewRound',[
-   'Voy a tirar, a ver si esta vez me va mejor.',
-   'Voy a tirar, a ver si gano más que en la ronda anterior.',
-   'Voy a tirar, a ver si tengo mejor suerte.',
-   'Voy a tirar. A por una ronda mejor.',
-   'Voy a probar suerte. Quiero mejorar lo de la ronda anterior.'
- ],previous);
+ if(S?.state==='action'&&who().ai&&Object.hasOwn(S,'previousPanelWinner')&&
+    !((S.spinsThisPanel??0)&bit)){
+   const openingWithoutCash=S.openingTurn===S.turn&&!!((S.previousPanelNoAwardBits??0)&bit);
+   if(S.previousPanelWinner!==S.turn||openingWithoutCash){
+     const lines=[
+       'Voy a tirar, a ver si esta vez me va mejor.',
+       'Voy a tirar, a ver si gano más que en la ronda anterior.',
+       'Voy a tirar, a ver si tengo mejor suerte.',
+       'Voy a tirar. A por una ronda mejor.',
+       'Voy a probar suerte. Quiero mejorar lo de la ronda anterior.'
+     ];
+     if(openingWithoutCash)lines.push('Vamos a ver si me va mejor que antes.');
+     return dialogueVariant(openingWithoutCash?'contestantSpinNoAward':'contestantSpinNewRound',lines,previous);
+   }
+ }
  return dialogueVariant('contestantSpin',[
    'Tiro.','Voy a tirar.','Voy a girar, a ver qué me sale.','Vamos allá.','A ver qué pasa.',
    'Voy a ver qué me sale.','A ver si tengo suerte.','Veremos a ver.',
@@ -17976,13 +17999,61 @@ function roundSkillPraise(gain){
  const row=S.roundPlayStats?.[S.winner];
  if(!row||gain<=0)return '';
  const precise=row.hits>=3&&row.tiles>=6&&row.hits>=3*row.misses;
- const strongPayout=gain>=600&&row.hits>=2&&row.misses===0&&row.tiles>=5;
  const earlySolve=row.hiddenAtSolve>=8&&row.solveRatio>=.12&&row.solveRatio<=.48;
- if(!precise&&!strongPayout&&!earlySolve)return '';
+ if(!precise&&!earlySolve)return '';
  return S.hostWinnerPraise??=hostShuffle('roundSkillPraise',[
    '¡Qué buena jugada!','¡Menuda ronda más buena!','¡Qué bien has jugado!',
    '¡Muy bien hecho!','¡Gran trabajo!'
  ]);
+}
+const roundWaveFlows=new WeakMap(),roundWaveMs=950;
+function roundWavePraise(gain){
+ const winner=S.players[S.winner];
+ if(gain<=500||S.mode==='final'||!winner)return '';
+ return S.hostWinnerWave??=hostShuffle('roundWinnerWave',[
+   '¡Qué buen panel! Te mereces una ola.',
+   '¡Muy buen resultado! Una ola para '+seatAddress(winner)+'.',
+   '¡Qué gran resultado! Te mereces una ola.',
+   '¡Gran resultado! Esta ola es para ti.',
+   '¡Muy buen marcador! Démosle una ola.'
+ ]);
+}
+function renderWaveResult(title,totals,praise,wave,replay){
+ const round=S;
+ let flow=roundWaveFlows.get(round);
+ if(!flow){flow={stage:'summary',busy:false};roundWaveFlows.set(round,flow);}
+ if(flow.stage==='done'){
+   if(replay){
+     if(!roundResultsFlow.has(round))roundResultsFlow.set(round,{pages:[praise],i:1,waiting:false,asked:false});
+     renderRoundReplay(title,totals,praise);
+   }else setStatus(round.message,'',praise+' '+wave);
+   return false;
+ }
+ const isWave=flow.stage==='wave',words=isWave?wave:praise;
+ setStatus(round.message,'',words);
+ if(flow.busy||!roundResultsVisible())return true;
+ flow.busy=true;
+ const id=version;
+ let pulseAt=null;
+ const pulse=()=>{
+   if(!isWave||pulseAt!==null||S!==round||version!==id)return;
+   pulseAt=gameNow();
+   $('hostWave').hidden=false;
+   gameTimeout(()=>{if(S===round&&version===id)$('hostWave').hidden=true;},roundWaveMs);
+ };
+ const advance=()=>{
+   if(S!==round||version!==id||!appSession||appView!=='game')return;
+   if(isWave){
+     pulse();
+     const left=roundWaveMs-(gameNow()-pulseAt);
+     if(left>0){gameTimeout(advance,left);return;}
+   }
+   flow.stage=isWave?'done':'wave';flow.busy=false;render();
+ };
+ const beat=speakHost(resultSpoken(words),{mustFinish:true,onStart:pulse,onFailure:pulse});
+ if(beat)queueConversation(()=>{},advance,0,{beat});
+ else {pulse();gameTimeout(advance,Math.min(2600,readingMs(words)));}
+ return true;
 }
 function appRenderEnd(){
  if(!appSession||appView!=='game')return false;
@@ -18002,12 +18073,14 @@ function appRenderEnd(){
  const exhausted=x.panelPractice&&!x.canReplay;
  const bonusOutcome=S.questionDone||S.variant?.enigmaAttempted;
  const gain=x.order.find(p=>p.i===S.winner)?.gain??0;
- const amount=roundPayoutLine(gain);
+ const amount=roundPayoutLine(gain),wave=x.won&&!x.final?roundWavePraise(gain):'';
  const praise=x.final?finalCloseLine():x.won?(bonusOutcome?resultVisual(S.message):
-   [solvedRoundPraise(S),amount,roundSkillPraise(gain)].filter(Boolean).join(' ')):'';
- if(roundReplayAvailable(x)){
+   [solvedRoundPraise(S),amount,wave?'':roundSkillPraise(gain)].filter(Boolean).join(' ')):'';
+ const replay=roundReplayAvailable(x);
+ const celebrating=wave&&renderWaveResult(title,totals,praise,wave,replay);
+ if(!wave&&replay){
    renderRoundReplay(title,totals,praise);
- }else{
+ }else if(!wave){
    // In a programme or series the next-round button still drives the same flow.
    const line=praise?setStatus(S.message,'',praise):
      setStatus(S.message,title+': '+totals.join('; ')+'.'+(exhausted?' No queda otro panel con estos filtros en este ciclo.':''),null,resultVisual);
@@ -18018,9 +18091,9 @@ function appRenderEnd(){
  }
  $('next').textContent=x.nextLabel?(x.nextLabel==='Gran Final'?'Ir a la Gran Final':x.nextLabel==='Desempate'?'Ir al desempate':S.variant?.plan?'Siguiente minipanel':'Siguiente ronda'):x.programme?'Nuevo programa':x.series&&!seriesSingle?'Crear otra serie':'Jugar otro panel';
  $('next').title=x.nextLabel?'Siguiente: '+x.nextLabel:'';
- if(exhausted)$('next').hidden=true;
- $('postHome').hidden=!(x.programme||!x.nextLabel);
- $('postPanels').hidden=x.programme||!!x.nextLabel;
+ if(exhausted||celebrating)$('next').hidden=true;
+ $('postHome').hidden=!!celebrating||!(x.programme||!x.nextLabel);
+ $('postPanels').hidden=!!celebrating||x.programme||!!x.nextLabel;
  $('postRecords').hidden=!x.programme;
  $('tip').textContent=exhausted?'No queda otro panel con estos filtros en este ciclo.':x.nextLabel?'A continuación: '+x.nextLabel:'';
  $('tip').hidden=!x.nextLabel&&!exhausted;

@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.17 · 2026-12-12
+- Al ganar más de 500 € en un panel, el presentador pide una ola. Un destello dorado cruza su recuadro; la pregunta para volver a jugar espera a que acaben la frase y el efecto. La IA también puede decir «Vamos a ver si me va mejor que antes» si abre el siguiente panel y no sumó nada en el anterior.
+
 ## 3.16 · 2026-12-12
 - «Mira cómo gira» y otras variantes sustituyen «Ya está girando». La alusión a la velocidad queda reservada para giros fuertes.
 
