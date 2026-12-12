@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.06 · 2026-12-12
+- Cuando una vocal aparece seis veces o más, el presentador dice «¡Qué buena elección!» y anuncia el recuento.
+
 ## 3.05 · 2026-12-12
 - Todas las vocales muestra solo las dos respuestas hasta que se decide; el resto de acciones y el tiempo de decisión quedan en pausa.
 - En Empiezo yo, solo el sí es amarillo; guardar el gajo sigue el tema activo.

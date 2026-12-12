@@ -3361,8 +3361,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.05">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.05</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.06">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.06</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7891,8 +7891,10 @@ function nextOpenDecision(){
  return hostVariant('openDecision',['openDecision','openDecisionTogether','openDecisionYourCall','openDecisionTellMe','openDecisionContinue']);
 }
 const countEs=n=>['','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez'][n]||String(n);
+const frequentVowelHit=(l,n)=>n>5&&vowels.includes(l);
 function hostLetterHit(l,n){
  const letter='la '+l,qty=countEs(n);
+ if(frequentVowelHit(l,n))return '¡Qué buena elección! Hay '+qty+'.';
  if(n===1)return hostVariant('letterOne',['Hay una '+l+'.','Muy bien, tenemos una '+l+'.','Sí, '+letter+' está una vez.']);
  const reaction=n===2?'No está mal, hay dos.':n>=5?'¡Estupendo, hay '+qty+'!':'Muy bien, hay '+qty+'.';
  if(n>=5){
@@ -14006,7 +14008,7 @@ function pruebaRequest(l,isAI=false){
  const normalStep=normalRevealPace().gap+normalRevealPace().touch;
  S.pending={auto:true,contestantCaption:isAI?aiLetterLine(l):null,cronoStep:aiDelayMs(Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1)))))};
  S.hot=new Set(matches.map(c=>c.id));
- const hit=handsOn?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
+ const hit=handsOn&&!frequentVowelHit(l,matches.length)?(matches.length===1?'Hay una '+l+'.':'Hay '+countEs(matches.length)+' letras '+l+'.'):hostLetterHit(l,matches.length);
  const voiced=narrationOn()&&availableNarrationVoices().length>0;
  // Preserve the actual round deadline. Visual reveals start with the voice.
  if(voiced){S.prueba.nextAt=0;queueLetterCue(hit,isAI,{crono:true,keepListening:handsOn});}
