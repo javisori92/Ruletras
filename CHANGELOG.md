@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.96 · 2026-12-12
+- La IA adaptativa protege el saldo de la ronda: con pocas letras, prefiere resolver con evidencia, comprar una vocal útil o pasar antes que tirar sin ventaja. La decisión sopesa el riesgo de la rueda, los rasgos y la opción de remontar.
+- Cada rival aprende gradualmente de sus tiradas y de las que presencia de personas y otras IA, con límites al peso de la experiencia. La atención a las pistas también varía según el rival; la ruleta conserva su azar.
+
 ## 2.95 · 2026-12-12
 - El presentador pregunta si se usa el Comodín tras Quiebra o Pierde turno; se admiten respuestas naturales. La IA responde al ofrecimiento de Empiezo yo antes de empezar.
 - Resolver muestra un aviso cuando hay mucho dinero en juego y lo locuta si procede. Se retira el aviso de tocar las casillas naranjas sin cambiar su funcionamiento.

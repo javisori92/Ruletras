@@ -3358,8 +3358,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.95">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.95</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.96">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.96</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -9186,6 +9186,7 @@ function land({label,type,i,narrowEscape=false}){
  if(type==='quiebra')gajoSettle('next',who().round?0:2);
  else if(type==='turno')gajoSettle('next',2);
  else if(type==='give')gajoSettle('next',who().round||who().tokens.some(transferable)?2:5);
+ recordWheelRisk(type);
  S.landOutcome=null;lastPicked=label;S.wheelOpen=false;
  if(type!=='envelope')personaLog('R'+Number(who().round>=300),!['turno','quiebra','give'].includes(type));
  if(type==='envelope'){
@@ -9996,7 +9997,7 @@ function rivalEstimated(p){
 const adaptiveRivalLevel='Adaptativo';
 const rivalPersonaKey='ruletras:rivals:personas:2', rivalArchiveKey='ruletras:rivals:personas:1';
 const rivalPersonaMax=1_000_000;
-const personaBlank=()=>({rounds:0,wins:0,roundBest:0,matchBest:0,programmes:0,programmeWins:0,finalsWon:0,families:{},recent:[],words:{},links:{},wordProof:{},gajos:{},gajoImpact:{}});
+const personaBlank=()=>({rounds:0,wins:0,roundBest:0,matchBest:0,programmes:0,programmeWins:0,finalsWon:0,families:{},recent:[],words:{},links:{},wordProof:{},gajos:{},gajoImpact:{},wheelRisk:{}});
 const personaGroup=()=>({own:{},human:{}});
 const personaHash=text=>[...text].reduce((n,c)=>Math.imul(n^c.codePointAt(0),16777619)>>>0,2166136261).toString(36);
 function personaClean(raw,directory=rivalDirectory()){
@@ -10022,6 +10023,7 @@ function personaClean(raw,directory=rivalDirectory()){
    o.wordProof=personaCleanWordProof(src.wordProof);
    o.gajos=gajoLearnClean(src.gajos);
    o.gajoImpact=gajoLearnClean(src.gajoImpact);
+   o.wheelRisk=cleanWheelRisk(src.wheelRisk);
    out[name]=o;
  }
  return out;
@@ -10164,7 +10166,8 @@ function rivalTemperament(seat=S?.turn){
  return {
    prudence:rivalClamp(seed.prudence-shift(/^R1$/,.78,38),0,100),
    ambition:rivalClamp(seed.ambition+shift(/^R[01]$/,.78,32),0,100),
-   confidence:rivalClamp(seed.confidence+shift(/^S[0-4]$/,.58,34),0,100)
+   confidence:rivalClamp(seed.confidence+shift(/^S[0-4]$/,.58,34),0,100),
+   attention:rivalClamp(39+(parseInt(personaHash(String(seed.id??p.name)),36)%23)+shift(/^[LH]/,.67,30),30,72)
  };
 }
 function rivalMatchContext(seat=S.turn){
@@ -10389,6 +10392,7 @@ function personaFinish(x){
      moves.push([actor,key,hit]);
    }
    gajoLearnRound(o,row.i,eligible,x);
+   learnWheelRiskRound(o,row.i,eligible);
    if(S.end)personaLearnBoard(o,S.personaWords?.[row.i],x.won&&S.winner===row.i);
    o.rounds++;if(S.winner===row.i)o.wins++;
    if(x.programme){o.programmes++;if(S.turn===row.i){o.programmeWins++;if(x.won)o.finalsWon++;}}
@@ -10852,14 +10856,12 @@ function aiSolveChance(p,{total,shown,ratio},count,habit,bonus=0){
  const lateStart=Math.max(.77,p.ratio),near=rivalClamp((ratio-lateStart)/(.95-lateStart),0,1);
  return count===1?Math.max(base,(.43+.75*p.solve)*near):base;
 }
-function aiClosing(candidates,urgent=false){
- const progress=aiProgress(),p=aiProfile();
- if(progress.ratio>=1)return aiPublicBoard().map(row=>row.join('').trim()).filter(Boolean).join(' ');
- if(who().level===adaptiveRivalLevel&&candidates.length){
+function credibleAdaptivePhrases(candidates){
+ if(candidates.length){
    // A remembered but rare word can suggest a letter before it is
    // reliable enough to commit to an entire solution on that evidence.
    const masks=publicWordMasks(), memory=rivalLanguage();
-   candidates=candidates.filter(phrase=>{
+   return candidates.filter(phrase=>{
      const words=phrase.split(' ');
      return masks.every((mask,i)=>{
        if(!mask.includes('·'))return true;
@@ -10870,6 +10872,12 @@ function aiClosing(candidates,urgent=false){
      });
    });
  }
+ return candidates;
+}
+function aiClosing(candidates,urgent=false){
+ const progress=aiProgress(),p=aiProfile();
+ if(progress.ratio>=1)return aiPublicBoard().map(row=>row.join('').trim()).filter(Boolean).join(' ');
+ if(who().level===adaptiveRivalLevel)candidates=credibleAdaptivePhrases(candidates);
  if(!candidates.length)return null;
  if(who().level===adaptiveRivalLevel&&candidates.length===1&&progress.total-progress.shown<=3&&progress.ratio>=.72)
    return candidates[0];
@@ -10892,6 +10900,98 @@ function adaptiveWordConfidence(options){
  const scores=options.map(proof).sort((a,b)=>b-a);
  // If two candidates have similar evidence, keep normal caution.
  return Math.min(.13,Math.max(0,scores[0]-(scores[1]??0))*.12);
+}
+const wheelRiskBands=/^[PQ][0-2][01]$/;
+function wheelRiskBand(balance,progress){
+ return (playingDaily()?'P':'Q')+(balance>=1500?'2':balance>=850?'1':'0')+(progress.total-progress.shown<=3?'1':'0');
+}
+function cleanWheelRisk(raw){
+ const result={};
+ for(const [key,observers] of Object.entries(raw??{})){
+   if(!wheelRiskBands.test(key)||!observers||typeof observers!=='object')continue;
+   const rows={};
+   for(const role of ['own','peer','human']){
+     const pair=observers[role];
+     if(!Array.isArray(pair))continue;
+     const n=rivalCount(pair[0],rivalPersonaMax);
+     if(n)rows[role]=[n,Math.min(n,rivalCount(pair[1],rivalPersonaMax))];
+   }
+   if(Object.keys(rows).length)result[key]=rows;
+ }
+ return result;
+}
+function recordWheelRisk(type){
+ if(!opts.learnAI||type==='envelope'||who().round<550||!rivalObserveSession()||S.tie)return;
+ const progress=aiProgress();
+ if(progress.total-progress.shown>8&&progress.ratio<.65)return;
+ const trace=S.wheelRiskTrace??=[];
+ if(trace.length<160)trace.push([S.turn,wheelRiskBand(who().round,progress),
+   type==='quiebra'||type==='give'&&gajoTargets('give').length>0]);
+}
+function learnWheelRiskRound(profile,seat,eligible){
+ const rows=profile.wheelRisk??={};
+ for(const [actor,key,lost] of S.wheelRiskTrace??[]){
+   if(!eligible.has(actor)||!wheelRiskBands.test(key))continue;
+   const role=actor===seat?'own':S.players[actor]?.ai?'peer':'human';
+   const bucket=rows[key]??={},pair=bucket[role]??=[0,0];
+   pair[0]=Math.min(rivalPersonaMax,pair[0]+1);
+   if(lost)pair[1]=Math.min(pair[0],pair[1]+1);
+ }
+}
+function adaptiveWheelLesson(profile,band,baseline){
+ const row=profile?.wheelRisk?.[band];
+ return rivalClamp([['own',.50],['peer',.24],['human',.26]].reduce((sum,[role,w])=>{
+   const [n,h]=row?.[role]??[0,0];
+   return sum+w*(h-n*baseline)/(n+9);
+ },0)*1.5,-.10,.28);
+}
+function wheelDecisionValue(balance,hit,occurrences){
+ let gain=0,loss=0,wipe=0,width=0;
+ const faces=wedges().flatMap(([, ,type])=>type==='comp'?['x2','zero','half']:type==='thousand'?['quiebra',1000,'quiebra']:[type,type,type]);
+ for(const type of faces){
+   width++;
+   if(typeof type==='number')gain+=type*hit*occurrences;
+   else if(type==='x2')gain+=balance*hit;
+   else if(type==='quiebra'||type==='give'&&gajoTargets('give').length){loss+=balance;wipe++;}
+   else if(type==='half')loss+=balance*.5*hit;
+   else if(type==='turno')loss+=balance*.18; // the balance survives, but a rival could solve
+ }
+ return {gain:gain/width,loss:loss/width,fullLoss:wipe/width};
+}
+function adaptiveLateChoice(candidates){
+ const p=who();
+ if(p.level!==adaptiveRivalLevel||S.state!=='action'||S.tie||pruebaIsMode()||S.mode==='final')return null;
+ const progress=aiProgress(), {total,shown,ratio}=progress,left=total-shown;
+ if(!shown||left<=0)return null;
+ const tone=rivalTemperament(), context=rivalMatchContext();
+ const enough=Math.max(550,830+(tone.ambition-tone.prudence)*4);
+ const near=left<=3||left<=5&&ratio>=.74||p.round>=1800&&left<=8&&ratio>=.70;
+ if(!near||p.round<Math.min(1100,enough))return null;
+ const reading=adaptiveLetterEvidence(),credible=credibleAdaptivePhrases(candidates),certainty=adaptiveWordConfidence(credible);
+ // A real, plausible completion is better than another roll at this exposure.
+ if(credible.length===1&&canSolve()&&(ratio>=.66||left===1))return {kind:'solve',phrase:credible[0]};
+ const best=list=>list.filter(l=>!S.used.has(l)).map(l=>[l,reading.score[l]??0]).sort((a,b)=>b[1]-a[1])[0]??[null,0];
+ const [vowel,vowelScore]=best([...vowels]);
+ const [consonant,consonantScore]=best([...adaptiveGuessOrder].filter(l=>!vowels.includes(l)));
+ const needChase=['closing','last'].includes(context.stage)&&context.gap>p.round+150;
+ const baseline=wheelDecisionValue(p.round,0,1).fullLoss;
+ const memory=adaptiveWheelLesson(rivalLanguage(),wheelRiskBand(p.round,progress),baseline);
+ const threshold=(S.claim?.56:.35)+(tone.ambition-tone.prudence)/500-(tone.attention-50)/300-memory*.12;
+ if(canBuy()&&vowel&&vowelScore>=threshold&&(!S.claim||credible.length!==2||certainty<.035))return {kind:'buy',letter:vowel};
+ if(credible.length===2&&canSolve()&&ratio>=.80&&certainty>=.024+(50-tone.confidence)/2500-memory*.045)
+   return {kind:'solve',phrase:credible[0]};
+ // A tempting wedge must pay for its risk. Personality and experience change
+ // the margin, never the wheel, and cannot waive protection for one or two blanks.
+ const masks=publicWordMasks();
+ const expected=consonant&&credible.length?credible.reduce((sum,phrase)=>{
+   const words=phrase.split(' ');
+   return sum+masks.reduce((n,mask,i)=>n+[...mask].filter((c,j)=>c==='·'&&words[i]?.[j]===consonant).length,0);
+ },0)/credible.length:1;
+ const price=wheelDecisionValue(p.round,consonantScore,Math.max(1,Math.min(left,expected)));
+ const margin=rivalClamp(1.13+p.round/2000+(tone.prudence-tone.ambition)/125+memory-(needChase?.21:0),1.02,2.85);
+ const protectedCash=p.round>=1450&&left<=2&&!needChase;
+ if(canSpin()&&!protectedCash&&consonantScore>=(needChase?.48:.63)&&price.gain>price.loss*margin)return {kind:'spin'};
+ return {kind:'pass'};
 }
 function rivalChoosePhrase(options,seat=S.turn){
  if(!options.length)return null;
@@ -11152,6 +11252,16 @@ function guardContestantReply(use,index){
  const bonus=tokenDesign[who().tokens[index]].name;
  return hostVariant('guard:accept',['Vale, lo utilizo.','Sí, uso el '+bonus+'.','Sí, lo uso.']);
 }
+function aiChooseVowel(letter=null){
+ contestantSays('Compro vocal.',()=>{
+   gajoTrack('next',gajoRecord(null));
+   if(S.claim)S.claim=false;S.letterValue=0;S.state='vowel';S.aiPlannedVowel=letter;
+   narrate(hostBuyVowel());render();maybeAI();
+ });
+}
+function aiPassTurn(){
+ contestantSays('Paso.',()=>{gajoGrade(gajoRecord(null),4);gajoSettle('next',4);personaLog('P');lose('Pasa el turno.');});
+}
 function maybeAI(){
  if(appCurtain||visibleAI()||aiStealDialogs.has(S))return;
  if(S&&pruebaAI())return;
@@ -11214,10 +11324,14 @@ function maybeAI(){
    if(['consonant','vowel','express','double','finalPick'].includes(state)){
      const f=state==='express'&&canSolve()?aiClosing(candidates,S.deadline-gameNow()<9000):null;
      if(f){contestantSays('Resuelvo: '+f.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([f],true));return}
-     const l=aiGuess(candidates);if(l){contestantSays(aiLetterLine(l,state==='vowel'||state==='express'&&vowels.includes(l)),()=>requestLetter(l,true));return}
+     const proposed=state==='vowel'?S.aiPlannedVowel:null;S.aiPlannedVowel=null;
+     const l=proposed&&keyOK(proposed)?proposed:aiGuess(candidates);if(l){contestantSays(aiLetterLine(l,state==='vowel'||state==='express'&&vowels.includes(l)),()=>requestLetter(l,true));return}
      if(state==='express')expressFail('Se atasca en el Exprés.');else lose('Se queda sin letras válidas.');return;
    }
-   const f=canSolve()?aiClosing(candidates):null;if(f){contestantSays('Resuelvo: '+f.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([f],true));return}
+   const late=adaptiveLateChoice(candidates);
+   const f=late?.kind==='solve'?late.phrase:!late&&canSolve()?aiClosing(candidates):null;
+   if(f){contestantSays('Resuelvo: '+f.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([f],true));return}
+   if(late?.kind==='buy'){aiChooseVowel(late.letter);return;}
    if(who().level===adaptiveRivalLevel){
      const choice=adaptiveGajoChoice();
      if(choice){
@@ -11237,6 +11351,10 @@ function maybeAI(){
        if(t!=null&&(S.players[t].round>=200||S.players[t].tokens.length>=2)&&aiUseMeLoQuedo(t,ms))return;
      }
    }
+   if(late){
+     if(late.kind==='spin'){contestantSays(aiSpinLine(),()=>automaticSpin(14.6+Math.random()*12,true));return;}
+     aiPassTurn();return;
+   }
    const {ratio}=aiProgress(),tone=rivalTemperament();
    const buyBias=-rivalRisk().spin+(tone.prudence-50)/400-(tone.ambition-50)/550;
    const reading=who().level===adaptiveRivalLevel&&canBuy()&&ratio>=.72?adaptiveLetterEvidence():null;
@@ -11245,14 +11363,10 @@ function maybeAI(){
    const buyWithClue=!!reading&&vowelConfidence>=.56&&vowelConfidence>consonantConfidence;
    const buyWithoutClue=!reading||!consonantConfidence||vowelConfidence>=consonantConfidence*.72;
    if(canBuy()&&(!canSpin()||buyWithClue||buyWithoutClue&&Math.random()<aiProfile().buy+buyBias+personaBuyShift(activePersona())+(ratio>.40?.12:0)-(who().round===50?.16:0))){
-     contestantSays('Compro vocal.',()=>{
-       gajoTrack('next',gajoRecord(null));
-       if(S.claim)S.claim=false;S.letterValue=0;S.state='vowel';
-       narrate(hostBuyVowel());render();maybeAI();
-     });return;
+     aiChooseVowel();return;
    }
    if(canSpin()){contestantSays(aiSpinLine(),()=>automaticSpin(14.6+Math.random()*12,true));return}
-   contestantSays('Paso.',()=>{gajoGrade(gajoRecord(null),4);gajoSettle('next',4);personaLog('P');lose('Pasa el turno.');});
+   aiPassTurn();
  },contestantReplyDelay(think,handoff),{rival:true,margin:950,gap:contestantReplyGap});
 }
 let voiceFinish=null,enforceVoiceArrival=false;
@@ -18395,7 +18509,7 @@ function installApp(){
  };
  $('rivalResetYes').onclick=()=>{
    if(!save(rivalLearningKey,rivalEmpty())||!save(rivalPersonaKey,{})){$('rivalResetError').textContent='No se pudieron borrar los datos en este navegador.';return;}
-   personaRound={};if(S){S.personaMoves=[];S.personaWords={};S.gajoMoves=[];S.gajoPending={};}$('rivalResetDialog').close();rivalRenderSettings();$('rivalTransferStatus').textContent='Aprendizaje borrado. Los rivales vuelven al comportamiento base.';
+   personaRound={};if(S){S.personaMoves=[];S.personaWords={};S.gajoMoves=[];S.gajoPending={};S.wheelRiskTrace=[];}$('rivalResetDialog').close();rivalRenderSettings();$('rivalTransferStatus').textContent='Aprendizaje borrado. Los rivales vuelven al comportamiento base.';
  };
  const openSettings=$('settings').onclick,settings=()=>{openSettings();updateNarrationVoice();},editor=$('editor').onclick,playNext=$('next').onclick,resume=$('resumeProgramme').onclick;
  $('appBrand').onclick=()=>appGo('home');$('appProgramme').onclick=()=>profileGate(()=>appSetup(true));
