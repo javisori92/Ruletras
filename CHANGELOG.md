@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.90 · 2026-12-12
+- Eliminado el marco amarillo del contenedor al detenerse la ruleta, también en tablet. El puntero y el resultado del giro no cambian.
+
 ## 2.89 · 2026-12-12
 - El presentador alterna avisos de turno con el nombre del jugador: «Hugo, es tu turno» o «Vamos, Diego, te toca». Se respeta el ritmo breve de Crono.
 - Al usar Todas las vocales, la locución valora cuántas aparecen en lugar de explicar la animación.

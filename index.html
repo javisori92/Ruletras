@@ -125,7 +125,6 @@ html[data-reduce-game="1"] *{animation:none!important}
 .row{height:100%;margin:0;gap:0}
 .row .tile{height:100%;width:100%;max-height:none;min-height:0;aspect-ratio:auto;border:clamp(1px,.18vw,2.4px) solid #101c43;border-radius:clamp(1px,.35vw,4px)}
 .row .tile.hot{border-color:#342545;box-shadow:inset 0 0 5px #fff3a97a}
-#wheelbox[data-holding="1"]{box-shadow:inset 0 0 24px #ffda614d}
 #mobileResult{display:none}
 @media(max-width:860px){
  .shell{padding-inline:clamp(8px,2.5vw,16px);padding-bottom:max(4px,env(safe-area-inset-bottom))}
@@ -3356,8 +3355,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.89">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.89</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.90">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.90</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8149,7 +8148,6 @@ function render(){
   document.body.dataset.wheelView=showWheel?'wheel':'letters';
   syncHandsWheelDock(voiceWheel,tabletVoice);
   syncAISpeedControl();
-  $('wheelbox').dataset.holding=S.state==='landshow'?'1':'0';
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
   $('phase').textContent=S.tie?'Desempate · '+(S.tie.length===2?'Palabra':'Velocidad'):(playingDaily()?'Panel de letras':phaseNames[S.mode]);
   if(S.state!=='action'||allVowelsOffers.has(S)&&!activeAllVowelsOffer())allVowelsOffers.delete(S);
