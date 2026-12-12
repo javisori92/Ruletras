@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.13 · 2026-12-12
+- El presentador felicita una ronda destacada justo después de anunciar lo ganado. Cuenta la precisión al pedir letras o resolver con el panel todavía poco descubierto, no solo el importe. También se amplían las variantes de ánimo en la primera tirada.
+
 ## 3.12 · 2026-12-12
 - La IA solo puede decir que quiere «sumar algo más» al tirar si tiene saldo en el panel y este ya está avanzado. Se retira «Repito tirada» y se añaden variantes breves como «Tiro otra vez» y «Tiro de nuevo».
 

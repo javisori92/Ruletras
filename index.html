@@ -3360,8 +3360,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.12">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.12</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.13">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.13</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -9222,6 +9222,19 @@ function shouldCommentSpin(contextual=false){
  const speak=Math.random()<(contextual?.50:.35);
  spinCommentMemory.set(S,speak);return speak;
 }
+function firstEurosSpinLine(previous){
+ const name=seatAddress(who());
+ return dialogueVariant('wheelFirstEuros',[
+   '¡Vamos!',
+   'Venga, a ver qué tal esta tirada.',
+   '¡Suerte, '+name+'!',
+   '¡Adelante, '+name+'!',
+   'Vamos, '+name+', a por tus primeros euros.',
+   'Adelante, '+name+'. A ver si la ruleta te sonríe esta vez.',
+   'Vamos, '+name+'. Que esta tirada sea un buen comienzo para ti.',
+   'Te toca estrenarte en esta ronda, '+name+'. ¡Que tengas buena suerte!'
+ ],previous);
+}
 function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  if(!Number.isFinite(velocity)||!canSpin()||(!isAI&&who().ai))return false;
  const direction=spinSign();
@@ -9238,10 +9251,7 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  const firstEuros=!small&&!who().round&&!who().score&&!S.hostFirstEuros?.has(S.turn);
  if(firstEuros)(S.hostFirstEuros??=new Set()).add(S.turn);
  const previous=isAI?(recentDialogue.get(S)?.words??$('hostLine').textContent):$('hostLine').textContent;
- const spinLine=(!(isAI&&/\bbote\b/iu.test(previous))?hostBoteSpinLine():null)||(firstEuros?dialogueVariant('wheelFirstEuros',[
-   'Vamos, '+seatAddress(who())+', a por tus primeros euros.',
-   'Que esta tirada te dé tus primeros euros, '+seatAddress(who())+'.'
- ],previous):'');
+ const spinLine=(!(isAI&&/\bbote\b/iu.test(previous))?hostBoteSpinLine():null)||(firstEuros?firstEurosSpinLine(previous):'');
  if(S.claim)S.claim=false;
  S.letterValue=0;
  const start=rot;
@@ -9434,7 +9444,7 @@ function requestLetter(l,isAI=false){
  S.used.add(l);if(wasVowel){personaLog('B');p.round-=50;if(source==='vowel'&&S.claim)S.claim=false;}
  if(source==='vowel')S.vowelFrom=null;
  const spots=cells().filter(c=>c.key===l&&!S.seen.has(c.id));
- rivalObserve('letter',l,spots.length>0);
+ rivalObserve('letter',l,spots.length>0,spots.length);
  if(!spots.length){
    gajoSettle('next',2);
    if(source==='double')gajoSettle('exchange',2);
@@ -10600,7 +10610,19 @@ function rivalPublicProgress(){
  const {total,shown}=aiProgress();
  return {shown,ratio:Math.min(1,shown/total)};
 }
-function rivalObserve(kind,letter,hit){
+function observeRoundPlay(kind,hit,revealed=0){
+ if(!S||S.mode==='final')return;
+ const stats=S.roundPlayStats??=[];
+ const row=stats[S.turn]??={hits:0,misses:0,tiles:0};
+ if(kind==='letter'){
+   if(hit){row.hits++;row.tiles+=revealed;}else row.misses++;
+ }else if(kind==='solve'&&hit){
+   const {total,shown,ratio}=aiProgress();
+   row.solveRatio=ratio;row.hiddenAtSolve=total-shown;
+ }
+}
+function rivalObserve(kind,letter,hit,revealed=0){
+ observeRoundPlay(kind,hit,revealed);
  if(S){
    if(kind==='letter'&&letter?.length===1&&rivalAlphabet.includes(letter))personaLog((vowels.includes(letter)?'L':'H')+letter,hit);
    if(kind==='solve'){roundStatAttempt(hit);personaLog('S'+Math.min(4,Math.floor(rivalPublicProgress().ratio*5)),hit);}
@@ -14063,7 +14085,7 @@ function pruebaRequest(l,isAI=false){
  rivalDecision(false);
  S.used.add(l);
  const matches=cells().filter(c=>c.key===l&&!S.seen.has(c.id));
- rivalObserve('letter',l,matches.length>0);
+ rivalObserve('letter',l,matches.length>0,matches.length);
  if(!matches.length){pruebaTurn(hostLetterMiss(l),'No está la '+l+'.');return true}
  S.state='cronoReveal';
  // Keep individual flips readable. Long batches tighten the spacing rather
@@ -17933,6 +17955,18 @@ function renderRoundReplay(title,totals,praise=''){
    else later(Math.min(3000,readingMs(words)));
  }
 }
+function roundSkillPraise(gain){
+ const row=S.roundPlayStats?.[S.winner];
+ if(!row||gain<=0)return '';
+ const precise=row.hits>=3&&row.tiles>=6&&row.hits>=3*row.misses;
+ const strongPayout=gain>=600&&row.hits>=2&&row.misses===0&&row.tiles>=5;
+ const earlySolve=row.hiddenAtSolve>=8&&row.solveRatio>=.12&&row.solveRatio<=.48;
+ if(!precise&&!strongPayout&&!earlySolve)return '';
+ return S.hostWinnerPraise??=hostShuffle('roundSkillPraise',[
+   '¡Qué buena jugada!','¡Menuda ronda más buena!','¡Qué bien has jugado!',
+   '¡Muy bien hecho!','¡Gran trabajo!'
+ ]);
+}
 function appRenderEnd(){
  if(!appSession||appView!=='game')return false;
  const x=appRoundOutcome();if(!x)return false;
@@ -17950,9 +17984,10 @@ function appRenderEnd(){
  const title=x.programme?'Totales del programa':x.series?'Totales de la serie':'Marcadores';
  const exhausted=x.panelPractice&&!x.canReplay;
  const bonusOutcome=S.questionDone||S.variant?.enigmaAttempted;
- const amount=roundPayoutLine(x.order.find(p=>p.i===S.winner)?.gain??0);
+ const gain=x.order.find(p=>p.i===S.winner)?.gain??0;
+ const amount=roundPayoutLine(gain);
  const praise=x.final?finalCloseLine():x.won?(bonusOutcome?resultVisual(S.message):
-   [solvedRoundPraise(S),amount].filter(Boolean).join(' ')):'';
+   [solvedRoundPraise(S),amount,roundSkillPraise(gain)].filter(Boolean).join(' ')):'';
  if(roundReplayAvailable(x)){
    renderRoundReplay(title,totals,praise);
  }else{
