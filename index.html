@@ -563,7 +563,8 @@ body[data-dock-state="carSpot"] .envelope-pick::after{outline-color:#fff;box-sha
  #solveDlg.landscape-inline form{
    display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 8px;align-items:end
  }
- #solveDlg.landscape-inline :is(h2,#solveHelp){display:none}
+ #solveDlg.landscape-inline h2,.landscape-inline:not([data-high-stakes]) #solveHelp{display:none}
+ #solveDlg.landscape-inline[data-high-stakes] #solveHelp{grid-column:1/-1;margin:0;font-size:.78rem}
  #solveDlg.landscape-inline :is(.fields,.actions){margin:0}
  #solveDlg.landscape-inline .fields label{margin:0;font-size:.76rem}
  #solveDlg.landscape-inline :is(#writingHint,#solveError){grid-column:1/-1;margin:0;font-size:.72rem;max-height:2.6em;overflow:auto}
@@ -2091,7 +2092,7 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  }
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open]::backdrop{background:transparent;backdrop-filter:none}
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] h2,
- body[data-app-view="game"] #solveDlg:not([data-solve-kind="question"]) #solveHelp,
+ body[data-app-view="game"] #solveDlg:not([data-solve-kind="question"]):not([data-high-stakes]) #solveHelp,
  body[data-app-view="game"] #solveDlg #writingHint{display:none}
  body[data-app-view="game"][data-final-typing="1"] #finalForm:not([hidden]),
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form{display:grid;grid-template-columns:1fr;gap:10px}
@@ -2816,7 +2817,7 @@ body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answe
 body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer] .fields,#finalForm[data-ipad-answer] .fields){display:block;min-width:0;margin:0}
 body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) :is(h2,#writingHint,#finalSpeech,#solveHelp){display:none}
 body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
-body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer][data-solve-kind="question"] #solveHelp{display:block;grid-column:1/-1;margin:0;font-size:.78rem}
+body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer]:is([data-solve-kind="question"],[data-high-stakes]) #solveHelp{display:block;grid-column:1/-1;margin:0;font-size:.78rem}
 body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer] #solveError{grid-column:1/-1;margin:0;font-size:.78rem}
 body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer] #solveError:empty{display:none}
 body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] #finalBack{display:block}
@@ -3357,8 +3358,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.94">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.94</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.95">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.95</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7505,9 +7506,9 @@ function narrationText(words){
    .replace(/(Letras de oficio:\s*)((?:(?:LL|CH|[A-ZÑ]),\s*)*(?:LL|CH|[A-ZÑ])\s+y\s+(?:LL|CH|[A-ZÑ]))(?=[.!?]|$)/gu,
    (_,intro,list)=>intro+list.replace(/LL|CH|[A-ZÑ]/g,letter=>narrationLetters[letter]));
 }
-function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false}={}){
+function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false,speaker=S?.turn}={}){
  if((!narrationOn()&&!preview)||!window.speechSynthesis?.speak||!words||typeof SpeechSynthesisUtterance==='undefined')return null;
- const voices=availableNarrationVoices(role,S?.players?.[S.turn]);
+ const voices=availableNarrationVoices(role,S?.players?.[speaker]);
  if(!voices.length)return null;
  const spoken=narrationText(words);
  if(!keepListening)handsQuiet(true);
@@ -7523,7 +7524,7 @@ function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,must
    currentUtterance=voice;
    voice.voice=choice;voice.lang=choice.lang;
    voice.rate=role==='contestant'?1.04:1.02;voice.volume=opts.voiceVolume/100;
-   voice.pitch=role==='contestant'?[.99,1.02,.96][S.turn%3]:role==='score'?1.02:1;
+   voice.pitch=role==='contestant'?[.99,1.02,.96][speaker%3]:role==='score'?1.02:1;
    let started=false;
    const current=()=>!beat.ended&&voiceBeat===beat&&currentUtterance===voice;
    const settle=complete=>{
@@ -7839,24 +7840,34 @@ function hostLetterHit(l,n){
  const letter='la '+l,qty=countEs(n);
  if(n===1)return hostVariant('letterOne',['Hay una '+l+'.','Muy bien, tenemos una '+l+'.','Sí, '+letter+' está una vez.']);
  const reaction=n===2?'No está mal, hay dos.':n>=5?'¡Estupendo, hay '+qty+'!':'Muy bien, hay '+qty+'.';
- if(n>=5)return hostVariant('letterMany',['Muy bien, '+letter+' está '+qty+' veces.','¡Qué buena '+l+'! Aparece '+qty+' veces.','Tenemos '+qty+' letras '+l+'. ¡Muy bien!',reaction]);
+ if(n>=5){
+   const lines=['Muy bien, '+letter+' está '+qty+' veces.','¡Qué buena '+l+'! Aparece '+qty+' veces.','Tenemos '+qty+' letras '+l+'. ¡Muy bien!',reaction];
+   if(vowels.includes(l))lines.push('¡Fantástico, muy buena decisión! Hay '+qty+'.','¡Buena elección! Hay '+qty+'.');
+   return hostVariant(vowels.includes(l)?'vowelMany':'letterMany',lines);
+ }
  return hostVariant('letterSome',['Hay '+qty+' letras '+l+'.','Bien, la '+l+' aparece '+qty+' veces.','La '+l+' aparece '+qty+' veces.',reaction]);
 }
 function hostLetterMiss(l){
  return hostVariant('letterMiss',['No está la '+l+'.','Lo siento, la '+l+' no está en el panel.','No tenemos la '+l+' en este panel.']);
 }
-let lastLetterAward=-1;
+const recentHostChoice=Object.create(null);
+function hostShuffle(group,lines){
+ const recent=recentHostChoice[group]??=[];
+ const indices=lines.map((_,i)=>i);
+ const pool=indices.filter(i=>!recent.includes(i));
+ const index=(pool.length?pool:indices)[Math.floor(Math.random()*(pool.length||indices.length))];
+ recent.push(index);
+ while(recent.length>Math.min(2,lines.length-1))recent.shift();
+ return lines[index];
+}
 function hostLetterAward(amount){
  const euros=fmt(amount)+(amount===1?' euro':' euros');
  const lines=['¡Enhorabuena! Sumas '+euros+' a tu marcador.',
    '¡Genial! Sumamos '+euros+' al marcador.',
    '¡Estupendo! Te llevas '+euros+'.',
    '¡Bien jugado! Añades '+euros+' a tu marcador.'];
- const pool=lines.map((_,i)=>i).filter(i=>i!==lastLetterAward);
- lastLetterAward=pool[Math.floor(Math.random()*pool.length)];
- return lines[lastLetterAward];
+ return hostShuffle('letterAward',lines);
 }
-let lastMoneyPhrase=-1;
 function hostMoneyWedge(n){
  const amount=fmt(n),euros=amount+(n===1?' euro':' euros');
  if(n>=150)return hostVariant('wedge:highMoney',[
@@ -7867,9 +7878,7 @@ function hostMoneyWedge(n){
  const lines=['Has caído en '+euros+'. Dime una consonante.',
    'Ha salido '+amount+'. ¿Qué consonante quieres?',
    'Por '+euros+', dime una consonante.'];
- const pool=lines.map((_,i)=>i).filter(i=>i!==lastMoneyPhrase);
- lastMoneyPhrase=pool[Math.floor(Math.random()*pool.length)];
- return lines[lastMoneyPhrase];
+ return hostShuffle('moneyWedge',lines);
 }
 // Instrucciones de juego redactadas para Ruletras, no citas atribuidas al programa.
 const specialPickupCue=Object.freeze({
@@ -8233,10 +8242,10 @@ function render(){
   $('keys').classList.toggle('vowel-only',vowelPicking);$('keys').setAttribute('aria-label',vowelPicking||finalVowels?'Vocales':finalPicking?'Consonantes':'Teclado de letras');
   $('keys').innerHTML=$('keys').hidden?'':(vowelPicking||finalVowels?[...vowels]:finalPicking?letters.filter(l=>!vowels.includes(l)):letters).map(l=>'<button type="button" data-key="'+l+'" class="'+(!vowelPicking&&vowels.includes(l)?'vow ':'')+(S.finalLetters.includes(l)?'picked-final':S.used.has(l)?'used':'')+'"'+(!interactive||!keyOK(l)?' disabled':'')+'>'+l+'</button>').join('')
     +(vowelPicking&&interactive?'<button id="cancelVowel" class="primary" type="button">Volver</button>':'');
-  $('tip').hidden=S.end;
+  $('tip').hidden=S.end||S.state==='reveal'&&!S.pending?.auto;
   $('tip').textContent= S.state==='landshow'?'La rueda se ha detenido.':
     S.state==='finalPick'?finalPrompt()+' Las letras se destapan al completar la selección.':
-    S.state==='reveal'?(S.pending?.auto?'Las letras se destapan de una en una.':'Toca las casillas naranjas para destaparlas.'):
+    S.state==='reveal'?(S.pending?.auto?'Las letras se destapan de una en una.':''):
     S.state==='vowel'?'Selecciona una vocal. El coste se aplica al confirmar la letra.':
     S.state==='express'?'Sin giros · 50 € por consonante y aparición · Las vocales cuestan 50 €.':
     S.state==='roundStart'?(S.starterOffer?'Si no se usa el gajo, empieza quien tenía el turno.':'Puedes usar Empiezo yo antes de la primera tirada.'):
@@ -9318,7 +9327,7 @@ function requestLetter(l,isAI=false){
  }else if(opts.manual&&!S.inside){
    S.state='reveal';S.hot=new Set(spots.map(c=>c.id));
    if(voiced&&n===1)S.pending.singleReadyAt=gameNow()+narrationPauseMs;
-   say(msg+extra+' Toca las casillas naranjas.');
+   say(msg+extra);
    speakHost(msg+extra);
    render();
  }else{
@@ -9570,11 +9579,12 @@ function lose(msg,allowProtection=true,bankrupt=false,quote=null){
  S.loss={msg,bankrupt,quote};
  if(allowProtection&&who().tokens.some(k=>k==='guard'||k==='super')){
    S.state='guard';S.loss.announced=true;
-   const question=who().ai?hostVariant('guard:ai',[
-     '¿Quieres usar tu comodín y conservar el turno, o pasamos al siguiente jugador?',
-     'Puedes conservar el turno con el comodín. ¿Lo usas o pasas?',
-     '¿Usas el comodín para seguir jugando o cedemos el turno?'
-   ]):handsOn?'¿Quieres usar tu comodín?':'Toca un comodín para conservar el turno o elige Pasar.';
+   const bonus=who().tokens.includes('guard')?'comodín':'supercomodín';
+   const question=hostVariant('guard:question',[
+     '¿Quieres usar tu '+bonus+' para seguir jugando?',
+     'Puedes conservar el turno con tu '+bonus+'. ¿Lo usas o pasas?',
+     '¿Usas el '+bonus+' para seguir jugando o se lo cedes al siguiente jugador?'
+   ]);
    const guide=msg+' '+question;
    if(quote)hostQuote(quote,guide,null,{before:true});else narrate(guide);
    render();maybeAI();return;
@@ -9602,7 +9612,7 @@ function resolveLoss(index=null){
    S.aiHandoff=incoming!==S.turn&&S.players[incoming].ai;S.turn=incoming;resetSolveTurn();
    if(S.variant?.solo)narrate((announced?'':msg+' ')+'Puedes seguir jugando.');
    else{
-     const transition=bankrupt&&!announced?hostVariant('brokeHandoff',['Pasamos al siguiente jugador.','Seguimos con el siguiente jugador.']):'';
+     const transition=announced?'Seguimos con el siguiente jugador.':bankrupt?hostVariant('brokeHandoff',['Pasamos al siguiente jugador.','Seguimos con el siguiente jugador.']):'';
      announceTurn({before:[announced?'':msg,transition].filter(Boolean).join(' ')});
    }}
  render();maybeAI();return true;
@@ -9716,9 +9726,11 @@ function startClock(seconds,final=false){
  if(final&&!who().ai)$('finalAnswer').value='';
  maybeAI();
 }
+const writtenSolveHighStakes=()=>S.state!=='question'&&S.mode!=='final'&&who().round>=450;
+const writtenSolveRiskLine='Vale, resolvemos. Escribe con cuidado, que hay mucho dinero en juego.';
 function speakWrittenSolvePrompt(){
  if(!handsOn&&narrationOn()&&!who().ai)
-   speakLine(seatAddress(who())+' ha decidido resolver. Escribe tu respuesta despacio y sin errores, a ver si aciertas.');
+   speakLine(writtenSolveHighStakes()?writtenSolveRiskLine:seatAddress(who())+' ha decidido resolver. Escribe tu respuesta despacio y sin errores, a ver si aciertas.');
 }
 function openFinalAnswer(announce=false){
  if(S?.state!=='finalSolve'||who().ai||$('finalForm').hidden)return;
@@ -9737,7 +9749,8 @@ function openSolve(announce=false){
  if(S.state==='finalSolve'){openFinalAnswer(announce);return;}
  const fresh=!$('solveDlg').open;
  $('solveDlg').dataset.solveKind=S.state;
- $('solveHelp').textContent=S.state==='question'?S.custom.question:S.mode==='final'?'Introduce todos los elementos. Puedes ponerlos en cualquier orden.':'Escribe la frase. No se envía hasta que la confirmes.';
+ const high=writtenSolveHighStakes();$('solveDlg').toggleAttribute('data-high-stakes',high);
+ $('solveHelp').textContent=high?writtenSolveRiskLine:S.state==='question'?S.custom.question:S.mode==='final'?'Introduce todos los elementos. Puedes ponerlos en cualquier orden.':'Escribe la frase. No se envía hasta que la confirmes.';
  $('answers').innerHTML=Array.from({length:S.parts?.length??1},(_,i)=>'<label for="answer'+i+'">'+(S.parts?'Elemento '+(i+1):'Solución')+'</label><input id="answer'+i+'" type="text" autocomplete="off" enterkeyhint="done" maxlength="100">').join('');
  $('solveError').textContent='';$('writingHint').textContent=S.deadline&&opts.writtenHelp?'Al empezar a escribir, tendrás al menos 1 segundo por letra.':'';if(!$('solveDlg').open){const dlg=$('solveDlg');beginTabletSolve(dlg);beginSolveEntry(dlg);if(tabletLandscapePlay()||dlg.classList.contains('landscape-inline'))dlg.show();else dlg.showModal();}$('answer0').focus({preventScroll:tabletLandscapePlay()});turnClockSync();
  if(announce&&fresh&&S.state!=='question')speakWrittenSolvePrompt();
@@ -11048,7 +11061,7 @@ function captionWithoutPeriod(text){
 }
 function visibleAI(){
  if(!S||S.end)return null;
- if(aiLine&&aiLine.game===S&&aiLine.owner===S.turn&&aiLine.state===S.state)return aiLine;
+ if(aiLine&&aiLine.game===S&&aiLine.owner===(S.state==='roundStart'&&S.starterOffer?S.starterOffer.owner:S.turn)&&aiLine.state===S.state)return aiLine;
  const reveal=S.pending?.contestantCaption;
  return reveal&&who().ai&&S.hot.size&&['reveal','cronoReveal'].includes(S.state)?{owner:S.turn,text:reveal}:null;
 }
@@ -11066,8 +11079,8 @@ const contestantReplyGap=100;
 function contestantReplyDelay(think,handoff=0){
  return Math.max(handoff+250,Math.max(think,readingLeft())-contestantReplyAdvance);
 }
-function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false}={}){
- const snapshot={game:S,owner:S.turn,state:S.state,text},v=version;
+function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false,owner=S.turn}={}){
+ const snapshot={game:S,owner,state:S.state,text},v=version;
  snapshot.advance=()=>{
    if(aiLine!==snapshot)return false;
    const valid=version===v&&visibleAI()===snapshot;
@@ -11080,8 +11093,8 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    return true;
  };
  clearGameTimer(aiTimer);aiLine=snapshot;render();
- const pass=answer(text)==='PASO';
- const line=speakLine(text,'contestant');
+ const pass=/^(?:PASO|NO PASO|NO ME LO GUARDO|NO ME LO RESERVO)$/.test(answer(text));
+ const line=speakLine(text,'contestant',null,{speaker:owner});
  if(aiLine!==snapshot)return;
  if(pass){
    // Keep at least two seconds of visibility and, if spoken, the full beat.
@@ -11134,6 +11147,11 @@ function aiUseMeLoQuedo(target,index){
  }),{advanceOnSpeechEnd:true});
  return true;
 }
+function guardContestantReply(use,index){
+ if(!use)return hostVariant('guard:decline',['No, paso.','No, me lo guardo.','No, me lo reservo.']);
+ const bonus=tokenDesign[who().tokens[index]].name;
+ return hostVariant('guard:accept',['Vale, lo utilizo.','Sí, uso el '+bonus+'.','Sí, lo uso.']);
+}
 function maybeAI(){
  if(appCurtain||visibleAI()||aiStealDialogs.has(S))return;
  if(S&&pruebaAI())return;
@@ -11144,7 +11162,7 @@ function maybeAI(){
      queueConversation(t=>{aiTimer=t;},()=>{
        if(S!==round||S.starterOffer!==offer||appCurtain)return;
        if(document.querySelector('dialog[open]')){maybeAI();return;}
-       startWheelRound(offer.owner,true);
+       contestantSays('Sí, lo utilizo.',()=>startWheelRound(offer.owner,true),{advanceOnSpeechEnd:true,owner:offer.owner});
      },Math.max(900,readingLeft()),{gap:180});
    }
    return;
@@ -11173,11 +11191,11 @@ function maybeAI(){
        const best=['guard','super'].filter(k=>p.tokens.includes(k))
          .map(k=>[k,adaptiveGajoScore(k)-(k==='super'&&g>=0?.10:0)]).sort((a,b)=>b[1]-a[1])[0];
        const use=best&&best[1]>=.53, chosen=use?p.tokens.indexOf(best[0]):null;
-       contestantSays(use?'Uso el '+tokenDesign[best[0]].name+'.':'Paso.',()=>resolveLoss(chosen));return;
+       contestantSays(guardContestantReply(use,chosen),()=>resolveLoss(chosen),{advanceOnSpeechEnd:true});return;
      }
      const ctx=rivalMatchContext(),saveIt=rivalRisk().bonus;
      const use=x>=0&&(S.seen.size>2||p.round>=100||Math.random()<rivalClamp(.78+saveIt+(ctx.stage==='last'?.12:0),.40,.98));
-     contestantSays(use?'Uso el '+tokenDesign[p.tokens[x]].name+'.':'Paso.',()=>resolveLoss(use?x:null));return;
+     contestantSays(guardContestantReply(use,x),()=>resolveLoss(use?x:null),{advanceOnSpeechEnd:true});return;
    }
    if(state==='give'){const n=gajoTargets('give')[0];if(n!==undefined)contestantSays('Se lo doy a '+S.players[n].name+'.',()=>transferGajos('give',n,null,true));return;}
    if(state==='helpReveal')return;
@@ -11268,8 +11286,8 @@ const voiceEnterOrder=t=>t==='ENTRAR AL PLATO'||voiceReadyOrder.test(t);
 const voiceNextOrder=/^(?:SIGUIENTE(?: RONDA| PRUEBA| PANEL| MINIPANEL)?|CONTINUAR|IR A LA GRAN FINAL|IR AL DESEMPATE|NUEVO PROGRAMA|JUGAR OTRO PANEL|OTRO PANEL|OTRA RONDA|VAMOS A LA FINAL|VAMOS CON EL SIGUIENTE|SEGUIMOS)$/;
 const voiceAnswerYes=t=>/^(?:SI|VALE|DE ACUERDO|CLARO|ADELANTE|CONFIRMO|CONFIRMAR|CONFIRMA|SI (?:CLARO|POR FAVOR|QUIERO)|VALE (?:VENGA|ADELANTE))$/.test(t);
 const voiceAnswerNo=t=>/^(?:NO|NO GRACIAS|NO QUIERO|CANCELO|CANCELAR|MEJOR NO|NO POR AHORA)$/.test(t);
-const voiceGuardReply=t=>voiceAnswerYes(t)||/^(?:SI (?:LO USO|QUIERO USARLO|USO EL COMODIN)|LO USO|USALO|LO UTILIZO|QUIERO USARLO)$/.test(t)?'yes':
- voiceAnswerNo(t)||/^(?:NO (?:LO USO|LO UTILIZO|QUIERO USARLO)|ME LO GUARDO|LO GUARDO|MEJOR LO GUARDO)$/.test(t)?'no':null;
+const voiceGuardReply=t=>voiceAnswerYes(t)||/^(?:(?:SI |VALE )?(?:LO USO|LO UTILIZO|QUIERO USARLO|USO EL COMODIN|USO EL SUPERCOMODIN)|USALO)$/.test(t)?'yes':
+ voiceAnswerNo(t)||/^(?:(?:NO )?(?:PASO|ME LO GUARDO|LO GUARDO|ME LO RESERVO|LO RESERVO)|NO (?:LO USO|LO UTILIZO|QUIERO USARLO)|MEJOR LO GUARDO)$/.test(t)?'no':null;
 const voiceExpressReply=t=>voiceAnswerYes(t)||/^(?:SI ACEPTO|ACEPTO)$/.test(t)?'yes':
  voiceAnswerNo(t)||/^(?:NO ACEPTO|RECHAZO|RECHAZO EL EXPRES|SEGUIR NORMAL|MEJOR SIGO NORMAL)$/.test(t)?'no':null;
 const voiceSpinNow=t=>/^(?:GIRA (?:LA )?RULETA(?: DE PREMIOS)?|GIRALA|DALE A LA RULETA)$/.test(t);
@@ -14148,8 +14166,8 @@ function beginTiebreak(players,eligible){
  game('pulsador',{panel,custom,players,turn:eligible[0],tie:eligible});
 }
 
-const starterOfferReply=t=>voiceAnswerYes(t)||/^(?:USO|UTILIZO|ACTIVO) (?:EL )?(?:GAJO )?EMPIEZO YO$/.test(t)?'yes':
- voiceAnswerNo(t)||/^(?:LO GUARDO|ME LO GUARDO|PASO|EMPEZAR|CONTINUAR)$/.test(t)?'no':null;
+const starterOfferReply=t=>voiceAnswerYes(t)||/^(?:(?:SI |VALE )?LO (?:USO|UTILIZO)|(?:USO|UTILIZO|ACTIVO) (?:EL )?(?:GAJO )?EMPIEZO YO)$/.test(t)?'yes':
+ voiceAnswerNo(t)||/^(?:(?:NO )?(?:LO GUARDO|ME LO GUARDO|ME LO RESERVO|PASO)|EMPEZAR|CONTINUAR)$/.test(t)?'no':null;
 function starterOfferCue(){
  const p=S.players[S.starterOffer.owner];
  return (p.name==='Tú'?'Tienes el gajo Empiezo yo.':seatAddress(p)+', tienes el gajo Empiezo yo.')+' ¿Quieres usar este gajo?';
@@ -17264,15 +17282,13 @@ function exitRoundResults(destination){
  speakRoundTransition(words,leave);
 }
 const roundReplayQuestion='¿Queréis jugar otro panel?';
-const solvedRoundLines=Object.freeze(['Muy bien, panel correcto.', 'Panel correcto, enhorabuena.', 'Eso es, lo has acertado.', '¡Exacto! Panel resuelto.', '¡Bien hecho! Esa es la solución.', '¡Correcto! Enhorabuena.']);
+const solvedRoundLines=Object.freeze(['Muy bien, panel correcto.', 'Panel correcto, enhorabuena.', 'Eso es, lo has acertado.', '¡Exacto! Panel resuelto.', '¡Bien hecho! Esa es la solución.', '¡Correcto! Enhorabuena.', '¡Enhorabuena, has acertado!', '¡Eso es! Panel resuelto.']);
 const solvedRoundPraises=new WeakMap();
-let previousRoundPraise='';
 function solvedRoundPraise(round){
  if(solvedRoundPraises.has(round))return solvedRoundPraises.get(round);
- const options=solvedRoundLines.filter(line=>line!==previousRoundPraise);
- previousRoundPraise=options[Math.floor(Math.random()*options.length)];
- solvedRoundPraises.set(round,previousRoundPraise);
- return previousRoundPraise;
+ const praise=hostShuffle('solvedRound',solvedRoundLines);
+ solvedRoundPraises.set(round,praise);
+ return praise;
 }
 const roundReplayReply=t=>voiceAnswerYes(t)||/^(?:SI SIGAMOS|SI QUIERO SEGUIR(?: JUGANDO)?|QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'yes':
  voiceAnswerNo(t)||/^(?:NO QUIERO SEGUIR(?: JUGANDO)?)$/.test(t)?'no':null;

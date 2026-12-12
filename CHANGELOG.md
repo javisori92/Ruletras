@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 2.95 · 2026-12-12
+- El presentador pregunta si se usa el Comodín tras Quiebra o Pierde turno; se admiten respuestas naturales. La IA responde al ofrecimiento de Empiezo yo antes de empezar.
+- Resolver muestra un aviso cuando hay mucho dinero en juego y lo locuta si procede. Se retira el aviso de tocar las casillas naranjas sin cambiar su funcionamiento.
+- Nuevas felicitaciones al resolver. Las familias de frases aleatorias no repiten ninguna de sus dos variantes anteriores cuando hay suficientes opciones. Si una vocal aparece cinco veces o más, el presentador puede felicitar la elección.
+
 ## 2.94 · 2026-12-12
 - Todas las voces comparten los nombres castellanos al anunciar letras: «ku», «i griega», «uve doble», «eñe» y «elle» cuando se nombre LL, sin modificar las casillas del panel. «Probar voz» incluye estos ejemplos.
 - El presentador conserva sus frases y alterna nuevas reacciones breves vinculadas al recuento real de vocales y consonantes.
