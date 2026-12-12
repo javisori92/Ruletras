@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.80 · 2026-12-12
+- El presentador comenta los giros válidos de ambas ruletas con frases variadas en lugar de pedir que giren cuando ya están en movimiento.
+
 ## 2.79 · 2026-12-12
 - Vista previa circular más grande en el editor de avatares de móvil. Rostro añade cejas con tamaño ajustable y detalles faciales (lunares, pecas, mejillas, hoyuelos y otros) para perfiles y rivales de IA. Los avatares existentes conservan su aspecto.
 
