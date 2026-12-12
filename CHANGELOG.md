@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.41 · 2026-12-12
+- En iPad los bocadillos se alinean con los círculos de los otros concursantes. El recuadro de mandos se oculta durante el giro sin desplazar el plató.
+
 ## 3.40 · 2026-12-12
 - En iPad se oculta el recuadro de mandos sin uso durante los turnos de la IA. Al hablar, el retrato pequeño y el bocadillo se centran en todo el hueco inferior, con la punta mirando al retrato.
 - Las reacciones a las jugadas humanas tienen un zoom breve en iPad. En el marcador se mantienen los gestos animados de ganador y rivales hasta elegir cómo continuar.

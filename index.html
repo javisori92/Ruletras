@@ -3021,7 +3021,7 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #podiums{
  --stage-avatar-size:clamp(64px,9vw,94px);
 }
-html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="choices"] #podiums{
+html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-spin-dock="1"]) #podiums{
  --stage-avatar-size:clamp(62px,8.2vw,90px);
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="keys"] #podiums{
@@ -3052,22 +3052,41 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"
  min-block-size:calc(var(--ipad-face-band) * 2);
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption{
+ /* Share the idle portraits’ vertical axis. Extra lines extend down, not up. */
+ --ipad-caption-face:clamp(23px,3vw,34px);
  display:grid;grid-template-columns:clamp(25px,3vw,34px) minmax(0,1fr);
- align-content:center;align-items:center;gap:8px;box-sizing:border-box;padding-block:5px;
+ align-content:start;align-items:start;gap:8px;box-sizing:border-box;padding-block:5px;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .seat-face-stack{
+ margin-block-start:calc((var(--stage-avatar-size) - var(--ipad-caption-face)) / 2);
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .seat-caption-stack{
- position:static;inset:auto;inline-size:100%;min-inline-size:0;
+ position:relative;inset:auto;inset-block-start:calc(var(--stage-avatar-size) / 2);
+ transform:translateY(max(-50%, calc(var(--stage-avatar-size) / -2)));
+ inline-size:100%;min-inline-size:0;
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble{
  inline-size:100%;min-inline-size:0;text-align:start;padding:5px 8px;line-height:1.26;
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble::before{
- inset:50% auto auto -5px;transform:translateY(-50%) rotate(-45deg);
+ inset:min(50%, calc(var(--stage-avatar-size) / 2)) auto auto -5px;
+ transform:translateY(-50%) rotate(-45deg);
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #gameControls:not(:has(
  >.actions>button:enabled:not([hidden]), >:is(form,#keys,#buzzControls):not([hidden]), >dialog[open]
 )){
  display:none;
+}
+/* Hide inactive controls without giving their former height to the board mid-spin. */
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-wheel-drag="1"] #gameControls{
+ visibility:hidden;pointer-events:none;
+}
+@media(min-width:861px) and (orientation:landscape){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-spin-dock="1"] #gameControls{
+   visibility:hidden;pointer-events:none;block-size:var(--ipad-spin-space,0px);
+   min-block-size:0;padding:0;border:0;box-shadow:none;background:none;overflow:hidden;
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-spin-dock="1"]:not([data-ipad-spin-space="1"]) #gameControls{display:none}
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"]{
  z-index:1;transform-origin:center;animation:ipadSeatReactionZoom 1.24s cubic-bezier(.27,.75,.32,1);
@@ -3546,8 +3565,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.40">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.40</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.41">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.41</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8413,6 +8432,7 @@ function handsWheelReady(){
 }
 function syncHandsWheelDrag(){
  document.body.dataset.handsDrag=handsOn&&drag?'1':'0';
+ if(isIPad)document.body.dataset.ipadWheelDrag=drag&&S.mode!=='final'?'1':'0';
 }
 function syncHandsWheelDock(on,tablet=false){
  const meter=$('handsMeter'),dock=$('handsWheelDock'),tabletDock=$('ipadVoiceDock');
@@ -8900,6 +8920,8 @@ function render(){
  document.body.dataset.aiWheel=watchMain?'1':'0';
  $('mobileHint').hidden=tabletVoice||voiceWheel||(watchMain&&!['spinning','landshow','braking'].includes(S.state));
   document.body.dataset.dockState=S.state;
+  if(isIPad)document.body.dataset.ipadSpinDock=!aiDriving&&!who().ai&&S.mode!=='final'&&
+    ['spinning','braking','landshow'].includes(S.state)?'1':'0';
   document.body.dataset.landscapeDock=showsKeys()?'keys':'actions';
   const vowelPicking=S.state==='vowel';
   const finalPicking=S.state==='finalPick',finalVowels=finalPicking&&finalLeft().c===0;
@@ -9968,6 +9990,12 @@ function fullPowerComment(speed,isManual,previous){
 }
 function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  if(!Number.isFinite(velocity)||!canSpin()||(!isAI&&who().ai))return false;
+ if(isIPad&&!isAI&&!who().ai&&S.mode!=='final'){
+   const dock=$('gameControls');
+   const height=document.body.dataset.ipadHumanDock==='choices'?dock.getBoundingClientRect().height:0;
+   dock.style.setProperty('--ipad-spin-space',height+'px');
+   document.body.dataset.ipadSpinSpace=height>0?'1':'0';
+ }
  const direction=spinSign();
  if(velocity*direction<0){brakeWrongWay(velocity);return false;}
  const small=S.state==='envelope';
