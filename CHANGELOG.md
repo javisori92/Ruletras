@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.86 · 2026-12-12
+- Incorporados dos paneles normales y una Gran Final del programa diurno del 11 de diciembre de 2026. La cobertura de ese episodio es parcial, y la reposición del día 12 no se duplica.
+
 ## 2.85 · 2026-12-12
 - En el plató con ruleta de PC, sube el borde inferior del panel para ampliar los nombres, la etiqueta de turno y los gajos. El borde superior y la ruleta conservan su posición.
 - La locución de la IA elige una voz española acorde al nombre del concursante cuando está disponible. El presentador conserva la voz de Ajustes y se intenta que su voz sea distinta.
