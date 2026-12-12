@@ -3373,8 +3373,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.20">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.20</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.21">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.21</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -11588,7 +11588,9 @@ function aiSpinLine(candidates=[]){
        'Vuelvo a tirar, todavía no me lo sé.'
      ],previous);
    }
-   return dialogueVariant('contestantRepeatSpin',['Vuelvo a tirar.','Tiro otra vez.','Tiro de nuevo.','Tiro.','Una tirada más.'],previous);
+   const repeat=['Vuelvo a tirar.','Tiro otra vez.','Tiro de nuevo.','Tiro.'];
+   if(ratio>=.60)repeat.push('Una tirada más.');
+   return dialogueVariant('contestantRepeatSpin',repeat,previous);
  }
  if(S?.state==='action'&&who().ai&&Object.hasOwn(S,'previousPanelWinner')&&
     !((S.spinsThisPanel??0)&bit)){
@@ -11656,12 +11658,23 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    {rival:true,margin:line?0:170,beat:line,gap:promptResult?60:conversationGap,hold:line||promptResult?0:contestantCaptionHold});
 }
 mobile.addEventListener?.('change',()=>{if(S)render();});
-function contestantSolves(solution,action,{prefix='Resuelvo: ',advanceOnSpeechEnd=false}={}){
+function aiHesitatesToSolve(phrase,candidates,seat=S.turn){
+ const {total,shown,ratio}=aiProgress();
+ if(ratio>=1)return false;
+ const plausible=new Set(candidates);
+ if(seat===S.turn&&S.players[seat].level===adaptiveRivalLevel&&plausible.size>1){
+   const supported=credibleAdaptivePhrases([...plausible]);
+   if(supported.includes(phrase)){plausible.clear();for(const candidate of supported)plausible.add(candidate);}
+ }
+ if(plausible.size===1&&plausible.has(phrase)&&(ratio>=.72||total-shown<=2))return false;
+ return ratio<.78||plausible.size>1;
+}
+function contestantSolves(solution,action,{prefix='Resuelvo: ',advanceOnSpeechEnd=false,hesitant=false}={}){
  const words=solution.match(/[\p{L}\p{N}]+/gu)?.length??0;
  // Leave the timed rounds' existing cutoff intact. Near the end, use the
  // original pronunciation rather than adding pauses that could eat the turn.
  const room=!S.deadline||S.deadline-gameNow()>=1450+words*410;
- const spoken=room?solution.replace(/([\p{L}\p{N}])\s+(?=[\p{L}\p{N}])/gu,'$1, '):solution;
+ const spoken=hesitant&&room?solution.replace(/([\p{L}\p{N}])\s+(?=[\p{L}\p{N}])/gu,'$1, '):solution;
  contestantSays(prefix+solution,action,{advanceOnSpeechEnd,spokenText:prefix+spoken});
 }
 const aiStealDialogs=new WeakMap();
@@ -11762,11 +11775,12 @@ function aiChooseSpin(candidates=[]){
  const finish=line=>contestantSays(line,()=>{if(canSpin())automaticSpin(14.6+Math.random()*12,true);else maybeAI();});
  if(!aiDoubtScene('spin',finish,candidates))finish(aiSpinLine(candidates));
 }
-function aiChooseSolve(phrase){
+function aiChooseSolve(phrase,candidates=[]){
+ const hesitant=aiHesitatesToSolve(phrase,candidates);
  const solution=phrase.toLocaleLowerCase('es-ES')+'.';
  const evaluate=()=>evaluateSolve([phrase],true);
  const finish=(line,afterDoubt=false)=>{
-   if(!afterDoubt){contestantSolves(solution,evaluate,{prefix:line+': '});return;}
+   if(!afterDoubt){contestantSolves(solution,evaluate,{prefix:line+': ',hesitant});return;}
    const round=S,id=version,seat=S.turn;
    const valid=()=>S===round&&version===id&&S.turn===seat&&S.state==='action'&&!S.end&&canSolve();
    aiDoubtDialogs.add(round);
@@ -11782,11 +11796,11 @@ function aiChooseSolve(phrase){
        aiDoubtDialogs.delete(round);
        if(!valid())return;
        if(document.querySelector('dialog[open]')){maybeAI();return;}
-       contestantSolves(solution,evaluate,{prefix:'',advanceOnSpeechEnd:true});
+       contestantSolves(solution,evaluate,{prefix:'',advanceOnSpeechEnd:true,hesitant:true});
      },beat?0:Math.min(1900,readingMs(cue)),{beat,gap:180});
    },{advanceOnSpeechEnd:true});
  };
- if(!aiDoubtScene('solve',finish))finish('Resuelvo');
+ if(!hesitant||!aiDoubtScene('solve',finish))finish('Resuelvo');
 }
 function maybeAI(){
  if(appCurtain||visibleAI()||aiStealDialogs.has(S)||aiDoubtDialogs.has(S))return;
@@ -11849,14 +11863,14 @@ function maybeAI(){
    const candidates=state==='finalPick'?[]:choicesFromPublic();
    if(['consonant','vowel','express','double','finalPick'].includes(state)){
      const f=state==='express'&&canSolve()?aiClosing(candidates,S.deadline-gameNow()<9000):null;
-     if(f){contestantSolves(f.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([f],true));return}
+     if(f){contestantSolves(f.toLocaleLowerCase('es-ES')+'.',()=>evaluateSolve([f],true),{hesitant:aiHesitatesToSolve(f,candidates)});return}
      const proposed=state==='vowel'?S.aiPlannedVowel:null;S.aiPlannedVowel=null;
      const l=proposed&&keyOK(proposed)?proposed:aiGuess(candidates);if(l){contestantSays(aiLetterLine(l,state==='vowel'||state==='express'&&vowels.includes(l)),()=>requestLetter(l,true));return}
      if(state==='express')expressFail('Se atasca en el Exprés.');else lose('Se queda sin letras válidas.');return;
    }
    const late=adaptiveLateChoice(candidates);
    const f=late?.kind==='solve'?late.phrase:!late&&canSolve()?aiClosing(candidates):null;
-   if(f){aiChooseSolve(f);return;}
+   if(f){aiChooseSolve(f,candidates);return;}
    if(late?.kind==='buy'){aiChooseVowel(late.letter);return;}
    if(who().level===adaptiveRivalLevel){
      const choice=adaptiveGajoChoice();
@@ -14281,7 +14295,8 @@ function pruebaAI(){
    }).filter(Boolean).sort((a,b)=>a.delay-b.delay);
    if(ready.length)aiDelay(()=>{
      const i=ready[0].i;
-     S.prueba.aiBuzzGuess={i,text:rivalChoosePhrase(ready[0].options,i)};
+     const options=ready[0].options,text=rivalChoosePhrase(options,i);
+     S.prueba.aiBuzzGuess={i,text,hesitant:aiHesitatesToSolve(text,options,i)};
      if(!pruebaBuzz(i,true))S.prueba.aiBuzzGuess=null;
    },ready[0].delay);
    return true;
@@ -14293,10 +14308,10 @@ function pruebaAI(){
    const choices=pruebaCandidates(), seen=S.seen.size;
    if(state==='buzzSolve'){
      const guess=S.prueba.aiBuzzGuess;
-     if(guess?.i===owner)contestantSolves(guess.text.toLocaleLowerCase('es-ES')+'.',()=>pruebaSolve([guess.text],true));
+     if(guess?.i===owner)contestantSolves(guess.text.toLocaleLowerCase('es-ES')+'.',()=>pruebaSolve([guess.text],true),{hesitant:guess.hesitant});
      return;
    }
-   const f=aiClosing(choices);if(f){contestantSolves(f.toLocaleLowerCase('es-ES')+'.',()=>pruebaSolve([f],true),{advanceOnSpeechEnd:true});return;}
+   const f=aiClosing(choices);if(f){contestantSolves(f.toLocaleLowerCase('es-ES')+'.',()=>pruebaSolve([f],true),{advanceOnSpeechEnd:true,hesitant:aiHesitatesToSolve(f,choices)});return;}
    if(state==='cronoDecision'){contestantSays('Paso.',()=>pruebaTurn('Pasa el turno.'),{advanceOnSpeechEnd:true});return}
    const l=aiGuess(choices);if(l){contestantSays(aiLetterLine(l),()=>pruebaRequest(l,true),{promptResult:true,advanceOnSpeechEnd:true});return}
    contestantSays('Paso.',()=>pruebaTurn('Pasa el turno.'),{advanceOnSpeechEnd:true});
@@ -14827,6 +14842,14 @@ function offerStarterDecision(){
  S.starterOffer={owner:holder};S.state='roundStart';
  narrate(starterOfferCue());return true;
 }
+function starterSwitchLine(previous,next){
+ return hostVariant('starterSwitch',[
+   'Vale, '+next+', empezamos contigo.',
+   'Lo siento, '+previous+', pero empieza '+next+'.',
+   'Empieza '+next+'. Le quitamos el turno a '+previous+'.',
+   'Con Empiezo yo, abrimos el panel con '+next+'.'
+ ]);
+}
 function startWheelRound(i=null,isAI=false){
  if(S.state!=='roundStart'||appCurtain)return false;
  if(S.starterOffer){
@@ -14842,7 +14865,7 @@ function startWheelRound(i=null,isAI=false){
  if($('gajoDlg').open)$('gajoDlg').close();
  const directEntry=!!S.starterOffer&&S.direct;
  const nextName=seatAddress(who());
- const before=i!==null&&previous!==who()?'El turno era de '+seatAddress(previous)+'. Pero '+nextName+' utiliza Empiezo yo. Por lo tanto, turno de '+nextName+'.':'';
+ const before=i!==null&&previous!==who()?starterSwitchLine(seatAddress(previous),nextName):'';
  S.starterOffer=null;
  if(directEntry&&S.mode==='expres'){
    S.state='offer';

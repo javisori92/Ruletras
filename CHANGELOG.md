@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 3.21 · 2026-12-12
+- Los rivales leen la solución seguida cuando la tienen clara. Las pausas entre palabras quedan para paneles difíciles o candidatos ambiguos y no se añaden si queda poco tiempo. La respuesta escrita y las reglas de puntuación no cambian.
+- El presentador alterna frases breves para indicar quién empieza cuando se usa Empiezo yo.
+- «Una tirada más» solo entra entre las variantes cuando se ha desvelado al menos el 60 % del panel.
+
 ## 3.20 · 2026-12-12
 - El presentador y la IA evitan repetir «vamos» en intervenciones consecutivas cuando hay otra variante, también al abrir la ruleta tras anunciar el turno.
 - Los giros manuales a máxima fuerza pueden provocar dos reacciones especiales, sin repetirlas en tiradas seguidas.
