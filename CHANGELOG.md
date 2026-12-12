@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.47 · 2026-12-12
+- Los avatares enlazan las expresiones sin oscurecerse ni parpadear. Las reacciones seguidas se encadenan sin reiniciar la transición.
+
 ## 3.46 · 2026-12-12
 - En iPad los avatares se ocultan al elegir consonante para dar más espacio al teclado sin mover el panel.
 

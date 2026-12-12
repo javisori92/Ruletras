@@ -702,8 +702,12 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot
 .seat-face-stack{position:relative;display:grid;place-items:center;inline-size:var(--stage-avatar-size,clamp(28px,3.3vw,36px));block-size:var(--stage-avatar-size,clamp(28px,3.3vw,36px));flex:none;pointer-events:none}
 .seat-face-stack:empty{visibility:hidden}
 .seat-live-slot .seat-face-stack:empty{display:none}
-.seat-face-stack>:is(.ai-reaction,.ai-caption-portrait){grid-area:1/1}
-.seat-face-stack>[data-avatar-outgoing]{position:absolute;inset:0 auto auto 0}
+.seat-face-stack{isolation:isolate}
+.seat-face-stack>:is(.ai-reaction,.ai-caption-portrait){grid-area:1/1;z-index:2}
+.seat-face-stack>[data-avatar-outgoing]{
+ position:absolute;inset:0 auto auto 0;z-index:0!important;animation-play-state:paused!important
+}
+.seat-face-stack>[data-avatar-outgoing] :is(.seat-avatar-eyes,.seat-avatar-pose,.ai-reaction-icon){animation-play-state:paused!important}
 .ai-talk-slot.with-caption .seat-face-stack,.ai-final-line .seat-face-stack.is-speaking{inline-size:clamp(23px,3vw,34px);block-size:clamp(23px,3vw,34px)}
 .seat-avatar-idle>.profile-avatar svg{overflow:hidden}
 .seat-avatar-idle .seat-avatar-eyes{transform-box:fill-box;transform-origin:center;
@@ -3640,8 +3644,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.46">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.46</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.47">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.47</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8722,21 +8726,36 @@ function seatSlotMarkup(part){
 }
 function reuseSeatFace(stack,portrait,compact){
  const last=slotArt.get(stack);
- if(last?.portrait===portrait&&last.compact===compact)return;
- slotArt.set(stack,{portrait,compact});
- const old=stack.querySelector(':scope > :not([data-avatar-outgoing])');
+ if(last?.portrait===portrait&&last.compact===compact){last.pending=null;return;}
+ if(last?.fade&&portrait&&last.compact===compact&&!reduce.matches){
+   // A quick succession of reactions keeps the current handoff intact.
+   // Only the newest request waits, so old gestures never build up.
+   last.pending={portrait,compact};return;
+ }
+ if(last?.fade){
+   last.fade.onfinish=null;last.fade.cancel();last.tail.cancel();
+ }
+ const state={portrait,compact,fade:null,tail:null,pending:null};
+ slotArt.set(stack,state);
  stack.querySelector('[data-avatar-outgoing]')?.remove();
+ const old=stack.querySelector(':scope > :not([data-avatar-outgoing])');
  if(!portrait){stack.replaceChildren();return;}
  stack.insertAdjacentHTML('beforeend',portrait);
  const face=stack.lastElementChild;
+ if(face.dataset.portraitMoment==='wheel'&&wheelFrameData?.round===S)aimAvatarsAtWheel(wheelFrameData.metrics);
  if(!old||last?.compact!==compact||reduce.matches||!face.animate){old?.remove();return;}
  old.setAttribute('data-avatar-outgoing','');
  old.setAttribute('aria-hidden','true');
- // First animate the entry, then clear the previous pose. Only opacity
- // changes; turn, wheel, score and pointer run on the original timeline.
- const fade=old.animate([{opacity:1},{opacity:0}],{duration:195,easing:'ease-out'});
- fade.onfinish=()=>old.remove();
- face.animate([{opacity:.18},{opacity:1}],{duration:195,easing:'ease-in-out'});
+ // Keep the outgoing face fully visible until the incoming face nearly
+ // covers it. Fading both from the start dims the whole circle halfway.
+ state.tail=old.animate([{opacity:1},{opacity:1,offset:.82},{opacity:0}],{duration:185});
+ state.fade=face.animate([{opacity:0},{opacity:1}],{duration:185,easing:'cubic-bezier(.23,.66,.29,1)'});
+ state.fade.onfinish=()=>{
+   if(slotArt.get(stack)!==state)return;
+   old.remove();state.fade=null;state.tail=null;
+   const pending=state.pending;
+   if(pending&&stack.isConnected)reuseSeatFace(stack,pending.portrait,pending.compact);
+ };
 }
 function paintSeatSlot(slot,part){
  slot.classList.toggle('with-caption',!!part.caption);
