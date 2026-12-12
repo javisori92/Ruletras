@@ -3388,8 +3388,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.29">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.29</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.30">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.30</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -9317,14 +9317,24 @@ function wheelAddress(previous){
  const mentioned=line=>key&&(' '+answer(line)+' ').includes(' '+key+' ');
  return mentioned(previous)||mentioned($('hostLine').textContent)?'':', '+name;
 }
+let mainSpinCount=0,lastWheelForceCue=null;
+const forceWheelWarning='¡Cuidado, no le des tan fuerte, que se va a salir la ruleta!';
+function wheelForceCueAllowed(kind){
+ const last=lastWheelForceCue;
+ return !last||last.session!==panelSessionId||last.kind===kind||
+   mainSpinCount-last.spin>=2&&gameNow()-last.at>=20000;
+}
+function rememberWheelForceCue(kind){
+ lastWheelForceCue={kind,session:panelSessionId,spin:mainSpinCount,at:gameNow()};
+}
 function wheelReadyLine(previous){
  const address=wheelAddress(previous);
- return dialogueVariant('wheelReady',[
-   'Venga'+address+', tira con fuerza.',
-   'Vamos, dale fuerte a la ruleta.',
-   'Gira la ruleta y a ver qué pasa.',
-   'Cuidado al apuntar. A ver dónde cae.'
- ],previous);
+ const strong=['Venga'+address+', tira con fuerza.','Vamos, dale fuerte a la ruleta.'];
+ const neutral=['Gira la ruleta y a ver qué pasa.','Cuidado al apuntar. A ver dónde cae.','Cuando quieras, gira la ruleta.'];
+ const allowed=wheelForceCueAllowed('push')&&!/se va a salir la ruleta/i.test(previous??'');
+ const selected=dialogueVariant(allowed?'wheelReady':'wheelReadyNeutral',allowed?[...strong,...neutral.slice(0,2)]:neutral,previous);
+ if(strong.includes(selected))rememberWheelForceCue('push');
+ return selected;
 }
 function firstEurosSpinLine(previous){
  const address=wheelAddress(previous);
@@ -9354,10 +9364,11 @@ function fullPowerComment(speed,isManual,previous){
  if(lastFullPowerLine&&(manualMainSpins-lastFullPowerLine.spin<3||gameNow()-lastFullPowerLine.at<45000))return '';
  if(Math.random()>=.25)return '';
  lastFullPowerLine={spin:manualMainSpins,at:gameNow()};
- return dialogueVariant('wheelFullPower',[
-   '¡Cuidado, no le des tan fuerte, que se va a salir la ruleta!',
-   '¡Menuda fuerza! ¡Cómo gira la ruleta!'
- ],previous);
+ const canWarn=wheelForceCueAllowed('warn')&&!/tira con fuerza|dale fuerte a la ruleta/i.test(previous??'');
+ const praise='¡Menuda fuerza! ¡Cómo gira la ruleta!';
+ const line=canWarn?dialogueVariant('wheelFullPower',[forceWheelWarning,praise],previous):praise;
+ if(line===forceWheelWarning)rememberWheelForceCue('warn');
+ return line;
 }
 function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  if(!Number.isFinite(velocity)||!canSpin()||(!isAI&&who().ai))return false;
@@ -9369,6 +9380,7 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  ensureWheelAudio(true);
  if(canSolve())rivalDecision(false);
  if(!small){
+   mainSpinCount++;
    gajoTrack('next',gajoRecord(null));
    S.spinsThisPanel=(S.spinsThisPanel??0)|(1<<S.turn);
  }

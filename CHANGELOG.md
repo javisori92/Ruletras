@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.30 · 2026-12-12
+- «Tira con fuerza» y la broma «no le des tan fuerte» se conservan, pero no se encadenan. El presentador deja margen entre ambas y puede decir «¡Menuda fuerza!» sin contradecirse.
+
 ## 3.29 · 2026-12-12
 - La celebración conserva el brillo dorado del presentador y añade olas de mar por detrás del juego. Hay una entre 501 y 999 €, dos de 1.000 a 1.500 € y tres a partir de 1.501 €. El premio se mide en lo ganado en ese panel, no en el acumulado.
 - Las olas respetan la opción de reducir movimiento, y el juego espera a que acaben tanto las pasadas como la frase del presentador.
