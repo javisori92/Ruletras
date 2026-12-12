@@ -3357,8 +3357,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.92">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.92</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.93">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.93</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7493,9 +7493,10 @@ function updateNarrationVoice(){
 }
 // Spell out isolated letters in the game's prompts before speaking. This
 // avoids Roman numerals and language switching on e.g. "C aparece".
+// Stress marks on bé and cú are only for speech synthesis; captions stay unchanged.
 const narrationLetters=Object.freeze({
- A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efe',G:'ge',H:'hache',I:'i',J:'jota',
- K:'ka',L:'ele',M:'eme',N:'ene',Ñ:'eñe',O:'o',P:'pe',Q:'cu',R:'erre',S:'ese',
+ A:'a',B:'bé',C:'ce',D:'de',E:'e',F:'efe',G:'ge',H:'hache',I:'i',J:'jota',
+ K:'ka',L:'ele',M:'eme',N:'ene',Ñ:'eñe',O:'o',P:'pe',Q:'cú',R:'erre',S:'ese',
  T:'te',U:'u',V:'uve',W:'uve doble',X:'equis',Y:'ye',Z:'zeta'
 });
 function narrationText(words){
@@ -7705,6 +7706,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   if(appSession)S.personaId=appId();
   if(quickGajoRules())for(const p of ps)markQuickFull(p);
   S.scoreAtStart=ps.map(p=>p.score);S.hostDryRounds=hostDryRounds;
+  S.hostWheelBadRun=ps.map((_,i)=>prev?.hostWheelBadRun?.[i]??0);
   personaRound=personaLoad();appPrepareRound(mode,tokenTrial);
   // A custom wheel panel may contain only vowels; open one position so it can be played.
   if(mode!=='final'&&!pruebaIsMode(mode)&&!consonantsLeft()){
@@ -9103,6 +9105,24 @@ function wheelLandingCaption(type,label){
  return (typeof type==='number'&&!narrationOn())||type==='envelope'?'Ha salido: '+label+'.':'';
 }
 const wheelTurnHazard=type=>type==='quiebra'||type==='turno';
+function hostWheelBadLuck(type){
+ if(type==='envelope')return '';
+ const streak=S.hostWheelBadRun??=(S.players.map(()=>0)),i=S.turn;
+ streak[i]=wheelTurnHazard(type)?(streak[i]??0)+1:0;
+ if(streak[i]!==2)return '';
+ return hostVariant('wheelBadStreak',[
+   'Menuda racha más mala llevamos. A ver si mejora.',
+   'Vaya racha. A ver si cambia la suerte.',
+   'La ruleta no te lo está poniendo fácil. A ver si la próxima va mejor.'
+ ]);
+}
+function hostLoseTurn(){
+ if(who().tokens.some(k=>k==='guard'||k==='super'))return '¡Qué mala suerte! Has caído en Pierde turno.';
+ return hostVariant('missTurn',[
+   '¡Qué mala suerte! Pierdes el turno.',
+   '¡Qué mala suerte! Perdemos el turno. Siguiente jugador.'
+ ]);
+}
 function wheelNarrowEscape(angle,direction,outcome){
  if(wheelTurnHazard(outcome.type))return null;
  // Probe slightly to either side, preferring the hazard just passed.
@@ -9152,6 +9172,7 @@ function land({label,type,i,narrowEscape=false}){
  if(soloBlocksFace(type)||(quickGajoRules()&&liftingTokens.has(type)&&(!quickCanReceive(who(),type)||quickBlocksFace(type)))){
    [label,,type]=mainWheelWedges(S.mount??(S.mode==='normal'?'initial':S.mode),{forceCashAt:i})[i];
  }
+ const badLuck=hostWheelBadLuck(type),mishap=words=>[words,badLuck].filter(Boolean).join(' ');
  if(type==='quiebra')gajoSettle('next',who().round?0:2);
  else if(type==='turno')gajoSettle('next',2);
  else if(type==='give')gajoSettle('next',who().round||who().tokens.some(transferable)?2:5);
@@ -9162,10 +9183,10 @@ function land({label,type,i,narrowEscape=false}){
    S.wheelOpen=true;S.state='envelopeTake';narrate('La ruleta señala el sobre '+(i+1)+'. Cógelo antes del panel final.');
    if(who().ai){const id=version;queueConversation(t=>{envelopeTimer=t;},()=>{if(id===version&&S.state==='envelopeTake')takeEnvelope(true)},760);}
  }else if(type==='quiebra'){
-   const p=who(),line=hostBankrupt(p);p.round=0;
+   const p=who(),line=mishap(hostBankrupt(p));p.round=0;
    // Protections can keep the turn, not restore the round balance.
    lose(line,true,true);return;
- }else if(type==='turno'){lose(hostVariant('missTurn',['Has caído en pierde turno.','¡Pierde turno!']));return}
+ }else if(type==='turno'){lose(mishap(hostLoseTurn()));return}
  else if(type==='give'){
    const p=who();
    S.stake=0;S.state='give';S.letterValue=0;

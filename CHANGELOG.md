@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 2.93 · 2026-12-12
+- El presentador varía sus reacciones a Pierde turno y comenta las rachas de Pierde turno y Quiebra de cada jugador. Si hay Comodín, no da por perdido el turno antes de preguntar.
+- La síntesis del juego pronuncia la B como «bé» y la Q como «cú» sin cambiar los textos en pantalla.
+
 ## 2.92 · 2026-12-12
 - «Me lo quedo» tiene un diálogo entre la IA y el presentador, con pregunta, elección de rival y confirmación de los euros y gajos que se transfieren de verdad.
 - Juego rápido pregunta «¿Queréis jugar otro panel?» al terminar.
