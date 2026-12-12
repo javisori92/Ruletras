@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.43 · 2026-12-12
+- En iPad los aplausos aparecen abajo a la izquierda del avatar y los botones del marcador quedan juntos en una sola fila inferior.
+- El aviso de «Se lo doy» también detecta cuando el puntero queda apoyado en el palo justo antes de pasar.
+
 ## 3.42 · 2026-12-12
 - Si el puntero queda justo antes o después de «Se lo doy» con más de 500 € en juego, el presentador comenta el susto. Quien tiró muestra alivio y los demás le miran con sorpresa.
 

@@ -3039,10 +3039,16 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="re
  margin-block-start:clamp(8px,1.35dvh,16px);
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #gameControls>.actions{
- flex-direction:column;justify-content:center;align-items:center;
+ flex-flow:row nowrap;justify-content:center;align-items:center;
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #gameControls>.actions>button:not([hidden]):enabled{
- flex:none;inline-size:min(100%,290px);margin:0;
+ flex:0 1 11rem;min-inline-size:0;min-block-size:44px;margin:0;
+ padding-inline:clamp(4px,1vw,12px);white-space:normal;
+}
+@media (orientation:portrait){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #gameControls{
+   order:8;margin-block-start:auto;padding-block-end:max(5px,env(safe-area-inset-bottom));
+ }
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #podiums{
  --stage-avatar-size:clamp(62px,8.2vw,90px);
@@ -3099,6 +3105,9 @@ html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose] .seat-avatar-po
 }
 html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose="winner"] .seat-avatar-pose{animation:ipadScoreCelebrate 3.2s ease-in-out infinite}
 html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose="applaud"] .seat-avatar-pose{animation:ipadScoreApplaud 2.85s ease-in-out var(--ipad-result-delay,0s) infinite}
+html[data-ruletras-ipad="1"] .ai-reaction>.ai-reaction-icon[data-reaction-icon="applause"]{
+ inset:auto auto -3% -12%;
+}
 html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose="applaud"] .ai-reaction-icon{animation:ipadScoreClap 2.85s ease-in-out var(--ipad-result-delay,0s) infinite}
 html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose="dejected"] .seat-avatar-pose{animation:ipadScoreDisappointed 4.1s ease-in-out var(--ipad-result-delay,0s) infinite}
 html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose] .seat-avatar-eyes{
@@ -3565,8 +3574,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.42">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.42</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.43">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.43</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8593,7 +8602,7 @@ function rivalReactionMarkup(p,kind,strong,{opening=false,seat=0,gaze=0,zoom=fal
  const icon=rivalReactionIcons[kind],label=opening?'sonríe':icon?.[1]??rivalFaceLabels[kind];
  const face=icon?kind==='money'?'pena':kind==='crossed'?'tension':'alegria':kind;
  const art=profileAvatar(gameSeatAvatar(p,seat),null,{kind:face,strong,gaze,pose:true,live:!!scorePose})+
-   (icon?'<span class="ai-reaction-icon" aria-hidden="true">'+icon[0]+'</span>':'');
+   (icon?'<span class="ai-reaction-icon" data-reaction-icon="'+kind+'" aria-hidden="true">'+icon[0]+'</span>':'');
  const moment=opening?'welcome':'reaction';
  return '<span class="ai-reaction" data-portrait-moment="'+moment+'" data-avatar-mood="'+face+'" data-look="'+
    (gaze<0?'left':gaze>0?'right':'front')+'"'+(zoom?' data-ipad-zoom="1"':'')+
@@ -10069,9 +10078,14 @@ function wheelNarrowEscape(angle,direction,outcome){
  if(wheelTurnHazard(outcome.type))return null;
  // Probe slightly to either side, preferring the hazard just passed.
  // Keep the paid result and the physical settling angle intact.
+ if(outcome.type!=='give'&&who().round>500){
+   // The pawl can finish pressed just short of the divider. Its contact
+   // width is slightly larger than the generic near-miss window.
+   const reach=pegStep*.38;
+   if([angle-direction*reach,angle+direction*reach].some(probe=>pointerOutcome(probe,Math.PI).type==='give'))return 'give';
+ }
  const step=direction*pegStep*.24;
  const sides=[angle-step,angle+step].map(probe=>pointerOutcome(probe,Math.PI).type);
- if(outcome.type!=='give'&&who().round>500&&sides.includes('give'))return 'give';
  return sides.find(wheelTurnHazard)??null;
 }
 function hostNarrowEscape(hazard){
