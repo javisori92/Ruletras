@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.52 · 2026-12-13
+- En móvil vertical, la ruleta principal aprovecha el espacio hasta el borde inferior de la pantalla sin mover el eje, el puntero ni los botones.
+
 ## 3.51 · 2026-12-13
 - En móvil los círculos de juego son un 5 % más pequeños. Las reacciones usan el zoom del iPad y los bocadillos se centran en vertical junto con el avatar compacto.
 

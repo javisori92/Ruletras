@@ -211,7 +211,7 @@ main{gap:4px}
  .wheelvis{
    width:100%;min-height:0;
    height:clamp(136px,36vw,260px);
-   height:min(50vw,clamp(100px,calc(100dvh - 454px),235px));
+   height:calc(min(50vw,clamp(100px,calc(100dvh - 454px),235px)) + var(--phone-wheel-bleed,0px));
    border-radius:0;border:0;
  }
  .mobile-wheel-tools{display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:30px;padding:2px 6px}
@@ -326,6 +326,15 @@ main{gap:4px}
  main .quicktools,body[data-dock-mode="decisions"] main .quicktools{padding-block:3px}
  .host-band{padding-block:4px}
  .stage:not(.editor-preview .stage) .screen{width:min(100%,45dvh)}
+}
+
+/* Turn the reserved bottom inset into visible wheel, without changing the deck's footprint. */
+@media(max-width:860px) and (orientation:portrait){
+ html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck > #wheelbox[data-wheel-art="main"]{
+   --phone-wheel-bleed:env(safe-area-inset-bottom,0px);
+   max-height:calc(var(--wheel-room,100dvh) + var(--phone-wheel-bleed));
+   margin-block-end:calc(-1 * var(--phone-wheel-bleed));
+ }
 }
 
 /* Más aire alrededor del presentador; no cambia el tablero ni su rejilla. */
@@ -3675,8 +3684,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.51">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.51</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.52">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.52</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
