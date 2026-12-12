@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 3.40 · 2026-12-12
+- En iPad se oculta el recuadro de mandos sin uso durante los turnos de la IA. Al hablar, el retrato pequeño y el bocadillo se centran en todo el hueco inferior, con la punta mirando al retrato.
+- Las reacciones a las jugadas humanas tienen un zoom breve en iPad. En el marcador se mantienen los gestos animados de ganador y rivales hasta elegir cómo continuar.
+- El menú de acciones se ajusta a sus botones y las opciones de salida y revancha quedan apiladas y centradas. Los avatares crecen en la vista de decisiones y vuelven al tamaño compacto al elegir letras.
+
 ## 3.39 · 2026-12-12
 - Los espectadores comparten la expresión al acertar o fallar una letra. En los traspasos se distingue a quien gana, a quien pierde y a quien se libra; al resolverse el panel, pesa el dinero que cada rival tenía sin cobrar.
 - Los avatares miran al concursante implicado. Se refinan las pupilas, las cejas y la boca de las expresiones, y se añade un gesto breve distinto para alivio, decepción y sorpresa. Se respeta Reducir movimiento.

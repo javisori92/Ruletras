@@ -3011,6 +3011,93 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
  }
 }
 
+/* En iPad los retratos ganan su propia banda, sin intervenir en los turnos. */
+html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums{
+ --stage-avatar-size:clamp(54px,7.4vw,82px);--ipad-face-band:calc(var(--stage-avatar-size) + 10px);
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot{
+ min-block-size:var(--ipad-face-band);padding-block-start:5px;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #podiums{
+ --stage-avatar-size:clamp(64px,9vw,94px);
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="choices"] #podiums{
+ --stage-avatar-size:clamp(62px,8.2vw,90px);
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="keys"] #podiums{
+ --stage-avatar-size:clamp(28px,3.3vw,36px);
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="results"]) #gameControls{
+ display:grid;grid-template-rows:none;align-content:center;align-items:center;
+ flex:0 0 auto;block-size:auto;min-block-size:0;padding:5px 8px;row-gap:3px;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="results"]) #gameControls>.actions{
+ width:100%;margin:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="results"]) #gameControls>:is(#tip,#mobileResult:empty){display:none}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #gameControls{
+ margin-block-start:clamp(8px,1.35dvh,16px);
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #gameControls>.actions{
+ flex-direction:column;justify-content:center;align-items:center;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #gameControls>.actions>button:not([hidden]):enabled{
+ flex:none;inline-size:min(100%,290px);margin:0;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #podiums{
+ --stage-avatar-size:clamp(62px,8.2vw,90px);
+}
+
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #podiums .seat-live-slot{
+ min-block-size:calc(var(--ipad-face-band) * 2);
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption{
+ display:grid;grid-template-columns:clamp(25px,3vw,34px) minmax(0,1fr);
+ align-content:center;align-items:center;gap:8px;box-sizing:border-box;padding-block:5px;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .seat-caption-stack{
+ position:static;inset:auto;inline-size:100%;min-inline-size:0;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble{
+ inline-size:100%;min-inline-size:0;text-align:start;padding:5px 8px;line-height:1.26;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble::before{
+ inset:50% auto auto -5px;transform:translateY(-50%) rotate(-45deg);
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #gameControls:not(:has(
+ >.actions>button:enabled:not([hidden]), >:is(form,#keys,#buzzControls):not([hidden]), >dialog[open]
+)){
+ display:none;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"]{
+ z-index:1;transform-origin:center;animation:ipadSeatReactionZoom 1.24s cubic-bezier(.27,.75,.32,1);
+}
+@keyframes ipadSeatReactionZoom{0%,100%{transform:scale(1)}33%,58%{transform:scale(1.24)}}
+/* The scores stay readable while the portraits loop, in their own circles. */
+html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose] .seat-avatar-pose{
+ transform-box:fill-box;transform-origin:50% 80%;
+ animation:ipadScoreBreath 3.8s ease-in-out var(--ipad-result-delay,0s) infinite;
+}
+html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose="winner"] .seat-avatar-pose{animation:ipadScoreCelebrate 3.2s ease-in-out infinite}
+html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose="applaud"] .seat-avatar-pose{animation:ipadScoreApplaud 2.85s ease-in-out var(--ipad-result-delay,0s) infinite}
+html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose="applaud"] .ai-reaction-icon{animation:ipadScoreClap 2.85s ease-in-out var(--ipad-result-delay,0s) infinite}
+html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose="dejected"] .seat-avatar-pose{animation:ipadScoreDisappointed 4.1s ease-in-out var(--ipad-result-delay,0s) infinite}
+html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose] .seat-avatar-eyes{
+ transform-box:fill-box;transform-origin:center;animation:seatAvatarBlink var(--ipad-result-blink,6s) steps(1,end) var(--ipad-result-delay,0s) infinite;
+}
+html[data-ruletras-ipad="1"] body[data-panel-pause="1"] .ai-reaction[data-ipad-result-pose] :is(.seat-avatar-pose,.seat-avatar-eyes,.ai-reaction-icon){animation-play-state:paused}
+@keyframes ipadScoreCelebrate{0%,49%,100%{transform:none}15%{transform:translateY(-3.2px) rotate(-2.2deg) scale(1.032)}29%{transform:translateY(-1.5px) rotate(2deg) scale(1.02)}38%{transform:translateY(-2.3px)}}
+@keyframes ipadScoreApplaud{0%,45%,100%{transform:none}13%,34%{transform:translateY(1.25px) rotate(1.7deg)}22%{transform:translateY(-.7px)}}
+@keyframes ipadScoreClap{0%,48%,100%{transform:none}13%,34%{transform:scale(1.18) rotate(-9deg)}22%{transform:scale(.92) rotate(5deg)}}
+@keyframes ipadScoreDisappointed{0%,76%,100%{transform:none}32%{transform:translateY(2.6px) rotate(-2deg)}51%{transform:translateY(1.6px)}}
+@keyframes ipadScoreBreath{0%,100%{transform:none}50%{transform:translateY(.8px)}}
+@media(prefers-reduced-motion:reduce){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"],
+ html[data-ruletras-ipad="1"] .ai-reaction[data-ipad-result-pose] :is(.seat-avatar-pose,.seat-avatar-eyes,.ai-reaction-icon){
+   animation:none;
+ }
+}
+
 /* En escritorio, la banda de los jugadores gana altura desde abajo;
    la primera fila del plató conserva el arranque del panel. */
 @media(min-width:861px) and (orientation:landscape){
@@ -3459,8 +3546,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.39">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.39</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.40">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.40</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8372,7 +8459,7 @@ const anchoredSpeechRail=matchMedia('(min-width:861px) and (orientation:landscap
 function fitSeatSpeechDock(){
  const rail=$('podiums'),column=rail.parentElement;
  if(!column)return;
- const bubbles=anchoredSpeechRail.matches?[...rail.querySelectorAll('.seat-live-slot.with-caption .ai-bubble')]:[];
+ const bubbles=!isIPad&&anchoredSpeechRail.matches?[...rail.querySelectorAll('.seat-live-slot.with-caption .ai-bubble')]:[];
  const tail=bubbles.length?Math.max(0,Math.ceil(Math.max(...bubbles.map(b=>b.getBoundingClientRect().bottom))-
    rail.getBoundingClientRect().bottom+6)):0;
  const value=tail?tail+'px':'';
@@ -8481,21 +8568,41 @@ function seatReaction(i){
  const active=activeRivalReactions;
  return active?.round===S&&active.until>gameNow()?active.seats[i]??null:null;
 }
-function rivalReactionMarkup(p,kind,strong,{opening=false,seat=0,gaze=0}={}){
+function rivalReactionMarkup(p,kind,strong,{opening=false,seat=0,gaze=0,zoom=false,scorePose=null}={}){
  const icon=rivalReactionIcons[kind],label=opening?'sonríe':icon?.[1]??rivalFaceLabels[kind];
  const face=icon?kind==='money'?'pena':kind==='crossed'?'tension':'alegria':kind;
- const art=profileAvatar(gameSeatAvatar(p,seat),null,{kind:face,strong,gaze,pose:true})+
+ const art=profileAvatar(gameSeatAvatar(p,seat),null,{kind:face,strong,gaze,pose:true,live:!!scorePose})+
    (icon?'<span class="ai-reaction-icon" aria-hidden="true">'+icon[0]+'</span>':'');
  const moment=opening?'welcome':'reaction';
  return '<span class="ai-reaction" data-portrait-moment="'+moment+'" data-avatar-mood="'+face+'" data-look="'+
-   (gaze<0?'left':gaze>0?'right':'front')+'" role="img" aria-label="'+esc(p.name+': '+label)+'">'+art+'</span>';
+   (gaze<0?'left':gaze>0?'right':'front')+'"'+(zoom?' data-ipad-zoom="1"':'')+
+   (scorePose?' data-ipad-result-pose="'+scorePose+'" style="--ipad-result-delay:'+(-seat*.64)+'s;--ipad-result-blink:'+(5.2+seat*1.3)+'s"':'')+
+   ' role="img" aria-label="'+esc(p.name+': '+label)+'">'+art+'</span>';
+}
+function ipadKeepsResultPortraits(round=S){
+ return isIPad&&appSession&&appView==='game'&&round?.end&&round.state==='ended';
+}
+const ipadResultFaces=new WeakMap(),ipadResultStakes=new WeakMap();
+function ipadResultFace(round,p,i){
+ let drawn=ipadResultFaces.get(round);
+ if(!drawn){drawn=[];ipadResultFaces.set(round,drawn);}
+ if(!drawn[i]){
+   const winner=Number.isInteger(round.winner)?round.winner:null;
+   const stake=ipadResultStakes.get(round)?.[i]??p.round??0;
+   const scorePose=winner===i?'winner':winner===null?'quiet':stake>0?'dejected':'applaud';
+   const kind=scorePose==='winner'?'celebrate':scorePose==='applaud'?'applause':scorePose==='dejected'?'pena':'duda';
+   const gaze=winner===null?0:Math.sign(winner-i);
+   drawn[i]=rivalReactionMarkup(p,kind,scorePose==='winner',{seat:i,gaze,scorePose});
+ }
+ return drawn[i];
 }
 function stagePortrait(p,i,spoken,opening,{idle=true}={}){
  if(!appSession||themePreviewMode||appCurtain==='intro'||!portraitSeatPlays(S,i))return '';
+ if(idle&&ipadKeepsResultPortraits())return ipadResultFace(S,p,i);
  const local=seatReaction(i);
  if(spoken?.owner===i&&p.ai)
    return local&&!rivalReactionIcons[local.kind]?local.markup:captionPortrait(p,i);
- return local?.markup||opening?.portraits[i]||(idle&&!S.end?restingPortrait(p,i):'');
+ return local?.markup||opening?.portraits[i]||(idle&&(!S.end||ipadKeepsResultPortraits())?restingPortrait(p,i):'');
 }
 function activeOpeningPortraits(){
  const opening=openingPortraits.get(S);
@@ -8643,12 +8750,12 @@ function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=
  const observers=round.players.map((p,i)=>[i,p]).filter(([i])=>
    i!==actor&&portraitSeatPlays(round,i)&&(!targets||targets.includes(i)));
  const shared=sharedReactionTypes.has(type)&&observers.length>1;
- const context={transfer,stakes};
+ const context={transfer,stakes},zoom=isIPad&&!round.players[actor].ai;
  let eligible=0;
  const commit=(i,p,kind,strong,role=null)=>{
    const target=role?.target??null,gaze=target===null?0:Math.sign(target-i);
    rivalReactionMemory.set(portraitPlayerKey(p,i),{kind,at:now});
-   seats[i]={kind,target,gaze,role:role?.role??null,markup:rivalReactionMarkup(p,kind,strong,{seat:i,gaze})};
+   seats[i]={kind,target,gaze,role:role?.role??null,markup:rivalReactionMarkup(p,kind,strong,{seat:i,gaze,zoom})};
  };
  const pickPose=poses=>poses[Math.floor(rivalReactionRandom()*poses.length)];
  if(shared){
@@ -8774,6 +8881,7 @@ function render(){
  document.body.dataset.vowelOffer=vowelsPrompt?'1':'0';
  if(!vowelsPrompt)S.allVowelsOfferSeat=null;
  document.body.dataset.aiDriving=aiDriving?'1':'0';
+ document.body.dataset.ipadAiGallery=isIPad&&appSession&&appView==='game'&&!appCurtain&&aiDriving&&!ceremony?'1':'0';
  document.body.dataset.prizeShow=ceremony?(reviewingCar?'wheel':'card'):'';
  $('pickedMarker').toggleAttribute('hidden',!reviewingCar);
  $('carMarker').toggleAttribute('hidden',!reviewingCar||S.state!=='carSpot');
@@ -8802,6 +8910,9 @@ function render(){
   const waitForSpokenCash=S.state==='landshow'&&typeof S.landOutcome?.type==='number'&&narrationOn();
   $('mobileHint').textContent=waitForSpokenCash?'Ruleta detenida':S.state==='braking'?'Giro no válido':S.state==='landshow'?(lastPicked??'Resultado'):S.state==='spinning'?'Girando…':S.state==='envelopeTake'?(aiDriving?'Sobre señalado':'Toca el sobre señalado'):reviewingCar?(S.state==='carSpot'?'Aquí estaba el coche':'Sacando el sobre del coche…'):S.state==='envelopeLift'?'Recogiendo el sobre…':(spinSign()===1?'Desliza hacia la derecha':'Desliza hacia la izquierda');
   document.body.dataset.wheelView=showWheel?'wheel':'letters';
+  const ipadHuman=isIPad&&appSession&&appView==='game'&&!appCurtain&&!aiDriving&&!who().ai&&!S.end;
+  document.body.dataset.ipadHumanDock=ipadKeepsResultPortraits()?'results':!ipadHuman?'':showsKeys()?'keys':
+    !showWheel&&!handsOn&&!vowelsPrompt&&S.state==='action'&&(canSpin()||canBuy()||canSolve())?'choices':'';
   syncHandsWheelDock(voiceWheel,tabletVoice);
   syncAISpeedControl();
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
@@ -8836,7 +8947,7 @@ function render(){
   const solo=S.players.length===1;
   const opening=activeOpeningPortraits();
   paintFinalPortraits(spoken,opening,contestantCaption,recap,ceremony,finalResults);
-  const hasTalkSlots=!ceremony&&!recap&&(!S.end&&S.mode!=='final'||
+  const hasTalkSlots=!ceremony&&!recap&&(!S.end&&S.mode!=='final'||ipadKeepsResultPortraits()||
     S.players.some((_,i)=>seatReaction(i)||opening?.portraits[i]));
   const showTotals=!finalResults&&!programmeTotals&&!!(seq||S.variant?.quickKey||S.variant?.panelPractice||S.variant?.plan||(S.variant?.series&&S.variant.entries.length>1));
   const podiums=$('podiums');
@@ -10595,6 +10706,7 @@ function finish(win,msg){
  clearGameTimer(tickTimer);clearGameTimer(aiTimer);aiTimer=0;
  if($('solveDlg').open)$('solveDlg').close();
  const wonExpress=win&&S.inside,stakes=win?S.players.map(p=>p.round):null;
+ if(isIPad&&stakes)ipadResultStakes.set(S,stakes);
  if(S.inside)gajoSettle('express',wonExpress?10:1);
  stopSpeech();S.deadline=0;S.end=true;S.state='ended';S.winner=win?S.turn:null;
  if(S.mode==='final'){
