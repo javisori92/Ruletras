@@ -355,7 +355,7 @@ main{gap:4px}
  body[data-dock-state="finalSolve"] .deck > .actions{display:none}
  .final-form .actions{display:flex;width:auto;margin-inline:0;justify-content:center}
  .final-form .actions button{width:auto;min-width:40%;min-height:36px}
- .final-form #finalSpeech:not(:empty){display:block!important}
+ body:not([data-final-typing="1"]) .final-form #finalSpeech:not(:empty){display:block!important}
 }
 
 .clock.writing{background:#1b416f;color:#d9f8ff;box-shadow:inset 0 0 0 1px #7dddff75}
@@ -563,8 +563,8 @@ body[data-dock-state="carSpot"] .envelope-pick::after{outline-color:#fff;box-sha
  #solveDlg.landscape-inline form{
    display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 8px;align-items:end
  }
- #solveDlg.landscape-inline h2,.landscape-inline:not([data-high-stakes]) #solveHelp{display:none}
- #solveDlg.landscape-inline[data-high-stakes] #solveHelp{grid-column:1/-1;margin:0;font-size:.78rem}
+ #solveDlg.landscape-inline h2{display:none}
+ #solveDlg.landscape-inline[data-solve-kind="question"] #solveHelp{grid-column:1/-1;margin:0;font-size:.78rem}
  #solveDlg.landscape-inline :is(.fields,.actions){margin:0}
  #solveDlg.landscape-inline .fields label{margin:0;font-size:.76rem}
  #solveDlg.landscape-inline :is(#writingHint,#solveError){grid-column:1/-1;margin:0;font-size:.72rem;max-height:2.6em;overflow:auto}
@@ -2095,7 +2095,6 @@ body:has(#solveDlg[open],#enigmaDlg[open],#finalForm:not([hidden])) #appPause{vi
  }
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open]::backdrop{background:transparent;backdrop-filter:none}
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] h2,
- body[data-app-view="game"] #solveDlg:not([data-solve-kind="question"]):not([data-high-stakes]) #solveHelp,
  body[data-app-view="game"] #solveDlg #writingHint{display:none}
  body[data-app-view="game"][data-final-typing="1"] #finalForm:not([hidden]),
  body[data-app-view="game"] :is(#solveDlg,#enigmaDlg)[open] form{display:grid;grid-template-columns:1fr;gap:10px}
@@ -2820,7 +2819,7 @@ body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answe
 body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer] .fields,#finalForm[data-ipad-answer] .fields){display:block;min-width:0;margin:0}
 body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) :is(h2,#writingHint,#finalSpeech,#solveHelp){display:none}
 body[data-app-view="game"][data-ipad-keyboard="1"] :is(#solveDlg[data-ipad-answer],#finalForm[data-ipad-answer]) label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
-body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer]:is([data-solve-kind="question"],[data-high-stakes]) #solveHelp{display:block;grid-column:1/-1;margin:0;font-size:.78rem}
+body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer][data-solve-kind="question"] #solveHelp{display:block;grid-column:1/-1;margin:0;font-size:.78rem}
 body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer] #solveError{grid-column:1/-1;margin:0;font-size:.78rem}
 body[data-app-view="game"][data-ipad-keyboard="1"] #solveDlg[data-ipad-answer] #solveError:empty{display:none}
 body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] #finalBack{display:block}
@@ -3361,8 +3360,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.06">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.06</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.07">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.07</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -9861,8 +9860,10 @@ function openSolve(announce=false){
  if(S.state==='finalSolve'){openFinalAnswer(announce);return;}
  const fresh=!$('solveDlg').open;
  $('solveDlg').dataset.solveKind=S.state;
- const high=writtenSolveHighStakes();$('solveDlg').toggleAttribute('data-high-stakes',high);
- $('solveHelp').textContent=high?writtenSolveRiskLine:S.state==='question'?S.custom.question:S.mode==='final'?'Introduce todos los elementos. Puedes ponerlos en cualquier orden.':'Escribe la frase. No se envía hasta que la confirmes.';
+ // The spoken host cue must not take space from the board or the input.
+ // The bonus question, unlike a presenter cue, is needed to give the answer.
+ const help=$('solveHelp'),question=S.state==='question';
+ help.textContent=question?S.custom.question:'';help.hidden=!question;
  $('answers').innerHTML=Array.from({length:S.parts?.length??1},(_,i)=>'<label for="answer'+i+'">'+(S.parts?'Elemento '+(i+1):'Solución')+'</label><input id="answer'+i+'" type="text" autocomplete="off" enterkeyhint="done" maxlength="100">').join('');
  $('solveError').textContent='';$('writingHint').textContent=S.deadline&&opts.writtenHelp?'Al empezar a escribir, tendrás al menos 1 segundo por letra.':'';if(!$('solveDlg').open){const dlg=$('solveDlg');beginTabletSolve(dlg);beginSolveEntry(dlg);if(tabletLandscapePlay()||dlg.classList.contains('landscape-inline'))dlg.show();else dlg.showModal();}$('answer0').focus({preventScroll:tabletLandscapePlay()});turnClockSync();
  if(announce&&fresh&&S.state!=='question')speakWrittenSolvePrompt();

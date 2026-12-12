@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.07 · 2026-12-12
+- La vista de escribir la solución no muestra avisos extra del presentador. La locución se conserva y las preguntas de los paneles con pregunta siguen visibles.
+
 ## 3.06 · 2026-12-12
 - Cuando una vocal aparece seis veces o más, el presentador dice «¡Qué buena elección!» y anuncia el recuento.
 
