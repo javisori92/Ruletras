@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.31 · 2026-12-12
+- Los rivales reaccionan brevemente debajo de sus atriles a jugadas de personas y de otras IA. Usan sus propios avatares, con seis expresiones, y a veces iconos sin cara como aplausos, Bote, coche y ola.
+- Hay reacciones a aciertos, tiradas arriesgadas, gajos, sustos, resoluciones, premios y al uso del comodín. Pueden coincidir dos, incluso mientras habla el presentador, sin tapar sus mensajes ni anticipar resultados.
+
 ## 3.30 · 2026-12-12
 - «Tira con fuerza» y la broma «no le des tan fuerte» se conservan, pero no se encadenan. El presentador deja margen entre ambas y puede decir «¡Menuda fuerza!» sin contradecirse.
 
