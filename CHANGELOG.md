@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.25 · 2026-12-12
+- Una variante del rival al volver a tirar con dudas pasa a ser «Vuelvo a tirar. A ver si veo el panel más claro».
+
 ## 3.24 · 2026-12-12
 - En Me lo quedo, si se traspasan 500 € o más, el presentador alterna comentarios que nombran a los jugadores. Si también cambian de manos algunos gajos, los sigue anunciando.
 
