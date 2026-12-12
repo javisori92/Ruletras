@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.46 · 2026-12-12
+- En iPad los avatares se ocultan al elegir consonante para dar más espacio al teclado sin mover el panel.
+
 ## 3.45 · 2026-12-12
 - En el iPad horizontal, el teclado y los turnos de la IA usan el espacio de la zona inferior sin encoger ni desplazar el panel.
 - Durante el giro, los jugadores miran al centro de la ruleta en móvil, iPad y ordenador.

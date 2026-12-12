@@ -3102,6 +3102,16 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-wheel-drag="1"
  }
  html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-spin-dock="1"]:not([data-ipad-spin-space="1"]) #gameControls{display:none}
 }
+/* Only the visible human consonant picker gets the full lower rail. */
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-consonant-keys="1"] :is(#podiums .seat-live-slot,#aiFinalLine){display:none}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-consonant-keys="1"] #gameControls > #keys{
+ grid-template-columns:repeat(9,minmax(0,1fr));
+}
+@media (orientation:portrait){
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-consonant-keys="1"] #gameControls > #keys button{
+   min-block-size:clamp(48px,5.6dvh,57px);
+ }
+}
 /* Keep the action-view stage while the lower rows trade space in landscape.
    The keyboard borrows from the portrait rail; spectator portraits borrow
    from the unused controls. Neither borrows from the board. */
@@ -3134,7 +3144,16 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-wheel-drag="1"
      block-size:auto;min-block-size:0;margin-block:0;padding:5px 8px;align-self:stretch;
    }
    & > #gameControls > #keys:not(.vowel-only){
-     grid-template-columns:repeat(14,minmax(0,1fr));
+     grid-template-columns:repeat(var(--ipad-key-columns,14),minmax(0,1fr));
+   }
+   &:is([data-ipad-consonant-keys="1"] main>.left):has(> #gameControls > #keys:not([hidden])){
+     --ipad-active-dock:calc(var(--ipad-action-rail) + var(--ipad-action-dock));
+     --ipad-active-rail:0px;
+     --ipad-key-columns:9;
+     & > #gameControls > #keys button{
+       block-size:calc((var(--ipad-active-dock) - 12px - 2 * var(--key-row-gap)) / 3);
+       min-block-size:0;
+     }
    }
    & > #gameControls:has(> #keys.vowel-only:not([hidden])){
      align-self:end;
@@ -3621,8 +3640,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.45">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.45</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.46">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.46</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -9009,6 +9028,8 @@ function render(){
   );
   document.body.dataset.ipadHumanDock=ipadKeepsResultPortraits()?'results':!ipadHuman?'':showsKeys()?'keys':
     ipadCompactControls?'choices':'';
+  if(isIPad)document.body.dataset.ipadConsonantKeys=ipadHuman&&!handsOn&&
+    (S.state==='consonant'||S.state==='double'||finalPicking&&!finalVowels)?'1':'0';
   syncHandsWheelDock(voiceWheel,tabletVoice);
   syncAISpeedControl();
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
