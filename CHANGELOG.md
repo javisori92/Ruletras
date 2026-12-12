@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.22 · 2026-12-12
+- El presentador pregunta «¿Vuelves a tirar o qué prefieres?» como alternativa tras acertar y conservar el turno.
+
 ## 3.21 · 2026-12-12
 - Los rivales leen la solución seguida cuando la tienen clara. Las pausas entre palabras quedan para paneles difíciles o candidatos ambiguos y no se añaden si queda poco tiempo. La respuesta escrita y las reglas de puntuación no cambian.
 - El presentador alterna frases breves para indicar quién empieza cuando se usa Empiezo yo.
