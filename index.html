@@ -3319,8 +3319,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v2.77">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.77</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v2.78">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v2.78</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7051,13 +7051,14 @@ for(const key of mixerKeys)if(!validVolume(opts[key]))opts[key]=100;
 let audioBuses=null,duckOwner=null,duckTimer=0;
 function audioLevel(channel){
  const voiceDuck=!!duckOwner;
- return channel==='effects'?(opts.sfx?opts.effectsVolume/100*(voiceDuck ? .24:1):0)
-     :(opts.musicEnabled?opts.musicVolume/100*(voiceDuck ? .36:1):0);
+ if(channel==='music')return opts.musicEnabled?opts.musicVolume/100*(voiceDuck ? .36:1):0;
+ // La lengüeta y la confirmación de tirada conservan su nivel durante la voz.
+ return opts.sfx?opts.effectsVolume/100*(channel==='wheel'||!voiceDuck?1:.24):0;
 }
 function refreshAudioMix(){
  if(!audioBuses||audioBuses.context!==audio)return;
  const t=audio.currentTime;
- for(const channel of ['effects','music']){
+ for(const channel of ['effects','wheel','music']){
    const gain=audioBuses[channel].gain;
    const value=audioLevel(channel);
    if(typeof gain.cancelScheduledValues!=='function'||typeof gain.setTargetAtTime!=='function'){gain.value=value;continue;}
@@ -7067,10 +7068,12 @@ function refreshAudioMix(){
 }
 function mixerBus(channel){
  if(!audioBuses||audioBuses.context!==audio){
-   const effects=audio.createGain(),music=audio.createGain();
-   effects.gain.value=audioLevel('effects');music.gain.value=audioLevel('music');
-   effects.connect(audio.destination);music.connect(audio.destination);
-   audioBuses={context:audio,effects,music};
+   audioBuses={context:audio};
+   for(const name of ['effects','wheel','music']){
+     const bus=audio.createGain();
+     bus.gain.value=audioLevel(name);bus.connect(audio.destination);
+     audioBuses[name]=bus;
+   }
  }
  return audioBuses[channel];
 }
@@ -8551,9 +8554,9 @@ function pointerOutcome(angle,p){
  }
  return {label,type,i};
 }
-function ping(freq=135,dur=.035){
+function ping(freq=135,dur=.035,channel='effects'){
  if(!opts.sfx||opts.effectsVolume===0||!audio||audio.state!=='running')return;
- try{const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(.034,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);o.connect(g);g.connect(mixerBus('effects'));o.start();o.stop(audio.currentTime+dur)}catch{}
+ try{const o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(.034,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);o.connect(g);g.connect(mixerBus(channel));o.start();o.stop(audio.currentTime+dur)}catch{}
 }
 function resumeGameAudioContext(context){
  if(document.hidden||!context||!['suspended','interrupted'].includes(context.state))return;
@@ -8571,7 +8574,7 @@ function pegClick(intensity,when=null,tune=1){
   for(const [freq,vol,decay] of [[1450,.027,.014],[2750,.014,.010],[580,.023,.022]]){
     const o=context.createOscillator(),g=context.createGain();o.type='triangle';o.frequency.setValueAtTime(freq*tune,time);
     g.gain.setValueAtTime(Math.max(.004,intensity*vol),time);g.gain.exponentialRampToValueAtTime(.0001,time+decay);
-    o.connect(g);g.connect(mixerBus('effects'));o.start(time);sources.push(o);o.stop(time+decay+.003);
+    o.connect(g);g.connect(mixerBus('wheel'));o.start(time);sources.push(o);o.stop(time+decay+.003);
   }
  }catch{}
  return ()=>{for(const o of sources){try{o.stop(context.currentTime);}catch{}}};
@@ -8895,7 +8898,7 @@ function land({label,type,i}){
    if(typeof type==='number')narrate(hostMoneyWedge(type));
    else narrate(hostSpecialWedge(type,label));
  }
- ping(450,.11);render();maybeAI();
+ ping(450,.11,'wheel');render();maybeAI();
 }
 function takeEnvelope(automatic=false){
  if(S.state!=='envelopeTake'||who().ai!==automatic)return;

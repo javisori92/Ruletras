@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 2.78 · 2026-12-12
+- Los clics de ambas ruletas y el aviso sonoro de tirada conservan el volumen de efectos aunque esté hablando el presentador. La locución y el resto de la mezcla no cambian.
+
 ## 2.77 · 2026-12-12
 - Añadidos dos paneles normales y un Bote verificados de las emisiones diurnas del 20 y 21 de enero de 2026. El total de enero sube a 39 paneles incorporados.
 
