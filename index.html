@@ -1293,7 +1293,10 @@ body[data-dock-state="reveal"] .left > .deck > .actions:has(> #reveal:not([hidde
 }
 
 /* ── Estados de la interfaz por voz ── */
-body[data-hands-play="1"] .left > .deck{display:none!important}
+body[data-hands-play="1"]:not([data-vowel-offer="1"]) .left > .deck{display:none!important}
+body[data-vowel-offer="1"] #gameControls > .actions > button:not(#allVowelsYes,#allVowelsNo),
+body[data-vowel-offer="1"] :is(#leaveWheel,#autoSpin,#mobileHint){display:none!important}
+body[data-vowel-offer="1"] #gameControls > .actions{justify-content:center}
 body[data-hands-play="1"] .mobile-wheel-tools{justify-content:center}
 body[data-hands-play="1"] .mobile-wheel-tools > :is(#leaveWheel,#autoSpin){display:none!important}
 
@@ -3358,8 +3361,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.04">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.04</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.05">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.05</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8083,12 +8086,12 @@ function announceTurn({opening=false,before='',after=''}={}){
 const cells=()=>S.rows.flat().filter(c=>c.ch);
 const consonantsLeft=()=>cells().some(c=>isLetter(c.ch)&&!vowels.includes(c.key)&&!S.used.has(c.key));
 const boardFullyRevealed=()=>cells().every(c=>!isLetter(c.ch)||S.seen.has(c.id));
-const canSpin=()=>appCurtain!=='welcome'&&(S.state==='envelope'||(S.state==='action'&&consonantsLeft()));
+const canSpin=()=>appCurtain!=='welcome'&&!activeAllVowelsOffer()&&(S.state==='envelope'||(S.state==='action'&&consonantsLeft()));
 const firstWheelLetter=()=>S.seen.size>0;
 const wheelOpeningCue=()=>firstWheelLetter()?(canSpin()?'Gira o resuelve.':'Puedes resolver.'):'Gira la ruleta.';
-const canSolve=()=>['finalSolve','cronoPick','cronoDecision','buzzSolve','question'].includes(S.state)||
-  (['action','vowel','express'].includes(S.state)&&firstWheelLetter());
-const canBuy=()=>['action','vowel','express'].includes(S.state)&&!boardFullyRevealed()&&who().round>=50&&[...vowels].some(l=>!S.used.has(l));
+const canSolve=()=>!activeAllVowelsOffer()&&(['finalSolve','cronoPick','cronoDecision','buzzSolve','question'].includes(S.state)||
+  (['action','vowel','express'].includes(S.state)&&firstWheelLetter()));
+const canBuy=()=>!activeAllVowelsOffer()&&['action','vowel','express'].includes(S.state)&&!boardFullyRevealed()&&who().round>=50&&[...vowels].some(l=>!S.used.has(l));
 function finalLeft(){
  const v=S.finalLetters.filter(l=>vowels.includes(l)).length;
  return {c:S.finalQuota.c-(S.finalLetters.length-v),v:S.finalQuota.v-v};
@@ -8217,7 +8220,9 @@ function render(){
  const ceremony=prizeCeremony(), reviewingCar=showCarWheel(), finalResults=finalResultsView();
  const recap=S.state==='finalIntro';
  const spoken=visibleAI(), contestantCaption=spoken?captionWithoutPeriod(spoken.text):'';
- const aiDriving=aiHasTurn();
+ const aiDriving=aiHasTurn(),vowelsPrompt=activeAllVowelsOffer();
+ document.body.dataset.vowelOffer=vowelsPrompt?'1':'0';
+ if(!vowelsPrompt)S.allVowelsOfferSeat=null;
  document.body.dataset.aiDriving=aiDriving?'1':'0';
  document.body.dataset.prizeShow=ceremony?(reviewingCar?'wheel':'card'):'';
  $('pickedMarker').toggleAttribute('hidden',!reviewingCar);
@@ -8226,7 +8231,7 @@ function render(){
  if(reviewingCar){
    $('carMarker').style.setProperty('--find-car-time',findCarMs+'ms');
    $('wheel').setAttribute('aria-label','Rueda de premios completa. Flecha roja: sobre '+(S.envelopeIndex+1)+'. Flecha azul: sobre del coche, '+(S.carEnvelopeIndex+1)+'.');
- }else $('wheel').setAttribute('aria-label',finalResults?'Ruleta principal en reposo':aiDriving?'Ruleta':handsOn?'Ruleta, arrastra desde el borde para girar':'Rueda, arrastra desde el borde o usa Girar');
+ }else $('wheel').setAttribute('aria-label',finalResults?'Ruleta principal en reposo':(aiDriving||vowelsPrompt)?'Ruleta':handsOn?'Ruleta, arrastra desde el borde para girar':'Rueda, arrastra desde el borde o usa Girar');
  const prizeWheel=S.mode==='final'&&['envelope','spinning','landshow','braking','envelopeTake','envelopeLift'].includes(S.state);
  if(handsWheelParked&&(handsWheelParked.game!==S||handsWheelParked.turn!==S.turn||handsWheelParked.state!==S.state))handsWheelParked=null;
  const voiceWheel=handsWheelReady();
@@ -8251,13 +8256,12 @@ function render(){
   syncAISpeedControl();
   $('mobileResult').textContent=!S.end&&!showWheel&&lastPicked?'Última tirada · '+lastPicked:'';
   $('phase').textContent=S.tie?'Desempate · '+(S.tie.length===2?'Palabra':'Velocidad'):(playingDaily()?'Panel de letras':phaseNames[S.mode]);
-  if(S.state!=='action'||allVowelsOffers.has(S)&&!activeAllVowelsOffer())allVowelsOffers.delete(S);
- const showVowelsPrompt=activeAllVowelsOffer()&&!handsOn;
- for(const id of ['allVowelsYes','allVowelsNo'])$(id).hidden=!showVowelsPrompt;
+ for(const id of ['allVowelsYes','allVowelsNo'])$(id).hidden=!vowelsPrompt;
  const starterOwner=S.starterOffer&&S.players[S.starterOffer.owner];
   const starterChoice=S.state==='roundStart'&&!!starterOwner&&!starterOwner.ai;
   $('beginWheelRound').hidden=S.state!=='roundStart'||!!starterOwner?.ai;
   $('beginWheelRound').textContent=starterChoice?'No, guardar el gajo':'Empezar ronda';
+  $('beginWheelRound').classList.toggle('primary',!starterChoice);
   $('useStarterRound').hidden=!starterChoice;
   $('skipQuestion').hidden=S.state!=='question'||who().ai;
   $('solve').textContent=S.state==='question'?'Responder':'Resolver';
@@ -8301,7 +8305,7 @@ function render(){
     const meta=programmeTotals?(recap?'Total del programa':(finalResults?'Final':'Ronda')+' · +'+groupScore(gained)+' €'+(finalResults&&p.awards?.length?' · '+p.awards.join(', '):'')):(showTotals&&!(S.variant?.solo&&i!==0)?'Total '+fmt(p.score)+' € · ':'')+(S.variant?.solo&&i!==0?'Fuera de práctica':p.ai?'IA':'Persona')+(finalResults&&p.awards?.length?' · '+p.awards.join(', '):'');
     const showTokens=!finalResults&&!S.end;
     const extras=showTokens?Math.max(0,p.tokens.length-4):0;
-    return '<div class="podium'+(active?' live':'')+(S.winner===i?' won':'')+(extras?' has-more':'')+'">'+(p.tokens.length&&showTokens?'<button type="button" class="podium-inventory" data-more="'+i+'" aria-label="Ver gajos de '+esc(p.name)+(extras?' ('+extras+' más)':'')+'" aria-haspopup="dialog">'+(extras?'<span class="podium-count" aria-hidden="true">+'+extras+'</span>':'')+'</button>':'')+
+    return '<div class="podium'+(active?' live':'')+(S.winner===i?' won':'')+(extras?' has-more':'')+'">'+(p.tokens.length&&showTokens&&!vowelsPrompt?'<button type="button" class="podium-inventory" data-more="'+i+'" aria-label="Ver gajos de '+esc(p.name)+(extras?' ('+extras+' más)':'')+'" aria-haspopup="dialog">'+(extras?'<span class="podium-count" aria-hidden="true">+'+extras+'</span>':'')+'</button>':'')+
      '<div class="player-ribbon">'+ribbonSlots(p,[2,0],!showTokens)+'<div class="podium-caption"><span class="name">'+esc(p.name)+'</span>'+(mark?'<span class="turnlabel">'+mark+'</span>':'')+'</div>'+ribbonSlots(p,[1,3],!showTokens)+'</div>'+
      podiumFaceMarkup(displayText,finalResults?'Total final: ':programmeTotals?'Total acumulado: ':'Saldo de ronda: ')+
      '<span class="seatmeta'+(!showTotals&&!programmeTotals&&!seq&&!(finalResults&&p.awards?.length)?' plain':'')+'">'+esc(meta)+'</span>'+
@@ -8310,9 +8314,9 @@ function render(){
   const captions=$('aiCaptions');
   if(captions)captions.textContent=spoken?S.players[spoken.owner].name+': '+contestantCaption:'';
   const ai=who().ai;const interactive=!ai&&!S.end;
-  $('spin').hidden=S.mode==='final'&&S.state!=='envelope'&&S.state!=='spinning';
+  $('spin').hidden=vowelsPrompt||(S.mode==='final'&&S.state!=='envelope'&&S.state!=='spinning');
   $('spin').textContent=S.state==='envelope'?'Girar rueda de premios':'Girar';
-  $('spin').disabled=!(interactive&&canSpin());$('buy').hidden=S.mode==='final';
+  $('spin').disabled=!(interactive&&canSpin());$('buy').hidden=vowelsPrompt||S.mode==='final';
   $('buy').disabled=!(interactive&&canBuy())||vowelPicking;$('solve').hidden=!canSolve();$('solve').disabled=!(interactive&&canSolve());
   handsUpdateHint();
   $('reveal').hidden=S.state!=='reveal'||ai||!!S.pending?.auto;
@@ -8329,7 +8333,8 @@ function render(){
   $('keys').innerHTML=$('keys').hidden?'':(vowelPicking||finalVowels?[...vowels]:finalPicking?letters.filter(l=>!vowels.includes(l)):letters).map(l=>'<button type="button" data-key="'+l+'" class="'+(!vowelPicking&&vowels.includes(l)?'vow ':'')+(S.finalLetters.includes(l)?'picked-final':S.used.has(l)?'used':'')+'"'+(!interactive||!keyOK(l)?' disabled':'')+'>'+l+'</button>').join('')
     +(vowelPicking&&interactive?'<button id="cancelVowel" class="primary" type="button">Volver</button>':'');
   $('tip').hidden=S.end||S.state==='reveal'&&!S.pending?.auto;
-  $('tip').textContent= S.state==='landshow'?'La rueda se ha detenido.':
+  $('tip').textContent= vowelsPrompt?(handsOn?'Responde «sí», «vale» o «no», o usa los botones.':''):
+    S.state==='landshow'?'La rueda se ha detenido.':
     S.state==='finalPick'?finalPrompt()+' Las letras se destapan al completar la selección.':
     S.state==='reveal'?(S.pending?.auto?'Las letras se destapan de una en una.':''):
     S.state==='vowel'?'Selecciona una vocal. El coste se aplica al confirmar la letra.':
@@ -9169,6 +9174,12 @@ function brakeWrongWay(velocity){
  pointerFlex=0;S.state='braking';S.motionSave={kind:'wrong',prior,start,direction,distance:travel,duration,drag:2.1,quiet:reduce.matches,elapsed:0};
  narrate('Giro no válido. Solo cuenta en sentido '+spinSense()+'.');render();runSavedSpin();
 }
+const spinCommentMemory=new WeakMap();
+function shouldCommentSpin(contextual=false){
+ if(spinCommentMemory.get(S)===true){spinCommentMemory.set(S,false);return false;}
+ const speak=Math.random()<(contextual?.50:.35);
+ spinCommentMemory.set(S,speak);return speak;
+}
 function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  if(!Number.isFinite(velocity)||!canSpin()||(!isAI&&who().ai))return false;
  const direction=spinSign();
@@ -9193,9 +9204,10 @@ function spin(velocity,isAI=false,automatic=false,handSpeed=null){
  const launchRatio=!small&&!isAI&&!automatic&&Number.isFinite(handSpeed)?mainReleaseRatio(handSpeed/plan.initial):1;
  S.state='spinning';S.motionSave={kind:small?'small':'main',start,direction,...plan,duration:small&&reduce.matches?160:plan.duration,quiet:reduce.matches,elapsed:0,automatic,...(launchRatio!==1?{launchRatio}:{})};
  // This is a reaction to a spin already in progress, not an instruction.
- narrate(spinLine||(isAI
+ if(shouldCommentSpin(!!spinLine))narrate(spinLine||(isAI
    ?dialogueVariant('wheelSpinningAI',['¡Ya está girando!','Ahí va la ruleta.','¡Suerte, '+seatAddress(who())+'!','La ruleta ya está en marcha.'],previous)
    :dialogueVariant('wheelSpinning',['A ver dónde cae.','A ver si tienes suerte.','Veamos qué sucede.','¡Ya está girando!','Ahí va la ruleta.'],previous)));
+ else say('');
  render();runSavedSpin();return true;
 }
 // Special wedges are already identified beside the pointer. The presenter
@@ -9517,10 +9529,11 @@ function settleReveal(resultBeat=null){
  if(resume==='action'&&(lastConsonant||boardFullyRevealed())){
    announceRevealCompletion(msg,hitAnnounced,vowelOffer);render();return;
  }
- if(resume==='action'&&!S.claim){
+ if(vowelOffer)showDecisionAfterResult('openDecision',msg,hitAnnounced,vowelOffer);
+ else if(resume==='action'&&!S.claim){
    const buying=canBuy(),spinning=canSpin(),solving=canSolve(),gajos=who().tokens.some(tokenAvailable);
    const options=Number(buying)+Number(spinning)+Number(solving)+Number(gajos);
-   const botePrompt=vowelOffer||(options>1?hostBoteDecisionLine():'');
+   const botePrompt=options>1?hostBoteDecisionLine():'';
    const repeat=spinning&&S.repeatSpinSeat===S.turn;
    const key=options>1?(botePrompt?'openDecision':contextualBoardDecision()??(repeat?hostVariant('spinAgainPrompt',['spinAgain','spinAgainOpen','spinAgainDecide','openDecisionTogether']):nextOpenDecision())):buying?'buyNext':spinning?'spinAgain':
      S.mode==='oculta'&&S.seen.size>=7&&S.seen.size<cells().length&&S.seen.size%2===1?'ocultaDecision':null;
@@ -9785,7 +9798,7 @@ function turnClockSync(expire=false){
  if(!b||b.turn!==S.turn||b.kind!==kind){
    b=S.turnBudget={turn:S.turn,kind,left:turnLimitSeconds()*1000,until:0};
  }
- const actionable=(!appCurtain&&!document.hidden&&!drag&&!S.wheelOpen&&S.state!=='braking'&&S.state!=='vowel'&&
+ const actionable=(!activeAllVowelsOffer()&&!appCurtain&&!document.hidden&&!drag&&!S.wheelOpen&&S.state!=='braking'&&S.state!=='vowel'&&
    !document.querySelector('dialog[open]')&&!handsSoundPlaying()&&
    (!handsOn||!!handsRec&&!!handsStartedAt&&!handsMuted&&!handsNeedTap&&!handsCurrentAnswer()));
  if(!actionable){
@@ -11430,15 +11443,27 @@ function aiSpinLine(candidates=[]){
    '¡Voy a por el Bote!','Voy a tirar. Si me sale el Bote, creo que puedo resolver el panel.',
    'Esta vez voy a por el Bote.'
  ],previous);
- if(S?.state==='action'&&S.repeatSpinSeat===S.turn)return dialogueVariant('contestantRepeatSpin',[
-   'Vuelvo a tirar.','Una tirada más.','Vuelvo a tirar. Con otra consonante quizá vea el panel más claro.'
- ],previous);
+ if(S?.state==='action'&&S.repeatSpinSeat===S.turn){
+   const {ratio}=aiProgress();
+   // Don't manufacture doubt from the hidden answer, or let cadence force
+   // a long explanation every time the contestant spins again.
+   if(who().ai&&!S.aiRepeatDoubtUsed&&!S.claim&&ratio>=.40&&ratio<1&&candidates.length!==1&&Math.random()<.25){
+     S.aiRepeatDoubtUsed=true;
+     return dialogueVariant('contestantRepeatSpinDoubt',[
+       'Vuelvo a tirar. Con otra consonante quizá vea el panel más claro.',
+       'Vuelvo a tirar, que no lo tengo claro todavía.',
+       'Vuelvo a tirar, que no me lo sé aún.',
+       'Vuelvo a tirar, que no me lo sé.'
+     ],previous);
+   }
+   return dialogueVariant('contestantRepeatSpin',['Vuelvo a tirar.','Una tirada más.','Repito tirada.'],previous);
+ }
  return dialogueVariant('contestantSpin',[
    'Tiro.','Voy a tirar.','Voy a girar, a ver qué me sale.','Vamos allá.','A ver qué pasa.',
    'Voy a ver qué me sale.','A ver si tengo suerte.','Veremos a ver.',
    'Voy a girar. Con un poco de suerte puedo sumar algo más.',
    'Voy a tirar. Si encuentro una buena consonante, todavía puedo sumar algo más.',
-   'Me animo a tirar. Con otra consonante puedo avanzar un poco.'
+   'Voy a probar suerte. Si va bien, puedo seguir sumando.'
  ],previous);
 }
 const contestantCaptionHold=1500;
@@ -11998,6 +12023,7 @@ function handsUpdateHint(){
  let message='';
  if(handsOn&&S?.state==='roundStart'&&S.starterOffer&&!S.players[S.starterOffer.owner]?.ai)message='«Sí» o «vale» · «No»';
  else if(handsOn&&S?.state==='ended'&&roundResultsFlow.get(S)?.asked)message='«Sí» o «vale» · «No»';
+ else if(handsOn&&activeAllVowelsOffer())message='«Sí» o «vale» · «No»';
  else if(pending)message='Di la solución completa · «Cancelo»';
  else if(handsOn&&S&&!who().ai&&!S.end&&S.state==='action'){
    message=[canSpin()&&!handsWheelReady()?'«Giro»':'',canBuy()?'«Compro vocal»':'',canSolve()?'«Resuelvo»':'',who().tokens.some(tokenAvailable)?'«Mis gajos»':''].filter(Boolean).join(' · ');
@@ -12109,7 +12135,7 @@ function handsUnstampedAllowed(spoken,act){
  if(['cronoIntro','buzzIntro','roundStart'].includes(state))return voiceReadyOrder.test(t);
  if(state==='ended')return (roundReplayListening()&&!!roundReplayReply(t))||voiceNextOrder.test(t);
  if(state==='buzzRun')return /^(?:PULSO|PULSAR|PULSADOR|LE DOY AL PULSADOR)$/.test(t);
- if(activeAllVowelsOffer()&&(voiceAnswerYes(t)||voiceAnswerNo(t)))return true;
+ if(activeAllVowelsOffer())return voiceAnswerYes(t)||voiceAnswerNo(t);
  if(state==='guard'&&S.loss&&!!voiceGuardReply(t))return true;
  if(state==='offer'&&(!!voiceExpressReply(t)||act?.cmd==='express'))return true;
  if(act?.cmd==='pass')return (S.mode==='crono'&&['cronoPick','cronoDecision'].includes(state))||['guard','question'].includes(state);
@@ -12523,6 +12549,7 @@ function handsCommand(raw){
  if(!t||act?.cmd==='spin'&&!handsOn)return false;
  if(/^(?:APAGA EL MICROFONO|MODO VOZ OFF|DESACTIVA EL MICROFONO)$/.test(t)){handsStop('Modo voz desactivado.');return true;}
  if(appCurtain==='intro'){if(voiceEnterOrder(t)){appReleaseIntro();return true;}return false;}
+ if(activeAllVowelsOffer())return handsOn&&(voiceAnswerYes(t)||voiceAnswerNo(t))&&answerAllVowelsOffer(voiceAnswerYes(t));
  if(handsPending){
    const pending=handsPending;
    if(!voiceContextMatches(pending)||gameNow()>pending.until)handsPending=null;
@@ -12534,7 +12561,6 @@ function handsCommand(raw){
      return handsAnswer(act?.cmd==='solve'?act.phrase:raw);
    }
  }
- if(handsOn&&activeAllVowelsOffer()&&(voiceAnswerYes(t)||voiceAnswerNo(t)))return answerAllVowelsOffer(voiceAnswerYes(t));
  if(st==='guard'&&S.loss&&!who().ai){
    const reply=voiceGuardReply(t);
    if(reply){
@@ -14238,10 +14264,9 @@ function landAtType(type,showLanding=false){
  settleTimer=gameTimeout(()=>{if(id===version&&S.state==='landshow')land({label,type,i});},3100);
 }
 const uncoveredVowelsLeft=()=>cells().some(c=>vowels.includes(c.key)&&!S.seen.has(c.id));
-const allVowelsOffers=new WeakMap(),allVowelsAsked=new WeakMap();
 function activeAllVowelsOffer(){
- return S&&allVowelsOffers.get(S)===S.turn&&!S.claim&&!who().ai&&who().tokens.includes('allVowels')&&
-   tokenAvailable('allVowels')&&uncoveredVowelsLeft();
+ return !!(S&&S.allVowelsOfferSeat===S.turn&&!S.claim&&!who().ai&&who().tokens.includes('allVowels')&&
+   tokenAvailable('allVowels')&&uncoveredVowelsLeft());
 }
 function allVowelsOfferCue(turnReminder=false){
  if(!S||S.claim||who().ai||!who().tokens.includes('allVowels')||!tokenAvailable('allVowels'))return '';
@@ -14249,16 +14274,16 @@ function allVowelsOfferCue(turnReminder=false){
  const revealed=onBoard.filter(c=>S.seen.has(c.id)).length, left=onBoard.length-revealed;
  if(!left||(turnReminder?(left*3<onBoard.length*2):revealed>0))return '';
  if(turnReminder){
-   const asked=allVowelsAsked.get(S)??new Set();
-   if(asked.has(S.turn))return '';
-   asked.add(S.turn);allVowelsAsked.set(S,asked);
+   const bit=1<<S.turn;
+   if((S.allVowelsAskedBits??0)&bit)return '';
+   S.allVowelsAskedBits=(S.allVowelsAskedBits??0)|bit;
  }
- allVowelsOffers.set(S,S.turn);
+ S.allVowelsOfferSeat=S.turn;S.wheelOpen=false;
  return hostVariant('offerAllVowels',['¿Quieres usar Todas las vocales?','Tienes Todas las vocales. ¿Quieres usar ese gajo?']);
 }
 function answerAllVowelsOffer(yes){
  if(!activeAllVowelsOffer())return false;
- allVowelsOffers.delete(S);
+ S.allVowelsOfferSeat=null;
  if(yes)return useAllVowels(who().tokens.indexOf('allVowels'));
  say('Guardas el gajo. '+(!consonantsLeft()?(canBuy()?'Compra vocal o resuelve.':'Resuelve el panel.'):hostWords(nextOpenDecision())));
  render();return true;
@@ -14347,6 +14372,7 @@ function transferGajos(kind,i,j,isAI=false){
  S.state='action';S.stealToken=null;S.wheelOpen=false;narrate(msg+note);render();maybeAI();return true;
 }
 function activateToken(i,j,isAI=false){
+ if(activeAllVowelsOffer())return false;
  if(S.state==='roundStart'&&i!==S.turn&&S.players[i]?.tokens[j]==='starter')return startWheelRound(i,isAI);
  if(i!==S.turn||who().ai!==isAI)return false;
  const p=who(),k=p.tokens[j];
@@ -14379,6 +14405,7 @@ function activateToken(i,j,isAI=false){
 }
 let inventorySeat=null;
 function openGajoList(i){
+ if(activeAllVowelsOffer())return;
  const p=S.players[i];
  if(!p?.tokens.length||['give','stealTarget','spinning','landshow','braking','buzzRun','buzzSolve','cronoPick','cronoReveal','cronoDecision','express'].includes(S.state))return;
  inventorySeat=i;
@@ -14871,6 +14898,7 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  }
  if(S.inside||S.state==='finalSolve')tickTimer=gameInterval(tickResolution,90);
  if(S.state==='roundStart'&&S.starterOffer)narrate(starterOfferCue());
+ if(activeAllVowelsOffer())narrate('¿Quieres usar Todas las vocales?');
  render();
  if(panelSave){
    if(appCurtain==='intro')appShowIntro();
@@ -17557,7 +17585,7 @@ function appRenderStageLabels(){
  }
  const k=$('appActionCue'), ai=who().ai;
  let action='', cue='';
- if(!S.end&&!ai){
+ if(!S.end&&!ai&&!activeAllVowelsOffer()){
    if(S.state==='envelope')action='envelope';
    else if(S.state==='action')action=canSpin()?'spin':'solve';
    else if(S.state==='finalPick')cue=finalLeft().c?'Consonantes':'Vocales';

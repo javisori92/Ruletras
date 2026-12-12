@@ -1,5 +1,10 @@
 # Cambios de Ruletras
 
+## 3.05 · 2026-12-12
+- Todas las vocales muestra solo las dos respuestas hasta que se decide; el resto de acciones y el tiempo de decisión quedan en pausa.
+- En Empiezo yo, solo el sí es amarillo; guardar el gajo sigue el tema activo.
+- El presentador comenta algunos giros, no todos, y sigue anunciando el resultado. Los rivales solo expresan dudas al repetir tirada de forma ocasional y si no tienen una solución clara.
+
 ## 3.04 · 2026-12-12
 - Los rivales de IA locutan la solución con pausas breves entre palabras. Las pausas no aparecen en los bocadillos ni cambian la comprobación de la frase. Si queda poco tiempo, mantienen el ritmo anterior sin ampliar el crono.
 
