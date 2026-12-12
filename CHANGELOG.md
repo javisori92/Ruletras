@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.12 · 2026-12-12
+- La IA solo puede decir que quiere «sumar algo más» al tirar si tiene saldo en el panel y este ya está avanzado. Se retira «Repito tirada» y se añaden variantes breves como «Tiro otra vez» y «Tiro de nuevo».
+
 ## 3.11 · 2026-12-12
 - Al comenzar un panel con locución, se espera brevemente a que el navegador cargue sus voces. Se prueban las alternativas en español si la voz preferida no arranca, y se avisa cuando no se puede reproducir la locución.
 
