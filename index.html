@@ -779,6 +779,9 @@ html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums .seat-live-slo
 html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .seat-caption-stack{
  position:relative;inset:auto;inline-size:100%;
 }
+html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble{
+ inline-size:max-content;max-inline-size:100%;margin-inline:auto;
+}
 .ai-reaction>.ai-reaction-icon{position:absolute;inset:auto -12% -3% auto;z-index:1;display:grid;place-items:center;
  inline-size:46%;block-size:46%;border-radius:50%;background:#17254a;box-shadow:0 1px 3px #0005;font-size:calc(var(--reaction-size)*.34)}
 .ai-reaction{position:relative}
@@ -3684,8 +3687,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.52">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.52</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.53">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.53</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -12299,6 +12302,11 @@ function adaptiveLateChoice(candidates){
  const margin=rivalClamp(1.13+p.round/2000+(tone.prudence-tone.ambition)/125+memory-(needChase?.21:0),1.02,2.85);
  const protectedCash=p.round>=1450&&left<=2&&!needChase;
  if(canSpin()&&!protectedCash&&consonantScore>=(needChase?.48:.63)&&price.gain>price.loss*margin)return {kind:'spin'};
+ // Declining the wheel should not hand a nearly solved panel to the next seat.
+ // Try the best public hypothesis even if it did not clear the usual solve threshold.
+ const bestPhrase=credible[0]??(ratio>=.72||left<=2?candidates[0]:null);
+ if(canSolve()&&bestPhrase)return {kind:'resolveBeforePass',phrase:bestPhrase};
+ if(canBuy()&&vowel&&vowelScore>=.18)return {kind:'buyBeforePass',letter:vowel};
  return {kind:'pass'};
 }
 function rivalChoosePhrase(options,seat=S.turn){
@@ -12872,6 +12880,8 @@ function maybeAI(){
    }
    if(late){
      if(late.kind==='spin'){aiChooseSpin(candidates);return;}
+     if(late.kind==='resolveBeforePass'){aiChooseSolve(late.phrase,candidates);return;}
+     if(late.kind==='buyBeforePass'){aiChooseVowel(late.letter);return;}
      aiPassTurn();return;
    }
    const {ratio}=aiProgress(),tone=rivalTemperament();
@@ -12885,6 +12895,11 @@ function maybeAI(){
      aiChooseVowel();return;
    }
    if(canSpin()){aiChooseSpin(candidates);return;}
+   // Fixed levels can also take a reasoned last attempt rather than yield a large balance.
+   if(who().round>=850&&ratio>=.72&&canSolve()&&candidates.length){
+     const plausible=who().level===adaptiveRivalLevel?credibleAdaptivePhrases(candidates):candidates;
+     aiChooseSolve(plausible[0]??candidates[0],candidates);return;
+   }
    aiPassTurn();
  },contestantReplyDelay(think,handoff),{rival:true,margin:950,gap:contestantReplyGap});
 }

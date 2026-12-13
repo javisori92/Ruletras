@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.53 · 2026-12-13
+- En móvil, los bocadillos se ajustan al texto y no sobrepasan el ancho del atril.
+- Con un saldo alto y el panel casi completo, la IA intenta su mejor respuesta antes de pasar si descarta la ruleta. Si no tiene una respuesta fundada, todavía puede buscar una vocal útil.
+
 ## 3.52 · 2026-12-13
 - En móvil vertical, la ruleta principal aprovecha el espacio hasta el borde inferior de la pantalla sin mover el eje, el puntero ni los botones.
 
