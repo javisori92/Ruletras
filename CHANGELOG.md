@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.54 · 2026-12-13
+- Eliminado el aviso duplicado «Ha salido: …» en todas las vistas y con la locución activada o desactivada. Se mantiene la intervención del presentador que explica la jugada.
+- En móvil sin locución, si el presentador no comenta una tirada de una persona o de la IA, su recuadro usa una de las mismas frases que con locución, sin añadir esperas.
+
 ## 3.53 · 2026-12-13
 - En móvil, los bocadillos se ajustan al texto y no sobrepasan el ancho del atril.
 - Con un saldo alto y el panel casi completo, la IA intenta su mejor respuesta antes de pasar si descarta la ruleta. Si no tiene una respuesta fundada, todavía puede buscar una vocal útil.
