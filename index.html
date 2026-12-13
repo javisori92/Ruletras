@@ -2256,19 +2256,20 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
  }
  html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption{
    display:grid;grid-template-columns:24px minmax(0,1fr);
-   grid-template-rows:auto minmax(0,1fr);gap:4px;
+   grid-template-rows:auto minmax(0,max-content);gap:4px;
    align-items:center;align-content:center;justify-items:center;
  }
  html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-face-stack{grid-area:1 / 1 / 2 / 3}
  html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-caption-stack{
-   grid-area:2 / 1 / 3 / 3;min-block-size:0;max-block-size:100%;
+   grid-area:2 / 1 / 3 / 3;min-block-size:0;
+   max-block-size:max(0px,calc(100cqh - clamp(23px,3vw,34px) - 4px));
    box-sizing:border-box;padding-block-start:7px;
    overflow-y:auto;overscroll-behavior:contain;
  }
  /* Fallback only when the portrait and two short text lines cannot share the lane. */
  @container seat-speech (max-height:4.65rem){
    html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-face-stack{grid-area:1 / 1 / 3 / 2}
-   html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-caption-stack{grid-area:1 / 2 / 3 / 3;padding-block-start:0}
+   html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-caption-stack{grid-area:1 / 2 / 3 / 3;max-block-size:100cqh;padding-block-start:0}
    html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .ai-bubble{padding-inline:4px}
    html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .ai-bubble::before{display:none}
  }
@@ -3858,8 +3859,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.66">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.66</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.67">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.67</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
