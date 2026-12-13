@@ -2151,9 +2151,30 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
  html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck:has(#wheelbox[data-wheel-art="main"]) .mobile-wheel-tools{
    position:relative;inset:auto;display:flex;justify-content:center;align-items:center;gap:10px;min-height:38px;pointer-events:auto
  }
+ /* Leave the apex and pointer clear. Put controls in the unused corners. */
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"]:not([data-hands-wheel="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]){position:relative}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"]:not([data-hands-wheel="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]) .mobile-wheel-tools{
+   position:absolute;inset:6px clamp(12px,2.1vw,20px) auto;z-index:3;
+   display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,32vw) minmax(0,1fr);
+   grid-template-rows:auto auto;gap:4px;align-items:start;padding:0;pointer-events:none;background:none;
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"]:not([data-hands-wheel="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]) .mobile-wheel-tools button{pointer-events:auto}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"]:not([data-hands-wheel="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]) #leaveWheel{grid-area:1 / 1;justify-self:start}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"]:not([data-hands-wheel="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]) #mobileHint{grid-area:2 / 1;justify-self:start;align-self:start;margin:0}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-wheel-view="wheel"]:not([data-hands-wheel="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]) :is(#autoSpin,#aiSpeedToggle){grid-area:1 / 3;justify-self:end}
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #aiPaceRow:not([hidden]){
+   order:5;display:flex;justify-content:flex-end;align-items:center;margin-block:0
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] :is(#aiSpeedToggle,#aiSpeedFallback){
+   min-inline-size:48px;min-block-size:36px;font-size:1rem;font-weight:950
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums{--ipad-portrait-avatar-add:6px}
  html[data-ruletras-ipad="1"] body[data-app-view="game"] .wheeldeck:has(#wheelbox[data-wheel-art="results"]) .mobile-wheel-tools{display:none}
  html[data-ruletras-ipad="1"] body[data-app-view="game"] .wheeldeck #wheelbox:is([data-wheel-art="main"],[data-wheel-art="results"]){
    block-size:min(49vw,39dvh,var(--ipad-portrait-wheel-room,39dvh));max-height:none;min-height:0;border:0;border-radius:0
+ }
+ html[data-ruletras-ipad="1"] body[data-app-view="game"] .wheeldeck #wheelbox[data-wheel-art="main"]{
+   block-size:min(55vw,47dvh,var(--ipad-portrait-wheel-room,47dvh));
  }
 }
 
@@ -3189,16 +3210,16 @@ body[data-app-view="game"][data-ipad-keyboard="1"] #finalForm[data-ipad-answer] 
 
 /* En iPad los retratos ganan su propia banda, sin intervenir en los turnos. */
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums{
- --stage-avatar-size:clamp(54px,7.4vw,82px);--ipad-face-band:calc(var(--stage-avatar-size) + 10px);
+ --stage-avatar-size:calc(clamp(54px,7.4vw,82px) + var(--ipad-portrait-avatar-add,0px));--ipad-face-band:calc(var(--stage-avatar-size) + 10px);
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot{
  min-block-size:var(--ipad-face-band);padding-block-start:5px;
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #podiums{
- --stage-avatar-size:clamp(64px,9vw,94px);
+ --stage-avatar-size:calc(clamp(64px,9vw,94px) + var(--ipad-portrait-avatar-add,0px));
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"]:is([data-ipad-human-dock="choices"],[data-ipad-human-dock="vowels"],[data-ipad-spin-dock="1"]) #podiums{
- --stage-avatar-size:clamp(62px,8.2vw,90px);
+ --stage-avatar-size:calc(clamp(62px,8.2vw,90px) + var(--ipad-portrait-avatar-add,0px));
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="keys"] #podiums{
  --stage-avatar-size:clamp(28px,3.3vw,36px);
@@ -3227,7 +3248,7 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="re
  }
 }
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-human-dock="results"] #podiums{
- --stage-avatar-size:clamp(62px,8.2vw,90px);
+ --stage-avatar-size:calc(clamp(62px,8.2vw,90px) + var(--ipad-portrait-avatar-add,0px));
 }
 
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #podiums .seat-live-slot{
@@ -3817,8 +3838,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.63">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.63</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.64">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.64</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8684,7 +8705,7 @@ function aiHasTurn(){
 }
 const aiPaceKey='ruletras:ai-double-speed';
 let aiDoubleSpeed=read(aiPaceKey,false)===true;
-const aiSpeedAvailable=()=>S?.mode!=='crono'&&mobile.matches&&aiHasTurn()&&!narrationOn();
+const aiSpeedAvailable=()=>S?.mode!=='crono'&&(mobile.matches||(tabletPortraitPlay()&&S?.mode!=='final'&&!pruebaIsMode()))&&aiHasTurn()&&!narrationOn();
 function aiRate(){return aiDoubleSpeed&&aiSpeedAvailable()?2:1;}
 function aiDelayMs(ms){return Math.round(ms/aiRate());}
 function syncAISpeedControl(){
@@ -9558,7 +9579,10 @@ function fitMobileWheel(){
    +(parseFloat(getComputedStyle(rail).marginBottom)||0)
    +(parseFloat(getComputedStyle(deck.closest('main')).rowGap)||0);
  const speedRow=$('aiPaceRow');
- const controls=deck.querySelector('.mobile-wheel-tools').getBoundingClientRect().height+
+ const toolbar=deck.querySelector('.mobile-wheel-tools');
+ // The portrait iPad toolbar can sit outside the disc, without reserving a full row.
+ const toolbarHeight=portrait&&getComputedStyle(toolbar).position==='absolute'?0:toolbar.getBoundingClientRect().height;
+ const controls=toolbarHeight+
    (speedRow.hidden?0:speedRow.getBoundingClientRect().height+(parseFloat(getComputedStyle(deck.closest('main')).rowGap)||0));
  const gameControls=$('gameControls');
  const portraitControls=portrait?[gameControls,$('handsMeter')].reduce((height,element)=>{
@@ -9704,6 +9728,26 @@ function wheelWatchPortrait(p,i,tense){
    profileAvatar(gameSeatAvatar(p,i),null,{kind:pose,live:true,wheel:true})+'</span>';
  return cache[pose];
 }
+// A human loss is not a random spectator reaction. Keep it per seat so a
+// new turn, another avatar's reaction or a wheel-watch pose cannot erase it.
+const humanLossReactions=new WeakMap(),humanLossDuration=2750;
+function humanLossReaction(i,reason,amount=0,target=null,{retain=false}={}){
+ const round=S,p=round?.players?.[i];
+ if(!p||p.ai||!appSession||themePreviewMode||appView!=='game'||appCurtain||!portraitSeatPlays(round,i))return;
+ let seats=humanLossReactions.get(round);
+ if(!seats){seats=[];humanLossReactions.set(round,seats);}
+ const now=gameNow();
+ if(retain&&seats[i]?.until>now)return;
+ const advanced=reason==='turn'&&aiProgress().ratio>=.65;
+ const strong=amount>=500||advanced;
+ const kind=strong?'enfado':reason==='give'&&amount===0?'duda':'pena';
+ const gaze=target===null?0:Math.sign(target-i);
+ const reaction={kind,until:now+humanLossDuration,markup:rivalReactionMarkup(p,kind,strong,{seat:i,gaze,zoom:isPhone||isIPad})};
+ seats[i]=reaction;
+ gameTimeout(()=>{
+   if(seats[i]===reaction){seats[i]=null;expireGamePortraits(round);}
+ },humanLossDuration+1);
+}
 function seatReaction(i){
  const active=activeRivalReactions;
  return active?.round===S&&active.until>gameNow()?active.seats[i]??null:null;
@@ -9748,6 +9792,8 @@ function ipadResultFace(round,p,i){
 function stagePortrait(p,i,spoken,opening,{idle=true}={}){
  if(!appSession||themePreviewMode||appCurtain==='intro'||!portraitSeatPlays(S,i))return '';
  if(idle&&keepResultPortraits())return ipadResultFace(S,p,i);
+ const loss=humanLossReactions.get(S)?.[i];
+ if(loss&&loss.until>gameNow())return loss.markup;
  const local=seatReaction(i);
  if(spoken?.owner===i&&p.ai)
    return local&&!rivalReactionIcons[local.kind]?local.markup:captionPortrait(p,i);
@@ -10005,6 +10051,8 @@ function reactToWheelLanding(outcome){
  const {type,narrowEscape,sparedSteal}=outcome;
  const actor=S.turn,player=who();
  if(type==='envelope')return;
+ if(type==='quiebra'||type==='turno'||type==='give')
+   humanLossReaction(actor,type==='turno'?'turn':type,player.round);
  if(narrowEscape==='give'){emitRivalReaction('narrowGive',actor,null,{own:true,all:true});return;}
  const react=(scene,targets=null,highlight=true)=>emitRivalReaction(scene,actor,targets,{own:true,highlight});
  if(type==='quiebra'&&player.round>=500){react('bankrupt');return;}
@@ -11733,6 +11781,7 @@ function resolveLoss(index=null){
  }
  if(!keep)S.gajoPending={};
  const name=keep?tokenDesign[p.tokens.splice(index,1)[0]].name:'';
+ if(!keep)humanLossReaction(S.turn,bankrupt?'quiebra':'turn',p.round,null,{retain:true});
  if(bankrupt)discardRoundPrizes(p,true);
  S.loss=null;S.state='action';
  if(keep){emitRivalReaction('guard',S.turn,null,{own:true});narrate('Con el '+name+' conservas el turno.');}
@@ -16676,6 +16725,7 @@ function transferGajos(kind,i,j,isAI=false){
  gajoGrade(observed,amount||taken?5+Math.min(5,Math.round(amount/100+taken*1.5)):1);
  markQuickFull(to);
  if(amount||taken)emitRivalReaction(give?'give':'stolen',S.turn,null,{own:true,all:true,highlight:amount>=300,transfer:{peer:i,amount,taken}});
+ if(amount||taken)humanLossReaction(give?S.turn:i,give?'give':'stolen',amount,give?i:S.turn);
  const handed=[amount?fmt(amount)+' €':'',taken?taken+(taken===1?' gajo':' gajos'):''].filter(Boolean).join(' y ');
  const msg=give?(handed?actor.name+' entrega '+handed+' a '+peer.name+'.':'No se ha podido entregar ningún gajo a '+peer.name+'.'):
    (amount>=500?richStealReceipt(actor,peer,amount,taken):handed?hostVariant('stealReceipt',[

@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.64 · 2026-12-13
+- En iPad vertical, la ruleta principal aprovecha más altura, los avatares son algo mayores y el botón ×2 queda a la derecha.
+- Los jugadores reales mantienen su reacción a pérdidas y traspasos durante 2,75 segundos aunque cambie el turno.
+
 ## 3.63 · 2026-12-13
 - En móviles, el diálogo de los concursantes se divide en bocadillos sucesivos cuando no cabe. Sin locución se conserva un mínimo de dos segundos de lectura, salvo si se agota el cronómetro.
 
