@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.62 · 2026-12-13
+- Las pistas mantienen visibles todas sus líneas en móviles con poca altura, sin quedar ocultas por el marco del panel.
+
 ## 3.61 · 2026-12-13
 - Los bocadillos de los concursantes tienen prioridad cuando queda poca altura en móviles. El avatar de quien habla se coloca al lado del texto sin desplazar a los otros jugadores.
 

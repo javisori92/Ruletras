@@ -2164,6 +2164,28 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
 .rival-avatar-badge .profile-avatar{width:32px;height:32px;aspect-ratio:1}
 .rival-avatar-settings:not([hidden]){display:flex;align-items:center;gap:6px;margin-block:8px}
 
+/* Keep multiline clues at their natural height; only the board can compress. */
+@media(max-width:860px){
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solve-enter],[data-final-typing="1"]):not(:has(#solveDlg[open],#enigmaDlg[open])) main > .left > .stage{
+   --clue-board-limit:57dvh;
+   container-type:inline-size;display:grid;grid-template-rows:auto minmax(44px,1fr) auto;
+   overflow:clip;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solve-enter],[data-final-typing="1"]):not(:has(#solveDlg[open],#enigmaDlg[open])) main > .left > .stage .frame{
+   --clue-frame-padding:clamp(4px,.75vw,10px);
+   display:grid;place-items:center;min-block-size:0;min-inline-size:0;
+   container-type:size;
+   contain-intrinsic-block-size:calc(min(var(--clue-board-limit),100cqw - 2 * var(--clue-frame-padding) - 6px) * (298 / 734));
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solve-enter],[data-final-typing="1"]):not(:has(#solveDlg[open],#enigmaDlg[open])) main > .left > .stage #board{
+   width:min(100%,var(--clue-board-limit),calc(100cqh * (734 / 298)));
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solve-enter],[data-final-typing="1"]):not(:has(#solveDlg[open],#enigmaDlg[open])) #clue{overflow-wrap:anywhere}
+}
+@media(max-width:860px) and (max-height:680px){
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solve-enter],[data-final-typing="1"]):not(:has(#solveDlg[open],#enigmaDlg[open])) main > .left > .stage{--clue-board-limit:45dvh}
+}
+
 /* Phones reserve the wheel footprint even when the lower dock shows letters instead. */
 @media(max-width:860px){
  html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) .shell{
@@ -3794,8 +3816,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.61">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.61</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.62">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.62</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
