@@ -3697,6 +3697,25 @@ body[data-season-room="navidad"] .profile-record-band{border-color:#f0c47c6b;bac
  .profile-row-actions button{flex:1}
 }
 @media(max-width:360px){.profile-seat-line{grid-template-columns:28px minmax(0,1fr)}.profile-seat-line button{grid-column:2;justify-self:start}}
+/* Optional classic stage: only the speaking seat uses the dialogue space. */
+body[data-game-avatars="off"] #podiums .classic-caption-slot{
+ display:grid;grid-template-columns:minmax(0,1fr);place-items:start center;min-block-size:0;padding:0 2px 3px;gap:0;
+}
+body[data-game-avatars="off"] #podiums .classic-caption-slot .seat-face-stack{display:none}
+body[data-game-avatars="off"] #podiums .classic-caption-slot .seat-caption-stack{
+ box-sizing:border-box;inline-size:100%;max-inline-size:min(100%,var(--ipad-caption-rail-max,100%));
+ max-block-size:clamp(54px,12dvh,118px);padding-block-start:7px;
+ overflow-y:auto;overscroll-behavior:contain;
+}
+body[data-game-avatars="off"] #podiums .classic-caption-slot .ai-bubble{
+ inline-size:max-content;max-inline-size:100%;margin-inline:auto;
+}
+body[data-game-avatars="off"] #aiFinalAvatar{display:none}
+body[data-game-avatars="off"] #aiFinalVoice::before{display:none}
+@media(max-width:860px){
+ html[data-ruletras-phone="1"] body[data-app-view="game"][data-game-avatars="off"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums{flex-grow:0}
+ html[data-ruletras-phone="1"] body[data-app-view="game"][data-game-avatars="off"]:not([data-solo-prueba="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]){margin-block-start:auto}
+}
 </style>
 </head>
 <!--
@@ -3838,8 +3857,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.64">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.64</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.65">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.65</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -4024,7 +4043,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
  <p class="helper" id="themeModeError" role="status"></p>
  <div class="theme-settings-actions"><button type="button" id="themeOpenEditor">Editar temas</button></div>
 </section>
-<fieldset class="audio-mixer settings-group"><legend>Voz y sonido</legend><div class="check"><input type="checkbox" id="tts"><label for="tts">Locución del presentador y rivales</label></div><div class="narration-choice" id="narrationChoice" hidden><label for="narrationVoiceSelect">Voz del presentador<select id="narrationVoiceSelect"><option value="masculina">Masculina</option><option value="femenina">Femenina</option></select></label><p class="helper" role="status" id="narrationVoiceInfo"></p><p class="helper">Los concursantes de IA usan la voz asignada al editarlos, o la sugerida por su nombre si está en automática.</p><button type="button" id="narrationVoiceTest">Probar voz</button></div><div class="check"><input type="checkbox" id="sfx" checked><label for="sfx">Efectos de la rueda</label></div><div class="check"><input type="checkbox" id="micEnabled" checked><label for="micEnabled">Permitir el modo voz</label></div><div class="check"><input type="checkbox" id="voiceAutoSpin" checked aria-describedby="voiceAutoSpinHelp"><label for="voiceAutoSpin">Giro automático por voz</label></div><p class="helper" id="voiceAutoSpinHelp">Solo en Modo voz: después de decir «tiro», di «gira la ruleta» para tirar sin tocarla.</p><div class="check"><input type="checkbox" id="musicEnabled" checked><label for="musicEnabled">Sonido de las pistas musicales</label></div><div class="audio-channel"><label for="mix-voiceVolume">Voz</label><output id="mix-voiceVolume-value" for="mix-voiceVolume">100 %</output><input type="range" id="mix-voiceVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-effectsVolume">Efectos</label><output id="mix-effectsVolume-value" for="mix-effectsVolume">100 %</output><input type="range" id="mix-effectsVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-musicVolume">Música</label><output id="mix-musicVolume-value" for="mix-musicVolume">100 %</output><input type="range" id="mix-musicVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><p class="helper">Los efectos y la música bajan mientras se oye la locución.</p></fieldset><fieldset class="settings-group"><legend>Ritmo y controles</legend><label for="autoPaceSelect">Ritmo automático</label><select id="autoPaceSelect" aria-describedby="autoPaceHelp"><option value="pausado">Pausado</option><option value="normal" selected>Normal</option><option value="agil">Ágil</option></select><p class="helper" id="autoPaceHelp">Ajusta las pausas de los rivales y del destape automático, no el reloj de las pruebas.</p><label for="turnLimitSelect">Tiempo por jugada</label><select id="turnLimitSelect" aria-describedby="turnLimitHelp"><option value="15" selected>15 segundos (por defecto)</option><option value="20">20 segundos</option><option value="25">25 segundos</option><option value="30">30 segundos</option></select><p class="helper" id="turnLimitHelp">En las rondas normales con ruleta de Programa Completo y Paneles: un plazo para decidir y otro para pedir consonante. No modifica Exprés, Gran Final ni las pruebas cronometradas.</p><label for="handoffPause">Pausa antes del turno de la IA</label><select id="handoffPause" aria-describedby="handoffHelp"><option value="0">Sin pausa extra</option><option value="1500">1,5 segundos</option><option value="3000">3 segundos</option></select><p class="helper" id="handoffHelp">Solo al cambiar de jugador en rondas con ruleta. No cambia los cronómetros.</p><label for="spinDirectionSelect">Sentido de giro</label><select id="spinDirectionSelect" aria-describedby="spinDirectionHelp"><option value="real" selected>Horario · como en el programa (por defecto)</option><option value="invertido">Antihorario</option></select><p class="helper" id="spinDirectionHelp"></p><div class="check"><input type="checkbox" id="writtenHelp" checked><label for="writtenHelp">Más tiempo al escribir (1 s por letra)</label></div><div class="check"><input type="checkbox" id="manual" checked><label for="manual">Destapar las letras con el dedo o el ratón</label></div></fieldset><details class="settings-group"><summary>Accesibilidad</summary><p class="helper" id="panelFontInfo">Fuente del panel: Jost.</p><label for="boardSize">Tamaño de letra del panel</label><select id="boardSize"><option value="1">Como en la edición actual</option><option value=".9">Un poco menor</option><option value="1.08">Un poco mayor</option></select><div class="check"><input type="checkbox" id="reduced"><label for="reduced">Reducir el movimiento</label></div></details><details class="settings-group" id="rivalSettings"><summary>Opciones avanzadas de IA</summary><div class="check"><input type="checkbox" id="learnAI" aria-describedby="rivalPrivacy"><label for="learnAI">Aprender de las personas que juegan</label></div><p class="helper" id="rivalPrivacy">Guarda en este navegador estadísticas, palabras y recuerdos de paneles que los rivales han visto al jugar. Las copias de aprendizaje pueden incluir esos recuerdos. No guarda dictados ni grabaciones. Adaptativo desarrolla la personalidad y la memoria de cada rival solo en las pruebas que disputa, en Programa Completo o Juego rápido. Los niveles fijos mantienen su dificultad. Al desactivarlo, lo aprendido se conserva, pero no se aplica.</p><p class="helper" id="rivalStats" role="status"></p><section id="rivalStudio" class="app-box" aria-labelledby="rivalStudioTitle">
+<fieldset class="audio-mixer settings-group"><legend>Voz y sonido</legend><div class="check"><input type="checkbox" id="tts"><label for="tts">Locución del presentador y rivales</label></div><div class="narration-choice" id="narrationChoice" hidden><label for="narrationVoiceSelect">Voz del presentador<select id="narrationVoiceSelect"><option value="masculina">Masculina</option><option value="femenina">Femenina</option></select></label><p class="helper" role="status" id="narrationVoiceInfo"></p><p class="helper">Los concursantes de IA usan la voz asignada al editarlos, o la sugerida por su nombre si está en automática.</p><button type="button" id="narrationVoiceTest">Probar voz</button></div><div class="check"><input type="checkbox" id="sfx" checked><label for="sfx">Efectos de la rueda</label></div><div class="check"><input type="checkbox" id="micEnabled" checked><label for="micEnabled">Permitir el modo voz</label></div><div class="check"><input type="checkbox" id="voiceAutoSpin" checked aria-describedby="voiceAutoSpinHelp"><label for="voiceAutoSpin">Giro automático por voz</label></div><p class="helper" id="voiceAutoSpinHelp">Solo en Modo voz: después de decir «tiro», di «gira la ruleta» para tirar sin tocarla.</p><div class="check"><input type="checkbox" id="musicEnabled" checked><label for="musicEnabled">Sonido de las pistas musicales</label></div><div class="audio-channel"><label for="mix-voiceVolume">Voz</label><output id="mix-voiceVolume-value" for="mix-voiceVolume">100 %</output><input type="range" id="mix-voiceVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-effectsVolume">Efectos</label><output id="mix-effectsVolume-value" for="mix-effectsVolume">100 %</output><input type="range" id="mix-effectsVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><div class="audio-channel"><label for="mix-musicVolume">Música</label><output id="mix-musicVolume-value" for="mix-musicVolume">100 %</output><input type="range" id="mix-musicVolume" min="0" max="100" step="1" value="100" aria-valuetext="100 %"></div><p class="helper">Los efectos y la música bajan mientras se oye la locución.</p></fieldset><fieldset class="settings-group"><legend>Ritmo y controles</legend><label for="autoPaceSelect">Ritmo automático</label><select id="autoPaceSelect" aria-describedby="autoPaceHelp"><option value="pausado">Pausado</option><option value="normal" selected>Normal</option><option value="agil">Ágil</option></select><p class="helper" id="autoPaceHelp">Ajusta las pausas de los rivales y del destape automático, no el reloj de las pruebas.</p><label for="turnLimitSelect">Tiempo por jugada</label><select id="turnLimitSelect" aria-describedby="turnLimitHelp"><option value="15" selected>15 segundos (por defecto)</option><option value="20">20 segundos</option><option value="25">25 segundos</option><option value="30">30 segundos</option></select><p class="helper" id="turnLimitHelp">En las rondas normales con ruleta de Programa Completo y Paneles: un plazo para decidir y otro para pedir consonante. No modifica Exprés, Gran Final ni las pruebas cronometradas.</p><label for="handoffPause">Pausa antes del turno de la IA</label><select id="handoffPause" aria-describedby="handoffHelp"><option value="0">Sin pausa extra</option><option value="1500">1,5 segundos</option><option value="3000">3 segundos</option></select><p class="helper" id="handoffHelp">Solo al cambiar de jugador en rondas con ruleta. No cambia los cronómetros.</p><label for="spinDirectionSelect">Sentido de giro</label><select id="spinDirectionSelect" aria-describedby="spinDirectionHelp"><option value="real" selected>Horario · como en el programa (por defecto)</option><option value="invertido">Antihorario</option></select><p class="helper" id="spinDirectionHelp"></p><div class="check"><input type="checkbox" id="showMatchAvatars" checked><label for="showMatchAvatars">Mostrar avatares durante la partida</label></div><div class="check"><input type="checkbox" id="writtenHelp" checked><label for="writtenHelp">Más tiempo al escribir (1 s por letra)</label></div><div class="check"><input type="checkbox" id="manual" checked><label for="manual">Destapar las letras con el dedo o el ratón</label></div></fieldset><details class="settings-group"><summary>Accesibilidad</summary><p class="helper" id="panelFontInfo">Fuente del panel: Jost.</p><label for="boardSize">Tamaño de letra del panel</label><select id="boardSize"><option value="1">Como en la edición actual</option><option value=".9">Un poco menor</option><option value="1.08">Un poco mayor</option></select><div class="check"><input type="checkbox" id="reduced"><label for="reduced">Reducir el movimiento</label></div></details><details class="settings-group" id="rivalSettings"><summary>Opciones avanzadas de IA</summary><div class="check"><input type="checkbox" id="learnAI" aria-describedby="rivalPrivacy"><label for="learnAI">Aprender de las personas que juegan</label></div><p class="helper" id="rivalPrivacy">Guarda en este navegador estadísticas, palabras y recuerdos de paneles que los rivales han visto al jugar. Las copias de aprendizaje pueden incluir esos recuerdos. No guarda dictados ni grabaciones. Adaptativo desarrolla la personalidad y la memoria de cada rival solo en las pruebas que disputa, en Programa Completo o Juego rápido. Los niveles fijos mantienen su dificultad. Al desactivarlo, lo aprendido se conserva, pero no se aplica.</p><p class="helper" id="rivalStats" role="status"></p><section id="rivalStudio" class="app-box" aria-labelledby="rivalStudioTitle">
 <h3 id="rivalStudioTitle">Rivales adaptativos</h3>
 <p class="helper">Crea un rival o edita uno existente. Cambiar su nombre no borra lo que ha aprendido.</p>
 <div class="rival-studio-select"><label for="rivalEditSelect">Rival</label><select id="rivalEditSelect"></select><button id="rivalCreate" class="app-primary" type="button">Crear jugador</button></div>
@@ -8423,8 +8442,9 @@ const prizes=[1000,1000,1000,1500,1500,1500,2000,2000,2000,2000,2500,3000,3000,3
 const defaultPlayers=[{name:'Tú',ai:false,level:'Intermedio'},{name:'Clara',ai:true,level:'Intermedio'},{name:'Dani',ai:true,level:'Intermedio'}];
 let conf=read('ruletras:config',defaultPlayers);
 if(!Array.isArray(conf)||conf.length!==3||!conf.some(p=>!p.ai))conf=defaultPlayers;
-const opts=Object.assign({tts:false,narrationGender:'masculina',sfx:true,manual:true,writtenHelp:true,learnAI:true,spinDirection:'real',autoSpeed:'normal',turnLimitSeconds:15,handoffPause:0,boardSize:1,reduced:false,micEnabled:true,voiceAutoSpin:true,musicEnabled:true,voiceVolume:100,effectsVolume:100,musicVolume:100},read('ruletras:options',{}));
+const opts=Object.assign({showMatchAvatars:true,tts:false,narrationGender:'masculina',sfx:true,manual:true,writtenHelp:true,learnAI:true,spinDirection:'real',autoSpeed:'normal',turnLimitSeconds:15,handoffPause:0,boardSize:1,reduced:false,micEnabled:true,voiceAutoSpin:true,musicEnabled:true,voiceVolume:100,effectsVolume:100,musicVolume:100},read('ruletras:options',{}));
 delete opts.autoMobileTalk;
+const matchAvatarsVisible=()=>opts.showMatchAvatars!==false;
 const narrationGender=()=>opts.narrationGender==='femenina'?'femenina':'masculina';
 opts.narrationGender=narrationGender();
 const turnLimitChoices=Object.freeze([15,20,25,30]);
@@ -9602,7 +9622,7 @@ function fitSeatSpeechDock(){
  if(!column)return;
  if(isIPad){
    // The scoreboard can be narrower than its grid cell when the SVG height is capped.
-   for(const slot of rail.querySelectorAll('.seat-live-slot.with-caption')){
+   for(const slot of rail.querySelectorAll(':is(.seat-live-slot,.classic-caption-slot).with-caption')){
      const rim=slot.parentElement.querySelector('.podium-front .chrome');
      const width=rim?.getBoundingClientRect().width;
      if(!width)continue;
@@ -9733,7 +9753,7 @@ function wheelWatchPortrait(p,i,tense){
 const humanLossReactions=new WeakMap(),humanLossDuration=2750;
 function humanLossReaction(i,reason,amount=0,target=null,{retain=false}={}){
  const round=S,p=round?.players?.[i];
- if(!p||p.ai||!appSession||themePreviewMode||appView!=='game'||appCurtain||!portraitSeatPlays(round,i))return;
+ if(!matchAvatarsVisible()||!p||p.ai||!appSession||themePreviewMode||appView!=='game'||appCurtain||!portraitSeatPlays(round,i))return;
  let seats=humanLossReactions.get(round);
  if(!seats){seats=[];humanLossReactions.set(round,seats);}
  const now=gameNow();
@@ -9790,7 +9810,7 @@ function ipadResultFace(round,p,i){
  return drawn[i];
 }
 function stagePortrait(p,i,spoken,opening,{idle=true}={}){
- if(!appSession||themePreviewMode||appCurtain==='intro'||!portraitSeatPlays(S,i))return '';
+ if(!matchAvatarsVisible()||!appSession||themePreviewMode||appCurtain==='intro'||!portraitSeatPlays(S,i))return '';
  if(idle&&keepResultPortraits())return ipadResultFace(S,p,i);
  const loss=humanLossReactions.get(S)?.[i];
  if(loss&&loss.until>gameNow())return loss.markup;
@@ -9807,7 +9827,7 @@ function activeOpeningPortraits(){
 }
 const podiumRenderState=new WeakMap(),slotArt=new WeakMap();
 function seatSlotMarkup(part){
- return '<div class="ai-talk-slot seat-live-slot'+(part.caption?' with-caption':'')+'">'+part.portrait+part.caption+'</div>';
+ return '<div class="ai-talk-slot '+(matchAvatarsVisible()?'seat-live-slot':'classic-caption-slot')+(part.caption?' with-caption':'')+'">'+part.portrait+part.caption+'</div>';
 }
 function reuseSeatFace(stack,portrait,compact){
  const last=slotArt.get(stack);
@@ -9844,6 +9864,8 @@ function reuseSeatFace(stack,portrait,compact){
 }
 function paintSeatSlot(slot,part){
  slot.classList.toggle('with-caption',!!part.caption);
+ slot.classList.toggle('seat-live-slot',matchAvatarsVisible());
+ slot.classList.toggle('classic-caption-slot',!matchAvatarsVisible());
  const stack=slot.firstElementChild,next=slot.lastElementChild;
  reuseSeatFace(stack,part.portrait,!!part.caption);
  if(next._caption!==part.caption){next.innerHTML=part.caption;next._caption=part.caption;}
@@ -9901,7 +9923,7 @@ function paintFinalPortraits(spoken,opening,caption,recap,ceremony,finalResults)
  if(!finalTalk||!line||!finalPortrait)return;
  const inPlay=S.mode==='final'&&!recap&&!finalResults;
  const speaking=inPlay&&!!spoken;
- const portraits=inPlay?S.players.map((p,i)=>stagePortrait(p,i,spoken,opening,{idle:!ceremony&&i===S.turn})):[];
+ const portraits=inPlay&&matchAvatarsVisible()?S.players.map((p,i)=>stagePortrait(p,i,spoken,opening,{idle:!ceremony&&i===S.turn})):[];
  paintFinalFaces(finalPortrait,portraits,speaking?spoken.owner:-1);
  line.classList.toggle('with-caption',speaking);
  line.hidden=!(speaking||portraits.some(Boolean));finalTalk.hidden=!speaking;
@@ -9924,7 +9946,7 @@ function expireGamePortraits(round){
 function portraitSeatPlays(round,i){return !round.variant?.solo||i===0;}
 function portraitPlayerKey(p,i){return p.ai?'ia:'+(p.rivalId??answer(p.name)):'persona:'+(p.profileId??i);}
 function startOpeningPortraits(round){
- if(!appSession||themePreviewMode||openingPortraits.has(round))return;
+ if(!matchAvatarsVisible()||!appSession||themePreviewMode||openingPortraits.has(round))return;
  const length=2600,portraits=round.players.map((p,i)=>
    !portraitSeatPlays(round,i)?'':rivalReactionMarkup(p,'alegria',true,{opening:true,seat:i}));
  openingPortraits.set(round,{until:gameNow()+length,portraits});
@@ -9955,7 +9977,7 @@ function seatReactionContext(type,round,actor,seat,context){
 }
 function emitRivalReaction(type,actor=S?.turn,targets=null,{own=false,highlight=true,all=false,transfer=null,stakes=null}={}){
  const scene=rivalReactionCases[type],round=S;
- if(!scene||!round||!appSession||themePreviewMode||appView!=='game'||appCurtain||
+ if(!matchAvatarsVisible()||!scene||!round||!appSession||themePreviewMode||appView!=='game'||appCurtain||
    !Number.isInteger(actor)||!round.players[actor]||!portraitSeatPlays(round,actor))return false;
  const [chance,rank,variants]=scene,now=gameNow(),old=activeRivalReactions;
  const first=old?.round!==round,ensureReaction=highlight&&(first||(silentReactionBeats.get(round)??0)>=2);
@@ -10086,6 +10108,7 @@ function podiumFaceMarkup(displayText,label){
 function render(){
   queueWinterDockPlacement();
   if(!S||gamePausedAt!==null)return;
+  document.body.dataset.gameAvatars=matchAvatarsVisible()?'on':'off';
   // These cues describe the picture being painted, not the speech queue.
   if(S.state==='landshow')reactToWheelLanding(S.landOutcome);
   reactToMarkedTiles();
@@ -10182,7 +10205,7 @@ function render(){
   const podiumParts=[];
   const podiumCores=podiums.hidden?[]:S.players.map((p,i)=>{
     const active=i===S.turn&&!S.end&&!recap&&!['buzzRun','buzzIntro'].includes(S.state);
-    podiumParts[i]=hasTalkSlots?makeSeatPart(p,i,spoken,opening,contestantCaption,{idle:!recap&&!ceremony}):null;
+    podiumParts[i]=hasTalkSlots&&(matchAvatarsVisible()||spoken?.owner===i)?makeSeatPart(p,i,spoken,opening,contestantCaption,{idle:!recap&&!ceremony}):null;
     const mark=(finalResults||recap)&&i===S.turn?'Finalista':active?'Turno':S.winner===i?'Ganador':'';
     const displayed=finalResults||programmeTotals?p.score:p.round;
     const displayText=programmeTotals?groupScore(displayed):fmt(displayed);
@@ -13620,7 +13643,7 @@ function aiSpinLine(candidates=[]){
 }
 const phoneCaptionMinimum=2000,phoneCaptionPageTime=2300;
 function phoneCaptionPages(text){
- const dock=$('podiums')?.querySelector?.('.seat-live-slot.with-caption .seat-caption-stack');
+ const dock=$('podiums')?.querySelector?.(':is(.seat-live-slot,.classic-caption-slot).with-caption .seat-caption-stack');
  const glyph=dock?.querySelector('.ai-bubble > span');
  if(!glyph||!dock.clientHeight||dock.scrollHeight<=dock.clientHeight+1)return [text];
  const original=glyph.textContent,scroll=dock.scrollTop;
@@ -14991,7 +15014,7 @@ function installHandsVoice(){
  document.addEventListener('click',recoverFromGesture,true);
  document.addEventListener('keydown',recoverFromGesture,true);
 }
-for(const k of Object.keys(opts))if($(k)){$(k).checked=!!opts[k];$(k).addEventListener('change',()=>{opts[k]=$(k).checked;if(k==='tts'&&appSession&&appView==='game')appMatchNarration=opts[k];save('ruletras:options',opts);if(k==='tts'&&!opts[k]){releaseAudioDuck();if(voiceBeat){voiceBeat.ended=true;voiceBeat.endAt=0;}window.speechSynthesis?.cancel();}if(k==='tts'){updateNarrationVoice();syncAISpeedControl();}if(k==='sfx'){unlock();refreshAudioMix();}if(k==='musicEnabled')refreshAudioMix();});}
+for(const k of Object.keys(opts))if($(k)){$(k).checked=!!opts[k];$(k).addEventListener('change',()=>{opts[k]=$(k).checked;if(k==='tts'&&appSession&&appView==='game')appMatchNarration=opts[k];save('ruletras:options',opts);if(k==='tts'&&!opts[k]){releaseAudioDuck();if(voiceBeat){voiceBeat.ended=true;voiceBeat.endAt=0;}window.speechSynthesis?.cancel();}if(k==='tts'){updateNarrationVoice();syncAISpeedControl();}if(k==='sfx'){unlock();refreshAudioMix();}if(k==='musicEnabled')refreshAudioMix();if(k==='showMatchAvatars'&&S&&appView==='game')render();});}
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-cell]');if(b)showTile(Number(b.dataset.cell));});
 $('keys').addEventListener('click',e=>{
  if(e.target.closest('#cancelVowel')){stopSpeech();cancelVowel();return}
@@ -15904,6 +15927,7 @@ $('programme').onclick=()=>openSetup(true);$('panels').onclick=()=>openSetup(fal
  $('boardSize').value=opts.boardSize===.9?'.9':String(opts.boardSize);syncMixerControls();
  for(const channel of ['tts','sfx','musicEnabled'])$(channel).checked=!!opts[channel];
  for(const id of ['reduced','micEnabled','musicEnabled'])$(id).checked=!!opts[id];
+ $('showMatchAvatars').checked=matchAvatarsVisible();
  $('spinDirectionHelp').textContent='Por defecto, horario tanto en ordenador como en pantallas táctiles. Tu elección se guarda en este navegador.';
  resetSectionScroll($('settingsDlg'));
 };
@@ -19264,7 +19288,7 @@ const appBackupFormat='ruletras-backup';
 const appBackupLimit=2_000_000,appFullBackupLimit=8_000_000;
 const appBackupKeys={panels:'ruletras:panels',scores:'ruletras:app:records:1',options:'ruletras:options',players:'ruletras:config'};
 const appBackupLevels=baseRivalLevels;
-const appBackupBool=['tts','sfx','manual','writtenHelp','reduced','micEnabled','voiceAutoSpin','musicEnabled','learnAI'];
+const appBackupBool=['showMatchAvatars','tts','sfx','manual','writtenHelp','reduced','micEnabled','voiceAutoSpin','musicEnabled','learnAI'];
 const appBackupChoices={narrationGender:['masculina','femenina'],spinDirection:['invertido','real'],autoSpeed:['pausado','normal','agil'],turnLimitSeconds:turnLimitChoices,handoffPause:[0,1500,3000],boardSize:[.9,1,1.08]};
 const appBackupFail=message=>{throw new Error(message);};
 function appBackupFields(value,allowed,label,required=[]){
