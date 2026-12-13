@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.58 · 2026-12-13
+- Añadidos 79 paneles de emisiones diurnas de La ruleta de la suerte, repartidos entre 12 tipos. El catálogo suma 529 paneles de televisión.
+
 ## 3.57 · 2026-12-13
 - El diálogo en pantalla sin locución sigue el ritmo de la conversación narrada, con pausas según la duración de cada frase y sin cambiar los cronómetros.
 - En móvil, el icono de aplauso del final de ronda se coloca abajo a la izquierda del avatar.
