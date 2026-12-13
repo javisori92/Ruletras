@@ -3687,8 +3687,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.54">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.54</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.55">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.55</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -11129,12 +11129,28 @@ function contestantVoiceGender(name){
  if(rivalAvatarPresentation.short.has(first)||extraContestantVoiceNames.masculina.has(first))return 'masculina';
  return null;
 }
-function rivalSpokenGender(player){
- if(!player?.ai)return null;
- const stored=rivalIdentity(player);
- const choice=stored?.voiceGender;
- return choice==='masculina'||choice==='femenina'?choice:contestantVoiceGender(stored?.name??player.name);
+function rivalPresentation(rival){
+ const choice=rival?.voiceGender;
+ return choice==='masculina'||choice==='femenina'?choice:contestantVoiceGender(rival?.name);
 }
+function rivalSpokenGender(player){
+ return player?.ai?rivalPresentation(rivalIdentity(player)??player):null;
+}
+const rivalAvatarStyles={
+ femenina:{
+   hair:['Melena','Moño','Bob recto','Melena ondulada','Coleta alta','Coleta baja','Trenzas','Trenza lateral','Flequillo recto','Corte pixie','Ondulado','Afro'],
+   accessory:['Ninguno','Ninguno','Gafas redondas','Gafas de pasta','Pendientes','Pendientes de estrella','Diadema','Pecas','Piercing'],
+   variedHair:['Bob asimétrico','Media melena rizada','Melena lisa con flequillo','Moño bajo','Semirrecogido','Trenza de corona','Trenzas finas','Rizos con volumen','Dos coletas','Dos moños','Flequillo lateral'],
+   variedAccessories:['Gafas rectas','Gafas de sol','Gorro de lana','Boina','Sombrero','Auriculares']
+ },
+ masculina:{
+   hair:['Corto','Rizado','Con raya','Rapado','Degradado','Tupé','Pelo hacia atrás','Sin pelo','Cresta','Afro','Corte pixie','Moño'],
+   accessory:['Ninguno','Ninguno','Gafas redondas','Gafas de pasta','Barba','Barba corta','Bigote','Gorra','Piercing'],
+   variedHair:['Degradado texturizado','Corto con raya marcada','Cortina','Corto peinado hacia arriba','Rizos con volumen','Ondulado','Trenzas finas','Moño bajo'],
+   variedAccessories:['Gafas rectas','Gafas de sol','Gafas de aviador','Perilla','Gorro de lana','Boina','Sombrero','Auriculares','Pecas']
+ }
+};
+const avatarOptionsNamed=(key,names)=>names.map(name=>profileChoices[key].indexOf(name)).filter(i=>i>=0);
 function rivalAvatarLook(rival){
  if(rival?.avatar)return profileLook(rival.avatar);
  let seed=parseInt(personaHash('rival-avatar:v1:'+rival.id),36)>>>0;
@@ -11143,15 +11159,10 @@ function rivalAvatarLook(rival){
    return list[Math.floor(seed/4294967296*list.length)];
  };
  // Initial styling only. The available editor choices are the same for everyone.
- const first=answer((rivalRosterNames.includes(rival.id)?rival.id:rival.name??'').trim().split(/[\s-]/u)[0]);
- const hint=rivalAvatarPresentation.long.has(first)?'long':rivalAvatarPresentation.short.has(first)?'short':'any';
- const styles=hint==='long'?['Melena','Moño','Bob recto','Melena ondulada','Coleta alta','Coleta baja','Trenzas','Trenza lateral','Flequillo recto','Corte pixie','Ondulado','Afro']:
-   hint==='short'?['Corto','Rizado','Con raya','Rapado','Degradado','Tupé','Pelo hacia atrás','Sin pelo','Cresta','Afro','Corte pixie','Moño']:
-   profileChoices.hair.slice(0,24);
- const extras=hint==='long'?['Ninguno','Ninguno','Gafas redondas','Gafas de pasta','Pendientes','Pendientes de estrella','Diadema','Pecas','Piercing']:
-   hint==='short'?['Ninguno','Ninguno','Gafas redondas','Gafas de pasta','Barba','Barba corta','Bigote','Gorra','Piercing']:
-   ['Ninguno','Ninguno','Gafas redondas','Gafas rectas','Gorra','Boina','Pecas','Piercing'];
- const pickIndex=(key,names=profileChoices[key])=>choose(names.map(name=>profileChoices[key].indexOf(name)).filter(i=>i>=0))??0;
+ const styling=rivalAvatarStyles[rivalPresentation(rival)];
+ const styles=styling?.hair??profileChoices.hair.slice(0,24);
+ const extras=styling?.accessory??['Ninguno','Ninguno','Gafas redondas','Gafas rectas','Gorra','Boina','Pecas','Piercing'];
+ const pickIndex=(key,names=profileChoices[key])=>choose(avatarOptionsNamed(key,names))??0;
  const shade=['#5877a0','#8c5782','#a7555a','#46908c','#7b625c','#5971a7','#556f71','#af7945','#4f7055','#795da0','#593f6b'];
  const look={hair:pickIndex('hair',styles),skin:pickIndex('skin'),style:pickIndex('style',profileChoices.style.slice(0,18)),accessory:pickIndex('accessory',extras),
    hairTone:pickIndex('hairTone'),shirtTone:pickIndex('shirtTone'),bg:choose(shade)};
@@ -17553,12 +17564,18 @@ const avatarRollEyes=['#2a2230','#4b3533','#744730','#4f6956','#385b77','#6e7667
 function avatarDifference(a,b){
  return Object.entries(avatarDiversityWeights).reduce((sum,[key,weight])=>sum+((key==='accessory'?avatarAccessoryList(a).join(',')===avatarAccessoryList(b).join(','):a[key]===b[key])?0:weight),0);
 }
-function profileRandomLook(previous,neighbors,rng=Math.random){
+function profileRandomLook(previous,neighbors,rng=Math.random,presentation=null){
  const pick=list=>list[Math.floor(rng()*list.length)];
  const cohort=[profileLook(previous),...neighbors];
+ const styling=rivalAvatarStyles[presentation];
+ const hair=styling&&avatarOptionsNamed('hair',[...styling.hair,...styling.variedHair]);
+ const accessories=styling?avatarOptionsNamed('accessory',[...styling.accessory,...styling.variedAccessories]):
+   presentation==='neutral'?profileChoices.accessory.map((_,i)=>i).filter(i=>!avatarAccessorySlots[1].includes(i)):null;
  let best=null,margin=-1;
  for(let i=0;i<56;i++){
    const look=Object.fromEntries(Object.entries(profileChoices).map(([k,options])=>[k,Math.floor(rng()*options.length)]));
+   if(hair?.length)look.hair=pick(hair);
+   if(accessories?.length)look.accessory=pick(accessories);
    for(const k of avatarSizeKeys)look[k]=pick([80,90,100,110,120]);
    if(rng()<.57)look.marks=0;
    look.eyeColor=pick(avatarRollEyes);
@@ -17577,7 +17594,8 @@ function profileRollAvatar(){
  const skip=profileFlow.id;
  const peers=[...profileRead().entries.filter(p=>p.id!==skip).map(p=>profileLook(p.avatar)),
   ...rivalEntries().filter(p=>p.id!==skip).map(rivalAvatarLook)];
- profileAvatarDraft=profileRandomLook(profileAvatarDraft,peers);
+ const rival=profileFlow.kind==='rival'?rivalEntries().find(p=>p.id===skip):null;
+ profileAvatarDraft=profileRandomLook(profileAvatarDraft,peers,Math.random,rival?rivalPresentation(rival)??'neutral':null);
  const open=$('profileLook').querySelector('[data-avatar-section][aria-pressed="true"]');
  if(open?.dataset.avatarSection==='hair')avatarHairFilter='all';
  avatarSection(open?.dataset.avatarSection??'face');
@@ -19106,7 +19124,7 @@ function appRoundOutcome(){
 }
 // Keep round results on the board; only the full programme writes records.
 const announcedResults=new WeakMap(),roundResultsFlow=new WeakMap(),roundFarewells=new WeakMap();
-function speakRoundTransition(words,advance,{waitForCurrent=false}={}){
+function speakRoundTransition(words,advance,{waitForCurrent=false,visualWhenSilent=false}={}){
  const round=S;
  if(!round||roundFarewells.has(round))return;
  const departure={words,display:$('hostLine').textContent,timer:0,done:false};
@@ -19122,8 +19140,16 @@ function speakRoundTransition(words,advance,{waitForCurrent=false}={}){
    if(S!==round||!appSession||appView!=='game'){finish();return;}
    started=true;clearGameTimer(departure.timer);
    departure.display=words;setStatus(round.message,'',words);
-   const line=speakLine(words,'host',finish,{onFailure:finish});
-   if(!line){finish();return;}
+   const showUntil=gameNow()+Math.min(3000,readingMs(words));
+   const noSpeech=()=>{
+     if(departure.done)return;
+     clearGameTimer(departure.timer);
+     const left=showUntil-gameNow();
+     if(visualWhenSilent&&left>0)departure.timer=gameTimeout(finish,left);
+     else finish();
+   };
+   const line=speakLine(words,'host',finish,{onFailure:noSpeech});
+   if(!line){noSpeech();return;}
    if(!departure.done)departure.timer=gameTimeout(finish,Math.min(9000,Math.max(4000,line.limit-gameNow()+500)));
  };
  const prior=voiceBeat;
@@ -19138,7 +19164,7 @@ function exitRoundResults(destination,clicked=false){
  const round=S;
  if(!round||roundFarewells.has(round))return;
  const leave=()=>{appLeave();if(destination==='panels')appGo('panels');};
- if(round.state!=='ended'||playingDaily()||!roundResultsVisible()||handsOn&&!clicked||!narrationOn()||!availableNarrationVoices().length){leave();return;}
+ if(round.state!=='ended'||playingDaily()||!roundResultsVisible()||handsOn&&!clicked){leave();return;}
  const farewell=hostVariant('roundGoodbye',[
    'Muy bien, buena partida hoy. ¡Adiós!',
    'Gracias por jugar con nosotros. ¡Hasta luego!',
@@ -19147,7 +19173,7 @@ function exitRoundResults(destination,clicked=false){
    'Un placer jugar con vosotros. ¡Hasta la próxima!',
    '¡Que vaya bien! Nos vemos en la próxima partida.'
  ]);
- speakRoundTransition(farewell,leave,{waitForCurrent:true});
+ speakRoundTransition(farewell,leave,{waitForCurrent:narrationOn(),visualWhenSilent:true});
 }
 const roundReplayQuestion='¿Queréis jugar otro panel?';
 const solvedRoundLines=Object.freeze(['Muy bien, panel correcto.', 'Panel correcto, enhorabuena.', 'Eso es, lo has acertado.', '¡Exacto! Panel resuelto.', '¡Bien hecho! Esa es la solución.', '¡Correcto! Enhorabuena.', '¡Enhorabuena, has acertado!', '¡Eso es! Panel resuelto.']);

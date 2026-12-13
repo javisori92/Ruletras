@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.55 · 2026-12-13
+- Al salir tras un panel de Juego rápido, la despedida se muestra antes de volver al menú también sin locución.
+- Los avatares aleatorios de la IA eligen peinados y complementos según el personaje, respetando la preferencia configurada. La edición manual sigue siendo libre.
+
 ## 3.54 · 2026-12-13
 - Eliminado el aviso duplicado «Ha salido: …» en todas las vistas y con la locución activada o desactivada. Se mantiene la intervención del presentador que explica la jugada.
 - En móvil sin locución, si el presentador no comenta una tirada de una persona o de la IA, su recuadro usa una de las mismas frases que con locución, sin añadir esperas.
