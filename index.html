@@ -782,82 +782,6 @@ html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums .seat-live-slo
 html[data-ruletras-phone="1"] body[data-app-view="game"] #podiums .seat-live-slot.with-caption .ai-bubble{
  inline-size:max-content;max-inline-size:100%;margin-inline:auto;
 }
-/* Phones: give the wheel its space first, then share the remaining rail. */
-@media(max-width:860px){
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) .shell{
-   block-size:100dvh;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="letters"][data-solo-prueba="0"]:has(#wheelbox[data-wheel-art="main"]) #podiums{
-   --stage-avatar-size:min(calc((31.4vw - 18px) / 1.24),
-      var(--phone-last-wheel-avatar,max(19px,calc(19px + (100dvh - 640px) * .43))));
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="letters"][data-solo-prueba="0"]:has(#wheelbox[data-wheel-art="main"]) #podiums .ai-talk-slot.seat-live-slot{
-   min-block-size:max(32px,calc(var(--stage-avatar-size) + 8px));
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) main{
-   flex:1 1 0;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) #podiums{
-   flex:1 0 auto;align-items:stretch;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) #podiums .podium{
-   display:flex;flex-direction:column;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) #podiums .ai-talk-slot.seat-live-slot{
-   flex:1 1 0;align-items:center;justify-content:center;container-type:size;
-   min-block-size:32px;padding:4px 5px;
-   /* Reserve a gutter even at the 1.24× reaction zoom. */
-   --stage-avatar-size:max(0px,min(calc((100cqw - 8px) / 1.24),calc(100cqh / 1.24)));
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck:has(> #wheelbox[data-wheel-art="main"]){
-   flex:0 1 auto;min-block-size:0;display:flex;flex-direction:column;margin-block-start:0;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck:has(> #wheelbox[data-wheel-art="main"]) .mobile-wheel-tools{
-   flex:0 0 auto;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck > #wheelbox[data-wheel-art="main"]{
-   flex:0 1 auto;
-   height:max(calc(min(50vw,235px) + var(--phone-wheel-bleed)),calc(50vw + 25px));
-   max-height:none;
- }
-
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-caption-stack{
-   flex:0 1 auto;min-block-size:0;max-block-size:100cqh;
-   overflow-y:auto;overscroll-behavior:contain;
- }
-}
-@media(max-width:860px) and (max-height:700px){
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption{
-   flex-direction:row;gap:3px;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .ai-bubble::before{
-   display:none;
- }
-}
-
-/* Short landscape phones already have more horizontal than vertical room. */
-@media(max-width:860px) and (orientation:landscape){
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) main{
-   display:grid;
-   grid-template:"progress progress" auto "stage wheel" minmax(0,1fr) / minmax(0,1.05fr) minmax(0,.95fr);
-   align-items:stretch;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) main>#appRoundProgress{grid-area:progress}
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) main>.left{grid-area:stage}
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) main>.right{grid-area:wheel}
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) main>:is(.left,.right){
-   display:flex;flex-direction:column;min-block-size:0;gap:4px;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"]:has(#wheelbox[data-wheel-art="main"]) .host-band{
-   margin-block:3px;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck:has(> #wheelbox[data-wheel-art="main"]){
-   flex:1 1 0;margin-inline:0;
- }
- html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="wheel"] .wheeldeck > #wheelbox[data-wheel-art="main"]{
-   flex:1 1 0;
- }
-}
 .ai-reaction>.ai-reaction-icon{position:absolute;inset:auto -12% -3% auto;z-index:1;display:grid;place-items:center;
  inline-size:46%;block-size:46%;border-radius:50%;background:#17254a;box-shadow:0 1px 3px #0005;font-size:calc(var(--reaction-size)*.34)}
 .ai-reaction{position:relative}
@@ -2240,6 +2164,102 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
 .rival-avatar-badge .profile-avatar{width:32px;height:32px;aspect-ratio:1}
 .rival-avatar-settings:not([hidden]){display:flex;align-items:center;gap:6px;margin-block:8px}
 
+/* Phones reserve the wheel footprint even when the lower dock shows letters instead. */
+@media(max-width:860px){
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) .shell{
+   block-size:100dvh;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) main{
+   flex:1 1 0;position:relative;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums{
+   flex:1 0 auto;align-items:stretch;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .podium{
+   display:flex;flex-direction:column;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .podium.has-more{padding-block-end:0}
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .podium .seatmeta{
+   position:static;clip-path:none;inline-size:auto;block-size:1.25em;flex:none;
+   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .podium .seatmeta.plain{opacity:0}
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .ai-talk-slot.seat-live-slot{
+   flex:1 1 0;align-items:center;justify-content:center;container-type:size;
+   min-block-size:32px;padding:4px 5px;
+   /* Reserve a gutter even at the 1.24× reaction zoom. */
+   --stage-avatar-size:max(0px,min(calc((100cqw - 8px) / 1.24),calc(100cqh / 1.24)));
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]){
+   flex:0 1 auto;min-block-size:0;display:flex;flex-direction:column;margin-block-start:0;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]) .mobile-wheel-tools{
+   flex:0 0 38px;min-block-size:38px;padding-block:0;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]) .wheeldeck > #wheelbox[data-wheel-art="main"]{
+   flex:0 1 auto;
+   --phone-wheel-bleed:env(safe-area-inset-bottom,0px);
+   margin-block-end:calc(-1 * var(--phone-wheel-bleed));
+   height:max(calc(min(50vw,235px) + var(--phone-wheel-bleed)),calc(50vw + 25px));
+   max-height:none;
+ }
+
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-caption-stack{
+   flex:0 1 auto;min-block-size:0;max-block-size:100cqh;
+   overflow-y:auto;overscroll-behavior:contain;
+ }
+}
+@media(max-width:860px){
+ html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="letters"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) .wheeldeck{
+   visibility:hidden;pointer-events:none;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #aiPaceRow{
+   position:absolute;z-index:2;inset:var(--phone-dock-top,100%) var(--phone-dock-end,0px) auto auto;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="letters"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) .left > #gameControls{
+   position:absolute;z-index:1;inset:var(--phone-dock-top,100%) var(--phone-dock-end,0px) 0 var(--phone-dock-start,0px);
+   width:auto;max-width:none;min-height:0;margin:0;
+   overflow:auto;overscroll-behavior:contain;
+   justify-content:safe center;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="letters"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #gameControls > *{flex-shrink:0}
+ html[data-ruletras-phone="1"] body[data-app-view="game"][data-wheel-view="letters"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"])[data-hands-play="1"] .left > #handsMeter{
+   position:absolute;z-index:2;inset:var(--phone-dock-top,100%) var(--phone-dock-end,0px) 0 var(--phone-dock-start,0px);
+   min-block-size:0;min-inline-size:0;padding:2px;pointer-events:none;
+ }
+}
+@media(max-width:860px) and (max-height:700px){
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption{
+   flex-direction:row;gap:3px;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .ai-bubble::before{
+   display:none;
+ }
+}
+
+/* Short landscape phones already have more horizontal than vertical room. */
+@media(max-width:860px) and (orientation:landscape){
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) main{
+   display:grid;
+   grid-template:"progress progress" auto "stage wheel" minmax(0,1fr) / minmax(0,1.05fr) minmax(0,.95fr);
+   align-items:stretch;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) main>#appRoundProgress{grid-area:progress}
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) main>.left{grid-area:stage}
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) main>.right{grid-area:wheel}
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) main>:is(.left,.right){
+   display:flex;flex-direction:column;min-block-size:0;gap:4px;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) .host-band{
+   margin-block:3px;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]){
+   flex:1 1 0;margin-inline:0;
+ }
+ html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]) .wheeldeck > #wheelbox[data-wheel-art="main"]{
+   flex:1 1 0;
+ }
+}
 </style>
 
 <style>
@@ -3764,8 +3784,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.59">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.59</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.60">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.60</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -8802,8 +8822,8 @@ function retireDialogueBeat(beat){
  if(!beat||beat.ended)return;
  beat.ended=true;beat.endAt=gameNow();clearGameTimer(beat.readTimer);releaseAudioDuck(beat);
 }
-function displayDialogueBeat(words,role,warmup,onNaturalEnd,{onStart,keepListening,answerCue}){
- const duration=silentLineMs(words,role),start=gameNow();
+function displayDialogueBeat(words,role,warmup,onNaturalEnd,{onStart,keepListening,answerCue,quickWelcome}){
+ const duration=quickWelcome?4000:silentLineMs(words,role),start=gameNow();
  retireDialogueBeat(voiceBeat);
  const beat={game:S,role,words,keepListening,answerCue,silent:true,ended:false,endAt:0,
    readSuccessfully:false,limit:start+warmup+duration};
@@ -8821,12 +8841,12 @@ function displayDialogueBeat(words,role,warmup,onNaturalEnd,{onStart,keepListeni
  if(warmup)beat.readTimer=gameTimeout(display,warmup);else display();
  return beat;
 }
-function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false,speaker=S?.turn}={}){
+function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false,speaker=S?.turn,quickWelcome=false}={}){
  if(!words)return null;
  const inMatch=!preview&&appSession&&appView==='game',engine=window.speechSynthesis;
  const warmup=inMatch?Math.max(0,narrationStartupUntil-gameNow()):0;
  if(!narrationOn()&&!preview)return writtenDialogueOn()?
-   displayDialogueBeat(words,role,warmup,onNaturalEnd,{onStart,keepListening,answerCue}):null;
+   displayDialogueBeat(words,role,warmup,onNaturalEnd,{onStart,keepListening,answerCue,quickWelcome}):null;
  if(!engine?.speak||typeof SpeechSynthesisUtterance==='undefined'){
    if(inMatch)setMatchNarrationIssue('Este navegador no permite la locución. El texto sigue en pantalla.');
    return null;
@@ -9480,25 +9500,24 @@ function handsMeterVisible(){
  const body=document.body.dataset;
  return body.handsWheel==='1'?!drag:body.wheelView==='letters';
 }
+function phoneStableStage(){
+ return isPhone&&mobile.matches&&appView==='game'&&document.body.dataset.soloPrueba!=='1'&&$('wheelbox').dataset.wheelArt==='main';
+}
+function fitPhoneLowerDock(){
+ if(!phoneStableStage())return;
+ const deck=$('wheelbox').closest?.('.wheeldeck'),main=deck?.closest('main');
+ if(!main)return;
+ const b=deck.getBoundingClientRect(),m=main.getBoundingClientRect();
+ const offsets={top:b.top-m.top,start:b.left-m.left,end:m.right-b.right};
+ for(const [edge,amount] of Object.entries(offsets)){
+   const key='--phone-dock-'+edge, px=amount.toFixed(2)+'px';
+   if(main.style.getPropertyValue(key)!==px)main.style.setProperty(key,px);
+ }
+}
 function fitMobileWheel(){
  const portrait=tabletPortraitWheel(S?.mode==='final'&&!finalResultsView());
  if((!mobile.matches&&!portrait)||(document.body.dataset.wheelView!=='wheel'&&!portrait))return;
- if(isPhone&&mobile.matches&&!portrait&&$('wheelbox').dataset.wheelArt==='main'){
-   // Save the shared rail size for the next action/letter screen without
-   // tying the wheel itself to a measurement taken after layout.
-   const slot=$('podiums').querySelector('.seat-live-slot');
-   if(slot){
-     const d=getComputedStyle(slot),n=k=>parseFloat(d[k])||0;
-     const w=slot.clientWidth-n('paddingLeft')-n('paddingRight');
-     const h=slot.clientHeight-n('paddingTop')-n('paddingBottom');
-     if(w>8&&h>0){
-       const rail=$('podiums'),size=(Math.min(w-8,h)/1.24).toFixed(2)+'px';
-       if(rail.style.getPropertyValue('--phone-last-wheel-avatar')!==size)
-         rail.style.setProperty('--phone-last-wheel-avatar',size);
-     }
-   }
-   return;
- }
+ if(phoneStableStage())return;
 
  const deck=document.querySelector('.wheeldeck'), rail=$('podiums').hidden?document.querySelector('.host-band'):$('podiums');
  const railBottom=rail.getBoundingClientRect().bottom;
@@ -9546,7 +9565,7 @@ function fitSeatSpeechDock(){
 }
 function queueDecisions(){
  cancelAnimationFrame(decisionFrame);
- decisionFrame=requestAnimationFrame(()=>{fitMobileWheel();fitSeatSpeechDock();});
+ decisionFrame=requestAnimationFrame(()=>{fitPhoneLowerDock();fitMobileWheel();fitSeatSpeechDock();});
 }
 const finalGivenLetters=Object.freeze(['R','S','F','Y','O']);
 function finalGlyphs(consonants,chosenVowels){
@@ -10150,7 +10169,7 @@ function render(){
   $('wtitle').textContent=showPrizeDisc?'Rueda de premios':'Rueda principal';
   $('wmode').textContent=showPrizeDisc?'24 sobres':'24 gajos';
   $('result').textContent=cashLanding||finalResults||studioWheelPlay()?'':lastPicked?'Puntero · '+lastPicked:'Arrastra para girar';
-  appRenderStageLabels();if(typeof ResizeObserver!=='function')alignMatchNarration();renderPrizeCeremony();pruebaRender();if(!appRenderEnd())setStatus(S.message);draw();queueDecisions();handsRefresh();turnClockSync();programmeSnapshot();
+  appRenderStageLabels();if(typeof ResizeObserver!=='function')alignMatchNarration();renderPrizeCeremony();pruebaRender();if(!appRenderEnd())setStatus(S.message);fitPhoneLowerDock();draw();queueDecisions();handsRefresh();turnClockSync();programmeSnapshot();
 }
 function curve(a){return (a%tau+tau)%tau}
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -10446,7 +10465,7 @@ function aimAvatarsAtWheel({x,y,left,top,r}){
  }
 }
 function draw(animation=false){
- if(!S||!ci)return;
+ if(!S||!ci||phoneStableStage()&&document.body.dataset.wheelView==='letters')return;
  // A full render, a viewport change or ResizeObserver rebuilds geometry.
  // The animation varies only rotation and the tongue; avoid layout reads per frame.
  const fast=wheelCanCacheArt();
@@ -16008,7 +16027,7 @@ wheel.addEventListener('pointerup',e=>{
 function cancelWheelDrag(){if(drag){cancelGameFrame(drag.pawlFrame??0);rot=drag.start;drag=null;pointerFlex=0;syncHandsWheelDrag();handsRefresh();turnClockSync();draw();}}
 wheel.addEventListener('pointercancel',cancelWheelDrag);
 wheel.addEventListener('lostpointercapture',cancelWheelDrag);
-if(window.ResizeObserver)new ResizeObserver(()=>draw()).observe(wheel);
+if(window.ResizeObserver)new ResizeObserver(()=>{fitPhoneLowerDock();draw();}).observe(wheel);
 else addEventListener('resize',()=>draw());
 addEventListener('resize',queueDecisions);mobile.addEventListener?.('change',queueDecisions);
 /* Dos pruebas sin rueda. Fragmento para integrar dentro del script de Ruletras. */

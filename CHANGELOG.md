@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.60 · 2026-12-13
+- En móviles, la fila de avatares conserva la posición de la ruleta abierta al alternar botones, letras y resultados.
+- Con la locución desactivada, el saludo de apertura de Juego rápido dura cuatro segundos. El resto del diálogo conserva su ritmo.
+
 ## 3.59 · 2026-12-13
 - En móviles, la ruleta conserva su centro visible y los avatares se centran y ajustan al espacio disponible sin tocarse.
 
