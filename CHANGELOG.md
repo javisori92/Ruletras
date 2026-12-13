@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.66 · 2026-12-13
+- En móviles, el avatar pequeño vuelve a quedar sobre el bocadillo si hay altura para dos líneas. El diseño lateral se reserva para los huecos más bajos.
+
 ## 3.65 · 2026-12-13
 - Ajustes permite ocultar los avatares de la partida. Se conservan los bocadillos centrados bajo el atril de quien habla y los avatares de perfiles y configuración.
 
