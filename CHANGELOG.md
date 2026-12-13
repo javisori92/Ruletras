@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.63 · 2026-12-13
+- En móviles, el diálogo de los concursantes se divide en bocadillos sucesivos cuando no cabe. Sin locución se conserva un mínimo de dos segundos de lectura, salvo si se agota el cronómetro.
+
 ## 3.62 · 2026-12-13
 - Las pistas mantienen visibles todas sus líneas en móviles con poca altura, sin quedar ocultas por el marco del panel.
 

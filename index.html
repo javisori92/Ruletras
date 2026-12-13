@@ -2241,11 +2241,12 @@ body[data-app-view="game"] .shell>nav > :is(#appPause,#handsVoice,#matchNarratio
  html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-face-stack{grid-area:1 / 1 / 2 / 3}
  html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-caption-stack{
    grid-area:2 / 1 / 3 / 3;min-block-size:0;max-block-size:100%;
+   box-sizing:border-box;padding-block-start:7px;
    overflow-y:auto;overscroll-behavior:contain;
  }
  @container seat-speech (max-height:106px){
    html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-face-stack{grid-area:1 / 1 / 3 / 2}
-   html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-caption-stack{grid-area:1 / 2 / 3 / 3}
+   html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .seat-caption-stack{grid-area:1 / 2 / 3 / 3;padding-block-start:0}
    html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .ai-bubble{padding-inline:4px}
    html[data-ruletras-phone="1"] body[data-app-view="game"]:not([data-solo-prueba="1"]):has(#wheelbox[data-wheel-art="main"]) #podiums .seat-live-slot.with-caption .ai-bubble::before{display:none}
  }
@@ -3816,8 +3817,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.62">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.62</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.63">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.63</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -9868,7 +9869,7 @@ function expireGamePortraits(round){
  if(S!==round||!appSession||appView!=='game')return;
  const root=$('podiums'),live=podiumRenderState.get(root);
  if(!live||live.round!==round){render();return;}
- const spoken=visibleAI(),opening=activeOpeningPortraits(),caption=spoken?captionWithoutPeriod(spoken.text):'';
+ const spoken=visibleAI(),opening=activeOpeningPortraits(),caption=spoken?captionWithoutPeriod(spoken.caption??spoken.text):'';
  const ceremony=prizeCeremony(),recap=S.state==='finalIntro',finalResults=finalResultsView();
  paintFinalPortraits(spoken,opening,caption,recap,ceremony,finalResults);
  for(const [i,item] of live.items.entries())if(item.slot)
@@ -10045,7 +10046,7 @@ function render(){
 
  const ceremony=prizeCeremony(), reviewingCar=showCarWheel(), finalResults=finalResultsView();
  const recap=S.state==='finalIntro';
- const spoken=visibleAI(), contestantCaption=spoken?captionWithoutPeriod(spoken.text):'';
+ const spoken=visibleAI(), contestantCaption=spoken?captionWithoutPeriod(spoken.caption??spoken.text):'';
  const aiDriving=aiHasTurn(),vowelsPrompt=activeAllVowelsOffer();
  document.body.dataset.vowelOffer=vowelsPrompt?'1':'0';
  if(!vowelsPrompt)S.allVowelsOfferSeat=null;
@@ -13568,6 +13569,39 @@ function aiSpinLine(candidates=[]){
    'Voy a probar suerte. A ver dónde se para esta vez.'
  ],previous);
 }
+const phoneCaptionMinimum=2000,phoneCaptionPageTime=2300;
+function phoneCaptionPages(text){
+ const dock=$('podiums')?.querySelector?.('.seat-live-slot.with-caption .seat-caption-stack');
+ const glyph=dock?.querySelector('.ai-bubble > span');
+ if(!glyph||!dock.clientHeight||dock.scrollHeight<=dock.clientHeight+1)return [text];
+ const original=glyph.textContent,scroll=dock.scrollTop;
+ const fits=part=>{
+   glyph.textContent='«'+captionWithoutPeriod(part)+'»';
+   return dock.scrollHeight<=dock.clientHeight+1;
+ };
+ const sentences=typeof Intl.Segmenter==='function'?
+   [...new Intl.Segmenter('es',{granularity:'sentence'}).segment(text)].map(x=>x.segment.trim()).filter(Boolean):
+   text.trim().split(/(?<=[.!?…])\s+/u);
+ const pages=[];
+ try{
+   let page='';
+   for(const sentence of sentences){
+     if(page&&fits(page+' '+sentence)){page+=' '+sentence;continue;}
+     if(page)pages.push(page);
+     if(fits(sentence)){page=sentence;continue;}
+     page='';
+     for(const word of sentence.split(/\s+/u)){
+       const joined=page?page+' '+word:word;
+       if(page&&!fits(joined)){pages.push(page);page=word;}
+       else page=joined;
+     }
+   }
+   if(page)pages.push(page);
+ }finally{
+   glyph.textContent=original;dock.scrollTop=scroll;
+ }
+ return pages.length?pages:[text];
+}
 const contestantCaptionHold=1500;
 const contestantReplyAdvance=1000;
 const contestantReplyGap=100;
@@ -13588,6 +13622,25 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    return true;
  };
  clearGameTimer(aiTimer);aiLine=snapshot;recentDialogue.set(S,{words:text,role:'contestant'});render();
+ const phoneDialogue=isPhone&&appSession&&appView==='game'&&!themePreviewMode;
+ const silentPhone=phoneDialogue&&!narrationOn();
+ const pace=Math.round(Math.min(2800,Math.max(800,text.length*31))*Math.max(.80,autoPace()));
+ if(phoneDialogue&&!S.deadline&&(silentPhone||spokenText===text)){
+   const pages=phoneCaptionPages(text);
+   if(pages.length>1){
+     let page=0;
+     const show=()=>{
+       if(version!==v||visibleAI()!==snapshot)return;
+       snapshot.caption=pages[page];render();
+       const beat=speakLine(snapshot.caption,'contestant',null,{speaker:owner});
+       if(aiLine!==snapshot)return;
+       const duration=beat?.silent||!beat?Math.max(phoneCaptionPageTime,Math.min(3000,silentLineMs(snapshot.caption,'contestant'))):phoneCaptionPageTime;
+       const next=()=>{if(++page<pages.length)show();else snapshot.advance();};
+       queueConversation(t=>{aiTimer=t;},next,duration,{beat:beat?.silent?null:beat,gap:0});
+     };
+     show();return;
+   }
+ }
  const pass=/^(?:PASO|NO PASO|NO ME LO GUARDO|NO ME LO RESERVO)$/.test(answer(text));
  const line=speakLine(spokenText,'contestant',null,{speaker:owner});
  if(aiLine!==snapshot)return;
@@ -13602,7 +13655,11 @@ function contestantSays(text,action,{promptResult=false,advanceOnSpeechEnd=false
    // Spoken quick actions still leave one full beat after the voice.
    queueConversation(t=>{aiTimer=t;},snapshot.advance,0,{beat:line,gap:0});return;
  }
- const pace=Math.round(Math.min(2800,Math.max(800,text.length*31))*Math.max(.80,autoPace()));
+ if(silentPhone){
+   const natural=line?.silent?pace+(promptResult?0:conversationGap+contestantCaptionHold):pace/Math.max(1,aiRate());
+   queueConversation(t=>{aiTimer=t;},snapshot.advance,Math.max(phoneCaptionMinimum,natural),
+     {beat:line,gap:0});return;
+ }
  if(S.mode==='crono'&&!narrationOn()){
    const readableMs=Math.max(2000,pace+(promptResult?0:conversationGap+contestantCaptionHold));
    queueConversation(t=>{aiTimer=t;},snapshot.advance,readableMs,{beat:null,gap:0});return;
