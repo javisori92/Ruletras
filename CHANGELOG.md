@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.59 · 2026-12-13
+- En móviles, la ruleta conserva su centro visible y los avatares se centran y ajustan al espacio disponible sin tocarse.
+
 ## 3.58 · 2026-12-13
 - Añadidos 79 paneles de emisiones diurnas de La ruleta de la suerte, repartidos entre 12 tipos. El catálogo suma 529 paneles de televisión.
 
