@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.69 · 2026-12-13
+- Los clics de la ruleta se reproducen también con movimiento reducido y se programan independientemente del dibujo. Conservan su volumen configurado salvo mientras habla el locutor.
+
 ## 3.68 · 2026-12-13
 - Los paneles de emisiones con doble rótulo muestran la categoría en amarillo, junto al cronómetro, y la pista limpia centrada. Las pistas se ajustan a una línea si caben a un tamaño legible.
 

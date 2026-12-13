@@ -3868,8 +3868,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.68">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.68</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.69">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.69</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -10960,18 +10960,38 @@ function ensureWheelAudio(force=false){
  }
  return audio?.state==='running';
 }
+// Cache one wooden click per output context. Each peg needs a single source,
+// rather than three oscillator graphs competing with speech and the wheel.
+const wheelClickBuffers=new WeakMap();
+function wheelClickBuffer(context){
+ let buffer=wheelClickBuffers.get(context);
+ if(buffer)return buffer;
+ const rate=context.sampleRate;
+ buffer=context.createBuffer(1,Math.ceil(rate*.026),rate);
+ const samples=buffer.getChannelData(0);
+ let seed=3271;
+ for(let i=0;i<samples.length;i++){
+   const t=i/rate,fade=Math.min(1,t/.0007)*Math.max(0,Math.min(1,(.026-t)/.003));
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const noise=(seed/2147483648-1)*.040*Math.exp(-t*315);
+   const tone=(f,volume,decay)=>volume*Math.sin(t*tau*f)*Math.exp(-t*decay);
+   samples[i]=fade*(noise+tone(1450,.046,170)+tone(2750,.023,249)+tone(580,.039,132));
+ }
+ wheelClickBuffers.set(context,buffer);
+ return buffer;
+}
 function pegClick(intensity,when=null,tune=1){
  if(!ensureWheelAudio())return null;
- const context=audio,sources=[];
+ const context=audio;
  try{
-  const time=when??context.currentTime;
-  for(const [freq,vol,decay] of [[1450,.027,.014],[2750,.014,.010],[580,.023,.022]]){
-    const o=context.createOscillator(),g=context.createGain();o.type='triangle';o.frequency.setValueAtTime(freq*tune,time);
-    g.gain.setValueAtTime(Math.max(.004,intensity*vol),time);g.gain.exponentialRampToValueAtTime(.0001,time+decay);
-    o.connect(g);g.connect(mixerBus('wheel'));o.start(time);sources.push(o);o.stop(time+decay+.003);
-  }
- }catch{}
- return ()=>{for(const o of sources){try{o.stop(context.currentTime);}catch{}}};
+   const time=when??context.currentTime,source=context.createBufferSource(),gain=context.createGain();
+   source.buffer=wheelClickBuffer(context);source.playbackRate.value=tune;
+   gain.gain.value=intensity;
+   source.connect(gain);gain.connect(mixerBus('wheel'));
+   source.onended=()=>{source.disconnect();gain.disconnect();};
+   source.start(time);
+   return ()=>{try{source.stop(context.currentTime);}catch{}};
+ }catch{return null;}
 }
 // Curva cerrada: arrastre dependiente de velocidad y rozamiento constante al final.
 function wheelCoastFraction(x,drag){
@@ -11112,7 +11132,7 @@ function mainPegTimeline(path,start,direction,clock,launchRatio){
 let activeMainClicks=null;
 function stopMainClicks(discard=false){
  activeMainClicks?.hold();
- if(discard)activeMainClicks=null;
+ if(discard){clearGameTimer(activeMainClicks?.timer);activeMainClicks=null;}
 }
 function makeMainClickTrack(events){
  let cursor=0,previousRate=0,previousAudio=null;
@@ -11123,7 +11143,7 @@ function makeMainClickTrack(events){
    }
    pending.clear();
  }
- function pump(elapsed,rate,lookahead=.064){
+ function pump(elapsed,rate,lookahead=.115){
    if(!ensureWheelAudio()){
      hold();return;
    }
@@ -11136,7 +11156,8 @@ function makeMainClickTrack(events){
    while(cursor<events.length&&events[cursor].at<=until){
      const n=events[cursor],when=time+.002+(n.at-elapsed)/rate;
      const cancel=pegClick(n.intensity,when,n.tone);
-     if(cancel)pending.set(cursor,{audio,when,cancel});
+     if(!cancel)break;
+     pending.set(cursor,{audio,when,cancel});
      cursor++;
    }
  }
@@ -11147,18 +11168,25 @@ function mainWheelMotion(start,direction,initial,finish,saved=0){
  const id=version,t0=gameNow(), quiet=reduce.matches, clock=mainDisplayClock(path.duration,path.handoff);
  const launchRatio=mainReleaseRatio(S.motionSave?.launchRatio);
  stopMainClicks(true);
- const clicks=quiet?null:makeMainClickTrack(mainPegTimeline(path,start,direction,clock,launchRatio));
+ // Reduced motion still has sound. Play a short burst rather than stacking
+ // every crossing of a full spin into its 160 ms visual transition.
+ const events=quiet?[.015,.057,.099,.141].map((at,i)=>({at,intensity:.73-i*.083,tone:1-i*.012})):
+   mainPegTimeline(path,start,direction,clock,launchRatio);
+ const clicks=makeMainClickTrack(events);
  activeMainClicks=clicks;
  let prior=saved?rot:start,priorAt=t0,releasedAt=-Infinity,previousFrame=t0,elapsed=saved/1000;
- if(clicks){
-   clicks.resume=()=>{const rate=aiRate();clicks.pump(elapsed+Math.max(0,gameNow()-previousFrame)*rate/1000,rate);};
-   clicks.resume();
- }
+ clicks.resume=()=>{
+   if(id!==version||activeMainClicks!==clicks){clearGameTimer(clicks.timer);return;}
+   const rate=aiRate();
+   clicks.pump(elapsed+Math.max(0,gameNow()-previousFrame)*rate/1000,rate);
+ };
+ clicks.resume();
+ // Keep scheduling while visually heavy frames are late on mobile.
+ clicks.timer=gameInterval(clicks.resume,30);
  function frame(now){
    if(id!==version){if(activeMainClicks===clicks)stopMainClicks(true);return;}
    const rate=aiRate(),delta=Math.max(0,(now-previousFrame)/1000);
    elapsed+=delta*rate;
-   clicks?.pump(elapsed+Math.max(0,gameNow()-now)*rate/1000,rate,Math.min(.080,Math.max(.064,delta*1.75)));
    if(S.motionSave)S.motionSave.elapsed=elapsed*1000;
    previousFrame=now;
    const t=quiet?Math.min(path.duration,elapsed*path.duration/.16):clock.at(mainReleaseClock(elapsed,launchRatio));
@@ -11195,7 +11223,7 @@ function pawlCoast(model,start,direction,distance,duration,drag,finish,quiet,sav
    const ratio=model.released(prior,rot,direction);
    if(ratio!==null){
      releasedAt=priorAt+(now-priorAt)*ratio;
-     if(!quiet&&releasedAt-lastSound>=17){pegClick(.33+.38*(1-x));lastSound=releasedAt;}
+     if(releasedAt-lastSound>=17){pegClick(.33+.38*(1-x));lastSound=releasedAt;}
    }
    prior=rot;priorAt=now;
    pointerFlex=model.swing(rot,direction,quiet?Infinity:now-releasedAt);
@@ -15002,7 +15030,7 @@ function pauseBackgroundVoice(){
 }
 function resumeForegroundAudio(userGesture=false){
  if(document.hidden||!appSession||appView!=='game')return;
- if(audio?.state==='closed')unlock(opts.musicEnabled);
+ if(audio?.state==='closed'||(!audio&&userGesture))unlock(opts.musicEnabled);
  else resumeGameAudioContext(audio);
  if(narrationOn())try{
    const engine=window.speechSynthesis;
@@ -16208,7 +16236,7 @@ wheel.addEventListener('pointermove',e=>{
  if(held.pawlDir!==direction){held.pawlDir=direction;held.pawlRelease=-Infinity;}
  if(model===prizePawl)prizePawlDirection=direction;
  const ratio=model.released(prior,rot,direction);
- if(ratio!==null){held.pawlRelease=gameNow();if(!quiet)pegClick(.40);}
+ if(ratio!==null){held.pawlRelease=gameNow();pegClick(.40);}
  const paint=t=>{
    held.pawlFrame=0;
    if(drag!==held)return;
