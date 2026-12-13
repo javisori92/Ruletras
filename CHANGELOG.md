@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.57 · 2026-12-13
+- El diálogo en pantalla sin locución sigue el ritmo de la conversación narrada, con pausas según la duración de cada frase y sin cambiar los cronómetros.
+- En móvil, el icono de aplauso del final de ronda se coloca abajo a la izquierda del avatar.
+
 ## 3.56 · 2026-12-13
 - Barbas, perillas y bigotes de los avatares se adaptan a la mandíbula y al contorno de la boca, también en las reacciones.
 

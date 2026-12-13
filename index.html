@@ -3211,21 +3211,22 @@ html[data-ruletras-phone="1"] body[data-app-view="game"] #aiFinalLine .seat-face
 }
 @keyframes ipadSeatReactionZoom{0%,100%{transform:scale(1)}33%,58%{transform:scale(1.24)}}
 /* The scores stay readable while the portraits loop, in their own circles. */
-html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) .ai-reaction[data-ipad-result-pose] .seat-avatar-pose{
+html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) .ai-reaction[data-ipad-result-pose] .seat-avatar-pose{
  transform-box:fill-box;transform-origin:50% 80%;
  animation:ipadScoreBreath 3.8s ease-in-out var(--ipad-result-delay,0s) infinite;
 }
-html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) .ai-reaction[data-ipad-result-pose="winner"] .seat-avatar-pose{animation:ipadScoreCelebrate 3.2s ease-in-out infinite}
-html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) .ai-reaction[data-ipad-result-pose="applaud"] .seat-avatar-pose{animation:ipadScoreApplaud 2.85s ease-in-out var(--ipad-result-delay,0s) infinite}
-html[data-ruletras-ipad="1"] .ai-reaction>.ai-reaction-icon[data-reaction-icon="applause"]{
+html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) .ai-reaction[data-ipad-result-pose="winner"] .seat-avatar-pose{animation:ipadScoreCelebrate 3.2s ease-in-out infinite}
+html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) .ai-reaction[data-ipad-result-pose="applaud"] .seat-avatar-pose{animation:ipadScoreApplaud 2.85s ease-in-out var(--ipad-result-delay,0s) infinite}
+html[data-ruletras-ipad="1"] .ai-reaction>.ai-reaction-icon[data-reaction-icon="applause"],
+html[data-ruletras-phone="1"] .ai-reaction[data-ipad-result-pose]>.ai-reaction-icon[data-reaction-icon="applause"]{
  inset:auto auto -3% -12%;
 }
-html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) .ai-reaction[data-ipad-result-pose="applaud"] .ai-reaction-icon{animation:ipadScoreClap 2.85s ease-in-out var(--ipad-result-delay,0s) infinite}
-html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) .ai-reaction[data-ipad-result-pose="dejected"] .seat-avatar-pose{animation:ipadScoreDisappointed 4.1s ease-in-out var(--ipad-result-delay,0s) infinite}
-html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) .ai-reaction[data-ipad-result-pose] .seat-avatar-eyes{
+html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) .ai-reaction[data-ipad-result-pose="applaud"] .ai-reaction-icon{animation:ipadScoreClap 2.85s ease-in-out var(--ipad-result-delay,0s) infinite}
+html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) .ai-reaction[data-ipad-result-pose="dejected"] .seat-avatar-pose{animation:ipadScoreDisappointed 4.1s ease-in-out var(--ipad-result-delay,0s) infinite}
+html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) .ai-reaction[data-ipad-result-pose] .seat-avatar-eyes{
  transform-box:fill-box;transform-origin:center;animation:seatAvatarBlink var(--ipad-result-blink,6s) steps(1,end) var(--ipad-result-delay,0s) infinite;
 }
-html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) body[data-panel-pause="1"] .ai-reaction[data-ipad-result-pose] :is(.seat-avatar-pose,.seat-avatar-eyes,.ai-reaction-icon){animation-play-state:paused}
+html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) body[data-panel-pause="1"] .ai-reaction[data-ipad-result-pose] :is(.seat-avatar-pose,.seat-avatar-eyes,.ai-reaction-icon){animation-play-state:paused}
 @keyframes ipadScoreCelebrate{0%,49%,100%{transform:none}15%{transform:translateY(-3.2px) rotate(-2.2deg) scale(1.032)}29%{transform:translateY(-1.5px) rotate(2deg) scale(1.02)}38%{transform:translateY(-2.3px)}}
 @keyframes ipadScoreApplaud{0%,45%,100%{transform:none}13%,34%{transform:translateY(1.25px) rotate(1.7deg)}22%{transform:translateY(-.7px)}}
 @keyframes ipadScoreClap{0%,48%,100%{transform:none}13%,34%{transform:scale(1.18) rotate(-9deg)}22%{transform:scale(.92) rotate(5deg)}}
@@ -3234,7 +3235,7 @@ html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) body[data-panel-pau
 @media(prefers-reduced-motion:reduce){
  html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) body[data-app-view="game"] #podiums .seat-live-slot:not(.with-caption) .ai-reaction[data-ipad-zoom="1"],
 html[data-ruletras-phone="1"] body[data-app-view="game"] #aiFinalLine .seat-face-stack:not(.is-speaking) .ai-reaction[data-ipad-zoom="1"],
- html:is([data-ruletras-ipad="1"],[data-ruletras-iphone="1"]) .ai-reaction[data-ipad-result-pose] :is(.seat-avatar-pose,.seat-avatar-eyes,.ai-reaction-icon){
+ html:is([data-ruletras-ipad="1"],[data-ruletras-phone="1"]) .ai-reaction[data-ipad-result-pose] :is(.seat-avatar-pose,.seat-avatar-eyes,.ai-reaction-icon){
    animation:none;
  }
 }
@@ -3687,8 +3688,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.56">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.56</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.57">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.57</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -7859,6 +7860,10 @@ function setMatchNarrationIssue(message=''){
  if(message)appNotice(message);
 }
 const narrationOn=()=>appSession&&appView==='game'?(appMatchNarration??!!opts.tts):!!opts.tts;
+// In a real match the written dialogue uses the same cues as narration.
+const writtenDialogueOn=()=>!!(appSession&&appView==='game'&&!themePreviewMode&&!narrationOn()&&aiRate()===1);
+const pacedDialogue=()=>narrationOn()||writtenDialogueOn();
+const pacedLetters=()=>writtenDialogueOn()||narrationOn()&&availableNarrationVoices().length>0;
 // Web Speech exposes no gender field. Match known voice names for the chosen voice type;
 // leaving utterance.voice unset could select an unspecified default.
 const narrationRejected=new Set();
@@ -7938,23 +7943,68 @@ function narrationText(words){
    .replace(/(Letras de oficio:\s*)((?:(?:LL|CH|[A-ZÑ]),\s*)*(?:LL|CH|[A-ZÑ])\s+y\s+(?:LL|CH|[A-ZÑ]))(?=[.!?]|$)/gu,
    (_,intro,list)=>intro+list.replace(/LL|CH|[A-ZÑ]/g,letter=>narrationLetters[letter]));
 }
+// Estimate a Spanish reading at the same speech rate; include punctuation
+// and letter names, notably the deliberate pauses in a hesitant solution.
+function spokenCountForTiming(n){
+ const small=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte'];
+ if(n<=20)return small[n];
+ if(n<30)return 'veinti'+small[n%10];
+ if(n<100)return ['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'][Math.floor(n/10)]+(n%10?' y '+small[n%10]:'');
+ if(n===100)return 'cien';
+ if(n<1000)return ['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'][Math.floor(n/100)]+(n%100?' '+spokenCountForTiming(n%100):'');
+ if(n<1000000)return (n<2000?'':spokenCountForTiming(Math.floor(n/1000))+' ')+'mil'+(n%1000?' '+spokenCountForTiming(n%1000):'');
+ return Number.isSafeInteger(n)?String(n).split('').map(d=>small[Number(d)]).join(' '):'cantidad';
+}
+function silentLineMs(words,role){
+ const spoken=narrationText(words).replace(/\b\d{1,3}(?:\.\d{3})+\b|\b\d+\b/g,n=>spokenCountForTiming(Number(n.replace(/\./g,''))));
+ const tokens=spoken.match(/[\p{L}\p{N}]+/gu)??[];
+ const syllables=tokens.reduce((sum,w)=>sum+Math.max(1,w.match(/[aeiouáéíóúüy]+/gi)?.length??0),0);
+ const pauses=(spoken.match(/[,;:]/g)?.length??0)*155+(spoken.match(/[.!?…]+(?=\s|$)/g)?.length??0)*210;
+ const rate=role==='contestant'?1.04:1.02;
+ return Math.round(Math.max(340,(170+syllables*184+tokens.length*35+pauses)/rate));
+}
+function retireDialogueBeat(beat){
+ if(!beat||beat.ended)return;
+ beat.ended=true;beat.endAt=gameNow();clearGameTimer(beat.readTimer);releaseAudioDuck(beat);
+}
+function displayDialogueBeat(words,role,warmup,onNaturalEnd,{onStart,keepListening,answerCue}){
+ const duration=silentLineMs(words,role),start=gameNow();
+ retireDialogueBeat(voiceBeat);
+ const beat={game:S,role,words,keepListening,answerCue,silent:true,ended:false,endAt:0,
+   readSuccessfully:false,limit:start+warmup+duration};
+ voiceBeat=beat;
+ const current=()=>voiceBeat===beat&&!beat.ended&&S===beat.game;
+ const display=()=>{
+   if(!current())return;
+   beat.limit=gameNow()+duration;
+   beat.readTimer=gameTimeout(()=>{
+     if(!current())return;
+     beat.ended=true;beat.endAt=gameNow();beat.readSuccessfully=true;onNaturalEnd?.();
+   },duration);
+   onStart?.();
+ };
+ if(warmup)beat.readTimer=gameTimeout(display,warmup);else display();
+ return beat;
+}
 function speakLine(words,role='host',onNaturalEnd=null,{keepListening=false,mustFinish=false,onFailure=null,onStart=null,preview=false,answerCue=false,speaker=S?.turn}={}){
- if((!narrationOn()&&!preview)||!words)return null;
+ if(!words)return null;
  const inMatch=!preview&&appSession&&appView==='game',engine=window.speechSynthesis;
+ const warmup=inMatch?Math.max(0,narrationStartupUntil-gameNow()):0;
+ if(!narrationOn()&&!preview)return writtenDialogueOn()?
+   displayDialogueBeat(words,role,warmup,onNaturalEnd,{onStart,keepListening,answerCue}):null;
  if(!engine?.speak||typeof SpeechSynthesisUtterance==='undefined'){
    if(inMatch)setMatchNarrationIssue('Este navegador no permite la locución. El texto sigue en pantalla.');
    return null;
  }
  const currentChoices=()=>availableNarrationVoices(role,S?.players?.[speaker]);
  let voices=currentChoices();
- const warmup=inMatch?Math.max(0,narrationStartupUntil-gameNow()):0;
  const allowVoiceLoad=inMatch&&warmup>0;
  const noVoice='No hay una voz en español disponible en este navegador.';
  if(!voices.length&&!allowVoiceLoad){if(inMatch)setMatchNarrationIssue(noVoice);return null;}
  const spoken=narrationText(words);
  if(!keepListening)handsQuiet(true);
  if(!document.hidden&&engine.paused)try{engine.resume?.();}catch{}
- if(voiceBeat&&!voiceBeat.ended){voiceBeat.ended=true;voiceBeat.endAt=gameNow();releaseAudioDuck(voiceBeat);engine.cancel();}
+ if(voiceBeat&&!voiceBeat.ended){const previous=voiceBeat;retireDialogueBeat(previous);if(!previous.silent)engine.cancel();}
  const now=gameNow();
  const beat={game:S,role,words,keepListening,answerCue,ended:false,endAt:0,spokenSuccessfully:false,onMute:onNaturalEnd??onFailure,limit:now+warmup+(!voices.length?1800:0)+(mustFinish?30000:Math.min(13500,Math.max(1700,1800+words.length*61)))};
  let currentUtterance,startWatch=0;
@@ -8028,9 +8078,9 @@ function queueConversation(setTimer,action,delay=0,{margin=0,beat=voiceBeat,gap=
  const hard=current.deadline?Math.max(start,current.deadline-margin):Infinity;
  const poll=()=>{
    if(current!==S||version!==id)return;
-   const now=gameNow(),validBeat=narrationOn()&&beat?.game===current;
+   const now=gameNow(),validBeat=beat?.game===current&&(beat.silent||narrationOn());
    const engine=window.speechSynthesis;
-   const speaking=validBeat&&!beat.ended&&(now<beat.limit||engine?.speaking||engine?.pending);
+   const speaking=validBeat&&!beat.ended&&(now<beat.limit||!beat.silent&&(engine?.speaking||engine?.pending));
    if(speaking){
      // The deadline still belongs to the game, not to the speech engine.
      if(now<hard)setTimer(gameTimeout(poll,Math.max(1,Math.min(40,hard-now))));
@@ -8177,7 +8227,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   if(quickGajoRules())for(const p of ps)markQuickFull(p);
   S.scoreAtStart=ps.map(p=>p.score);S.hostDryRounds=hostDryRounds;
   S.hostWheelBadRun=ps.map((_,i)=>prev?.hostWheelBadRun?.[i]??0);
-  const joinPhonePortraits=isIPhone&&appJoiningRings&&prev&&!playingDaily()&&mode!=='final';
+  const joinPhonePortraits=isPhone&&appJoiningRings&&prev&&!playingDaily()&&mode!=='final';
   personaRound=personaLoad();appPrepareRound(mode,tokenTrial);
   if(joinPhonePortraits){
     iphoneReplayFrom.set(S,prev);
@@ -8296,7 +8346,7 @@ function say(s){S.hostKey=null;S.hostSeatName=null;S.hostGuideFirst=false;return
 function narrate(s,options){return speakHost(say(s),options);}
 function showDecisionAfterResult(key,msg,hitAnnounced,prompt=''){
  if(!hitAnnounced){if(prompt)narrate(msg+' '+prompt);else hostQuote(key,msg,null,{before:true});return;}
- if(!narrationOn()){if(prompt)say(msg+' '+prompt);else hostQuote(key,msg,null,{before:true,audio:false});return;}
+ if(!pacedDialogue()){if(prompt)say(msg+' '+prompt);else hostQuote(key,msg,null,{before:true,audio:false});return;}
  const round=S,seat=S.turn,state=S.state,shown=say(msg);
  queueConversation(()=>{},()=>{
    if(round!==S||seat!==S.turn||state!==S.state||shown!==$('hostLine').textContent)return;
@@ -8511,7 +8561,7 @@ function seatAddress(p){
  const name=p.name?.trim();
  return name&&name!=='Tú'?name:'Jugador '+(['azul','rojo','amarillo'][S.players.indexOf(p)]??'activo');
 }
-const namedHumanTurn=(p=who())=>!p.ai&&narrationOn();
+const namedHumanTurn=(p=who())=>!p.ai&&pacedDialogue();
 function turnCue(p=who()){
  return isSoleHuman(p)&&!namedHumanTurn(p)?'Ahora es tu turno.':'Turno de '+seatAddress(p)+'.';
 }
@@ -8769,7 +8819,7 @@ function ipadKeepsResultPortraits(round=S){
  return isIPad&&appSession&&appView==='game'&&round?.end&&round.state==='ended';
 }
 function phoneKeepsResultPortraits(round=S){
- return isIPhone&&appSession&&appView==='game'&&round?.end&&round.state==='ended'&&round.mode!=='final'&&!playingDaily();
+ return isPhone&&appSession&&appView==='game'&&round?.end&&round.state==='ended'&&round.mode!=='final'&&!playingDaily();
 }
 const keepResultPortraits=()=>ipadKeepsResultPortraits()||phoneKeepsResultPortraits();
 const ipadResultFaces=new WeakMap(),ipadResultStakes=new WeakMap(),iphoneReplayFrom=new WeakMap(),iphoneResultMoods=new WeakMap();
@@ -10479,7 +10529,7 @@ function requestLetter(l,isAI=false){
  const extra=(hidden?' ¡Letra Oculta! Supercomodín provisional.':'')+(earned?' '+tokenDesign[earned.type].name+' conseguido.':S.claim?' '+hostBoteClaimLine(spots):'');
  S.earned=earned;
  S.pending={resume,msg:msg+extra,award,reactionCount:n,contestantCaption:isAI?aiLetterLine(l,wasVowel):null,lastConsonant:!wasVowel&&!consonantsLeft(),auto:isAI||handsOn,hitAnnounced:isAI||handsOn||S.inside||opts.manual};
- const voiced=narrationOn()&&availableNarrationVoices().length>0;
+ const voiced=pacedLetters();
  if(isAI||handsOn||S.inside||voiced&&!opts.manual){
    S.state='reveal';S.hot=new Set(spots.map(c=>c.id));S.pending.auto=true;S.pending.hitAnnounced=true;
    if(voiced)queueLetterCue(msg+extra,isAI);
@@ -10513,7 +10563,7 @@ function announceRevealCompletion(hit='',hitAnnounced=false,offer=''){
  const round=S,seat=S.turn,full=boardFullyRevealed(),prior=voiceBeat;
  const cue=full?completePanelCue():offer||allConsonantsCue();
  if(full&&handsOn&&!who().ai&&canSolve())armHandsAnswer(true);
- const waiting=narrationOn()&&hitAnnounced&&prior?.game===round&&!prior.revealPauseComplete;
+ const waiting=pacedDialogue()&&hitAnnounced&&prior?.game===round&&!prior.revealPauseComplete;
  const shown=say(waiting&&hit?hit:cue);
  const next=()=>{
    if(S!==round||S.turn!==seat||S.state!=='action'||S.end||$('hostLine').textContent!==shown)return;
@@ -10600,8 +10650,8 @@ function settleReveal(resultBeat=null){
    if(key&&who().ai){
     // The full award was spoken and the reveal already observed the voice pause.
     // Keep the text-reading fallback when narration is muted, unavailable or fails.
-    const awardSpoken=!!award&&narrationOn()&&resultBeat?.game===S&&resultBeat.role==='host'&&
-      resultBeat.spokenSuccessfully&&resultBeat.words===currentLetterCounting(msg);
+    const awardSpoken=!!award&&resultBeat?.game===S&&resultBeat.role==='host'&&
+      (resultBeat.spokenSuccessfully||resultBeat.readSuccessfully)&&resultBeat.words===currentLetterCounting(msg);
     aiFollowup={game:S,owner:S.turn,state:resume,key,awardSpoken};say(msg);
     statusReading=awardSpoken?null:{game:S,until:gameNow()+readingMs(msg)};
    }else if(key)showDecisionAfterResult(key,msg,hitAnnounced,botePrompt);
@@ -10650,20 +10700,20 @@ function resumeLetterCue(lead=narrationPauseMs){
    // the board wait for a remote voice or for the whole sentence.
    if(!beat)start();
    else if(active())revealTimer=gameTimeout(start,200);
- },narrationOn()&&!cue.isAI?lead:0);
+ },pacedDialogue()&&!cue.isAI?lead:0);
 }
 function letterMarkHold(pending){
  // All matches are highlighted at once. Hold the batch until the first
  // flip, then keep the usual interval between individual flips.
  const count=pending?.markedBatch??(pending?.singleMarked?1:0);
- return narrationOn()&&count>0&&S.hot.size===count?narrationPauseMs:0;
+ return pacedDialogue()&&count>0&&S.hot.size===count?narrationPauseMs:0;
 }
 function normalRevealPace(){
  return {lead:Math.round(720*autoPace()),gap:Math.round(410*autoPace()),touch:140};
 }
 function afterRevealPause(pending,complete){
  const beat=voiceBeat,round=S,id=version;
- if(!narrationOn()||beat?.game!==round){complete();return;}
+ if(!pacedDialogue()||beat?.game!==round){complete();return;}
  queueConversation(t=>{revealTimer=t;},()=>{
    if(id!==version||round!==S||S.pending!==pending||S.end)return;
    beat.revealPauseComplete=true;
@@ -10675,7 +10725,7 @@ function markManualSingle(beat){
  queueConversation(t=>{revealTimer=t;},()=>{
    if(S.state!=='reveal'||S.pending!==pending)return;
    pending.singleAwait=false;
-   pending.singleReadyAt=gameNow()+(narrationOn()?narrationPauseMs:0);
+   pending.singleReadyAt=gameNow()+(pacedDialogue()?narrationPauseMs:0);
    render();
  },0,{beat});
 }
@@ -10717,7 +10767,7 @@ function cancelReveal(){
 }
 function showTile(id,automatic=false){
  if(S.state!=='reveal'||automatic!==!!S.pending?.auto||!S.hot.has(id)||S.pending?.singleAwait||S.pending?.letterCue||
-   (!automatic&&narrationOn()&&gameNow()<(S.pending?.singleReadyAt??0)))return;
+   (!automatic&&pacedDialogue()&&gameNow()<(S.pending?.singleReadyAt??0)))return;
  S.hot.delete(id);S.seen.add(id);personaLearnRevealedLetter(id);S.justShown=id;ping(555,.075);
  if(!S.hot.size){render();afterRevealPause(S.pending,settleReveal);return}
  render();
@@ -12934,7 +12984,7 @@ function stopSpeech({continueGame=false}={}){
  releaseAudioDuck();
  const beat=voiceBeat;
  const advance=continueGame&&beat?.game===S&&!beat.ended?beat.onMute:null;
- if(beat){beat.ended=true;beat.endAt=0;voiceBeat=null;}
+ if(beat){retireDialogueBeat(beat);beat.endAt=0;voiceBeat=null;}
  if('speechSynthesis' in window)window.speechSynthesis.cancel();
  advance?.();
 }
@@ -15147,7 +15197,7 @@ const pruebaSeenKey='ruletras:explicaciones-de-prueba:1';
 const cronoOpening=new WeakSet(),cronoHandoffs=new WeakMap();
 let cronoJoinFrom=null,cronoLinkOpening=false;
 function cronoCanTalk(){
- return handsOn&&narrationOn()&&appSession&&appView==='game'&&!appCurtain&&!document.hidden&&
+ return handsOn&&pacedDialogue()&&appSession&&appView==='game'&&!appCurtain&&!document.hidden&&
   !document.querySelector('dialog[open]');
 }
 function cronoCancelOpening(){
@@ -15222,7 +15272,7 @@ function cronoVoiceTurnLine(prefix=''){
  const cue=hostVariant('cronoVoiceTurn',[name+', te toca.',name+', es tu turno.','Siguiente jugador: '+name+'.']);
  return [prefix,cue].filter(Boolean).join(' ');
 }
-const cronoNarratedAI=()=>S?.mode==='crono'&&who().ai&&narrationOn();
+const cronoNarratedAI=()=>S?.mode==='crono'&&who().ai&&pacedDialogue();
 function cronoVoiceTurn(prefix=''){narrate(cronoVoiceTurnLine(prefix));}
 function cronoStartAfterHandoff(linked){
  const round=S,id=version,ticket={};
@@ -15294,7 +15344,7 @@ function pruebaRequest(l,isAI=false){
  S.pending={auto:true,reactionCount:matches.length,contestantCaption:isAI?aiLetterLine(l):null,cronoStep:aiDelayMs(Math.max(180,Math.min(normalStep,Math.floor(1400/Math.max(1,matches.length-1)))))};
  S.hot=new Set(matches.map(c=>c.id));
  const hit=hostLetterHit(l,matches.length);
- const voiced=narrationOn()&&availableNarrationVoices().length>0;
+ const voiced=pacedLetters();
  // Preserve the actual round deadline. Visual reveals start with the voice.
  if(voiced){S.prueba.nextAt=0;queueLetterCue(hit,isAI,{crono:true,keepListening:handsOn});}
  else{
@@ -15406,7 +15456,7 @@ function pruebaAI(){
  if(!pruebaIsMode())return false;
  clearGameTimer(aiTimer);aiTimer=0;
  const round=version, state=S.state, owner=S.turn;
- const voicedCrono=S.mode==='crono'&&narrationOn()&&availableNarrationVoices().length>0;
+ const voicedCrono=S.mode==='crono'&&pacedLetters();
  const aiDelay=(cb,delay)=>{aiTimer=gameTimeout(()=>{
    if(round!==version||S.state!==state||S.end)return;cb();
  },delay)};
@@ -16043,7 +16093,7 @@ function scheduleTogether(){
    if(id!==version||S.state!=='reveal'||S.pending!==pending)return;
    S.hot.forEach(cell=>S.seen.add(cell));S.hot.clear();render();
    afterRevealPause(pending,settleReveal);
- },narrationOn()&&voiceBeat?.game===S&&S.hot.size===1?narrationPauseMs:reduce.matches?100:600);
+ },pacedDialogue()&&voiceBeat?.game===S&&S.hot.size===1?narrationPauseMs:reduce.matches?100:600);
 }
 let melodyEnd=0;
 function playMelody(){
@@ -16204,7 +16254,7 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  if(S.state==='cronoReveal'){
    if(S.pending?.letterCue)resumeLetterCue();
    else{
-     if(S.pending?.singleAwait){S.pending.singleAwait=false;S.prueba.nextAt=gameNow()+(narrationOn()?narrationPauseMs:0);render();}
+     if(S.pending?.singleAwait){S.pending.singleAwait=false;S.prueba.nextAt=gameNow()+(pacedDialogue()?narrationPauseMs:0);render();}
      scheduleCronoReveal();
    }
  }
@@ -19073,7 +19123,7 @@ let appJoiningRings=false;
 function appPrepareRound(mode,tokenTrial){
  const linking=appJoiningRings;
  appJoiningRings=false;
- appCurtain=appSession&&appView==='game'&&!tokenTrial&&!linking&&(mode!=='final'||!!appIntroSetup&&!playingDaily()&&narrationOn())?'intro':null;
+ appCurtain=appSession&&appView==='game'&&!tokenTrial&&!linking&&(mode!=='final'||!!appIntroSetup&&!playingDaily()&&pacedDialogue())?'intro':null;
 
 }
 function appShowIntro(){
@@ -19107,7 +19157,7 @@ for(const type of ['click','pointerdown','keydown','submit']){
 function appReleaseIntro(){
  if(appCurtain!=='intro')return;
  if(backupReminderInstalled)backupReminderStart();
- const round=S,id=version,welcome=!!appIntroSetup&&!playingDaily()&&narrationOn()&&!document.hidden;
+ const round=S,id=version,welcome=!!appIntroSetup&&!playingDaily()&&pacedDialogue()&&!document.hidden;
  const opening={message:S.message,hostKey:S.hostKey,hostSeatName:S.hostSeatName,hostGuideFirst:S.hostGuideFirst,line:$('hostLine').textContent};
  appIntroSetup=null;appCurtain=welcome?'welcome':null;$('appRoundIntro').close();lastSpoken='';
  startOpeningPortraits(round);
@@ -19196,10 +19246,10 @@ function speakRoundTransition(words,advance,{waitForCurrent=false,visualWhenSile
    };
    const line=speakLine(words,'host',finish,{onFailure:noSpeech});
    if(!line){noSpeech();return;}
-   if(!departure.done)departure.timer=gameTimeout(finish,Math.min(9000,Math.max(4000,line.limit-gameNow()+500)));
+   if(!departure.done)departure.timer=gameTimeout(finish,line.silent?Math.max(1,line.limit-gameNow()+500):Math.min(9000,Math.max(4000,line.limit-gameNow()+500)));
  };
  const prior=voiceBeat;
- if(waitForCurrent&&prior?.game===round&&!prior.ended){
+ if(waitForCurrent&&prior?.game===round&&(!prior.ended||prior.endAt&&gameNow()<prior.endAt+narrationPauseMs)){
    // Hold the exit in place while the result is still being read. A stuck
    // speech engine cannot keep the player on the results screen forever.
    departure.timer=gameTimeout(begin,Math.min(9000,Math.max(1000,prior.limit-gameNow()+500)));
@@ -19219,7 +19269,7 @@ function exitRoundResults(destination,clicked=false){
    'Un placer jugar con vosotros. ¡Hasta la próxima!',
    '¡Que vaya bien! Nos vemos en la próxima partida.'
  ]);
- speakRoundTransition(farewell,leave,{waitForCurrent:narrationOn(),visualWhenSilent:true});
+ speakRoundTransition(farewell,leave,{waitForCurrent:pacedDialogue(),visualWhenSilent:true});
 }
 const roundReplayQuestion='¿Queréis jugar otro panel?';
 const solvedRoundLines=Object.freeze(['Muy bien, panel correcto.', 'Panel correcto, enhorabuena.', 'Eso es, lo has acertado.', '¡Exacto! Panel resuelto.', '¡Bien hecho! Esa es la solución.', '¡Correcto! Enhorabuena.', '¡Enhorabuena, has acertado!', '¡Eso es! Panel resuelto.']);
@@ -19270,7 +19320,7 @@ function renderRoundReplay(title,totals,praise=''){
  }
  const done=flow.i>=flow.pages.length;
  const words=done?roundReplayQuestion:flow.pages[flow.i];
- setStatus(round.message,'',praise?praise+'\n'+roundReplayQuestion:words);
+ setStatus(round.message,'',praise&&(done||narrationOn())?praise+'\n'+roundReplayQuestion:words);
  if(!roundResultsVisible()||flow.waiting||flow.asked)return;
  if(done){
    flow.asked=true;
@@ -20489,8 +20539,8 @@ function installApp(){
  $('next').onclick=event=>{
    if(!appSession)return playNext();
    if(S&&roundFarewells.has(S))return;
-   if(event&&S?.state==='ended'&&roundResultsFlow.has(S)&&roundResultsVisible()&&narrationOn()&&availableNarrationVoices().length){
-     speakRoundTransition('Vale, comenzamos con otro panel.',continueRound);return;
+   if(event&&S?.state==='ended'&&roundResultsFlow.has(S)&&roundResultsVisible()&&pacedLetters()){
+     speakRoundTransition('Vale, comenzamos con otro panel.',continueRound,{waitForCurrent:true});return;
    }
    continueRound();
  };
