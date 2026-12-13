@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.61 · 2026-12-13
+- Los bocadillos de los concursantes tienen prioridad cuando queda poca altura en móviles. El avatar de quien habla se coloca al lado del texto sin desplazar a los otros jugadores.
+
 ## 3.60 · 2026-12-13
 - En móviles, la fila de avatares conserva la posición de la ruleta abierta al alternar botones, letras y resultados.
 - Con la locución desactivada, el saludo de apertura de Juego rápido dura cuatro segundos. El resto del diálogo conserva su ritmo.
