@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.56 · 2026-12-13
+- Barbas, perillas y bigotes de los avatares se adaptan a la mandíbula y al contorno de la boca, también en las reacciones.
+
 ## 3.55 · 2026-12-13
 - Al salir tras un panel de Juego rápido, la despedida se muestra antes de volver al menú también sin locución.
 - Los avatares aleatorios de la IA eligen peinados y complementos según el personaje, respetando la preferencia configurada. La edición manual sigue siendo libre.

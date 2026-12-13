@@ -3687,8 +3687,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.55">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.55</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.56">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.56</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -17126,12 +17126,68 @@ function avatarMix(a,b,t){
  return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('');
 }
 let avatarArtSerial=0;
-function avatarPortraitRig(look){
+function avatarPortraitRig(look,facialStyle=null){
  const scale=look.faceSize/100,rx=[21,24,20,22,23,24,21,24,25,24][look.face];
  // Keep the frame centred over the eyes and the jewellery on the ear, not the canvas.
- return {scale,earX:50-rx*scale,earY:37+13*scale,eyeLeft:50-10*scale,eyeRight:50+10*scale,
+ return {scale,facialStyle,earX:50-rx*scale,earY:37+13*scale,eyeLeft:50-10*scale,eyeRight:50+10*scale,
    eyeY:37+13*scale,noseY:37+18*scale,mouthY:37+28*scale,
    chinY:37+([39,43,41,38,40,41,40,38,40,40][look.face])*scale};
+}
+// Front landmarks in the same coordinate system as the neutral and reacting mouths.
+const avatarMouthBounds=[[7,-3,2],[9,-3,7],[8,-5,2],[6,-1,1],[8,-3,5],[4,-2,2],[4,-4.3,4.3],[12,-4,4],[7,-2,2],[10,-5,3]];
+function avatarMouthFrame(look,rig,reaction){
+ const {kind,strong}=reaction??{};
+ const reacting={
+   alegria:strong?[7,-2.2,6]:[7,-2,3],alivio:[8.5,-1.5,4],
+   sorpresa:strong?[4.2,-4.1,6.1]:[2.7,-2.2,4.2],tension:[6.5,-3,3],
+   pena:[7,-2,5],duda:[6.2,-2.2,3.8],enfado:[7,-2,4.4]
+ }[kind];
+ const [half,top,bottom]=reacting??avatarMouthBounds[look.mouth];
+ const m=(reacting?Math.max(look.mouthSize,96):look.mouthSize)/100;
+ // On a very small jaw a tall, open mouth can reach the chin. Preserve the
+ // chosen width, and compress just the height enough for the beard to sit below it.
+ const limit=(rig.chinY-rig.mouthY-4.25*rig.scale)/Math.max(1,bottom);
+ const v=[3,9,10].includes(rig.facialStyle)?Math.min(m,Math.max(.5,limit)):m;
+ return {half:half*m,top:rig.mouthY+top*v,bottom:rig.mouthY+bottom*v,sx:m,sy:v};
+}
+const avatarFacialHair=new Set([3,8,9,10]);
+function avatarFacialHairArt(accessory,look,rig,id,reaction){
+ const {half,top,bottom}=avatarMouthFrame(look,rig,reaction);
+ const scale=rig.scale,fill='url(#'+id+'-hair)',n=n=>Number(n.toFixed(2));
+ let d;
+ if(accessory===8){
+   // Grow across the upper lip; never across the mouth, even on a large smile.
+   const w=Math.min((50-rig.earX)*.73,Math.max(7*scale,half+2.6*scale));
+   const h=Math.min(4.2*scale,Math.max(2.5*scale,(top-rig.noseY)*.54));
+   const y=top-.85*scale;
+   d=`M50 ${n(y-h*.52)} C${n(50-w*.31)} ${n(y-h*1.1)} ${n(50-w*.61)} ${n(y-h*.91)} ${n(50-w)} ${n(y-h*.40)}
+      Q${n(50-w*.87)} ${n(y)} ${n(50-w*.61)} ${n(y)}
+      Q${n(50-w*.23)} ${n(y)} 50 ${n(y-h*.2)}
+      Q${n(50+w*.23)} ${n(y)} ${n(50+w*.61)} ${n(y)}
+      Q${n(50+w*.87)} ${n(y)} ${n(50+w)} ${n(y-h*.40)}
+      C${n(50+w*.61)} ${n(y-h*.91)} ${n(50+w*.31)} ${n(y-h*1.1)} 50 ${n(y-h*.52)}Z`;
+ }else if(accessory===9){
+   // The goatee grows from beneath the lower lip and ends on the actual chin.
+   const y=bottom+1.15*scale,w=Math.min((50-rig.earX)*.36,Math.max(4.7*scale,half*.57));
+   const end=Math.max(y+1.6*scale,rig.chinY+.8*scale);
+   d=`M${n(50-w)} ${n(y)} Q50 ${n(y+1.65*scale)} ${n(50+w)} ${n(y)}
+      Q${n(50+w*.95)} ${n(end-.65*scale)} 50 ${n(end)}
+      Q${n(50-w*.95)} ${n(end-.65*scale)} ${n(50-w)} ${n(y)}Z`;
+ }else{
+   // Follow each jaw with the face clip; build an opening under the actual lip shape.
+   const full=accessory===3,w=50-rig.earX+6*scale;
+   const opening=half+1.8*scale;
+   const jawEdge=Math.max((50-rig.earX)*.79,opening), taper=Math.max(jawEdge*.86,opening);
+   const from=rig.noseY+(full?-4.5:1.55)*scale;
+   const y=bottom+(full?1.52:2.55)*scale;
+   const end=rig.chinY+4.4*scale;
+   d=`M${n(50-w)} ${n(from)} H${n(50-jawEdge)}
+      Q${n(50-taper)} ${n(top-.5*scale)} ${n(50-opening)} ${n(y-.6*scale)}
+      Q50 ${n(y+1.7*scale)} ${n(50+opening)} ${n(y-.6*scale)}
+      Q${n(50+taper)} ${n(top-.5*scale)} ${n(50+jawEdge)} ${n(from)}
+      H${n(50+w)} V${n(end)} H${n(50-w)}Z`;
+ }
+ return '<g data-avatar-accessory="'+accessory+'" clip-path="url(#'+id+'-chin)"><path d="'+d+'" fill="'+fill+'" opacity="'+(accessory===10?.84:1)+'"/></g>';
 }
 function avatarReactionArt(look,rig,wig,shade,reaction){
  const {kind,strong,gaze=0,wheel=false}=reaction,ink='#2e202a',brow=avatarMix(wig,'#231724',.60);
@@ -17174,10 +17230,11 @@ function avatarReactionArt(look,rig,wig,shade,reaction){
   enfado:path('M-5.7 2.25Q-2 -.35 1 -.05L5.5 1.55')+
     '<path d="M-2.9 3.35Q.1 2.85 3.2 3.45" fill="none" stroke="#ad635b" stroke-width=".95" stroke-linecap="round"/>'
  }[kind];
- return [eyes,kind==='watch'?null:avatarScaled(mouth,50,rig.mouthY,Math.max(look.mouthSize,96))];
+ const frame=avatarMouthFrame(look,rig,{kind,strong});
+ return [eyes,kind==='watch'?null:'<g transform="translate(50 '+rig.mouthY+') scale('+frame.sx+' '+frame.sy+')">'+mouth+'</g>'];
 }
 
-function avatarFaceArt(look,skin,shade,rig,id,wig,reaction=null){
+function avatarFaceArt(look,skin,shade,rig,id,wig,reaction=null,facialHair=''){
  const paint=svg=>svg.replaceAll('{F}',skin).replaceAll('{S}',shade).replaceAll('{I}',look.eyeColor);
  const at=(svg,x,y,size)=>avatarAt(svg,x,y,size/100);
  const shape='<path d="'+avatarFaces.face[look.face][1]+'" fill="url(#'+id+'-skin)" stroke="'+shade+'" stroke-opacity=".5" stroke-width=".58"/>';
@@ -17189,14 +17246,15 @@ function avatarFaceArt(look,skin,shade,rig,id,wig,reaction=null){
  const eyeRight=look.eyes===17?paint(avatarFaces.eyes[10][1]):eye;
  const eyes=avatarScaled(eye+brows,rig.eyeLeft,rig.eyeY,look.eyesSize)+avatarScaled(eyeRight+brows,rig.eyeRight,rig.eyeY,look.eyesSize,true);
  const nose='<g transform="translate(0 '+(rig.noseY-55)+')">'+at(paint(avatarFaces.nose[look.nose][1]),50,55,look.noseSize)+'</g>';
- const mouth='<g transform="translate(0 '+(rig.mouthY-65)+')">'+at(paint(avatarFaces.mouth[look.mouth][1]),50,65,look.mouthSize)+'</g>';
+ const neutralMouth=avatarMouthFrame(look,rig);
+ const mouth='<g transform="translate(0 '+(rig.mouthY-65)+')">'+avatarAt(paint(avatarFaces.mouth[look.mouth][1]),50,65,neutralMouth.sx,neutralMouth.sy)+'</g>';
  const cheek='<g clip-path="url(#'+id+'-face)" opacity=".37"><ellipse cx="36" cy="58.5" rx="6" ry="3.15" fill="url(#'+id+'-blush)"/><ellipse cx="64" cy="58.5" rx="6" ry="3.15" fill="url(#'+id+'-blush)"/></g>';
  const marks=look.marks?'<g clip-path="url(#'+id+'-face)">'+avatarMarks[look.marks][1]
    .replaceAll('{M}',avatarMix(shade,'#54312f',.42)).replaceAll('{A}',avatarMix(shade,'#241918',.7))
    .replaceAll('{B}',avatarMix(shade,'#e57683',.52))+'</g>':'';
  const [eyeArt,mouthArt]=reaction&&(reaction.wheel||Object.hasOwn(rivalFaceLabels,reaction.kind))?avatarReactionArt(look,rig,wig,shade,reaction):[eyes,mouth];
- return '<g fill="'+avatarMix(skin,shade,.37)+'">'+earL+earR+'</g>'+avatarAt(shape+cheek+marks,50,37,rig.scale)+
-   (reaction?.live?'<g class="seat-avatar-eyes">'+eyeArt+'</g>':eyeArt)+nose+(mouthArt??mouth);
+ return '<g fill="'+avatarMix(skin,shade,.37)+'">'+earL+earR+'</g>'+avatarAt(shape+cheek+marks,50,37,rig.scale)+facialHair+
+   (reaction?.live?'<g class="seat-avatar-eyes">'+eyeArt+'</g>':eyeArt)+nose+'<g data-avatar-mouth="">'+(mouthArt??mouth)+'</g>';
 }
 function avatarEyewear(kind,rig,eyeSize){
  const left=rig.eyeLeft,right=rig.eyeRight,y=rig.eyeY,s=.87+eyeSize*.0013;
@@ -17227,19 +17285,6 @@ function avatarAdornment(accessory,look,rig,id,wig,original){
  }
  if(accessory===12)return '<g fill="none" stroke="#f1d8a8" stroke-width="1.35"><path d="M52 '+(rig.noseY+1)+'a1.65 1.65 0 1 1-2.55 1.1"/><circle cx="'+(100-earX)+'" cy="'+(rig.earY+1.5)+'" r="1.1" fill="#fff4c4"/></g>';
  if(accessory===13)return avatarAt(original,50,37,rig.scale);
- if(accessory===3||accessory===10){
-   const wide=accessory===3;
-   const beard='<path d="'+(wide?'M27 51Q32 61 39 64q2-3 5-3l1 5q5 3 10 0l1-5q3 0 5 3 7-3 12-13l1 14Q67 77 50 80 32 77 26 65Z':'M28 56Q34 67 42 69Q50 72 58 69q8-2 14-13l1 11Q64 79 50 80 36 79 27 67Z')+'" fill="url(#'+id+'-hair)" opacity="'+(wide?1:.82)+'"/>';
-   return avatarAt('<g clip-path="url(#'+id+'-face)">'+beard+'</g>',50,37,rig.scale);
- }
- if(accessory===8){
-   const m=rig.mouthY-3-look.mouthSize*.013;
-   return '<g transform="translate(50 '+m+') scale('+(.88+(look.mouthSize-80)*.003)+')"><path d="M0 0C-3-3-6-3.1-8-1.8l-3 1.3q2 3.9 11 1.7 9 2.2 11-1.7l-3-1.3Q4-3.8 0 0Z" fill="'+wig+'"/></g>';
- }
- if(accessory===9){
-   const m=rig.mouthY+4.5+look.mouthSize*.013;
-   return '<path d="M44 '+m+'q6 2 12 0l.5 4.5q-6.5 5.5-13 0Z" clip-path="url(#'+id+'-chin)" fill="url(#'+id+'-hair)"/>';
- }
  if(accessory===18){
    const x=rig.earX-4.1,z=100-x,y=rig.earY,top=[1,4,9,12,17,20,21,31,34,35].includes(look.hair)?4:8;
    return '<path d="M'+x+' '+(y-4)+'C'+(x-2)+' '+top+' '+(z+2)+' '+top+' '+z+' '+(y-4)+'" fill="none" stroke="#27334e" stroke-width="4" stroke-linecap="round"/><path d="M'+(x+2)+' '+(y-12)+'C'+(x+3)+' '+(top+4)+' '+(z-3)+' '+(top+4)+' '+(z-2)+' '+(y-12)+'" fill="none" stroke="#879bd4" stroke-opacity=".8" stroke-width="1.2"/>'+[x,z].map(cx=>'<rect x="'+(cx-3.45)+'" y="'+(y-7.5)+'" width="6.9" height="15" rx="2.9" fill="#657ebf" stroke="#233152" stroke-width="1.35"/><path d="M'+(cx-1.6)+' '+(y-4.1)+'v6" stroke="#d4e4ff" stroke-opacity=".58" stroke-width=".85" stroke-linecap="round"/>').join('');
@@ -17382,7 +17427,7 @@ function profileAvatar(p,part=null,reaction=null){
   '<path d="M40 77l10 8-8 5-7-10Zm20 0-10 8 8 5 7-10Z" fill="{L}" fill-opacity=".6" stroke="{D}" stroke-width="1.25" stroke-linejoin="round"/><path d="M50 86v12" fill="none" stroke="{D}" stroke-width="1.45"/><circle cx="50" cy="90" r="1" fill="#eedcb7"/><circle cx="50" cy="94" r="1" fill="#eedcb7"/>',
   '<path d="M24 86h52M18 94h64M12 102h76" stroke="{L}" stroke-opacity=".52" stroke-width="3"/><path d="M24 87.6h52M18 95.6h64" stroke="{D}" stroke-opacity=".4" stroke-width=".8"/><path d="M39 76q11 11 22 0" fill="none" stroke="{D}" stroke-width="2.2"/>'
  ][style]??avatarMoreClothes[style-4]?.[1]);
- const rig=avatarPortraitRig(look),id='rl-avatar-'+(++avatarArtSerial);
+ const rig=avatarPortraitRig(look,accessories.find(i=>avatarFacialHair.has(i))),id='rl-avatar-'+(++avatarArtSerial);
  const coatShape='M8 104C11 89 21 81 39 76L44 75H56L61 76C79 81 89 89 92 104Z';
  const faceShape=avatarFaces.face[look.face][1];
  const lin=(key,from,to,angle='x1="0%" y1="0%" x2="95%" y2="100%"')=>'<linearGradient id="'+id+'-'+key+'" '+angle+'><stop stop-color="'+from+'"/><stop offset="1" stop-color="'+to+'"/></linearGradient>';
@@ -17406,9 +17451,10 @@ function profileAvatar(p,part=null,reaction=null){
  const torsoBase='<path d="'+coatShape+'" fill="'+url('shirt')+'" stroke="'+clothes+'" stroke-width=".85"/>';
  const cloth=clip('coat','<path d="M11 96q17-13 22-13-7 9-9 19H11Zm78 0Q72 83 67 83q7 9 9 19h13Z" fill="'+clothes+'" opacity=".28"/><path d="M22 89q7-6 14-7m42 7q-7-6-14-7" fill="none" stroke="'+clothesLight+'" stroke-opacity=".32" stroke-width=".82" stroke-linecap="round"/>'+outfit);
  const backdrop=part?'':'<rect width="100" height="100" fill="'+url('glow')+'"/><rect width="100" height="100" fill="'+url('dark')+'"/>';
- const head=avatarFaceArt(look,complexion,shaded,rig,id,wig,reaction);
+ const facialHair=accessories.filter(i=>avatarFacialHair.has(i)).map(i=>avatarFacialHairArt(i,look,rig,id,reaction)).join('');
+ const head=avatarFaceArt(look,complexion,shaded,rig,id,wig,reaction,facialHair);
  const front=hairLine?'<path d="'+hairLine+'" fill="'+url('hair')+'" stroke="'+hairDark+'" stroke-opacity=".65" stroke-width=".52" stroke-linejoin="round"/>':'';
- const fit=accessories.map(i=>'<g data-avatar-accessory="'+i+'">'+avatarAdornment(i,look,rig,id,wig,colorize(avatarMoreAccessories[i-5]?.[1]))+'</g>').join('');
+ const fit=accessories.filter(i=>!avatarFacialHair.has(i)).map(i=>'<g data-avatar-accessory="'+i+'">'+avatarAdornment(i,look,rig,id,wig,colorize(avatarMoreAccessories[i-5]?.[1]))+'</g>').join('');
  const portrait=adjustedHair(long)+torsoBase+neck+cloth+head+adjustedHair(front+colorize(extraHair?.[3],true))+fit;
  const body=part==='style'?torsoBase+cloth:backdrop+(reaction?.live||reaction?.pose?'<g class="seat-avatar-pose">'+portrait+'</g>':portrait);
  const view=({style:'12 71 76 31',hair:'5 1 90 83',accessory:'1 0 98 94',face:'13 19 74 67',eyes:'26 37 48 28',brows:'26 31 48 27',marks:'18 33 64 42',nose:'35 42 30 27',mouth:'33 52 34 29',ears:'9 26 82 56'})[part]??'0 0 100 100';
