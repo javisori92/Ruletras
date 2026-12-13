@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.68 · 2026-12-13
+- Los paneles de emisiones con doble rótulo muestran la categoría en amarillo, junto al cronómetro, y la pista limpia centrada. Las pistas se ajustan a una línea si caben a un tamaño legible.
+
 ## 3.67 · 2026-12-13
 - El avatar pequeño y el bocadillo forman un conjunto centrado verticalmente en el espacio del atril en móviles.
 

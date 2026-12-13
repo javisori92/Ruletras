@@ -73,6 +73,15 @@ to{transform:none}}
 .clock{padding:0 7px;border-radius:5px;background:#0b2148}
 .clock.urgent{background:#a6314f;color:white}
 .stage-counts{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-inline-size:0}
+.stage-counts #panelCategory{
+ color:var(--gold,#ffe178);font-size:clamp(.65rem,1.3vw,.83rem);font-weight:850;
+ text-transform:none;letter-spacing:.025em;line-height:1.13;text-align:right;overflow-wrap:anywhere;min-inline-size:0;
+}
+.stage-counts :is(#counter,#turnClock){flex:none}
+.stage-title:has(#panelCategory:not([hidden])) #phase{flex:0 1 auto;min-inline-size:0}
+#clue{display:block;min-inline-size:0}
+#clue[data-fit-single-line]{white-space:nowrap;overflow-wrap:normal}
+
 #turnClock{min-inline-size:2.5em;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wheeldeck{padding:11px;overflow:hidden}
 .wheelhead{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:.79rem;letter-spacing:.12em;text-transform:uppercase;font-weight:850;color:#c1ddfc;margin-bottom:8px}
@@ -3859,8 +3868,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.67">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.67</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.68">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.68</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -3984,7 +3993,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <header><div class="brand"><span class="brandmark" aria-hidden="true"></span><span>Ru<em>letras</em></span></div></header>
 <nav aria-label="Partida"><button id="appPause" type="button">Pausa</button><button id="handsVoice" type="button" aria-pressed="false" aria-labelledby="handsLabel"><span id="handsLabel">Modo voz</span></button><button id="matchNarration" type="button" aria-label="Locución" aria-pressed="false">Locución: OFF</button><button id="handsOff" type="button" hidden>Apagar voz</button><button id="programme" hidden>Programa Completo</button><button id="panels" hidden>Paneles</button><button id="editor" hidden>Editor de Paneles</button><button id="settings" hidden>Ajustes</button></nav>
 <main><div class="left">
-<section class="stage" aria-label="Panel de letras"><div class="stage-title"><span id="phase">Panel normal</span><div class="stage-counts"><strong id="counter"></strong><strong id="turnClock" class="clock urgent" role="timer" aria-label="Tiempo de turno" hidden></strong></div></div><div class="frame answer-frame"><div class="screen" id="board"></div><div class="board-answer" id="boardAnswer" role="status" hidden><span id="boardAnswerText"></span></div></div><div class="clue" id="clueStrip"><strong id="roundBote" hidden><span class="hands-sr">Bote: </span><span id="roundBoteAmount"></span></strong><span id="clue"></span><div class="final-letters" id="finalLettersStrip" hidden>
+<section class="stage" aria-label="Panel de letras"><div class="stage-title"><span id="phase">Panel normal</span><div class="stage-counts"><span id="panelCategory" hidden></span><strong id="counter"></strong><strong id="turnClock" class="clock urgent" role="timer" aria-label="Tiempo de turno" hidden></strong></div></div><div class="frame answer-frame"><div class="screen" id="board"></div><div class="board-answer" id="boardAnswer" role="status" hidden><span id="boardAnswerText"></span></div></div><div class="clue" id="clueStrip"><strong id="roundBote" hidden><span class="hands-sr">Bote: </span><span id="roundBoteAmount"></span></strong><span id="clue"></span><div class="final-letters" id="finalLettersStrip" hidden>
  <div class="final-set" data-set="chosen" id="finalChosen" role="group" aria-label="Letras elegidas" hidden></div>
  <div class="final-set" data-set="given" id="finalGiven" role="group" aria-label="Letras de oficio"></div>
  </div></div></section>
@@ -8389,6 +8398,16 @@ const tvBatch={
   ]
 };
 /* VERIFIED TV BATCH END */
+// For TV records, the separator marks a transcribed secondary yellow label.
+// Keep the full clue intact for narration, panel selection, save data and AI.
+const tvClueLabels=new Map(
+ [tvLegacy,tvBatch].flatMap(bank=>Object.values(bank).flat()).flatMap(entry=>{
+   if(!entry?.source||typeof entry.clue!=='string')return [];
+   const explicit=entry.clue.match(/^(.+?) · (.+)$/u)??
+     entry.clue.match(/^(Ley de Murphy|Falsa definición|Anglicismos|Frase de libro|Frases de cine): (.+)$/u);
+   return explicit?[[entry.clue,{label:explicit[1],clue:explicit[2]}]]:[];
+ }));
+
 const tvOverlay=(pool,verified=[],key=x=>x.parts?.join(' ')??x.phrase)=>{
  const byKey=new Map(pool.map(p=>[answer(key(p)),p]));
  for(const p of verified)byKey.set(answer(key(p)),p);
@@ -9642,9 +9661,37 @@ function fitSeatSpeechDock(){
  if(tail)column.style.setProperty('--seat-speech-tail',value);
  else column.style.removeProperty('--seat-speech-tail');
 }
+
+let panelClueFitKey='';
+function setPanelClue(full){
+ const split=tvClueLabels.get(full), label=$('panelCategory'), hint=$('clue');
+ const category=split?.label??'', clue=split?.clue??full??'';
+ if(label.textContent!==category)label.textContent=category;
+ label.hidden=!category;
+ if(hint.textContent!==clue)hint.textContent=clue;
+}
+function fitPanelClue(){
+ const hint=$('clue'),width=hint.clientWidth;
+ if(!width)return;
+ const key=[hint.textContent,width,window.innerHeight,$('clueStrip').dataset.letters].join('|');
+ if(key===panelClueFitKey)return;
+ panelClueFitKey=key;
+ hint.style.fontSize='';
+ hint.setAttribute('data-fit-single-line','');
+ const needed=hint.scrollWidth;
+ if(needed<=width+1)return;
+ const base=parseFloat(getComputedStyle(hint).fontSize);
+ // Never force an unreadably small line or hide the end of a long clue.
+ const minimum=Math.min(base,11);
+ const size=Math.max(minimum,Math.floor(base*width/needed*10)/10);
+ hint.style.fontSize=size+'px';
+ if(hint.scrollWidth>width+1){
+   hint.removeAttribute('data-fit-single-line');hint.style.fontSize='';
+ }
+}
 function queueDecisions(){
  cancelAnimationFrame(decisionFrame);
- decisionFrame=requestAnimationFrame(()=>{fitPhoneLowerDock();fitMobileWheel();fitSeatSpeechDock();});
+ decisionFrame=requestAnimationFrame(()=>{fitPanelClue();fitPhoneLowerDock();fitMobileWheel();fitSeatSpeechDock();});
 }
 const finalGivenLetters=Object.freeze(['R','S','F','Y','O']);
 function finalGlyphs(consonants,chosenVowels){
@@ -10186,7 +10233,7 @@ function render(){
   const isBote=S.mode==='bote';
   $('clueStrip').toggleAttribute('data-bote',isBote);$('roundBote').hidden=!isBote;
   if(isBote)$('roundBoteAmount').textContent=groupScore(S.bank)+'\u00a0€';
-  $('clue').textContent=recap?'Recuento antes de la Gran Final':prizeWheel?'Gran Final · Rueda de premios':S.clue;renderFinalLetters();
+  setPanelClue(recap?'Recuento antes de la Gran Final':prizeWheel?'Gran Final · Rueda de premios':S.clue);renderFinalLetters();
   $('board').innerHTML=tileRows((prizeWheel||recap)?blankPreview:S.rows);S.justShown=null;
   const bonusAnswer=S.end?S.bonusAnswer??'':'';
   if($('boardAnswerText').textContent!==bonusAnswer)$('boardAnswerText').textContent=bonusAnswer;
@@ -16193,6 +16240,7 @@ wheel.addEventListener('pointercancel',cancelWheelDrag);
 wheel.addEventListener('lostpointercapture',cancelWheelDrag);
 if(window.ResizeObserver)new ResizeObserver(()=>{fitPhoneLowerDock();draw();}).observe(wheel);
 else addEventListener('resize',()=>draw());
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(appView==='game')queueDecisions();}).observe($('clueStrip'));
 addEventListener('resize',queueDecisions);mobile.addEventListener?.('change',queueDecisions);
 /* Dos pruebas sin rueda. Fragmento para integrar dentro del script de Ruletras. */
 const pruebaName={crono:'Panel con Crono',pulsador:'Panel con pulsador',decreciente:'Panel Decreciente'};
@@ -20961,7 +21009,7 @@ function showThemeStillWheel(){
  appGo('game',false);
  Object.assign(document.body.dataset,{wheelView:'wheel',dockState:'idle',aiDriving:'0',prizeShow:'',themeShot:'game'});
  $('phase').textContent='Panel de ejemplo';
- $('clue').textContent='Juego rápido';
+ setPanelClue('Juego rápido');
  $('counter').textContent='';$('turnClock').hidden=true;$('finalLettersStrip').hidden=true;
  $('board').innerHTML=tileRows(layout('VAMOS A JUGAR'),{preview:true});
  const hint=new Set(['A','J','R']);
