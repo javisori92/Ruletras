@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.70 · 2026-12-14
+- Añadido un panel con crono de la emisión diurna del 2 de julio de 2024, cotejado en Antena 3. Total: 530 paneles verificados.
+
 ## 3.69 · 2026-12-13
 - Los clics de la ruleta se reproducen también con movimiento reducido y se programan independientemente del dibujo. Conservan su volumen configurado salvo mientras habla el locutor.
 
