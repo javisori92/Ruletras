@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.72 · 2026-12-14
+- En iPad horizontal, el avatar del jugador que habla queda encima del bocadillo, con el pico hacia arriba. El conjunto se centra debajo del atril y el bocadillo adapta su ancho y alto al texto sin invadir el atril vecino.
+
 ## 3.71 · 2026-12-14
 - Añadidos tres paneles verificados del episodio diurno 4842: un Normal, uno de Letra Oculta y una Gran Final. Total: 533 paneles de emisiones. Cobertura parcial.
 
