@@ -3292,6 +3292,23 @@ html[data-ruletras-ipad="1"] body[data-app-view="game"] #podiums .seat-live-slot
  inset:min(50%, calc(var(--stage-avatar-size) / 2)) auto auto -5px;
  transform:translateY(-50%) rotate(-45deg);
 }
+/* iPad apaisado: retrato y bocadillo en columna, centrados como un solo grupo. */
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"] #podiums .seat-live-slot.with-caption{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ inline-size:100%;padding-block:5px;gap:8px;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"] #podiums .seat-live-slot.with-caption .seat-face-stack{
+ margin-block-start:0;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"] #podiums .seat-live-slot.with-caption .seat-caption-stack{
+ inset:auto;transform:none;inline-size:max-content;max-inline-size:100%;flex:none;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"] #podiums .seat-live-slot.with-caption .ai-bubble{
+ text-align:center;
+}
+html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-landscape="1"] #podiums .seat-live-slot.with-caption .ai-bubble::before{
+ inset:-5px auto auto calc(50% - 3.5px);transform:rotate(45deg);
+}
 html[data-ruletras-ipad="1"] body[data-app-view="game"][data-ipad-ai-gallery="1"] #gameControls:not(:has(
  >.actions>button:enabled:not([hidden]), >:is(form,#keys,#buzzControls):not([hidden]), >dialog[open]
 )){
@@ -3868,8 +3885,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.71">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.71</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.72">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.72</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
