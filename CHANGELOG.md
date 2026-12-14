@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.71 · 2026-12-14
+- Añadidos tres paneles verificados del episodio diurno 4842: un Normal, uno de Letra Oculta y una Gran Final. Total: 533 paneles de emisiones. Cobertura parcial.
+
 ## 3.70 · 2026-12-14
 - Añadido un panel con crono de la emisión diurna del 2 de julio de 2024, cotejado en Antena 3. Total: 530 paneles verificados.
 
