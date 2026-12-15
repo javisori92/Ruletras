@@ -3021,43 +3021,10 @@ body[data-season-room="navidad"] #settingsDlg #themeEditorScreen .theme-screen-t
 body[data-theme-shot] *,body[data-theme-shot] *::before,body[data-theme-shot] *::after{
  animation:none!important;transition:none!important;
 }
-body[data-theme-shot="game"] .shell{height:auto;min-height:100dvh;display:block;padding:10px clamp(8px,2.1vw,25px);overflow:visible}
-body[data-theme-shot="game"] .shell>header{display:flex;width:min(100%,675px);margin:0 auto 10px}
-body[data-theme-shot="game"] .shell>nav,
-body[data-theme-shot="game"] .left>:not(.stage,#podiums),
-body[data-theme-shot="game"] .right>:not(.wheeldeck),
-body[data-theme-shot="game"] .wheeldeck>:not(.wheelhead,.wheelvis),
-body[data-theme-shot="game"] .wheelvis>:not(canvas){display:none!important}
-body[data-theme-shot="game"] .shell main{
- width:min(100%,675px);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;
- gap:12px;align-items:start;max-height:none;overflow:visible
-}
-body[data-theme-shot="game"] .shell main>:is(.left,.right){
- position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:12px;
- inset:auto;transform:none;width:100%;height:auto;min-height:0;max-height:none;overflow:visible;margin:0;padding:0;
-}
-body[data-theme-shot="game"] .shell .left .stage{grid-row:1;width:100%;margin:0;padding:clamp(7px,1vw,13px)}
-body[data-theme-shot="game"] .shell .left .stage .frame{height:auto;min-height:0;display:block;container-type:normal}
-body[data-theme-shot="game"] .shell .left .stage #board{margin-inline:auto;width:min(100%,505px)}
-body[data-theme-shot="game"] .shell .left #podiums{
- grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;min-height:0;margin:0;padding:0;align-items:start
-}
-body[data-theme-shot="game"] .shell #podiums .podium{padding:0 2px;margin:0;min-height:0}
-body[data-theme-shot="game"] .shell #podiums .seatmeta{display:none}
-body[data-theme-shot="game"] .shell #podiums .podium-front{max-height:clamp(38px,8.2dvh,68px)}
-body[data-theme-shot="game"] .shell .right .wheeldeck{
- position:relative;display:block;inset:auto;transform:none;width:100%;min-height:0;height:auto;max-height:none;overflow:visible;padding:7px;margin:0
-}
-body[data-theme-shot="game"] .shell .right .wheelhead{display:flex;position:relative;font-size:.73rem;letter-spacing:.065em;margin-bottom:5px}
-body[data-theme-shot="game"] .shell .right .wheelvis{
- display:block;position:relative;inset:auto;transform:none;width:100%;height:clamp(170px,30dvh,250px);
- min-height:0;max-height:none;border:1px solid #6797c6;overflow:hidden;border-radius:11px
-}
-body[data-theme-shot="game"] .shell .right .wheelvis canvas{
- position:static;inset:auto;transform:none;width:100%;height:100%;border-radius:0
-}
+/* A paused sample uses the same responsive layout as a real round. */
+body[data-theme-shot="game"] .shell .seatmeta,
+body[data-theme-shot="game"] .shell .quicktools{display:none}
 #themeEditorScreen .theme-palette-help{font-size:.77rem;line-height:1.35;color:#e8d8df}
-body[data-theme-shot="game"][data-personal-theme] .shell .right .wheelvis{border-color:var(--theme-stroke)}
 
 /* Per-screen fill goes behind the real interface, never onto the board or the controls. */
 html[data-theme-view-bg]{
@@ -3074,20 +3041,35 @@ body[data-theme-view-bg][data-season-room="navidad"][data-app-view="setup"] #set
  background:var(--studio-view-bg);
 }
 
-/* The banner is one clipped stack: background and wash, decorations, then its actual copy. */
+/* Backgrounds below the artwork; foreground text and controls are real DOM,
+   not rectangular holes cut out of the artwork. */
+:where(body[data-theme-screen-art]) :where(
+ button,input,textarea,select,summary,a,legend,label,h1,h2,h3,h4,
+ p,.app-edition,.app-home-version,.host-copy,.stage-title,.clue,#board,#editBoard,#catBoard,
+ #podiums,#aiCaptions,#wheel,.mobile-hint,.mobile-wheel-tools span,.wheelres,
+ .prize-sleeve,.prize-card-paper,.prize-marker,#prizeLegend,.board-answer,.records-name
+){position:relative;z-index:4}
+body[data-theme-screen-art] :is(#wheelbox .nowheel,.app-section-bar > h2){z-index:4}
+.theme-dialog-art{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:hidden}
+:where(body[data-theme-screen-art] dialog[data-theme-dialog-art]) :where(.check,.settings-voice-copy,.rival-profile-name,.saved-title){position:relative;z-index:4}
+dialog[data-theme-dialog-art]{isolation:isolate}
+
+/* This is painted after the body's background but before any UI in its stacking context. */
+body[data-theme-background-art]{isolation:isolate}
+#themeBackdropArt{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#themeBackdropArt[hidden]{display:none}
+.app-home .app-dashboard[data-theme-block-art]{position:relative;isolation:isolate}
+.theme-block-art{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3}
+.app-home .app-dashboard[data-theme-block-art]>:not(.theme-block-art){position:relative;z-index:4}
+
+/* The copy and wheel share a single background plane, then ornaments, then copy. */
 .app-hero .app-hero-copy{background:var(--hero-copy-film,transparent)}
 #appHero[data-theme-banner-art]{overflow:hidden}
-#appHero[data-theme-banner-art]>.app-hero-copy{
- background:none;z-index:4;
-}
-#appHero[data-theme-banner-art]>.app-hero-copy :is(h1,p){
- text-shadow:0 1px 5px #11101de8,0 2px 12px #100f1def;
-}
-#themeBannerWash,#themeBannerArt{
- position:absolute;pointer-events:none;
-}
+#appHero[data-theme-banner-art]>.app-hero-copy{background:none;z-index:4}
+#appHero[data-theme-banner-art]>.app-hero-copy :is(h1,p){text-shadow:0 1px 5px #11101de8,0 2px 12px #100f1def}
+#themeBannerWash,#themeBannerArt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #themeBannerWash{z-index:2}
-#themeBannerArt{z-index:3;inset:0;width:100%;height:100%;overflow:hidden}
+#themeBannerArt{z-index:3;overflow:hidden}
 #themeBannerWash[hidden],#themeBannerArt[hidden]{display:none}
 
 /* iPad horizontal: teclado nativo y plató sin cambios fuera de este dispositivo. */
@@ -3842,7 +3824,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 -->
 </head>
-<body data-app-view="home"><svg id="themeDecorLayer" aria-hidden="true" hidden><defs><mask id="themeDecorMask" maskUnits="userSpaceOnUse" style="mask-type:luminance"></mask></defs><g id="themeDecorArtwork" mask="url(#themeDecorMask)"></g></svg><div class="season-frame" aria-hidden="true">
+<body data-app-view="home"><svg id="themeBackdropArt" aria-hidden="true" focusable="false" hidden></svg><svg id="themeDecorLayer" aria-hidden="true" hidden><defs><mask id="themeDecorMask" maskUnits="userSpaceOnUse" style="mask-type:luminance"></mask></defs><g id="themeDecorArtwork" mask="url(#themeDecorMask)"></g></svg><div class="season-frame" aria-hidden="true">
  <svg class="season-corner season-corner--left" viewBox="0 0 288 98" focusable="false">
   <defs>
    <g id="winterBranch" fill="none" stroke-linecap="round">
@@ -3885,8 +3867,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.73">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.73</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.74">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.74</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -5040,6 +5022,21 @@ const tvBatch={
         "Y EMILIA",
         "PARDO BAZÁN"
       ]
+    },
+    {
+      "clue": "LIBRO Y AUTOR",
+      "source": "https://www.atresplayer.com/antena3/programas/la-ruleta-de-la-suerte/temporada-1/15-12-26_6b10b8e6bc7cb0e4702735cd/",
+      "date": "2026-12-15",
+      "origin": "tv",
+      "parts": [
+        "\"EL BALCÓN EN INVIERNO\"",
+        "LUIS LANDERO"
+      ],
+      "lines": [
+        "\"EL BALCÓN",
+        "EN INVIERNO\" Y",
+        "LUIS LANDERO"
+      ]
     }
   ],
   "word": [
@@ -6017,6 +6014,19 @@ const tvBatch={
       "date": "2024-11-13",
       "origin": "tv",
       "phrase": "TARTA DE MERENGUE CON PLÁTANO Y FRAMBUESAS"
+    },
+    {
+      "clue": "GASTRONOMÍA DANESA",
+      "source": "https://www.atresplayer.com/antena3/programas/la-ruleta-de-la-suerte/temporada-1/15-12-26_6b10b8e6bc7cb0e4702735cd/",
+      "date": "2026-12-15",
+      "origin": "tv",
+      "phrase": "ARROZ CON LECHE CON SALSA DE CEREZAS",
+      "manualLines": [
+        "ARROZ CON",
+        "LECHE CON",
+        "SALSA DE",
+        "CEREZAS"
+      ]
     }
   ],
   "crono": [
@@ -7263,6 +7273,32 @@ const tvBatch={
         "RECIBIR MEMES",
         "NAVIDEÑOS"
       ]
+    },
+    {
+      "clue": "Falsa definición · COHERENCIA",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/blanca-resuelve-primer-panel-ola-750-euros-esta-muy-bien_202612156b214596240ec7200c5a77e8.html",
+      "date": "2026-12-15",
+      "origin": "tv",
+      "phrase": "CERRAR LAS VENTANAS ANTES DE ENCENDER LA CALEFACCIÓN",
+      "manualLines": [
+        "CERRAR LAS",
+        "VENTANAS ANTES",
+        "DE ENCENDER LA",
+        "CALEFACCIÓN"
+      ]
+    },
+    {
+      "clue": "¿Sabías que…? · RÉCORD DE ALTURA",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/espectacular-ola-1750-euros-soraya-completa-panel-vacio-lleva-ovacion-publico_202612156b2146b4240ec7200c5a78e4.html",
+      "date": "2026-12-15",
+      "origin": "tv",
+      "phrase": "EL MUÑECO DE NIEVE MÁS GRANDE MIDIÓ 37 METROS",
+      "manualLines": [
+        "EL MUÑECO DE",
+        "NIEVE MÁS",
+        "GRANDE MIDIÓ",
+        "37 METROS"
+      ]
     }
   ],
   "decreciente": [
@@ -8111,6 +8147,20 @@ const tvBatch={
       "origin": "tv",
       "phrase": "PROHIBIDO SENTARSE CON EL MÓVIL EN LA MESA",
       "secret": "M"
+    },
+    {
+      "clue": "«A los niños les hace ilusión»",
+      "source": "https://www.antena3.com/programas/la-ruleta-de-la-suerte/ola-500-euros-cuatro-gajos-supercomodin-soraya-triunfa-panel-letra-oculta_202612156b21446a240ec7200c5a76e2.html",
+      "date": "2026-12-15",
+      "origin": "tv",
+      "phrase": "EXCUSA PARA IR A VER EL ENCENDIDO DE LAS LUCES",
+      "manualLines": [
+        "EXCUSA PARA",
+        "IR A VER EL",
+        "ENCENDIDO DE",
+        "LAS LUCES"
+      ],
+      "secret": "C"
     }
   ],
   "question": [
@@ -8481,6 +8531,19 @@ const tvBatch={
       "date": "2024-07-19",
       "origin": "tv",
       "phrase": "CANTA, VEN Y CANTA QUE LA VIDA ES BUENA"
+    },
+    {
+      "clue": "UN CLÁSICO",
+      "source": "https://www.atresplayer.com/antena3/programas/la-ruleta-de-la-suerte/temporada-1/15-12-26_6b10b8e6bc7cb0e4702735cd/",
+      "date": "2026-12-15",
+      "origin": "tv",
+      "phrase": "SUS CABELLOS SON DE ORO Y EL PEINE DE PLATA FINA",
+      "manualLines": [
+        "SUS CABELLOS",
+        "SON DE ORO Y",
+        "EL PEINE DE",
+        "PLATA FINA"
+      ]
     }
   ],
   "pulsador": [
@@ -20997,6 +21060,24 @@ const RuletrasThemeStudio=(()=>{
  const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const clamp=(n,min,max,d)=>typeof n==='number'&&Number.isFinite(n)?Math.min(max,Math.max(min,n)):d;
  const devices=['compact','wide'];
+ const areas={banner:'Banner',quick:'Juego rápido',tools:'Herramientas',background:'Fondo de pantalla',screen:'Adornos de pantalla'};
+ const containers=['banner','quick','tools'];
+ function layerArea(scene,value){
+   return value==='background'||value==='screen'||(scene==='home'&&containers.includes(value))?value:'screen';
+ }
+ const cropSides=['top','right','bottom','left'];
+ // Values are removed percentages of the original asset, not the current crop.
+ function cropEdges(raw){
+   const out=cropSides.map((_,i)=>Math.round(clamp(raw?.[i],0,98,0)*10)/10);
+   out[2]=Math.min(out[2],Math.round((98-out[0])*10)/10);
+   out[3]=Math.min(out[3],Math.round((98-out[1])*10)/10);
+   return out;
+ }
+ function setCropEdge(raw,edge,value){
+   const c=cropEdges(raw);const opposite=(edge+2)%4;
+   if(edge>=0&&edge<4)c[edge]=Math.round(clamp(value,0,98-c[opposite],c[edge])*10)/10;
+   return c;
+ }
  const maxLayers=24;
  const stockPng=typeof ruletrasChristmasPng!=='undefined'?ruletrasChristmasPng:Object.freeze({});
  const pngOriginalNames=Object.fromEntries(Object.entries(stockPng).map(([id,item])=>[id,item.name]));
@@ -21075,8 +21156,8 @@ const RuletrasThemeStudio=(()=>{
      const layer=t.scenes?.[scene]?.[d];
      if(!Array.isArray(layer))continue;
      (out.scenes[scene]??={})[d]=layer.slice(0,maxLayers).filter(p=>p&&(has(art,p.asset)||has(out.assets,p.asset)||has(stockPng,p.asset))).map(p=>({
-       asset:p.asset,area:scene==='home'&&p.area==='banner'?'banner':'screen',x:clamp(p.x,0,100,50),y:clamp(p.y,0,100,50),
-       size:clamp(p.size,2,has(out.assets,p.asset)||has(stockPng,p.asset)?400:70,12),opacity:clamp(p.opacity,0,100,70),angle:clamp(p.angle,-180,180,0)
+       asset:p.asset,area:layerArea(scene,p.area),x:clamp(p.x,0,100,50),y:clamp(p.y,0,100,50),
+       size:clamp(p.size,2,containers.includes(layerArea(scene,p.area))?Infinity:has(out.assets,p.asset)||has(stockPng,p.asset)?400:70,12),crop:cropEdges(p.crop),opacity:clamp(p.opacity,0,100,70),angle:clamp(p.angle,-180,180,0)
      }));
    }
    return out;
@@ -21120,7 +21201,7 @@ const RuletrasThemeStudio=(()=>{
  function filename(name){return 'Ruletras_Tema_'+name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'_').replace(/^_|_$/g,'')+'.json';}
  function download(data){const text=JSON.stringify(data,null,2);const u=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=filename(data.theme.name);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);}
  async function load(file){if(!file||file.size>packLimit)throw Error('El archivo de tema supera el límite de 1,55 MB.');return unpack(JSON.parse(await file.text()));}
- return {screens,labels,art,stockPng,devices,maxLayers,defaultTheme,christmasTheme,normalizeTheme,pack,unpack,preset,svg,download,load,preparePng,imageHref,maxPng,pngTotalLimit,pngInfo};
+ return {screens,labels,art,stockPng,devices,areas,containers,layerArea,cropSides,cropEdges,setCropEdge,maxLayers,defaultTheme,christmasTheme,normalizeTheme,pack,unpack,preset,svg,download,load,preparePng,imageHref,maxPng,pngTotalLimit,pngInfo};
 })();
 
 function createRuletrasLook(host,makeSource,{demoWheel=false}={}){
@@ -21156,17 +21237,18 @@ function createRuletrasLook(host,makeSource,{demoWheel=false}={}){
 /* One steady plate for the palette preview: no game state, audio, clock, AI or spinning. */
 function drawThemeStillWheel(){
  if(!themePreviewMode||document.body.dataset.themeShot!=='game')return;
- const canvas=$('wheel'),ctx=canvas.getContext('2d'),{width:w,height:h}=canvas.getBoundingClientRect();
+ const canvas=$('wheel'),ctx=canvas.getContext('2d'),bounds=canvas.getBoundingClientRect();
+ const {width:w,height:h}=bounds;
  if(!ctx||w<1||h<1)return;
  const scale=Math.min(devicePixelRatio||1,2),angle=pegStep/2;
  canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
  ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
- const r=Math.min(w*.47,h*.94),y=h-4;
- paintMainDisc(ctx,{x:w/2,y,r,p:-Math.PI/2},sampleHomeWheel(),angle,angle,true);
+ ctx.clearRect(0,0,w,h);
+ paintMainDisc(ctx,wheelViewportGeometry(bounds),sampleHomeWheel(),angle,angle,true);
 }
 function showThemeStillWheel(){
  appGo('game',false);
- Object.assign(document.body.dataset,{wheelView:'wheel',dockState:'idle',aiDriving:'0',prizeShow:'',themeShot:'game'});
+ Object.assign(document.body.dataset,{wheelView:'wheel',dockState:'idle',aiDriving:'0',prizeShow:'',themeShot:'game',soloPrueba:'0',quickStage:'false'});
  $('phase').textContent='Panel de ejemplo';
  setPanelClue('Juego rápido');
  $('counter').textContent='';$('turnClock').hidden=true;$('finalLettersStrip').hidden=true;
@@ -21181,7 +21263,11 @@ function showThemeStillWheel(){
   '<span class="seatmeta plain" aria-hidden="true"></span></div>').join('');
  $('wtitle').textContent='Ruleta principal';$('wmode').textContent='24 gajos';
  $('wheel').setAttribute('aria-label','Ruleta principal parada');
- $('wheelbox').hidden=false;
+ $('wheelbox').hidden=false;$('wheelbox').dataset.wheelArt='main';
+ $('wheelbox').querySelector('.nowheel').hidden=true;
+ $('hostLine').textContent='Puedes girar, comprar una vocal o resolver.';$('hostLine').hidden=false;
+ for(const b of $('gameControls').querySelectorAll('button'))b.hidden=!['spin','buy','solve'].includes(b.id);
+ $('keys').hidden=true;
  requestAnimationFrame(drawThemeStillWheel);
 }
 
@@ -21254,36 +21340,82 @@ function themeDecorSchedule(){
  themeDecorFrame=requestAnimationFrame(()=>{themeDecorFrame=0;themeDecorRender();});
 }
 let studioLastGeometry='';
-function studioBannerBox(scene){
- if(scene!=='home')return null;
- const hero=$('appHero');if(!hero.getClientRects().length)return null;
- const {x,y}=hero.getBoundingClientRect(),width=hero.clientWidth,height=hero.clientHeight;
- return width>0&&height>0?{x:x+hero.clientLeft,y:y+hero.clientTop,width,height}:null;
+function studioSurfaceBox(el){
+ if(!el?.getClientRects().length)return null;
+ const {x,y}=el.getBoundingClientRect(),width=el.clientWidth,height=el.clientHeight;
+ const radius=parseFloat(getComputedStyle(el).borderTopLeftRadius)||0;
+ return width>0&&height>0?{x:x+el.clientLeft,y:y+el.clientTop,width,height,radius:Math.max(0,radius-el.clientLeft)}:null;
+}
+function studioHomeSurfaces(scene){
+ if(scene!=='home')return {};
+ return {banner:$('appHero'),quick:document.querySelector('.app-home-quick'),tools:document.querySelector('.app-home-utilities')};
+}
+function studioLocalMarkup(theme,items,page,box){
+ const inherited=page?`<g transform="translate(${-box.x} ${-box.y})">${page}</g>`:'';
+ return inherited+items.map(x=>studioAssetMarkup(theme,x,box.width,box.height)).join('');
 }
 function studioAssetMarkup(theme,l,w,h){
- const size=Math.min(w,h)*l.size/100;
+ const size=Math.min(w,h)*(Math.min(l.size,1e8)/100);
  const bitmap=theme.assets?.[l.asset]??RuletrasThemeStudio.stockPng[l.asset];
- const contents=bitmap?
+ const assetContents=bitmap?
    '<image width="100" height="100" preserveAspectRatio="xMidYMid meet" href="'+RuletrasThemeStudio.imageHref(bitmap)+'"/>':
    RuletrasThemeStudio.art[l.asset]??'';
+ const [top,right,bottom,left]=RuletrasThemeStudio.cropEdges(l.crop);
+ const width=100-left-right,height=100-top-bottom;
+ const contents=top||right||bottom||left?
+   `<svg x="${left}" y="${top}" width="${width}" height="${height}" viewBox="${left} ${top} ${width} ${height}" overflow="hidden">${assetContents}</svg>`:assetContents;
  return `<g transform="translate(${w*l.x/100} ${h*l.y/100}) rotate(${l.angle}) scale(${size/100}) translate(-50 -50)" opacity="${l.opacity*.01}">${contents}</g>`;
 }
-function studioPaintBanner(theme,items,banner){
+function studioPaintBanner(theme,items,page,banner){
  const hero=$('appHero'),layer=$('themeBannerArt'),wash=$('themeBannerWash');
- const on=!!banner&&items.length>0;
+ const on=!!banner&&!!(items.length||page);
  hero.toggleAttribute('data-theme-banner-art',on);
  layer.toggleAttribute('hidden',!on);wash.hidden=!on;
  if(!on){layer.replaceChildren();return;}
- // The copy's existing gradient becomes a separate background under the images.
- const copy=hero.querySelector('.app-hero-copy'),r=copy.getBoundingClientRect();
- const film=getComputedStyle(copy).getPropertyValue('--hero-copy-film').trim();
- Object.assign(wash.style,{backgroundImage:film||'none',left:(r.x-banner.x)+'px',top:(r.y-banner.y)+'px',width:r.width+'px',height:r.height+'px'});
+ // Paint the wash across the full banner. A copy-sized wash would leave
+ // a rectangular edge through the wheel and any adjacent ornament.
+ const film=getComputedStyle(hero.querySelector('.app-hero-copy')).getPropertyValue('--hero-copy-film').trim();
+ wash.style.backgroundImage=film||'none';
  layer.setAttribute('viewBox','0 0 '+banner.width+' '+banner.height);
- layer.innerHTML=items.map(x=>studioAssetMarkup(theme,x,banner.width,banner.height)).join('');
+ layer.innerHTML=studioLocalMarkup(theme,items,page,banner);
 }
-function studioTellLayout(scene,width,height,banner){
+function studioPaintBlock(el,theme,items,page,box){
+ if(!el)return;
+ let layer=el.querySelector(':scope > .theme-block-art');
+ const on=!!box&&!!(items.length||page);
+ el.toggleAttribute('data-theme-block-art',on);
+ if(!on){layer?.remove();return;}
+ if(!layer){
+   layer=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   layer.setAttribute('class','theme-block-art');layer.setAttribute('aria-hidden','true');el.append(layer);
+ }
+ layer.setAttribute('viewBox','0 0 '+box.width+' '+box.height);
+ layer.innerHTML=studioLocalMarkup(theme,items,page,box);
+}
+function studioPaintDialog(scene,page){
+ const dialog=({settings:$('settingsDlg'),editor:$('editorDlg'),setup:$('setupDlg')})[scene];
+ for(const item of document.querySelectorAll('dialog[data-theme-dialog-art]'))if(item!==dialog||!page||!item.open){
+   item.removeAttribute('data-theme-dialog-art');item.querySelector('.theme-dialog-art')?.remove();
+ }
+ if(!dialog?.open||!page)return null;
+ const {x,y}=dialog.getBoundingClientRect(),width=dialog.clientWidth,height=dialog.clientHeight;
+ const box={x:x+dialog.clientLeft,y:y+dialog.clientTop,width,height};
+ if(!width||!height)return null;
+ let art=dialog.querySelector('.theme-dialog-art');
+ if(!art){
+   art=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   art.setAttribute('class','theme-dialog-art');art.setAttribute('aria-hidden','true');dialog.append(art);
+ }
+ dialog.setAttribute('data-theme-dialog-art','');
+ art.setAttribute('viewBox',`${box.x} ${box.y} ${width} ${height}`);
+ // Keep the viewport slice in place if the dialog itself scrolls.
+ art.style.transform=`translate(${dialog.scrollLeft}px,${dialog.scrollTop}px)`;
+ art.innerHTML=page;
+ return box;
+}
+function studioTellLayout(scene,width,height,containers){
  if(!themePreviewMode)return;
- const data={type:'ruletras-look-layout',scene,width,height,banner};
+ const data={type:'ruletras-look-layout',scene,width,height,containers};
  const sig=JSON.stringify(data);if(sig===studioLastGeometry)return;
  studioLastGeometry=sig;window.parent.postMessage(data,'*');
 }
@@ -21299,31 +21431,38 @@ function themeDecorRender(){
  const layer=$('themeDecorLayer'),mask=$('themeDecorMask'),artwork=$('themeDecorArtwork');
  const scene=document.body.dataset.appView;
  const width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
- const d=width>860?'wide':'compact',banner=studioBannerBox(scene);
+ const d=width>860?'wide':'compact',surfaces=studioHomeSurfaces(scene);
+ const containers=Object.fromEntries(Object.entries(surfaces).map(([k,el])=>[k,studioSurfaceBox(el)]));
  const theme=themePreviewOverride??ruletrasThemes.items[currentRuletrasTheme];
- const entry=theme?.scenes?.[scene]?.[d];
+ const entry=theme?.scenes?.[scene]?.[d]??null;
  studioPaintViewBackground(theme?.backgrounds?.[scene]?.[d]);
- studioTellLayout(scene,width,height,banner);
+ studioTellLayout(scene,width,height,containers);
  document.body.toggleAttribute('data-theme-custom-decor',Array.isArray(entry));
- const bannerItems=entry?.filter(l=>l.area==='banner')??[], pageItems=entry?.filter(l=>l.area!=='banner')??[];
- studioPaintBanner(theme,bannerItems,banner);
- if(!pageItems.length||!width||!height){layer.setAttribute('hidden','');artwork.replaceChildren();return;}
+ const items=area=>entry?.filter(l=>l.area===area)??[];
+ const page=items('screen').map(l=>studioAssetMarkup(theme,l,width,height)).join('');
+ const behind=items('background').map(l=>studioAssetMarkup(theme,l,width,height)).join('');
+ const back=$('themeBackdropArt');
+ document.body.toggleAttribute('data-theme-background-art',!!behind);
+ back.toggleAttribute('hidden',!behind);
+ if(behind){back.setAttribute('viewBox','0 0 '+width+' '+height);back.innerHTML=behind;}
+ else back.replaceChildren();
+ document.body.toggleAttribute('data-theme-screen-art',!!page||!!items('quick').length||!!items('tools').length);
+ studioPaintBanner(theme,items('banner'),page,containers.banner);
+ // Clear stale local artwork when leaving the menu.
+ for(const [k,selector] of [['quick','.app-home-quick'],['tools','.app-home-utilities']])
+   studioPaintBlock(surfaces[k]??document.querySelector(selector),theme,items(k),page,containers[k]);
+ const dialog=studioPaintDialog(scene,page);
+ if(!page||!width||!height){layer.setAttribute('hidden','');artwork.replaceChildren();return;}
  layer.removeAttribute('hidden');
  layer.setAttribute('viewBox','0 0 '+width+' '+height);
- const protectedElements=document.querySelectorAll('#board,#editBoard,#catBoard,#heroTiles,#wheel,.clue,.app-hero-copy h1,.app-hero-copy p,.podium,.host-copy,.prize-sleeve,.prize-card-paper,button,input,textarea,select,summary,.app-page h1,.app-section-bar h2');
+ // Clip only independently painted surfaces to prevent a doubled ornament.
+ // Their real foreground children handle the stacking within those surfaces.
  const boxes=[`<rect width="${width}" height="${height}" fill="white"/>`];
- for(const el of protectedElements){
-   if(!el.getClientRects().length||getComputedStyle(el).visibility==='hidden')continue;
-   const {x,y,width:w,height:h}=el.getBoundingClientRect();
-   if(w<=0||h<=0||x+w<0||y+h<0||x>width||y>height)continue;
-   boxes.push(`<rect x="${x-4}" y="${y-4}" width="${w+8}" height="${h+8}" rx="5" fill="black"/>`);
- }
- if(banner&&bannerItems.length){
-   // The page plane cannot paint over a banner which has its own decoration plane.
-   boxes.push(`<rect x="${banner.x-2}" y="${banner.y-2}" width="${banner.width+4}" height="${banner.height+4}" fill="black"/>`);
+ for(const box of [...Object.values(containers),dialog])if(box){
+   boxes.push(`<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" rx="${box.radius??0}" fill="black"/>`);
  }
  mask.innerHTML=boxes.join('');
- artwork.innerHTML=pageItems.map(l=>studioAssetMarkup(theme,l,width,height)).join('');
+ artwork.innerHTML=page;
 }
 function installThemeDecor(){
  window.addEventListener('resize',themeDecorSchedule,{passive:true});
@@ -21332,6 +21471,7 @@ function installThemeDecor(){
  if(typeof ResizeObserver==='function'){
    const ob=new ResizeObserver(themeDecorSchedule);
    ob.observe($('appHero'));ob.observe($('appHero').querySelector('.app-hero-copy'));
+   for(const el of Object.values(studioHomeSurfaces('home')))if(el)ob.observe(el);
  }
  new MutationObserver(themeDecorSchedule).observe(document.body,{attributes:true,attributeFilter:['data-app-view','data-wheel-view','data-dock-state','data-solve-fade','data-final-typing']});
 }
