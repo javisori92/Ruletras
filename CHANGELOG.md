@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.75 · 2026-12-15
+- La IA no cede voluntariamente el turno en la ruleta: intenta resolver con una hipótesis plausible, compra una vocal útil o gira para pedir consonante. También se aplica al saldo alto en niveles fijos. Crono conserva su opción de pasar; no cambian las pérdidas de turno reglamentarias.
+
 ## 3.74 · 2026-12-15
 - Añadidos seis paneles verificados del episodio diurno 4843: dos Normales, uno de Letra Oculta, un Musical, un Bote y una Gran Final. Total: 547 paneles de emisiones. Cobertura parcial; se conserva el editor avanzado.
 

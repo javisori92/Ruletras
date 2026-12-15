@@ -3867,8 +3867,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.74">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.74</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.75">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.75</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -13594,7 +13594,7 @@ function wheelDecisionValue(balance,hit,occurrences){
 }
 function adaptiveLateChoice(candidates){
  const p=who();
- if(p.level!==adaptiveRivalLevel||S.state!=='action'||S.tie||pruebaIsMode()||S.mode==='final')return null;
+ if((p.level!==adaptiveRivalLevel&&p.round<1000)||S.state!=='action'||S.tie||pruebaIsMode()||S.mode==='final')return null;
  const progress=aiProgress(), {total,shown,ratio}=progress,left=total-shown;
  if(!shown||left<=0)return null;
  const tone=rivalTemperament(), context=rivalMatchContext();
@@ -13625,12 +13625,12 @@ function adaptiveLateChoice(candidates){
  const margin=rivalClamp(1.13+p.round/2000+(tone.prudence-tone.ambition)/125+memory-(needChase?.21:0),1.02,2.85);
  const protectedCash=p.round>=1450&&left<=2&&!needChase;
  if(canSpin()&&!protectedCash&&consonantScore>=(needChase?.48:.63)&&price.gain>price.loss*margin)return {kind:'spin'};
- // Declining the wheel should not hand a nearly solved panel to the next seat.
- // Try the best public hypothesis even if it did not clear the usual solve threshold.
- const bestPhrase=credible[0]??(ratio>=.72||left<=2?candidates[0]:null);
- if(canSolve()&&bestPhrase)return {kind:'resolveBeforePass',phrase:bestPhrase};
- if(canBuy()&&vowel&&vowelScore>=.18)return {kind:'buyBeforePass',letter:vowel};
- return {kind:'pass'};
+ // Risk can change which legal action we choose, but cannot create a pass.
+ // With cash on the line, make a plausible attempt before risking the wheel.
+ if(canSolve()&&credible.length&&(ratio>=.72||left<=2))return {kind:'solve',phrase:credible[0]};
+ if(canBuy()&&vowel&&(vowelScore>=.18||!canSpin()))return {kind:'buy',letter:vowel};
+ if(canSpin())return {kind:'spin'};
+ return null;
 }
 function rivalChoosePhrase(options,seat=S.turn){
  if(!options.length)return null;
@@ -14077,9 +14077,6 @@ function aiChooseVowel(letter=null){
    narrate(hostBuyVowel());render();maybeAI();
  });
 }
-function aiPassTurn(){
- contestantSays('Paso.',()=>{gajoGrade(gajoRecord(null),4);gajoSettle('next',4);personaLog('P');lose('Pasa el turno.');});
-}
 const aiDoubtDialogs=new WeakSet();
 function aiDoubtScene(kind,finish,candidates=[]){
  if(S.aiDoubtUsed||S.state!=='action'||S.inside||S.deadline||S.claim||S.tokenTrial||
@@ -14171,6 +14168,7 @@ function aiChooseSolve(phrase,candidates=[]){
 function maybeAI(){
  if(appCurtain||visibleAI()||aiStealDialogs.has(S)||aiDoubtDialogs.has(S))return;
  if(S&&pruebaAI())return;
+ if(S?.state==='question')return; // El cierre del panel gestiona su pregunta extra.
  clearGameTimer(aiTimer);aiTimer=0;
  if(S?.state==='roundStart'&&S.starterOffer){
    const round=S,offer=S.starterOffer,owner=S.players[offer.owner];
@@ -14257,12 +14255,7 @@ function maybeAI(){
        if(t!=null&&(S.players[t].round>=200||S.players[t].tokens.length>=2)&&aiUseMeLoQuedo(t,ms))return;
      }
    }
-   if(late){
-     if(late.kind==='spin'){aiChooseSpin(candidates);return;}
-     if(late.kind==='resolveBeforePass'){aiChooseSolve(late.phrase,candidates);return;}
-     if(late.kind==='buyBeforePass'){aiChooseVowel(late.letter);return;}
-     aiPassTurn();return;
-   }
+   if(late?.kind==='spin'){aiChooseSpin(candidates);return;}
    const {ratio}=aiProgress(),tone=rivalTemperament();
    const buyBias=-rivalRisk().spin+(tone.prudence-50)/400-(tone.ambition-50)/550;
    const reading=who().level===adaptiveRivalLevel&&canBuy()&&ratio>=.72?adaptiveLetterEvidence():null;
@@ -14274,12 +14267,11 @@ function maybeAI(){
      aiChooseVowel();return;
    }
    if(canSpin()){aiChooseSpin(candidates);return;}
-   // Fixed levels can also take a reasoned last attempt rather than yield a large balance.
-   if(who().round>=850&&ratio>=.72&&canSolve()&&candidates.length){
-     const plausible=who().level===adaptiveRivalLevel?credibleAdaptivePhrases(candidates):candidates;
-     aiChooseSolve(plausible[0]??candidates[0],candidates);return;
-   }
-   aiPassTurn();
+   if(state!=='action')return;
+   // No wheel or vowel is legal. An available completion is the only play.
+   // If the rival has no hypothesis at all, this is a forced handoff, not a choice to pass.
+   if(canSolve()&&candidates.length){aiChooseSolve(candidates[0],candidates);return;}
+   lose('No quedan consonantes para girar y no puede comprar vocales.',false);
  },contestantReplyDelay(think,handoff),{rival:true,margin:950,gap:contestantReplyGap});
 }
 let voiceFinish=null,enforceVoiceArrival=false;
