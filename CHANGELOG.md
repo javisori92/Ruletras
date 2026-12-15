@@ -1,4 +1,10 @@
+Warning: truncated output (original token count: 17253)
+Total output lines: 819
+
 # Cambios de Ruletras
+
+## 3.73 · 2026-12-15
+- Añadidos ocho paneles diurnos verificados de 2024: tres de Triple Prueba de Velocidad, dos de Letra Oculta, un Musical, un Decreciente y un Bote. Total: 541 paneles de emisiones. No cambia el editor avanzado.
 
 ## 3.72 · 2026-12-14
 - En iPad horizontal, el avatar del jugador que habla queda encima del bocadillo, con el pico hacia arriba. El conjunto se centra debajo del atril y el bocadillo adapta su ancho y alto al texto sin invadir el atril vecino.
@@ -389,63 +395,7 @@
 
 ## 2.63 · 2026-12-11
 - Ruleta principal: el empujón enlaza progresivamente con el giro libre y diferencia mejor los gestos fuertes, manteniendo el mínimo de una vuelta.
-- Cada palo que libera la lengüeta tiene su clic en el momento correspondiente, aunque haya varios en el mismo fotograma. La frenada, la lengüeta, el cálculo del gajo y la ruleta de la Gran Final conservan su comportamiento.
-
-## 2.62 · 2026-12-11
-- Editor de paneles en iPad: acciones de guardado fijas debajo del formulario. Al escribir en horizontal se quedan la vista previa con su pista y el campo activo; al cerrar el teclado se recupera el editor. En vertical se conservan las pestañas.
-
-## 2.61 · 2026-12-11
-- El pulsador amarillo usa texto blanco, como los pulsadores azul y rojo, con una sombra para mantener la legibilidad.
-
-## 2.60 · 2026-12-10
-- Los invitados pueden escribir un nombre provisional para la partida. No se guarda en Ajustes, Récords, copias ni partidas guardadas.
-- Perfiles permite exportar una copia individual del avatar y del historial identificable, e importar partidas nuevas de otro dispositivo sin duplicarlas.
-- Los pulsadores son del color de cada atril y solo aparecen para personas: uno centrado, dos a los lados o tres distribuidos de izquierda a derecha.
-
-## 2.59 · 2026-12-10
-- Los récords antiguos identificables se integran en Programa Completo y Juego rápido del perfil al vincular su nombre. Se muestran las marcas y los programas recientes en la vista del perfil; el Ranking local tiene su propia pestaña.
-
-## 2.58 · 2026-12-10
-- «Generar avatar aleatorio» combina rasgos, tamaños, peinado, ropa, accesorios y colores en perfiles y rivales, dando prioridad a combinaciones distintas de las guardadas. Se conserva el historial y solo se aplica al guardar.
-- Cinco paneles diurnos verificados del 2, 5 y 12 de enero: dos con Bote, uno Normal, uno de Gran Final y uno Musical.
-
-## 2.57 · 2026-12-10
-- Personalizar avatar incluye 10 formas de cara, 10 estilos de ojos, 8 narices, 10 bocas y 8 orejas, cada rasgo con cinco tamaños sencillos y botón para restablecer. Color de ojos libre y filtros de peinado sin restricciones por género.
-- Cada rival de IA tiene un avatar inicial estable y editable desde Ajustes o Récords. Mantiene su historial y personalidad. Las personalizaciones viajan con la copia de análisis.
-- Al caer en un gajo de dinero, el presentador alterna frases breves con el importe sin repetir la misma variante dos veces seguidas.
-
-## 2.56 · 2026-12-10
-- Editor visual de avatares: 24 peinados, 18 prendas, 20 opciones de accesorios y 6 tonos de piel. Los colores de pelo, ropa y fondo tienen selectores independientes y vista previa en directo. Se conservan los perfiles y las copias anteriores.
-- Juego rápido usa «Comenzar» y «Juego rápido» en sus pantallas previas; el aviso de primera tirada dice el nombre de quien empieza. También se reconoce «Comenzar» por voz.
-- En iPad vertical, los tres atriles ganan tamaño y el eje de la ruleta principal queda a ras del borde inferior de la pantalla.
-
-## 2.55 · 2026-12-10
-- Al resolver un panel, el presentador felicita y anuncia cuánto se suma al marcador, sin recitar el acumulado ni anunciar 0 €. La Gran Final conserva la revelación del sobre.
-- El Panel con Bote muestra la cifra amarilla a la izquierda de la pista, debajo de las letras, como en la emisión diurna.
-
-## 2.54 · 2026-12-10
-- El botón amarillo Jugar queda centrado en la barra inferior de todos los paneles, pruebas y series de Juego rápido, en móvil, tablet y ordenador.
-
-## 2.53 · 2026-12-10
-- El aprendizaje de gajos distingue el efecto inmediato de una jugada del resultado final de la ronda. Una Quiebra posterior no borra el valor de una Doble letra acertada.
-- La experiencia directa pesa más que el resultado final, preserva el estilo de cada rival y se conserva en las copias sin perder el historial anterior.
-- Activar el aprendizaje ya no cambia la base lingüística del rival; una palabra poco común recién aprendida puede orientar letras, pero requiere más evidencia para comprometer una solución.
-
-## 2.52 · 2026-12-10
-- La IA Adaptativa usa o guarda gajos según la situación del panel, el marcador y la fase, sin tiradas de azar para decidir.
-- Cada rival aprende del uso y la reserva de gajos por personas y otras IA en las rondas que juega, con el resultado y el premio consolidado de cada ronda. Distingue Programa Completo, Juego rápido y modo de panel; la memoria se conserva en las copias de análisis.
-
-## 2.51 · 2026-12-10
-- En el tema navideño, el logo y la palabra Ruletras del plató se muestran delante de las ramas.
-- El gorro del banner se apoya en el borde del tablero inclinado sin cubrir las letras y se adapta al espacio disponible.
-
-## 2.50 · 2026-12-10
-- En el modo voz del iPad horizontal, el panel queda arriba, el presentador debajo y los atriles conservan más espacio para los bocadillos de la IA.
-- El micrófono aparece solo, fijo entre el panel y la ruleta; los avisos de giro ya no tapan el disco. Los controles de voz y locución permanecen en la cabecera.
-
-## 2.49 · 2026-12-10
-- En móviles y tablets, Ruletras bloquea el gesto de zoom con dos dedos sin interferir con el scroll ni con el giro de un dedo.
-- La ruleta principal aprovecha más espacio hacia abajo en iPad horizontal, sin recortes verticales ni cambios en la rueda de la Gran Final.
+- Cada palo que libera la lengüeta tiene su clic en el momento correspondiente, aunque haya varios en el mismo fotograma. La frenada, la lengüeta, el cálculo del gajo y la ruleta de la Gran Final conservan s…1253 tokens truncated…Gran Final.
 - Con locución, el presentador nombra al jugador real al darle el turno aunque solo haya una persona jugando.
 
 ## 2.48 · 2026-12-10
