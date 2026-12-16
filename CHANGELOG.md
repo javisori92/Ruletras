@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.76 · 2026-12-16
+- Añadido un panel Exprés cotejado en la emisión diurna del 13 de junio de 2024. Total: 548 paneles de emisiones; 38 Exprés. Sin cambios de reglas ni del editor avanzado.
+
 ## 3.75 · 2026-12-15
 - La IA no cede voluntariamente el turno en la ruleta: intenta resolver con una hipótesis plausible, compra una vocal útil o gira para pedir consonante. También se aplica al saldo alto en niveles fijos. Crono conserva su opción de pasar; no cambian las pérdidas de turno reglamentarias.
 
