@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.77 · 2026-12-16
+- Añadidos cinco paneles del episodio diurno 4844: dos de Triple Prueba de Velocidad, un Exprés, un Crono y una Gran Final. Total: 553 paneles de emisiones. Cobertura parcial; sin cambios en el editor avanzado.
+
 ## 3.76 · 2026-12-16
 - Añadido un panel Exprés cotejado en la emisión diurna del 13 de junio de 2024. Total: 548 paneles de emisiones; 38 Exprés. Sin cambios de reglas ni del editor avanzado.
 
