@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.78 · 2026-12-17
+- Cuatro paneles históricos cotejados en emisiones diurnas de 2024 y 2025: dos Exprés, uno de Letra Oculta y uno de Velocidad Musical. Total: 557 paneles de emisiones. No se modifican las reglas ni el editor avanzado.
+
 ## 3.77 · 2026-12-16
 - Añadidos cinco paneles del episodio diurno 4844: dos de Triple Prueba de Velocidad, un Exprés, un Crono y una Gran Final. Total: 553 paneles de emisiones. Cobertura parcial; sin cambios en el editor avanzado.
 
