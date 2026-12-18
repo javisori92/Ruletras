@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.80 · 2026-12-18
+- Tres paneles históricos verificados en emisiones diurnas: una Letra Oculta del 23 de enero de 2026 y dos Normales de 2024 y 2025. Total: 564 paneles de emisiones. No cambian las reglas ni el editor avanzado.
+
 ## 3.79 · 2026-12-17
 - Cuatro nuevas fichas diurnas: dos Normales y una Gran Final del episodio 4845, más un Bote verificado del 4844. Total: 561 paneles de emisiones. No se modifican las reglas ni el editor avanzado.
 
