@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.81 · 2026-12-19
+- Añadido un Panel del Bote del 16 de enero de 2026, cotejado en la edición diurna. Total: 565 paneles de emisiones. No cambian las reglas ni el editor avanzado.
+
 ## 3.80 · 2026-12-18
 - Tres paneles históricos verificados en emisiones diurnas: una Letra Oculta del 23 de enero de 2026 y dos Normales de 2024 y 2025. Total: 564 paneles de emisiones. No cambian las reglas ni el editor avanzado.
 
