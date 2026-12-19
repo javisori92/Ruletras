@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.82 · 2026-12-19
+- Añadidos tres paneles verificados del episodio diurno 4846 (18 de diciembre): una Velocidad Musical, un Bote y una Gran Final. Total: 568 paneles de emisiones. Cobertura parcial; el editor avanzado no cambia.
+
 ## 3.81 · 2026-12-19
 - Añadido un Panel del Bote del 16 de enero de 2026, cotejado en la edición diurna. Total: 565 paneles de emisiones. No cambian las reglas ni el editor avanzado.
 
