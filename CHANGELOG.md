@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.83 · 2026-12-20
+- Añadidos dos paneles diurnos verificados de 2025: una Letra Oculta (15 de octubre) y un Bote (24 de noviembre). Total: 570 paneles de emisiones. No cambian las reglas ni el editor avanzado.
+
 ## 3.82 · 2026-12-19
 - Añadidos tres paneles verificados del episodio diurno 4846 (18 de diciembre): una Velocidad Musical, un Bote y una Gran Final. Total: 568 paneles de emisiones. Cobertura parcial; el editor avanzado no cambia.
 
