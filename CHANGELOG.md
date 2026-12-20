@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.85 · 2026-12-20
+- Añadidos dos paneles verificados en la emisión diurna 4846 del 18 de diciembre: un Crono (17:48–19:17) y una Letra Oculta (12:39–16:59). Total: 592 paneles de emisiones. No cambian las reglas ni el editor avanzado.
+
 ## 3.84 · 2026-12-20
 - Añadidos 20 paneles normales cotejados con emisiones diurnas de 2023 a 2026: 176 normales y 590 paneles de emisiones en total. No cambian las reglas ni el editor avanzado.
 
