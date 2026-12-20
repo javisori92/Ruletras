@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.84 · 2026-12-20
+- Añadidos 20 paneles normales cotejados con emisiones diurnas de 2023 a 2026: 176 normales y 590 paneles de emisiones en total. No cambian las reglas ni el editor avanzado.
+
 ## 3.83 · 2026-12-20
 - Añadidos dos paneles diurnos verificados de 2025: una Letra Oculta (15 de octubre) y un Bote (24 de noviembre). Total: 570 paneles de emisiones. No cambian las reglas ni el editor avanzado.
 
