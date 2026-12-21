@@ -3874,8 +3874,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.87">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.87</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.88">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.88</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -4056,7 +4056,8 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <dialog id="rivalResetDialog" class="app-pop" aria-labelledby="rivalResetTitle"><h2 id="rivalResetTitle">¿Borrar lo aprendido por la IA?</h2><p>Se borrará el historial de aprendizaje y los récords individuales de los concursantes de IA. Tus paneles, récords generales y ajustes no cambian.</p><p id="rivalResetError" role="alert"></p><div class="app-actions"><button type="button" class="app-primary" data-close="rivalResetDialog" id="rivalResetNo">Cancelar</button><button type="button" id="rivalResetYes">Borrar aprendizaje</button></div></dialog>
 <dialog id="settingsDlg" aria-labelledby="settingsHeading"><header class="app-section-bar" data-theme-underlay><div class="app-form-bar"><button type="button" id="navBackSettings" data-app-close="settingsDlg">‹ Volver</button></div><h2 id="settingsHeading" tabindex="-1">Ajustes</h2></header><div class="app-section-scroll" data-theme-underlay><section class="settings-group" id="themeSettings" aria-labelledby="themeSettingsHeading">
  <h3 class="theme-settings-heading" id="themeSettingsHeading">Temas</h3>
- <label for="themeMode">Apariencia de Ruletras</label><select id="themeMode"></select>
+ <label for="themeMode">Apariencia de Ruletras</label><select id="themeMode" aria-describedby="seasonPanelHelp"></select>
+ <p class="helper" id="seasonPanelHelp">El tema Navideño da prioridad a los paneles de Navidad. Estándar los deja fuera.</p>
  <p class="helper" id="themeModeError" role="status"></p>
  <div class="theme-settings-actions"><button type="button" id="themeOpenEditor">Editar temas</button></div>
 </section>
@@ -9879,7 +9880,7 @@ function panelCyclePermits(c,allowed,excluded,rolling){
  const skipLast=rolling&&c.catalog.size>1;
  return id=>(!allowed||allowed.has(id))&&(!excluded||!excluded.has(id))&&(!skipLast||id!==c.last);
 }
-function panelCycleReady(c,allowed,excluded){
+function basePanelCycleReady(c,allowed,excluded){
  const rolling=!c.bag.length;
  const available=rolling?[...c.catalog.keys()]:c.bag;
  return available.some(panelCyclePermits(c,allowed,excluded,rolling));
@@ -9888,9 +9889,9 @@ function panelCycleStore(c){
  c.state[c.section]={known:[...c.catalog.keys()],queue:c.bag,last:c.last};
  if(!c.draft)save(panelRotationKey,c.state);
 }
-function panelCycleDraw(c,{allowed=null,excluded=null,offer=0,prefer=null}={}){
+function basePanelCycleDraw(c,{allowed=null,excluded=null,offer=0,prefer=null}={}){
  const permits=panelCyclePermits(c,allowed,excluded,!c.bag.length);
- if(!panelCycleReady(c,allowed,excluded))return offer?[]:null;
+ if(!basePanelCycleReady(c,allowed,excluded))return offer?[]:null;
  if(!c.bag.length){
    c.bag=shuffle(c.catalog.keys());
    if(c.bag.length>1&&c.bag[0]===c.last)[c.bag[0],c.bag[1]]=[c.bag[1],c.bag[0]];
@@ -9905,6 +9906,56 @@ function panelCycleDraw(c,{allowed=null,excluded=null,offer=0,prefer=null}={}){
  const id=prefer&&candidates.includes(prefer)?prefer:candidates[0];
  c.bag.splice(c.bag.indexOf(id),1);c.last=id;panelCycleStore(c);
  return c.catalog.get(id);
+}
+// Only playable seasonal entries are separated. Each type/origin has a regular
+// queue and a small Christmas queue, so neither has to wait for the other.
+function seasonalPanelCycles(c){
+ const festive=[],ordinary=[];
+ for(const p of c.catalog.values())(christmasPanel(p)?festive:ordinary).push(p);
+ if(!festive.length||!ordinary.length)return null;
+ const fest=panelCycleOpen(c.section+':navidad',festive,c.key,c.state);
+ const rest=panelCycleOpen(c.section,ordinary,c.key,c.state);
+ const key=c.section+':navidad:ritmo',raw=c.state[key];
+ const last=raw?.last==='festive'||raw?.last==='ordinary'?raw.last:null;
+ return {festive:fest,ordinary:rest,key,meta:{last,streak:last&&Number.isInteger(raw?.streak)?Math.max(1,Math.min(3,raw.streak)):0,
+   repeated:raw?.repeated===true}};
+}
+function panelCycleReady(c,allowed,excluded){
+ const split=seasonalPanelCycles(c);
+ return split?basePanelCycleReady(split.festive,allowed,excluded)||basePanelCycleReady(split.ordinary,allowed,excluded):basePanelCycleReady(c,allowed,excluded);
+}
+function panelCycleDraw(c,{allowed=null,excluded=null,offer=0,prefer=null,boost=false}={}){
+ const split=seasonalPanelCycles(c);
+ if(!split)return basePanelCycleDraw(c,{allowed,excluded,offer,prefer});
+ const {festive,ordinary,key,meta}=split;
+ const ready={festive:basePanelCycleReady(festive,allowed,excluded),ordinary:basePanelCycleReady(ordinary,allowed,excluded)};
+ if(!ready.festive&&!ready.ordinary)return offer?[]:null;
+ let kind;
+ if(prefer&&ready.festive&&basePanelCycleReady(festive,new Set([prefer]),excluded)&&(!allowed||allowed.has(prefer)))kind='festive';
+ else if(prefer&&ready.ordinary&&basePanelCycleReady(ordinary,new Set([prefer]),excluded)&&(!allowed||allowed.has(prefer)))kind='ordinary';
+ else if(!ready.ordinary)kind='festive';
+ else if(!ready.festive)kind='ordinary';
+ // After the first full festive cycle, insert a regular panel before the next
+ // round of repeats. Alternate thereafter whenever both queues can play.
+ else if(meta.repeated||!festive.bag.length)kind=meta.last==='festive'?'ordinary':'festive';
+ else if(meta.streak>=2)kind=meta.last==='festive'?'ordinary':'festive';
+ else kind=boost||Math.random()<.60?'festive':'ordinary';
+ const other=kind==='festive'?'ordinary':'festive',chosen=split[kind];
+ if(offer){
+   const first=basePanelCycleDraw(chosen,{allowed,excluded,offer:1});
+   const seen=new Set([...(excluded??[]),...first.map(c.key)]);
+   const second=offer>1?(basePanelCycleDraw(split[other],{allowed,excluded:seen,offer:offer-1})
+     .concat(basePanelCycleDraw(chosen,{allowed,excluded:seen,offer:offer-1}))).slice(0,offer-1):[];
+   if(!c.draft)save(panelRotationKey,c.state);
+   return [...first,...second];
+ }
+ const rolled=kind==='festive'&&!festive.bag.length;
+ const entry=basePanelCycleDraw(chosen,{allowed,excluded,prefer});
+ if(entry){
+   c.state[key]={last:kind,streak:meta.last===kind?Math.min(3,meta.streak+1):1,repeated:meta.repeated||rolled};
+   if(!c.draft)save(panelRotationKey,c.state);
+ }
+ return entry;
 }
 function pickInternal(mode,exclude=null){
  const cycle=panelCycleOpen(hasRuletrasPanels()?panelSection(mode):'fallback:tv:'+mode,catalogueBank(mode));
@@ -17947,8 +17998,7 @@ function planProgramme(origin){
    const group=programmeGroup(i),key=programmeRotationGroup(group,origin);
    const cycle=panelCycleOpen(programmeSection(group,origin),banks.get(key),panelEntryKey,draft);
    const seen=used[key]??=new Set();
-   const festive=christmas&&!entries.some(p=>christmasPanel(p.entry))?new Set(banks.get(key).filter(christmasPanel).map(panelEntryKey)):null;
-   const entry=(festive?.size?panelCycleDraw(cycle,{excluded:seen,allowed:festive}):null)??panelCycleDraw(cycle,{excluded:seen});
+   const entry=panelCycleDraw(cycle,{excluded:seen,boost:christmas&&!entries.some(p=>christmasPanel(p.entry))});
    if(!entry)return {error:'No hay suficientes paneles distintos de '+catalogueGroups[key]+' en este origen.'};
    seen.add(panelEntryKey(entry));entries.push({group,entry});
  }
@@ -18399,7 +18449,7 @@ function makeSeries(modes=seriesSingle?[seriesSingle]:seriesDraft){
    const {allowed,seen}=banks[mode], key=p=>practiceSolution(p,custom);
    if(!seen.size){
      const initial=openPracticeCycle(mode,custom,origin,staged),section=initial.section;
-     if(initial.dirty){panelCycleStore(initial);draft[section]={...staged[section],queue:[...staged[section].queue]};}
+     if(initial.dirty&&!seasonalPanelCycles(initial)){panelCycleStore(initial);draft[section]={...staged[section],queue:[...staged[section].queue]};}
    }
    const preview=openPracticeCycle(mode,custom,origin,draft);
    const entry=panelCycleDraw(preview,{allowed:new Set(allowed),excluded:seen});
@@ -21674,7 +21724,7 @@ function initPanelRotation(){
    ['variant:pick',catalogueBank('normal')],['programme:tiebreak',catalogueBank('word')]];
  for(const [section,bank,key] of banks){
    const c=panelCycleOpen(section,bank,key,draft);
-   if(c.dirty){panelCycleStore(c);changed=true;}
+   if(c.dirty&&!seasonalPanelCycles(c)){panelCycleStore(c);changed=true;}
  }
  if(changed)save(panelRotationKey,draft);
 }

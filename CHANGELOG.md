@@ -1,5 +1,9 @@
 # Cambios de Ruletras
 
+## 3.88 · 2026-12-21
+- Los paneles navideños tienen prioridad con tema Navideño: sorteo ponderado por tipo y origen cuando ambas rotaciones pueden jugar. Al recorrer la selección de Navidad de un tipo, los paneles de ese tipo se intercalan con los normales al empezar a repetirse.
+- Se conserva la activación automática del 9 de diciembre al 7 de enero, el modo Estándar sin paneles navideños, los guardados y las reglas del Duende y la caja. No se añaden paneles ni se toca el editor avanzado.
+
 ## 3.87 · 2026-12-21
 - Los paneles de temática navideña se apartan del juego estándar y se mezclan con el resto al activar «Navideño». Se mantienen las fuentes, orígenes, tipos y el banco de 593 paneles de emisiones.
 - Programa completo navideño: una caja por concursante; la Quiebra hace perder la caja; el gajo del Duende permite un solo rescate por programa. El finalista con caja elige un regalo independiente del resultado del último panel.
