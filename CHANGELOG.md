@@ -1,5 +1,11 @@
 # Cambios de Ruletras
 
+## 3.87 · 2026-12-21
+- Los paneles de temática navideña se apartan del juego estándar y se mezclan con el resto al activar «Navideño». Se mantienen las fuentes, orígenes, tipos y el banco de 593 paneles de emisiones.
+- Programa completo navideño: una caja por concursante; la Quiebra hace perder la caja; el gajo del Duende permite un solo rescate por programa. El finalista con caja elige un regalo independiente del resultado del último panel.
+- El programa conserva su temporada, cajas y rescate al reanudarse. Sin cambios en el editor avanzado.
+- [Reglas oficiales del especial de 2026](https://www.antena3.com/programas/la-ruleta-de-la-suerte/asi-funciona-mecanica-navidena-optar-grandes-premios_202612126b1d1eb4086add055fe9c801.html).
+
 ## 3.86 · 2026-12-21
 - Añadido un Panel del Bote verificado en la emisión diurna del 27 de enero de 2026. Total: 593 paneles de emisiones. Enero sigue con cobertura parcial; no cambian las reglas ni el editor avanzado.
 

@@ -3727,7 +3727,14 @@ body[data-game-avatars="off"] #aiFinalVoice::before{display:none}
  html[data-ruletras-phone="1"] body[data-app-view="game"][data-game-avatars="off"]:not([data-solo-prueba="1"]) .wheeldeck:has(> #wheelbox[data-wheel-art="main"]){margin-block-start:auto}
 }
 </style>
-</head>
+<style>
+.christmas-box{display:block;color:#ffefb9;font-size:clamp(.65rem,1.8vw,.84rem);font-weight:750;text-align:center;padding:2px 3px}
+.christmas-box[data-held="0"]{opacity:.75}
+#christmasGiftDlg{max-width:min(420px,calc(100vw - 28px));background:#5b1d32;color:#fff4dc;border:1px solid #ffd58a;border-radius:20px;padding:24px;text-align:center}
+#christmasGiftDlg::backdrop{background:#140712b8}
+#christmasGiftChoices:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#christmasGiftDlg button{min-height:44px}
+</style></head>
 <!--
 Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)
 
@@ -3867,8 +3874,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.86">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.86</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.87">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.87</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -4164,6 +4171,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 <div class="cat-actions"><button type="button" class="primary" id="catSave">Guardar cambios</button><button type="button" id="catCancel">Cancelar</button></div></section>
 <p id="catStatus" class="helper" role="status"></p><div id="catList" class="saved-list"></div>
 <div class="cat-actions"><button type="button" id="catPrev">Anterior</button><button type="button" id="catNext">Siguiente</button></div></section></div></form></dialog>
+<dialog id="christmasGiftDlg" aria-labelledby="christmasGiftTitle"><h2 id="christmasGiftTitle">Regalo de Navidad</h2><p id="christmasGiftCue"></p><div id="christmasGiftChoices"><button type="button" data-gift="0">🎁 Regalo 1</button><button type="button" data-gift="1">🎁 Regalo 2</button><button type="button" data-gift="2">🎁 Regalo 3</button></div><p id="christmasGiftResult" role="status"></p><button id="christmasGiftContinue" type="button" hidden>Ir a la Gran Final</button></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -9190,6 +9198,40 @@ const dailyMounts=['opening','initial','oculta','speed','expres','theme','musica
 const dailyTitles=['Velocidad musical','Panel normal','Letra Oculta','Velocidad','Panel con Exprés','Panel temático','Velocidad musical','Panel de cierre','Velocidad decreciente','Bote','Gran Final'];
 const playingDaily=()=>seq===demo;
 let dailyRun=null;
+// The effective gameplay season matches the selected theme (including custom Christmas bases).
+// A full programme keeps its rules and panel plan when resumed.
+function christmasSelected(){
+ const id=themeNowId();
+ return !themePreviewMode&&(id==='christmas'||ruletrasThemes.items[id]?.base==='christmas');
+}
+const christmasRules=()=>playingDaily()&&dailyRun?.christmas===true;
+const christmasPanelsOn=()=>playingDaily()&&dailyRun?christmasRules():christmasSelected();
+// Confirmed contextual matches that are not necessarily explicit in the clue or solution.
+const christmasContextPanels=new Set([
+ 'EL PREMIO GORDO EMILIA PARDO BAZAN',
+ 'AGUA ZANAHORIAS Y GALLETAS PARA LOS CAMELLOS',
+ 'ES EL GRUPO MAS ACTIVO CUANDO LLEGAN ESTAS FECHAS',
+ 'COMPARTIR UN DECIMO DE LOTERIA CON UN SER QUERIDO',
+ 'ENCONTRAR UN REGALO SIN NOMBRE BAJO EL ARBOL',
+ 'ESCONDER LAS PANDERETAS AL VER APARECER A UN NIÑO',
+ 'COMPRE UN ARBOL ENORME Y AHORA NO CABE EN EL SALON',
+ 'EXCUSA PARA IR A VER EL ENCENDIDO DE LAS LUCES',
+ 'MIL REGALOS Y UN MILLON DE BESOS VAMOS JUNTOS',
+ 'SUS CABELLOS SON DE ORO Y EL PEINE DE PLATA FINA',
+ 'TIENE UNAS PECULIARES BAYAS DE COLOR ROJO',
+ 'SIRVE DE REFUGIO Y ALIMENTO PARA ALGUNAS AVES'
+]);
+function christmasPanel(entry){
+ if(entry?.season==='christmas'||entry?.[2]?.season==='christmas')return true;
+ const solution=answer(catalogueText(entry)??'');
+ if(christmasContextPanels.has(solution))return true;
+ const clues=[catalogueClue(entry),solution,entry.question,...(entry.panels??[]).flat()].filter(Boolean).join(' ');
+ return /\b(?:NAVIDAD(?:ES)?|NAVIDEÑ[OA]S?|CHRISTMAS|VILLANCICOS?|NOCHEBUENA|NOCHEVIEJA|PAPA NOEL|SANTA CLAUS|REYES MAGOS|ROSCON(?: DE REYES)?|CABALGATA DE REYES|DEL BELEN|PORTAL DE BELEN|TURRON(?:ES)?|PANETT?ONE|MAZAPAN(?:ES)?|GRINCH|ESPUMILLON|AMIG[OA] INVISIBLE|UVAS DE LA SUERTE)\b/u.test(answer(clues));
+}
+const seasonPanels=(bank,on=christmasPanelsOn())=>on?bank:bank.filter(p=>!christmasPanel(p));
+const elfFace=Object.freeze(['Duende de Navidad','#087552','christmasElf']);
+// Offer values and examples are drawn from the daytime specials, not the cash wheel.
+const christmasPrizes=Object.freeze(['Jamón de bellota · 700 € de valor','Caja de Navidad · 800 € de valor','Aguinaldo navideño · 600 €']);
 // Layout by whole words; choose the most centered, balanced legal split.
 function layout(phrase,parts){
   const widths=[12,14,14,12];
@@ -9869,8 +9911,8 @@ function pickInternal(mode,exclude=null){
  const excluded=exclude?new Set([answer(exclude)]):null;
  return panelCycleDraw(cycle,{excluded})??panelCycleDraw(cycle);
 }
-function panelOwnBank(mode){
- return read('ruletras:panels',[]).filter(p=>mode==='question'?p[2]?.kind==='question':mode==='final'?p[2]?.kind==='final':mode==='music'?p[2]?.kind==='music':!['final','music'].includes(p[2]?.kind));
+function panelOwnBank(mode,on=christmasPanelsOn()){
+ return seasonPanels(read('ruletras:panels',[]),on).filter(p=>mode==='question'?p[2]?.kind==='question':mode==='final'?p[2]?.kind==='final':mode==='music'?p[2]?.kind==='music':!['final','music'].includes(p[2]?.kind));
 }
 function practiceBank(mode,custom,origin='any'){
  return custom?(['normal','music','final'].includes(mode)?panelOwnBank(mode):[]):quickOriginBank(mode,origin);
@@ -9929,6 +9971,7 @@ function game(mode='normal',{direct=false,panel=null,players=null,turn=0,finalTr
   const rows=layout(item[1],fixedLines);
   if(!rows)throw Error('El panel no cabe');
   const ps=players??(mode==='final'&&!playingDaily()?setup(appSingleSeat??undefined).slice(0,1):setup());
+  if(christmasRules()&&!players)ps.forEach(p=>{p.christmasBox=true;});
   const prev=players&&S?.players===players&&S.end?S:null;
   const hostDryRounds=ps.map((p,i)=>{
     const prior=Number.isInteger(prev?.hostDryRounds?.[i])?prev.hostDryRounds[i]:0;
@@ -10928,6 +10971,7 @@ function podiumFaceMarkup(displayText,label){
 function render(){
   queueWinterDockPlacement();
   if(!S||gamePausedAt!==null)return;
+  if(playingDaily()&&dailyRun&&appView==='game'&&((document.body.dataset.seasonRoom==='navidad')!==christmasRules()))refreshHomeSeason();
   document.body.dataset.gameAvatars=matchAvatarsVisible()?'on':'off';
   // These cues describe the picture being painted, not the speech queue.
   if(S.state==='landshow')reactToWheelLanding(S.landOutcome);
@@ -11036,7 +11080,7 @@ function render(){
     return '<div class="podium'+(active?' live':'')+(S.winner===i?' won':'')+(extras?' has-more':'')+'">'+(p.tokens.length&&showTokens&&!vowelsPrompt?'<button type="button" class="podium-inventory" data-more="'+i+'" aria-label="Ver gajos de '+esc(p.name)+(extras?' ('+extras+' más)':'')+'" aria-haspopup="dialog">'+(extras?'<span class="podium-count" aria-hidden="true">+'+extras+'</span>':'')+'</button>':'')+
      '<div class="player-ribbon">'+ribbonSlots(p,[2,0],!showTokens)+'<div class="podium-caption"><span class="name">'+esc(p.name)+'</span>'+(mark?'<span class="turnlabel">'+mark+'</span>':'')+'</div>'+ribbonSlots(p,[1,3],!showTokens)+'</div>'+
      podiumFaceMarkup(displayText,finalResults?'Total final: ':programmeTotals?'Total acumulado: ':'Saldo de ronda: ')+
-     '<span class="seatmeta'+(!showTotals&&!programmeTotals&&!seq&&!(finalResults&&p.awards?.length)?' plain':'')+'">'+esc(meta)+'</span></div>';
+     '<span class="seatmeta'+(!showTotals&&!programmeTotals&&!seq&&!(finalResults&&p.awards?.length)?' plain':'')+'">'+esc(meta)+'</span>'+(christmasRules()&&!finalResults?'<span class="christmas-box" data-held="'+(p.christmasBox?'1':'0')+'">'+(p.christmasBox?'🎁 Caja de Navidad':'Caja perdida')+'</span>':'')+'</div>';
   });
   paintPodiums(podiums,podiumCores,podiumParts);
   const captions=$('aiCaptions');
@@ -11251,6 +11295,7 @@ function mainWheelWedges(mount,{displayOnly=false,forceCashAt=-1}={}){
    const slots=[...replace].sort((a,b)=>a-b);
    for(const i of slots)w[i]=null;
    for(const i of slots)w[i]=wheelCashFace(profile,w,i);
+   if(christmasRules()&&!dailyRun.elfUsed&&forceCashAt!==8)w[8]=elfFace;
   }
   return w;
 }
@@ -11540,6 +11585,7 @@ function drawMainWedgeFace(ctx,r,a,width,label,color,type){
  if(typeof type==='number')stack(label,.805,.138,.152);
  else if(type==='thousandInk')stack('1000',.813,.094,.105);
  else if(type==='quiebra')stack('QUIEBRA',.823,.059,.071);
+ else if(type==='christmasElf')stack('DUENDE',.822,.071,.077);
  else if(type==='turno'){drawText('PIERDE',.831,.068,.92);stack('TURNO',.735,.071,.089);}
  else if(type==='multiply')stack('×2',.811,.069,.104);
  else if(type==='zero'||type==='half')drawText(label,.785,.113,.84);
@@ -12228,9 +12274,17 @@ function land(outcome){
    S.wheelOpen=true;S.state='envelopeTake';narrate('La ruleta señala el sobre '+(i+1)+'. Cógelo antes del panel final.');
    if(who().ai){const id=version;queueConversation(t=>{envelopeTimer=t;},()=>{if(id===version&&S.state==='envelopeTake')takeEnvelope(true)},760);}
  }else if(type==='quiebra'){
-   const p=who(),line=mishap(hostBankrupt(p));p.round=0;
+   const p=who(),hadBox=christmasRules()&&p.christmasBox;
+   if(hadBox)p.christmasBox=false;
+   const line=mishap(hostBankrupt(p))+(hadBox?' También pierdes la caja de Navidad.':'');p.round=0;
    // Protections can keep the turn, not restore the round balance.
    lose(line,true,true);return;
+ }else if(type==='christmasElf'){
+   const p=who(),rescued=christmasRules()&&!dailyRun.elfUsed&&!p.christmasBox;
+   if(rescued){p.christmasBox=true;dailyRun.elfUsed=true;}
+   S.state='action';S.stake=0;S.tileOffer=null;
+   narrate(react(rescued?'¡El Duende te devuelve tu caja de Navidad! Sigue jugando.':'Tu caja sigue a salvo. El Duende conserva el rescate para quien lo necesite. Puedes seguir.'));
+   render();maybeAI();return;
  }else if(type==='turno'){lose(mishap(hostLoseTurn()));return}
  else if(type==='give'){
    const p=who();
@@ -12923,6 +12977,12 @@ function next(){
 }
 function groupScore(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 function openFinalStage(){
+ if(christmasRules()&&who().christmasBox&&!S.christmasGift){
+   S.state='christmasGift';S.wheelOpen=false;
+   S.christmasGiftDeck??=shuffle(christmasPrizes);
+   narrate('¡Has llegado a la Gran Final conservando tu caja! Hay un regalo de Navidad, aciertes o no el panel.');
+   showChristmasGift();return;
+ }
  if(!S.finalTrial&&who().tokens.some(k=>k==='help'||k==='super')){
    S.helpBeforeWheel=true;S.helpDeck=shuffle(['consonant','vowel','time']);S.helpUsed=new Set();
    S.state='helpEnvelope';S.wheelOpen=false;
@@ -12932,6 +12992,34 @@ function openFinalStage(){
    S.state='envelope';S.wheelOpen=true;hostQuote('finalEntry','Gira y coge el sobre que señale el puntero.');
  }
 }
+function showChristmasGift(){
+ const dialog=$('christmasGiftDlg'),ai=who().ai,result=$('christmasGiftResult');
+ $('christmasGiftCue').textContent=ai?seatAddress(who())+' ha conservado su caja.':'Has conservado tu caja. Elige un regalo.';
+ result.textContent='';
+ $('christmasGiftContinue').hidden=true;
+ $('christmasGiftChoices').hidden=ai;
+ if(!dialog.open)dialog.showModal();
+ if(S.christmasGift){result.textContent='🎁 '+S.christmasGift;$('christmasGiftChoices').hidden=true;$('christmasGiftContinue').hidden=false;return;}
+ for(const button of dialog.querySelectorAll('[data-gift]'))button.disabled=false;
+ if(ai){const round=S;envelopeTimer=gameTimeout(()=>{if(S===round)chooseChristmasGift(0);},900);}
+}
+function chooseChristmasGift(index){
+ if(S?.state!=='christmasGift'||S.christmasGift||!Number.isInteger(index)||!S.christmasGiftDeck?.[index])return;
+ S.christmasGift=S.christmasGiftDeck[index];
+ who().awards.push('Regalo de Navidad: '+S.christmasGift);
+ $('christmasGiftChoices').hidden=true;
+ $('christmasGiftResult').textContent='🎁 '+S.christmasGift;
+ const next=$('christmasGiftContinue');next.hidden=false;next.focus();
+ narrate('Regalo de Navidad: '+S.christmasGift+'.');
+ programmeSnapshot();
+}
+function completeChristmasGift(){
+ if(S?.state!=='christmasGift'||!S.christmasGift)return;
+ $('christmasGiftDlg').close();openFinalStage();render();maybeAI();
+}
+$('christmasGiftDlg').addEventListener('cancel',e=>e.preventDefault());
+$('christmasGiftDlg').addEventListener('click',e=>{const pick=e.target.closest('[data-gift]');if(pick)chooseChristmasGift(Number(pick.dataset.gift));});
+$('christmasGiftContinue').onclick=completeChristmasGift;
 function runFinalRecap(){
  if(S.state!=='finalIntro')return;
  const finalist=seatAddress(who());
@@ -17823,10 +17911,10 @@ function updateProgrammeOriginHelp(){
 const programmeGroup=i=>['opening','musical'].includes(dailyMounts[i])?'music':demo[i];
 const programmeOwnKind=group=>['music','final'].includes(group)?group:'normal';
 function programmeRotationGroup(group,origin){return origin==='own'?programmeOwnKind(group):group;}
-function programmePanelBank(group,origin){
+function programmePanelBank(group,origin,on=christmasSelected()){
  if(['original','any'].includes(origin)&&!hasRuletrasPanels())origin='tv';
- if(origin!=='own')return catalogueBank(group).filter(p=>origin==='any'||(origin==='tv'?!!p.source:!p.source));
- return panelOwnBank(programmeOwnKind(group)).filter(p=>{
+ if(origin!=='own')return catalogueBank(group,on).filter(p=>origin==='any'||(origin==='tv'?!!p.source:!p.source));
+ return panelOwnBank(programmeOwnKind(group),on).filter(p=>{
    const kind=p[2]?.kind??'normal';
    return kind===programmeOwnKind(group)&&
      (group!=='word'||/^[\p{L}]+(?: +[\p{L}]+)?$/u.test(p[1].trim()));
@@ -17841,10 +17929,10 @@ function programmeSection(group,origin){
  return 'programme:origin:'+origin+':'+programmeRotationGroup(group,origin);
 }
 function planProgramme(origin){
- const banks=new Map(),needs=new Map();
+ const christmas=christmasSelected(),banks=new Map(),needs=new Map();
  for(let i=0;i<demo.length;i++){
    const group=programmeRotationGroup(programmeGroup(i),origin);
-   if(!banks.has(group))banks.set(group,programmePanelBank(group,origin));
+   if(!banks.has(group))banks.set(group,programmePanelBank(group,origin,christmas));
    needs.set(group,(needs.get(group)??0)+1);
  }
  const draft={...read(panelRotationKey,{})},entries=[],used={};
@@ -17858,14 +17946,16 @@ function planProgramme(origin){
  for(let i=0;i<demo.length;i++){
    const group=programmeGroup(i),key=programmeRotationGroup(group,origin);
    const cycle=panelCycleOpen(programmeSection(group,origin),banks.get(key),panelEntryKey,draft);
-   const seen=used[key]??=new Set(),entry=panelCycleDraw(cycle,{excluded:seen});
+   const seen=used[key]??=new Set();
+   const festive=christmas&&!entries.some(p=>christmasPanel(p.entry))?new Set(banks.get(key).filter(christmasPanel).map(panelEntryKey)):null;
+   const entry=(festive?.size?panelCycleDraw(cycle,{excluded:seen,allowed:festive}):null)??panelCycleDraw(cycle,{excluded:seen});
    if(!entry)return {error:'No hay suficientes paneles distintos de '+catalogueGroups[key]+' en este origen.'};
    seen.add(panelEntryKey(entry));entries.push({group,entry});
  }
- return {entries};
+ return {entries,christmas};
 }
 function consumeProgrammePanel({group,entry}){
- const origin=dailyRun.origin,bank=programmePanelBank(group,origin),key=panelEntryKey(entry);
+ const origin=dailyRun.origin,bank=programmePanelBank(group,origin,christmasRules()),key=panelEntryKey(entry);
  const cycle=panelCycleOpen(programmeSection(group,origin),bank);
  panelCycleDraw(cycle,{allowed:new Set([key]),prefer:key});
 }
@@ -17875,7 +17965,7 @@ function startProgramme(origin='tv',plan=null){
  if(plan.error){appNotice(plan.error);return false;}
  // Keep the 11 chosen panels in the save, but count them in the rotation
  // only when the corresponding round is reached.
- dailyRun={appId:appId(),taken:new Set(),awardsCash:{...referenceAwards},deck:shuffle(prizes),music:[],origin,panelPlan:plan.entries};
+ dailyRun={appId:appId(),taken:new Set(),awardsCash:{...referenceAwards},deck:shuffle(prizes),music:[],origin,panelPlan:plan.entries,christmas:plan.christmas===true,elfUsed:false};
  seq=demo;index=0;game(demo[0]);hostQuote('greeting',S.message);programmeSnapshot();
  return true;
 }
@@ -17885,8 +17975,8 @@ function beginTiebreak(players,eligible){
    game('pulsador',{...(item?programmeGamePanel(item):{}),players,turn:eligible[0],tie:eligible});return;
  }
  const origin=dailyRun.origin,word=eligible.length===2;
- let pool=programmePanelBank(word?'word':'pulsador',origin);
- if(!pool.length&&origin==='own')pool=programmePanelBank('normal','own');
+ let pool=programmePanelBank(word?'word':'pulsador',origin,christmasRules());
+ if(!pool.length&&origin==='own')pool=programmePanelBank('normal','own',christmasRules());
  // If the catalogue has changed in another tab, the already saved panel
  // remains a last resort from the same origin. Never switch origins.
  if(!pool.length)pool=dailyRun.panelPlan.filter(p=>p.group===(word?'normal':'pulsador')).map(p=>p.entry);
@@ -18008,7 +18098,7 @@ function resumeCronoReload(){
  if(restoreProgrammeSnapshot(snap,true))return true;
  clearCronoReload();appSession=false;appGo('home',false);return false;
 }
-const savedStates=new Set(['action','roundStart','vowel','give','stealTarget','guard','consonant','double','offer','express','cronoIntro','cronoPick','cronoReveal','cronoDecision','buzzIntro','buzzRun','buzzSolve','reveal','landshow','finalIntro','envelope','envelopeTake','envelopeLift','helpEnvelope','helpReveal','finalFree','finalPick','finalReveal','finalSolve','question','ended',...prizeCeremonyStates]);
+const savedStates=new Set(['action','roundStart','vowel','give','stealTarget','guard','consonant','double','offer','express','cronoIntro','cronoPick','cronoReveal','cronoDecision','buzzIntro','buzzRun','buzzSolve','reveal','landshow','finalIntro','christmasGift','envelope','envelopeTake','envelopeLift','helpEnvelope','helpReveal','finalFree','finalPick','finalReveal','finalSolve','question','ended',...prizeCeremonyStates]);
 function snapshotMatch(){
  const now=gameNow();
  const relative=(x)=>x?Math.max(1,x-now):0;
@@ -18103,6 +18193,10 @@ function restoreProgrammeSnapshot(snap,practice=false,panelSave=false){
  }
  if(panelSave&&validSavedSpin(S)){render();runSavedSpin();return true;}
  if(S.state==='finalIntro'){runFinalRecap();return true;}
+ if(S.state==='christmasGift'){
+   render();showChristmasGift();
+   return true;
+ }
  if(S.state==='landshow'&&S.landOutcome){
    const outcome=S.landOutcome;
    if(panelSave&&Number.isFinite(snap.landingDelay)){const id=version;say('');render();settleTimer=gameTimeout(()=>{if(id===version&&S.state==='landshow')land(outcome);},snap.landingDelay);}
@@ -18508,8 +18602,8 @@ function catalogueBanksRows(group,changes=catalogueChanges()){
    return {id,base,entry:base.source||!Object.hasOwn(changes,id)?base:changes[id]};
  });
 }
-function catalogueBank(group){
- return catalogueBanksRows(group).map(r=>r.entry).filter(Boolean);
+function catalogueBank(group,on=christmasPanelsOn()){
+ return seasonPanels(catalogueBanksRows(group).map(r=>r.entry).filter(Boolean),on);
 }
 function selectedPanelOrigin(){
  const value=$('seriesOrigin').value;
@@ -21480,6 +21574,7 @@ function appUnpause(){
  if(panelPause)appContinuePanel();
 }
 function appLeave(preservePanel=false,preserveProgramme=true){
+ if($('christmasGiftDlg').open)$('christmasGiftDlg').close();
  activeRivalReactions=null;rivalReactionMemory.clear();
  hideRoundCelebration();
  if(appCurtain==='welcome')quickWelcomeControls(false);
@@ -22169,7 +22264,9 @@ function themeDecorate(el,p){
 let currentRuletrasTheme=null;
 function refreshHomeSeason(){
  const id=themePreviewOverride?'visual-preview':themeNowId(),custom=themePreviewOverride??ruletrasThemes.items[id];
- const season=id==='christmas'||custom?.base==='christmas'?'navidad':'';
+ const season=appView==='game'&&playingDaily()&&dailyRun&&!themePreviewMode
+   ?(christmasRules()?'navidad':'')
+   :(id==='christmas'||custom?.base==='christmas'?'navidad':'');
  const root=document.documentElement,personal=custom&&custom.base!=='christmas';
  if(currentRuletrasTheme!==id||document.body.dataset.seasonRoom!==season){
    $('appHero').dataset.season=season;
