@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.86 · 2026-12-21
+- Añadido un Panel del Bote verificado en la emisión diurna del 27 de enero de 2026. Total: 593 paneles de emisiones. Enero sigue con cobertura parcial; no cambian las reglas ni el editor avanzado.
+
 ## 3.85 · 2026-12-20
 - Añadidos dos paneles verificados en la emisión diurna 4846 del 18 de diciembre: un Crono (17:48–19:17) y una Letra Oculta (12:39–16:59). Total: 592 paneles de emisiones. No cambian las reglas ni el editor avanzado.
 
