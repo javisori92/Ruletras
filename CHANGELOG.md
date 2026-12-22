@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.89 · 2026-12-22
+- Añadida una Velocidad Musical de la emisión diurna del 26 de enero (primer panel), cotejada en el clip oficial. Total: 594 paneles de emisiones; enero continúa parcial. No cambian reglas ni editor avanzado.
+
 ## 3.88 · 2026-12-21
 - Los paneles navideños tienen prioridad con tema Navideño: sorteo ponderado por tipo y origen cuando ambas rotaciones pueden jugar. Al recorrer la selección de Navidad de un tipo, los paneles de ese tipo se intercalan con los normales al empezar a repetirse.
 - Se conserva la activación automática del 9 de diciembre al 7 de enero, el modo Estándar sin paneles navideños, los guardados y las reglas del Duende y la caja. No se añaden paneles ni se toca el editor avanzado.
