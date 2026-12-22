@@ -1,5 +1,11 @@
 # Cambios de Ruletras
 
+## 3.90 · 2026-12-22
+- Ampliación navideña: 7 altas verificadas (3 normales y 4 Gran Final) de 2022, 2024, 2025 y 2026 y reclasificación de 5 fichas ya cotejadas, incluidas 4 de 2026. Total: 601 paneles de emisiones, 35 navideños.
+- Rotación: cuando una bolsa festiva de uno o dos paneles se agota, intercala tres paneles ordinarios si están disponibles; las bolsas más amplias conservan la alternancia. Las altas nuevas recuperan preferencia. Se evita bloquear el programa si la planificación cruza el final de una bolsa, sin repetir paneles en la misma partida.
+- 70 programas completos de 11 rondas planificados y consumidos en pruebas, alternando temporada estándar/navideña; comprobados el filtrado, las rotaciones y el registro de los paneles usados. Editor avanzado sin modificaciones.
+
+
 ## 3.89 · 2026-12-22
 - Añadida una Velocidad Musical de la emisión diurna del 26 de enero (primer panel), cotejada en el clip oficial. Total: 594 paneles de emisiones; enero continúa parcial. No cambian reglas ni editor avanzado.
 
