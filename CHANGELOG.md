@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.92 · 2026-12-23
+- Un nuevo Exprés de temática navideña de la emisión diurna del 17 de diciembre de 2025, cotejado mediante la crónica y portada oficial de Antena 3. Total: 608 de emisiones, 40 navideños. El episodio sigue parcial. Sin cambios de lógica ni editor avanzado.
+
 ## 3.91 · 2026-12-22
 - Seis paneles de la emisión diurna 4848 del 22 de diciembre: Normal, Letra Oculta, Exprés, Velocidad Musical, Pulsador y Gran Final. Cuatro de temática del sorteo de Navidad, incluido el primer Pulsador festivo. Total 607 de emisiones, 39 navideños. Cotejo parcial; sin cambios de lógica ni editor avanzado.
 
