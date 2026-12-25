@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.96 · 2026-12-25
+- Acceso permanente a la guía de instalación de iPhone/iPad en Ajustes, disponible aunque se cierre el aviso inicial y oculto si ya se abre como app. Android y aviso inicial sin cambios.
+
 ## 3.95 · 2026-12-25
 - Dos paneles navideños de emisiones diurnas de diciembre de 2023: un Exprés y una Gran Final, cotejados con el vídeo oficial (01:31 y 01:21). Total: 613 paneles de emisiones, 43 navideños. Enero de 2026 sigue parcial. Sin cambios de lógica ni editor avanzado.
 

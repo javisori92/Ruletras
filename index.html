@@ -3874,8 +3874,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <path d="M0 14Q83 18 150 20T295 18T450 22T590 16T753 21T940 17T1090 22T1200 13V24H0Z" fill="#fff5ed"/>
  </svg>
 </div>
-<div id="appHub" class="app-hub" data-release="v3.95">
- <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.95</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
+<div id="appHub" class="app-hub" data-release="v3.96">
+ <header class="app-top"><div class="app-brand-lockup"><button class="app-wordmark" id="appBrand" type="button" aria-label="Ruletras, menú principal"><i aria-hidden="true"></i><span class="app-brand-title">Ru<span>letras</span></span></button><span class="app-home-version">v3.96</span></div><button id="appProfilesButton" type="button" aria-haspopup="dialog" aria-controls="profileDialog"><span class="profile-button-name">Perfiles</span></button></header>
  <main class="app-home" id="appHome">
   <section class="app-hero" id="appHero" aria-labelledby="appHomeTitle">
    <div id="themeBannerWash" aria-hidden="true" hidden></div>
@@ -4054,7 +4054,7 @@ Juega solo o con amigos en el mismo dispositivo.</p><div class="app-actions"><bu
 </div><label for="seriesFilter">Categoría, pista o paquete (opcional)</label><input id="seriesFilter" type="text" maxlength="60"><p id="seriesError" class="alert" role="status"></p></details></div><div class="actions setup-play" id="setupPlayActions"><button class="primary" type="submit" id="startGame">Jugar</button></div></div></form></dialog>
 <dialog id="rivalImportDialog" class="app-pop" aria-labelledby="rivalImportTitle"><h2 id="rivalImportTitle">Importar aprendizaje de la IA</h2><p id="rivalImportSummary"></p><p>La copia sustituye solo el aprendizaje de este dispositivo. Los paneles, los récords y los ajustes no cambian.</p><p id="rivalImportError" role="alert"></p><div class="app-actions"><button type="button" class="app-primary" data-close="rivalImportDialog" id="rivalImportNo">Cancelar</button><button type="button" id="rivalImportYes">Importar copia</button></div></dialog>
 <dialog id="rivalResetDialog" class="app-pop" aria-labelledby="rivalResetTitle"><h2 id="rivalResetTitle">¿Borrar lo aprendido por la IA?</h2><p>Se borrará el historial de aprendizaje y los récords individuales de los concursantes de IA. Tus paneles, récords generales y ajustes no cambian.</p><p id="rivalResetError" role="alert"></p><div class="app-actions"><button type="button" class="app-primary" data-close="rivalResetDialog" id="rivalResetNo">Cancelar</button><button type="button" id="rivalResetYes">Borrar aprendizaje</button></div></dialog>
-<dialog id="settingsDlg" aria-labelledby="settingsHeading"><header class="app-section-bar" data-theme-underlay><div class="app-form-bar"><button type="button" id="navBackSettings" data-app-close="settingsDlg">‹ Volver</button></div><h2 id="settingsHeading" tabindex="-1">Ajustes</h2></header><div class="app-section-scroll" data-theme-underlay><section class="settings-group" id="themeSettings" aria-labelledby="themeSettingsHeading">
+<dialog id="settingsDlg" aria-labelledby="settingsHeading"><header class="app-section-bar" data-theme-underlay><div class="app-form-bar"><button type="button" id="navBackSettings" data-app-close="settingsDlg">‹ Volver</button></div><h2 id="settingsHeading" tabindex="-1">Ajustes</h2></header><div class="app-section-scroll" data-theme-underlay><section class="settings-group" id="installSettings" hidden><h3>Instalación</h3><button type="button" id="installSettingsOpen" aria-controls="installSettingsHow" aria-expanded="false">Instalar app</button><ol id="installSettingsHow" hidden></ol></section><section class="settings-group" id="themeSettings" aria-labelledby="themeSettingsHeading">
  <h3 class="theme-settings-heading" id="themeSettingsHeading">Temas</h3>
  <label for="themeMode">Apariencia de Ruletras</label><select id="themeMode" aria-describedby="seasonPanelHelp"></select>
  <p class="helper" id="seasonPanelHelp">El tema Navideño da prioridad a los paneles de Navidad. Estándar los deja fuera.</p>
@@ -23088,10 +23088,15 @@ if(document.fonts?.load){
  const open=document.getElementById('installOpen');
  const dismiss=document.getElementById('installDismiss');
  const steps=document.getElementById('installHow');
+ const settingsSection=document.getElementById('installSettings');
+ const settingsOpen=document.getElementById('installSettingsOpen');
+ const settingsSteps=document.getElementById('installSettingsHow');
  const key='ruletras:install-notice-until';
  let deferred=null,closed=false,ready=false,busy=false;
  const snoozed=()=>{try{return Number(localStorage.getItem(key))>Date.now();}catch{return false;}};
  const render=()=>{
+   settingsSection.hidden=!ios||shell.matches||navigator.standalone===true;
+   if(settingsSection.hidden){settingsSteps.hidden=true;settingsOpen.setAttribute('aria-expanded','false');}
    notice.hidden=!ready||closed||busy||shell.matches||navigator.standalone===true||snoozed()||
      document.body.dataset.appView!=='home'||!!document.querySelector('dialog[open]');
    if(notice.hidden){steps.hidden=true;open.setAttribute('aria-expanded','false');}
@@ -23101,17 +23106,21 @@ if(document.fonts?.load){
    try{localStorage.setItem(key,String(Date.now()+days*864e5));}catch{}
    render();
  };
- const howTo=()=>{
-   steps.replaceChildren();
+ const howTo=(target=steps,button=open)=>{
+   target.replaceChildren();
    const list=ios?[/CriOS|FxiOS|EdgiOS|OPiOS/i.test(navigator.userAgent)?'Si no aparece la opción en este navegador, abre el enlace en Safari.':'En Safari, toca Compartir.', 'Elige «Añadir a pantalla de inicio».','Si aparece «Abrir como app web», actívalo y toca «Añadir».']:
      ['Abre el menú ⋮ del navegador.','Elige «Instalar aplicación» o «Añadir a pantalla de inicio».','Confirma para guardar Ruletras.'];
-   for(const line of list){const li=document.createElement('li');li.textContent=line;steps.append(li);}
-   steps.hidden=false;open.setAttribute('aria-expanded','true');
+   for(const line of list){const li=document.createElement('li');li.textContent=line;target.append(li);}
+   target.hidden=false;button.setAttribute('aria-expanded','true');
  };
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
  window.addEventListener('appinstalled',()=>hide(30));
  shell.addEventListener?.('change',render);
  dismiss.addEventListener('click',()=>hide());
+ settingsOpen.addEventListener('click',()=>{
+   if(settingsSteps.hidden)howTo(settingsSteps,settingsOpen);
+   else{settingsSteps.hidden=true;settingsOpen.setAttribute('aria-expanded','false');}
+ });
  open.addEventListener('click',async()=>{
    if(!deferred){if(steps.hidden)howTo();else{steps.hidden=true;open.setAttribute('aria-expanded','false');}return;}
    const prompt=deferred;deferred=null;busy=true;render();
