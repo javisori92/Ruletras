@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.95 · 2026-12-25
+- Dos paneles navideños de emisiones diurnas de diciembre de 2023: un Exprés y una Gran Final, cotejados con el vídeo oficial (01:31 y 01:21). Total: 613 paneles de emisiones, 43 navideños. Enero de 2026 sigue parcial. Sin cambios de lógica ni editor avanzado.
+
 ## 3.94 · 2026-12-24
 - Nueva Gran Final navideña de la emisión diurna del 19 de diciembre de 2023, cotejada en el vídeo oficial (01:19.5). Total: 611 paneles de emisiones, 41 navideños. Sin cambios de lógica ni editor avanzado. La revisión de enero de 2026 sigue parcial.
 
