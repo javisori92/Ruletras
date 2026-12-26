@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.98 · 2026-12-26
+- Tres altas exactas de la emisión diurna de Nochebuena, 24 de diciembre de 2026: Panel con pregunta (navideño), Bote y Gran Final. Total: 619 paneles de emisiones, 46 navideños. El 26 de diciembre se programó la reposición 4612 del 26/12/2025; no se repite el Bote ya registrado. Cobertura parcial; editor avanzado sin cambios.
+
 ## 3.97 · 2026-12-26
 - Tres paneles normales reales de emisiones diurnas: dos navideños del 16 y 19 de diciembre de 2025 y uno del 29 de enero de 2026, comprobados en fotogramas oficiales. Total: 616 paneles de emisiones, 45 navideños; enero 46 fichas en 19 fechas, sigue parcial. Sin cambios en la lógica ni en el editor avanzado.
 
