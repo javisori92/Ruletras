@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.97 · 2026-12-26
+- Tres paneles normales reales de emisiones diurnas: dos navideños del 16 y 19 de diciembre de 2025 y uno del 29 de enero de 2026, comprobados en fotogramas oficiales. Total: 616 paneles de emisiones, 45 navideños; enero 46 fichas en 19 fechas, sigue parcial. Sin cambios en la lógica ni en el editor avanzado.
+
 ## 3.96 · 2026-12-25
 - Acceso permanente a la guía de instalación de iPhone/iPad en Ajustes, disponible aunque se cierre el aviso inicial y oculto si ya se abre como app. Android y aviso inicial sin cambios.
 
