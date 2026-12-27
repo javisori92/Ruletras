@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 3.99 · 2026-12-27
+- Dos paneles navideños verificados de diciembre de 2024: Velocidad en desempate del día 16 y Exprés del día 24. Total: 621 paneles diurnos, 48 navideños. Enero de 2026 sigue parcial. Sin cambios de lógica ni del editor avanzado.
+
 ## 3.98 · 2026-12-26
 - Tres altas exactas de la emisión diurna de Nochebuena, 24 de diciembre de 2026: Panel con pregunta (navideño), Bote y Gran Final. Total: 619 paneles de emisiones, 46 navideños. El 26 de diciembre se programó la reposición 4612 del 26/12/2025; no se repite el Bote ya registrado. Cobertura parcial; editor avanzado sin cambios.
 
