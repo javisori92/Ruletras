@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 4.01 · 2026-12-28
+- Dos paneles navideños verificados de la emisión diurna 4851 (28 de diciembre de 2026): un Normal y un Bote. Total: 627 paneles diurnos, 53 navideños. Cobertura parcial; Gran Final y prueba musical pendientes de evidencia completa. Sin cambios de lógica ni del editor avanzado.
+
 ## 4.00 · 2026-12-28
 - Cuatro paneles diurnos verificados de diciembre de 2025: tres de la triple prueba de velocidad de Nochevieja (navideños) y una Gran Final del 12 de diciembre (invernal). Total: 625 paneles, 51 navideños. Enero de 2026 sigue parcial. Sin cambios de lógica ni del editor avanzado.
 
