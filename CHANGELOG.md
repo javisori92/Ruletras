@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 4.00 · 2026-12-28
+- Cuatro paneles diurnos verificados de diciembre de 2025: tres de la triple prueba de velocidad de Nochevieja (navideños) y una Gran Final del 12 de diciembre (invernal). Total: 625 paneles, 51 navideños. Enero de 2026 sigue parcial. Sin cambios de lógica ni del editor avanzado.
+
 ## 3.99 · 2026-12-27
 - Dos paneles navideños verificados de diciembre de 2024: Velocidad en desempate del día 16 y Exprés del día 24. Total: 621 paneles diurnos, 48 navideños. Enero de 2026 sigue parcial. Sin cambios de lógica ni del editor avanzado.
 
