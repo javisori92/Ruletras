@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 4.02 · 2026-12-29
+- Cuatro fichas diurnas verificadas en imágenes de Antena 3 de diciembre de 2024: dos Grandes Finales y dos Botes; dos navideñas inequívocas. Total: 631 paneles diurnos y 55 navideños. Enero de 2026 continúa parcial. Sin cambios en lógica ni editor avanzado.
+
 ## 4.01 · 2026-12-28
 - Dos paneles navideños verificados de la emisión diurna 4851 (28 de diciembre de 2026): un Normal y un Bote. Total: 627 paneles diurnos, 53 navideños. Cobertura parcial; Gran Final y prueba musical pendientes de evidencia completa. Sin cambios de lógica ni del editor avanzado.
 
