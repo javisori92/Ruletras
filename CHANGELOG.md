@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 4.03 · 2026-12-29
+- Un Bote verificado de la emisión diurna de hoy: «Prepara una salsa». Total: 632 paneles diurnos y 55 navideños. El plato de pavo no se etiqueta como Navidad solo por la fecha. Quedan otras rondas pendientes. Sin cambios de lógica ni del editor avanzado.
+
 ## 4.02 · 2026-12-29
 - Cuatro fichas diurnas verificadas en imágenes de Antena 3 de diciembre de 2024: dos Grandes Finales y dos Botes; dos navideñas inequívocas. Total: 631 paneles diurnos y 55 navideños. Enero de 2026 continúa parcial. Sin cambios en lógica ni editor avanzado.
 
