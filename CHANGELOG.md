@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 4.04 · 2026-12-30
+- Tres altas diurnas verificadas: Bote y Gran Final del 30 de diciembre, Gran Final del 29. Total: 635 paneles, 55 navideños. El cuadro de nieve se conserva como invernal, no navideño. Cobertura parcial; pendiente Tú eliges (sin banco específico) y otras rondas. Sin cambios en lógica ni editor avanzado.
+
 ## 4.03 · 2026-12-29
 - Un Bote verificado de la emisión diurna de hoy: «Prepara una salsa». Total: 632 paneles diurnos y 55 navideños. El plato de pavo no se etiqueta como Navidad solo por la fecha. Quedan otras rondas pendientes. Sin cambios de lógica ni del editor avanzado.
 
