@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 4.06 · 2026-12-31
+- Dos paneles diurnos verificados del especial de Nochevieja: Normal con doble rótulo y Gran Final. Ambos navideños por contenido/contexto explícito, 640 paneles en total, 58 navideños. Cobertura parcial de la emisión; pendientes otras rondas. Sin cambios en mecánicas ni editor avanzado.
+
 ## 4.05 · 2026-12-31
 - Dos Botes históricos (23/12/2022 y 07/12/2023) y una Letra Oculta navideña (31/12/2024), verificados en fotogramas oficiales. Total 638 paneles diurnos, 56 navideños. Enero de 2026 sigue parcial. Sin cambios en lógica ni editor avanzado.
 
