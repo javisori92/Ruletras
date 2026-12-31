@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 4.05 · 2026-12-31
+- Dos Botes históricos (23/12/2022 y 07/12/2023) y una Letra Oculta navideña (31/12/2024), verificados en fotogramas oficiales. Total 638 paneles diurnos, 56 navideños. Enero de 2026 sigue parcial. Sin cambios en lógica ni editor avanzado.
+
 ## 4.04 · 2026-12-30
 - Tres altas diurnas verificadas: Bote y Gran Final del 30 de diciembre, Gran Final del 29. Total: 635 paneles, 55 navideños. El cuadro de nieve se conserva como invernal, no navideño. Cobertura parcial; pendiente Tú eliges (sin banco específico) y otras rondas. Sin cambios en lógica ni editor avanzado.
 
