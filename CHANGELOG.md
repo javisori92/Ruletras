@@ -1,5 +1,8 @@
 # Cambios de Ruletras
 
+## 4.08 · 2027-01-02
+- Diez altas diurnas verificadas en fotogramas oficiales: cinco Normales, dos Botes, un Exprés, un Crono y una Gran Final (2021–2023 y enero de 2026). Tres navideñas; 655 paneles diurnos y 64 navideños. Enero de 2026: 50 fichas, 20 fechas, cobertura parcial. Gran Final de solución única archivada como incompatible. Sin cambios de lógica ni del editor avanzado.
+
 ## 4.07 · 2027-01-01
 - Cinco altas diurnas de 2023 y 2024 cotejadas en fotogramas oficiales: cuatro Grandes Finales y un Crono. Tres de temática festiva; total 645 paneles, 61 navideños. Enero de 2026 sigue parcial. Sin cambios en lógica ni editor avanzado.
 
